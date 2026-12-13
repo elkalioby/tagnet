@@ -1736,6 +1736,7 @@
               text-align: right;
             }
             .invoice-sheet {
+              position: relative;
               max-width: 780px;
               margin: 0 auto;
               background: #ffffff;
@@ -1743,7 +1744,28 @@
               border-radius: 14px;
               overflow: hidden;
             }
+            .watermark-bg {
+              position: absolute;
+              inset: 0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              pointer-events: none;
+              z-index: 0;
+              overflow: hidden;
+            }
+            .watermark-text {
+              font-size: 96px;
+              font-weight: 800;
+              color: rgba(15, 76, 129, 0.065);
+              transform: rotate(-22deg);
+              white-space: nowrap;
+              letter-spacing: 2px;
+              user-select: none;
+            }
             .top-banner {
+              position: relative;
+              z-index: 1;
               background: linear-gradient(90deg, #0f4c81 0%, #082f49 100%);
               color: #ffffff;
               padding: 18px 24px;
@@ -1784,10 +1806,12 @@
               display: inline-block;
             }
             .sheet-body {
+              position: relative;
+              z-index: 1;
               padding: 20px 24px;
             }
             .info-card {
-              background: #f8fafc;
+              background: rgba(248, 250, 252, 0.88);
               border: 1px solid #e2e8f0;
               border-right: 4px solid #0f4c81;
               border-radius: 10px;
@@ -1809,6 +1833,7 @@
               width: 100%;
               border-collapse: collapse;
               margin-bottom: 18px;
+              background: rgba(255, 255, 255, 0.82);
             }
             table.inv-table th {
               background: #0f4c81;
@@ -1831,7 +1856,7 @@
               text-align: right;
             }
             table.inv-table tbody tr:nth-child(even) {
-              background: #f8fafc;
+              background: rgba(248, 250, 252, 0.85);
             }
             .item-title {
               font-weight: 700;
@@ -1856,7 +1881,7 @@
               border: 1px dashed #94a3b8;
               border-radius: 10px;
               padding: 14px 16px;
-              background: #f8fafc;
+              background: rgba(248, 250, 252, 0.9);
               margin-bottom: 12px;
             }
             .sign-col {
@@ -1901,6 +1926,10 @@
         </head>
         <body>
           <div class="invoice-sheet">
+            <div class="watermark-bg">
+              <div class="watermark-text">تاج النت</div>
+            </div>
+
             <div class="top-banner">
               <div class="store-block">
                 <div class="store-name">تاج النت</div>
