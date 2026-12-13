@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
     :root {
@@ -228,17 +227,18 @@
 
     .form-grid-top {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
     }
 
-    .pricing-row-grid {
+    .pricing-date-row-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(170px, 250px));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(175px, 1fr));
+      gap: 14px;
       margin-bottom: 16px;
+      align-items: end;
     }
 
     .form-group label {
@@ -340,11 +340,6 @@
       color: #fff;
     }
 
-    .btn-warning {
-      background: var(--warning);
-      color: #fff;
-    }
-
     .serial-label-row {
       display: flex;
       align-items: center;
@@ -375,29 +370,14 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .serial-top-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .serial-field {
-      flex: 1;
-      min-width: 260px;
+      width: 100%;
       font-size: 15px;
       font-weight: 700;
       padding: 12px 14px;
-    }
-
-    .scan-toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
     }
 
     .scan-status-line {
@@ -405,28 +385,6 @@
       font-weight: 700;
       color: var(--primary-dark);
       min-height: 18px;
-    }
-
-    .zoom-row {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .zoom-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary);
-    }
-
-    #reader {
-      width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
     }
 
     .alert-box {
@@ -683,13 +641,13 @@
             </div>
 
             <div class="form-group">
-              <label for="categorySelect">التصنيف *</label>
+              <label for="categorySelect">المشغل *</label>
               <div class="inline-row">
                 <select id="categorySelect" class="form-control" required onchange="persistStickyState()">
-                  <option value="">-- اختر التصنيف --</option>
+                  <option value="">-- اختر المشغل --</option>
                 </select>
-                <button type="button" class="btn btn-plus" onclick="openCategoryModal()" title="إضافة تصنيف">+</button>
-                <button type="button" id="deleteCategoryBtn" class="btn btn-cat-delete" onclick="deleteSelectedCategory()" title="حذف التصنيف المحدد">🗑️</button>
+                <button type="button" class="btn btn-plus" onclick="openCategoryModal()" title="إضافة مشغل">+</button>
+                <button type="button" id="deleteCategoryBtn" class="btn btn-cat-delete" onclick="deleteSelectedCategory()" title="حذف المشغل المحدد">🗑️</button>
               </div>
             </div>
 
@@ -704,14 +662,9 @@
                 <option value="">-- اختر المورد --</option>
               </select>
             </div>
-
-            <div class="form-group">
-              <label for="entryDate">التاريخ *</label>
-              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
-            </div>
           </div>
 
-          <div class="pricing-row-grid">
+          <div class="pricing-date-row-grid">
             <div class="form-group">
               <label for="suggestedPrice">سعر البيع المقترح *</label>
               <input
@@ -739,40 +692,29 @@
                 oninput="validateFourDigitPrice(this); persistStickyState();"
               />
             </div>
+
+            <div class="form-group">
+              <label for="entryDate">التاريخ *</label>
+              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
+            </div>
           </div>
 
           <div class="form-group">
             <div class="serial-label-row">
-              <label for="serialInput">السيريال / IMEI *</label>
+              <label for="serialInput">IMEI *</label>
               <span class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
             </div>
 
             <div class="serial-panel">
-              <div class="serial-top-row">
-                <input
-                  type="text"
-                  id="serialInput"
-                  class="form-control serial-field"
-                  maxlength="32"
-                  required
-                  onkeydown="handleSerialKeydown(event)"
-                />
-              </div>
-
-              <div class="scan-toolbar">
-                <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
-                <button type="button" id="torchBtn" class="btn btn-warning" style="display:none;" onclick="toggleTorch()">الفلاش</button>
-              </div>
-
+              <input
+                type="text"
+                id="serialInput"
+                class="form-control serial-field"
+                maxlength="32"
+                required
+                onkeydown="handleSerialKeydown(event)"
+              />
               <div id="scanStatus" class="scan-status-line"></div>
-
-              <div id="zoomRow" class="zoom-row">
-                <span>تقريب العدسة:</span>
-                <input type="range" id="zoomSlider" min="1" max="3.5" step="0.1" value="1.5" oninput="applyZoom(this.value)" />
-                <span id="zoomLabel">1.5x</span>
-              </div>
-
-              <div id="reader"></div>
             </div>
           </div>
 
@@ -789,7 +731,7 @@
             type="text"
             id="searchDevicesInput"
             class="form-control search-compact"
-            placeholder="بحث بالسيريال أو الموديل أو التصنيف..."
+            placeholder="بحث بـ IMEI أو الموديل أو المشغل..."
             oninput="renderDevicesTable()"
           />
         </div>
@@ -798,9 +740,9 @@
           <table>
             <thead>
               <tr>
-                <th>السيريال / IMEI</th>
+                <th>IMEI</th>
                 <th>النوع</th>
-                <th>التصنيف</th>
+                <th>المشغل</th>
                 <th>الموديل</th>
                 <th>اسم المورد</th>
                 <th>سعر البيع المقترح</th>
@@ -817,15 +759,15 @@
     </main>
   </div>
 
-  <!-- نافذة إضافة تصنيف -->
+  <!-- نافذة إضافة مشغل -->
   <div id="categoryModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>إضافة تصنيف جديد</h3>
+        <h3>إضافة مشغل جديد</h3>
       </div>
       <div class="modal-body">
         <div class="modal-field">
-          <label for="newCategoryValue">اسم التصنيف</label>
+          <label for="newCategoryValue">اسم المشغل</label>
           <input type="text" id="newCategoryValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCategory();}" />
         </div>
       </div>
@@ -853,7 +795,7 @@
           </select>
         </div>
         <div class="modal-field">
-          <label for="editCategory">التصنيف</label>
+          <label for="editCategory">المشغل</label>
           <select id="editCategory" class="form-control"></select>
         </div>
         <div class="modal-field">
@@ -924,12 +866,6 @@
     let devicesData = [];
     let categoriesList = [];
     let suppliersList = [];
-
-    const html5QrCode = new Html5Qrcode("reader", { verbose: false });
-    let isCameraRunning = false;
-    let isTorchOn = false;
-    let lastScannedCode = "";
-    let lastScanTimestamp = 0;
 
     function isManagerUser() {
       try {
@@ -1086,7 +1022,7 @@
       const sticky = getStickyState();
       const current = selectedValue !== null ? selectedValue : (select.value || sticky.category || "");
 
-      let html = `<option value="">-- اختر التصنيف --</option>`;
+      let html = `<option value="">-- اختر المشغل --</option>`;
       categoriesList.forEach(c => {
         html += `<option value="${c}">${c}</option>`;
       });
@@ -1141,7 +1077,7 @@
     window.saveNewCategory = async function() {
       const val = document.getElementById("newCategoryValue").value.trim();
       if (!val) {
-        showAlert("يرجى إدخال اسم التصنيف أولاً.", "error");
+        showAlert("يرجى إدخال اسم المشغل أولاً.", "error");
         return;
       }
       if (!categoriesList.includes(val)) {
@@ -1151,27 +1087,27 @@
       closeCategoryModal();
       persistStickyState();
       await persistConfigToCloud();
-      showAlert(`تمت إضافة التصنيف (${val}).`, "success");
+      showAlert(`تمت إضافة المشغل (${val}).`, "success");
     };
 
     window.deleteSelectedCategory = async function() {
       if (!canDeleteRecords) {
-        showAlert("حذف التصنيفات متاح للمدير فقط.", "error");
+        showAlert("حذف المشغل متاح للمدير فقط.", "error");
         return;
       }
       const select = document.getElementById("categorySelect");
       const val = select.value.trim();
       if (!val) {
-        showAlert("يرجى اختيار التصنيف المراد حذفه أولاً.", "error");
+        showAlert("يرجى اختيار المشغل المراد حذفه أولاً.", "error");
         return;
       }
-      if (!confirm(`هل تريد حذف التصنيف (${val})؟`)) return;
+      if (!confirm(`هل تريد حذف المشغل (${val})؟`)) return;
 
       categoriesList = categoriesList.filter(c => c !== val);
       renderCategoriesDropdown("");
       persistStickyState();
       await persistConfigToCloud();
-      showAlert(`تم حذف التصنيف (${val}).`, "success");
+      showAlert(`تم حذف المشغل (${val}).`, "success");
     };
 
     function cleanSerial(raw) {
@@ -1192,70 +1128,6 @@
         if (!cleaned) return;
         document.getElementById("deviceForm").requestSubmit();
       }
-    };
-
-    window.toggleCameraScanner = async function() {
-      const btn = document.getElementById("cameraBtn");
-      const torchBtn = document.getElementById("torchBtn");
-      const zoomRow = document.getElementById("zoomRow");
-
-      if (isCameraRunning) {
-        await html5QrCode.stop();
-        isCameraRunning = false;
-        isTorchOn = false;
-        btn.textContent = "مسح بكاميرا الموبايل";
-        torchBtn.style.display = "none";
-        zoomRow.style.display = "none";
-        return;
-      }
-
-      try {
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          {
-            fps: 20,
-            qrbox: (w, h) => ({
-              width: Math.floor(w * 0.9),
-              height: Math.max(100, Math.floor(h * 0.28))
-            })
-          },
-          (decodedText) => {
-            const code = cleanSerial(decodedText);
-            if (!code || code.length < 4) return;
-            const now = Date.now();
-            if (code === lastScannedCode && now - lastScanTimestamp < 2000) return;
-            lastScannedCode = code;
-            lastScanTimestamp = now;
-
-            document.getElementById("serialInput").value = code;
-            document.getElementById("scanStatus").textContent = `تم التقاط الباركود: ${code}`;
-          }
-        );
-        isCameraRunning = true;
-        btn.textContent = "إيقاف الكاميرا";
-        torchBtn.style.display = "inline-block";
-        zoomRow.style.display = "flex";
-      } catch (_) {
-        showAlert("تعذر تشغيل الكاميرا، تأكد من منح الإذن للمتصفح.", "error");
-      }
-    };
-
-    window.toggleTorch = async function() {
-      if (!isCameraRunning) return;
-      try {
-        isTorchOn = !isTorchOn;
-        await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
-      } catch (_) {
-        showAlert("الفلاش غير مدعوم على هذا الجهاز.", "error");
-      }
-    };
-
-    window.applyZoom = async function(val) {
-      document.getElementById("zoomLabel").textContent = `${val}x`;
-      if (!isCameraRunning) return;
-      try {
-        await html5QrCode.applyVideoConstraints({ advanced: [{ zoom: parseFloat(val) }] });
-      } catch (_) {}
     };
 
     async function persistConfigToCloud() {
@@ -1299,9 +1171,9 @@
       const category = document.getElementById("categorySelect").value.trim();
       const model = document.getElementById("modelInput").value.trim();
       const supplier = document.getElementById("supplierSelect").value.trim();
-      const date = document.getElementById("entryDate").value.trim();
       const suggestedPriceRaw = document.getElementById("suggestedPrice").value.trim();
       const minPriceRaw = document.getElementById("minPrice").value.trim();
+      const date = document.getElementById("entryDate").value.trim();
       const serial = cleanSerial(document.getElementById("serialInput").value);
 
       if (!deviceType) {
@@ -1309,7 +1181,7 @@
         return;
       }
       if (!category) {
-        showAlert("يرجى اختيار التصنيف.", "error");
+        showAlert("يرجى اختيار المشغل.", "error");
         return;
       }
       if (!model) {
@@ -1320,16 +1192,16 @@
         showAlert("يرجى اختيار اسم المورد.", "error");
         return;
       }
-      if (!date) {
-        showAlert("يرجى تحديد التاريخ.", "error");
-        return;
-      }
       if (suggestedPriceRaw === "") {
         showAlert("يرجى إدخال سعر البيع المقترح.", "error");
         return;
       }
       if (minPriceRaw === "") {
         showAlert("يرجى إدخال السعر الأدنى.", "error");
+        return;
+      }
+      if (!date) {
+        showAlert("يرجى تحديد التاريخ.", "error");
         return;
       }
 
@@ -1352,11 +1224,11 @@
       }
 
       if (!serial) {
-        showAlert("يرجى إدخال السيريال / IMEI.", "error");
+        showAlert("يرجى إدخال IMEI.", "error");
         return;
       }
       if (isDuplicateSerial(serial)) {
-        showAlert(`السيريال (${serial}) مسجل مسبقاً.`, "error");
+        showAlert(`الـ IMEI (${serial}) مسجل مسبقاً.`, "error");
         return;
       }
 
@@ -1385,6 +1257,7 @@
       await persistConfigToCloud();
 
       document.getElementById("serialInput").value = "";
+      document.getElementById("scanStatus").textContent = "";
       renderSummaryCounts();
       renderDevicesTable();
 
