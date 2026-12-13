@@ -719,7 +719,7 @@
 
             <div class="form-group">
               <label for="modelInput">الموديل *</label>
-              <input type="text" id="modelInput" class="form-control" required oninput="persistStickyState()" />
+              <input type="text" id="modelInput" class="form-control" required oninput="normalizeInputDigits(this); persistStickyState();" />
             </div>
 
             <div class="form-group">
@@ -791,6 +791,7 @@
                 class="form-control serial-field"
                 maxlength="32"
                 required
+                oninput="normalizeInputDigits(this)"
                 onkeydown="handleSerialKeydown(event)"
               />
               <div id="scanStatus" class="scan-status-line"></div>
@@ -811,7 +812,7 @@
             id="searchDevicesInput"
             class="form-control search-compact"
             placeholder="بحث بـ IMEI أو الموديل أو المشغل..."
-            oninput="handleSearchDevicesInput()"
+            oninput="normalizeInputDigits(this); handleSearchDevicesInput();"
           />
         </div>
 
@@ -851,7 +852,7 @@
       <div class="modal-body">
         <div class="modal-field">
           <label for="newCategoryValue">اسم المشغل</label>
-          <input type="text" id="newCategoryValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCategory();}" />
+          <input type="text" id="newCategoryValue" class="form-control" oninput="normalizeInputDigits(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCategory();}" />
         </div>
       </div>
       <div class="modal-actions">
@@ -883,7 +884,7 @@
         </div>
         <div class="modal-field">
           <label for="editModel">الموديل</label>
-          <input type="text" id="editModel" class="form-control" />
+          <input type="text" id="editModel" class="form-control" oninput="normalizeInputDigits(this)" />
         </div>
         <div class="modal-field">
           <label for="editSupplier">اسم المورد</label>
@@ -958,6 +959,34 @@
     let ledgersRecords = [];
     let currentDevicesPage = 1;
 
+    function toEnglishDigits(value) {
+      return String(value ?? "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    }
+
+    function formatEnglishNumber(numOrVal) {
+      const normalized = toEnglishDigits(numOrVal);
+      if (normalized === "" || normalized === null || normalized === undefined) return "";
+      const n = Number(normalized);
+      if (!Number.isNaN(n) && Number.isFinite(n)) {
+        return toEnglishDigits(String(n));
+      }
+      return normalized;
+    }
+
+    window.normalizeInputDigits = function(inputEl) {
+      if (!inputEl) return;
+      const converted = toEnglishDigits(inputEl.value);
+      if (inputEl.value !== converted) {
+        const pos = inputEl.selectionStart;
+        inputEl.value = converted;
+        if (typeof pos === "number" && inputEl.setSelectionRange) {
+          try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      }
+    };
+
     function getSessionObject() {
       try {
         const raw =
@@ -977,7 +1006,7 @@
       const name = String(
         s.username || s.userName || s.name || s.fullName || s.user || s.email || ""
       ).trim();
-      return name || "مدير";
+      return toEnglishDigits(name || "مدير");
     }
 
     function isManagerUser() {
@@ -999,7 +1028,10 @@
 
     function getTodayISO() {
       const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const y = String(now.getFullYear()).padStart(4, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return toEnglishDigits(`${y}-${m}-${d}`);
     }
 
     document.getElementById("entryDate").value = getTodayISO();
@@ -1008,11 +1040,11 @@
       const badge = document.getElementById("syncStatus");
       const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
       if (!navigator.onLine) {
-        badge.textContent = `غير متصل (${q.length})`;
+        badge.textContent = toEnglishDigits(`غير متصل (${q.length})`);
         badge.style.background = "#fef3c7";
         badge.style.color = "#92400e";
       } else if (q.length > 0) {
-        badge.textContent = `جاري المزامنة (${q.length})`;
+        badge.textContent = toEnglishDigits(`جاري المزامنة (${q.length})`);
         badge.style.background = "#e0f2fe";
         badge.style.color = "#082f49";
       } else {
@@ -1024,7 +1056,7 @@
 
     function showAlert(message, type = "success") {
       const box = document.getElementById("alertBox");
-      box.textContent = message;
+      box.textContent = toEnglishDigits(message);
       let cls = "alert-success";
       if (type === "error" || type === true) cls = "alert-error";
       else if (type === "warning") cls = "alert-warning";
@@ -1039,12 +1071,14 @@
     }
 
     window.validateFourDigitPrice = function(inputEl) {
-      const raw = String(inputEl.value || "");
+      const raw = toEnglishDigits(inputEl.value || "");
       const intPart = raw.split(".")[0].replace(/[^0-9]/g, "");
       if (intPart.length > 4) {
         const trimmedInt = intPart.slice(0, 4);
         const decPart = raw.includes(".") ? "." + raw.split(".")[1].slice(0, 2) : "";
         inputEl.value = trimmedInt + decPart;
+      } else if (inputEl.value !== raw) {
+        inputEl.value = raw;
       }
     };
 
@@ -1060,12 +1094,12 @@
       const sticky = {
         deviceType: document.getElementById("deviceTypeSelect").value,
         category: document.getElementById("categorySelect").value,
-        model: document.getElementById("modelInput").value,
+        model: toEnglishDigits(document.getElementById("modelInput").value),
         supplier: document.getElementById("supplierSelect").value,
-        costPrice: document.getElementById("costPrice").value,
-        suggestedPrice: document.getElementById("suggestedPrice").value,
-        minPrice: document.getElementById("minPrice").value,
-        date: document.getElementById("entryDate").value || getTodayISO()
+        costPrice: toEnglishDigits(document.getElementById("costPrice").value),
+        suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
+        minPrice: toEnglishDigits(document.getElementById("minPrice").value),
+        date: toEnglishDigits(document.getElementById("entryDate").value || getTodayISO())
       };
       localStorage.setItem(LOCAL_STICKY_KEY, JSON.stringify(sticky));
     };
@@ -1079,22 +1113,22 @@
         document.getElementById("categorySelect").value = sticky.category;
       }
       if (sticky.model !== undefined) {
-        document.getElementById("modelInput").value = sticky.model;
+        document.getElementById("modelInput").value = toEnglishDigits(sticky.model);
       }
       if (sticky.supplier && suppliersList.includes(sticky.supplier)) {
         document.getElementById("supplierSelect").value = sticky.supplier;
       }
       if (sticky.costPrice !== undefined && sticky.costPrice !== "") {
-        document.getElementById("costPrice").value = sticky.costPrice;
+        document.getElementById("costPrice").value = toEnglishDigits(sticky.costPrice);
       }
       if (sticky.suggestedPrice !== undefined && sticky.suggestedPrice !== "") {
-        document.getElementById("suggestedPrice").value = sticky.suggestedPrice;
+        document.getElementById("suggestedPrice").value = toEnglishDigits(sticky.suggestedPrice);
       }
       if (sticky.minPrice !== undefined && sticky.minPrice !== "") {
-        document.getElementById("minPrice").value = sticky.minPrice;
+        document.getElementById("minPrice").value = toEnglishDigits(sticky.minPrice);
       }
       if (sticky.date) {
-        document.getElementById("entryDate").value = sticky.date;
+        document.getElementById("entryDate").value = toEnglishDigits(sticky.date);
       }
     }
 
@@ -1148,24 +1182,25 @@
 
     async function syncSupplierBalanceDelta(supplierName, deltaCost, deviceSerial, noteText) {
       const cleanName = String(supplierName || "").trim();
-      const amountDelta = Number(deltaCost) || 0;
+      const amountDelta = Number(toEnglishDigits(deltaCost)) || 0;
       if (!cleanName || amountDelta === 0) return;
 
       let ledgerDoc = findSupplierLedgerDoc(cleanName);
       const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
 
       const prevBalance = Number(
-        (ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0
+        toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0)
       );
       const newBalance = Number((prevBalance + amountDelta).toFixed(2));
 
       const appliedSerials = Array.isArray(ledgerDoc && ledgerDoc.appliedDeviceSerials)
         ? [...ledgerDoc.appliedDeviceSerials]
         : [];
-      if (deviceSerial && amountDelta > 0 && !appliedSerials.includes(String(deviceSerial))) {
-        appliedSerials.push(String(deviceSerial));
-      } else if (deviceSerial && amountDelta < 0) {
-        const idxS = appliedSerials.indexOf(String(deviceSerial));
+      const cleanSerialStr = toEnglishDigits(deviceSerial);
+      if (cleanSerialStr && amountDelta > 0 && !appliedSerials.includes(cleanSerialStr)) {
+        appliedSerials.push(cleanSerialStr);
+      } else if (cleanSerialStr && amountDelta < 0) {
+        const idxS = appliedSerials.indexOf(cleanSerialStr);
         if (idxS >= 0) appliedSerials.splice(idxS, 1);
       }
 
@@ -1174,10 +1209,10 @@
         : [];
       entries.push({
         refType: "device_cost",
-        serial: String(deviceSerial || ""),
+        serial: cleanSerialStr,
         delta: amountDelta,
         balanceAfter: newBalance,
-        note: noteText || "",
+        note: toEnglishDigits(noteText || ""),
         date: getTodayISO(),
         createdAt: Date.now()
       });
@@ -1221,7 +1256,8 @@
 
       let html = `<option value="">-- اختر المشغل --</option>`;
       categoriesList.forEach(c => {
-        html += `<option value="${c}">${c}</option>`;
+        const disp = toEnglishDigits(c);
+        html += `<option value="${c}">${disp}</option>`;
       });
       select.innerHTML = html;
       if (current && categoriesList.includes(current)) {
@@ -1245,7 +1281,8 @@
 
       let html = `<option value="">-- اختر المورد --</option>`;
       suppliersList.forEach(name => {
-        html += `<option value="${name}">${name}</option>`;
+        const disp = toEnglishDigits(name);
+        html += `<option value="${name}">${disp}</option>`;
       });
       select.innerHTML = html;
       if (current && suppliersList.includes(current)) {
@@ -1272,7 +1309,7 @@
     };
 
     window.saveNewCategory = async function() {
-      const val = document.getElementById("newCategoryValue").value.trim();
+      const val = toEnglishDigits(document.getElementById("newCategoryValue").value).trim();
       if (!val) {
         showAlert("يرجى إدخال اسم المشغل أولاً.", "error");
         return;
@@ -1293,12 +1330,12 @@
         return;
       }
       const select = document.getElementById("categorySelect");
-      const val = select.value.trim();
+      const val = toEnglishDigits(select.value).trim();
       if (!val) {
         showAlert("يرجى اختيار المشغل المراد حذفه أولاً.", "error");
         return;
       }
-      if (!confirm(`هل تريد حذف المشغل (${val})؟`)) return;
+      if (!confirm(toEnglishDigits(`هل تريد حذف المشغل (${val})؟`))) return;
 
       categoriesList = categoriesList.filter(c => c !== val);
       renderCategoriesDropdown("");
@@ -1308,14 +1345,14 @@
     };
 
     function cleanSerial(raw) {
-      return String(raw || "")
-        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+      return toEnglishDigits(raw || "")
         .replace(/[^0-9A-Za-z-]/g, "")
         .trim();
     }
 
     function isDuplicateSerial(code) {
-      return devicesData.some(d => String(d.serial) === String(code));
+      const normalized = cleanSerial(code);
+      return devicesData.some(d => cleanSerial(d.serial) === normalized);
     }
 
     window.handleSerialKeydown = function(event) {
@@ -1365,13 +1402,13 @@
       hideAlert();
 
       const deviceType = document.getElementById("deviceTypeSelect").value.trim();
-      const category = document.getElementById("categorySelect").value.trim();
-      const model = document.getElementById("modelInput").value.trim();
-      const supplier = document.getElementById("supplierSelect").value.trim();
-      const costPriceRaw = document.getElementById("costPrice").value.trim();
-      const suggestedPriceRaw = document.getElementById("suggestedPrice").value.trim();
-      const minPriceRaw = document.getElementById("minPrice").value.trim();
-      const date = document.getElementById("entryDate").value.trim();
+      const category = toEnglishDigits(document.getElementById("categorySelect").value).trim();
+      const model = toEnglishDigits(document.getElementById("modelInput").value).trim();
+      const supplier = toEnglishDigits(document.getElementById("supplierSelect").value).trim();
+      const costPriceRaw = toEnglishDigits(document.getElementById("costPrice").value).trim();
+      const suggestedPriceRaw = toEnglishDigits(document.getElementById("suggestedPrice").value).trim();
+      const minPriceRaw = toEnglishDigits(document.getElementById("minPrice").value).trim();
+      const date = toEnglishDigits(document.getElementById("entryDate").value).trim();
       const serial = cleanSerial(document.getElementById("serialInput").value);
 
       if (!deviceType) {
@@ -1480,7 +1517,7 @@
       saveBtn.disabled = false;
       saveBtn.textContent = "حفظ";
 
-      showAlert(`تم حفظ الجهاز (${serial}) وإضافة التكلفة (${costPrice}) على حساب المورد (${supplier}).`, "success");
+      showAlert(`تم حفظ الجهاز (${serial}) وإضافة التكلفة (${formatEnglishNumber(costPrice)}) على حساب المورد (${supplier}).`, "success");
     });
 
     window.openEditDeviceModal = function(serial) {
@@ -1490,16 +1527,16 @@
       renderCategoriesDropdown(item.category || "");
       renderSuppliersDropdown(item.supplierName || "");
 
-      document.getElementById("editOriginalSerial").value = item.serial;
+      document.getElementById("editOriginalSerial").value = toEnglishDigits(item.serial);
       document.getElementById("editDeviceType").value = item.deviceType === "repeater" ? "repeater" : "router";
       document.getElementById("editCategory").value = item.category || "";
-      document.getElementById("editModel").value = item.model || "";
+      document.getElementById("editModel").value = toEnglishDigits(item.model || "");
       document.getElementById("editSupplier").value = item.supplierName || "";
-      document.getElementById("editCostPrice").value = item.costPrice ?? "";
-      document.getElementById("editSuggestedPrice").value = item.suggestedPrice ?? "";
-      document.getElementById("editMinPrice").value = item.minPrice ?? "";
+      document.getElementById("editCostPrice").value = item.costPrice !== undefined && item.costPrice !== null ? toEnglishDigits(item.costPrice) : "";
+      document.getElementById("editSuggestedPrice").value = item.suggestedPrice !== undefined && item.suggestedPrice !== null ? toEnglishDigits(item.suggestedPrice) : "";
+      document.getElementById("editMinPrice").value = item.minPrice !== undefined && item.minPrice !== null ? toEnglishDigits(item.minPrice) : "";
       document.getElementById("editStatus").value = item.status || "متاح";
-      document.getElementById("editDate").value = item.date || getTodayISO();
+      document.getElementById("editDate").value = toEnglishDigits(item.date || getTodayISO());
 
       const modalEl = document.getElementById("editDeviceModal");
       modalEl.style.display = "flex";
@@ -1512,22 +1549,22 @@
     };
 
     window.saveEditedDevice = async function() {
-      const serial = document.getElementById("editOriginalSerial").value;
+      const serial = cleanSerial(document.getElementById("editOriginalSerial").value);
       const existing = devicesData.find(d => String(d.serial) === String(serial));
       if (!existing) return;
 
       const oldSupplier = String(existing.supplierName || "").trim();
-      const oldCost = Number(existing.costPrice) || 0;
+      const oldCost = Number(toEnglishDigits(existing.costPrice)) || 0;
 
       const deviceType = document.getElementById("editDeviceType").value.trim() || "router";
-      const category = document.getElementById("editCategory").value.trim();
-      const model = document.getElementById("editModel").value.trim();
-      const supplierName = document.getElementById("editSupplier").value.trim();
-      const costPriceRaw = document.getElementById("editCostPrice").value.trim();
-      const suggestedPriceRaw = document.getElementById("editSuggestedPrice").value.trim();
-      const minPriceRaw = document.getElementById("editMinPrice").value.trim();
+      const category = toEnglishDigits(document.getElementById("editCategory").value).trim();
+      const model = toEnglishDigits(document.getElementById("editModel").value).trim();
+      const supplierName = toEnglishDigits(document.getElementById("editSupplier").value).trim();
+      const costPriceRaw = toEnglishDigits(document.getElementById("editCostPrice").value).trim();
+      const suggestedPriceRaw = toEnglishDigits(document.getElementById("editSuggestedPrice").value).trim();
+      const minPriceRaw = toEnglishDigits(document.getElementById("editMinPrice").value).trim();
       const status = document.getElementById("editStatus").value.trim() || "متاح";
-      const date = document.getElementById("editDate").value || getTodayISO();
+      const date = toEnglishDigits(document.getElementById("editDate").value) || getTodayISO();
 
       const costPrice = Number(costPriceRaw);
       const suggestedPrice = Number(suggestedPriceRaw);
@@ -1591,18 +1628,19 @@
         showAlert("الحذف متاح للمدير فقط.", "error");
         return;
       }
-      const targetItem = devicesData.find(d => String(d.serial) === String(serial));
-      if (!confirm(`هل تريد حذف الجهاز (${serial})؟`)) return;
+      const cleanId = cleanSerial(serial);
+      const targetItem = devicesData.find(d => String(d.serial) === String(cleanId));
+      if (!confirm(toEnglishDigits(`هل تريد حذف الجهاز (${cleanId})؟`))) return;
 
-      devicesData = devicesData.filter(d => String(d.serial) !== String(serial));
+      devicesData = devicesData.filter(d => String(d.serial) !== String(cleanId));
       localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
 
-      if (targetItem && targetItem.supplierName && Number(targetItem.costPrice) > 0) {
+      if (targetItem && targetItem.supplierName && Number(toEnglishDigits(targetItem.costPrice)) > 0) {
         await syncSupplierBalanceDelta(
           targetItem.supplierName,
-          -Number(targetItem.costPrice),
-          serial,
-          `حذف الجهاز IMEI: ${serial}`
+          -Number(toEnglishDigits(targetItem.costPrice)),
+          cleanId,
+          `حذف الجهاز IMEI: ${cleanId}`
         );
       }
 
@@ -1611,10 +1649,10 @@
 
       try {
         if (!navigator.onLine) throw new Error("offline");
-        await deleteDoc(doc(db, "devices", String(serial)));
+        await deleteDoc(doc(db, "devices", String(cleanId)));
         updateSyncBadge();
       } catch (_) {
-        queueSyncOperation({ op: "delete", col: "devices", id: String(serial) });
+        queueSyncOperation({ op: "delete", col: "devices", id: String(cleanId) });
       }
     };
 
@@ -1630,9 +1668,9 @@
         d => d.deviceType === "repeater" && (d.status || "متاح") === "متاح"
       ).length;
 
-      document.getElementById("availableRoutersCount").textContent = availableRouters;
-      document.getElementById("availableRepeatersCount").textContent = availableRepeaters;
-      document.getElementById("totalDevicesCount").textContent = devicesData.length;
+      document.getElementById("availableRoutersCount").textContent = formatEnglishNumber(availableRouters);
+      document.getElementById("availableRepeatersCount").textContent = formatEnglishNumber(availableRepeaters);
+      document.getElementById("totalDevicesCount").textContent = formatEnglishNumber(devicesData.length);
     }
 
     window.handleSearchDevicesInput = function() {
@@ -1641,7 +1679,7 @@
     };
 
     window.goToDevicesPage = function(pageNum) {
-      currentDevicesPage = pageNum;
+      currentDevicesPage = Number(toEnglishDigits(pageNum)) || 1;
       renderDevicesTable();
     };
 
@@ -1658,11 +1696,12 @@
       let pageButtons = "";
       for (let p = 1; p <= totalPages; p++) {
         const activeClass = p === currentDevicesPage ? "active" : "";
-        pageButtons += `<button type="button" class="page-btn ${activeClass}" onclick="goToDevicesPage(${p})">${p}</button>`;
+        const pDisp = formatEnglishNumber(p);
+        pageButtons += `<button type="button" class="page-btn ${activeClass}" onclick="goToDevicesPage(${p})">${pDisp}</button>`;
       }
 
       bar.innerHTML = `
-        <div class="pagination-info">عرض ${startIdx} - ${endIdx} من ${totalItems} (صفحة ${currentDevicesPage} من ${totalPages})</div>
+        <div class="pagination-info">${toEnglishDigits(`عرض ${startIdx} - ${endIdx} من ${totalItems} (صفحة ${currentDevicesPage} من ${totalPages})`)}</div>
         <div class="pagination-controls">
           <button type="button" class="page-btn" onclick="goToDevicesPage(${currentDevicesPage - 1})" ${currentDevicesPage <= 1 ? "disabled" : ""}>السابق</button>
           ${pageButtons}
@@ -1672,18 +1711,18 @@
     }
 
     window.renderDevicesTable = function() {
-      const q = document.getElementById("searchDevicesInput").value.trim().toLowerCase();
+      const q = toEnglishDigits(document.getElementById("searchDevicesInput").value).trim().toLowerCase();
       const tbody = document.getElementById("devicesTableBody");
 
       const filteredRows = devicesData.filter(item => {
         if (!q) return true;
         return (
-          String(item.serial || "").toLowerCase().includes(q) ||
-          String(item.category || "").toLowerCase().includes(q) ||
-          String(item.model || "").toLowerCase().includes(q) ||
-          String(item.supplierName || "").toLowerCase().includes(q) ||
-          String(item.status || "").toLowerCase().includes(q) ||
-          String(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
+          toEnglishDigits(item.serial || "").toLowerCase().includes(q) ||
+          toEnglishDigits(item.category || "").toLowerCase().includes(q) ||
+          toEnglishDigits(item.model || "").toLowerCase().includes(q) ||
+          toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
+          toEnglishDigits(item.status || "").toLowerCase().includes(q) ||
+          toEnglishDigits(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
         );
       });
 
@@ -1703,28 +1742,33 @@
 
       tbody.innerHTML = pageRows
         .map(item => {
+          const serialDisp = toEnglishDigits(item.serial);
           const deleteBtnHtml = canDeleteRecords
-            ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${item.serial}')" title="حذف">🗑️</button>`
+            ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${serialDisp}')" title="حذف">🗑️</button>`
             : "";
 
-          const userDisplay = item.addedBy || item.createdBy || "-";
+          const userDisplay = toEnglishDigits(item.addedBy || item.createdBy || "-");
+          const costDisp = item.costPrice !== null && item.costPrice !== undefined && item.costPrice !== "" ? formatEnglishNumber(item.costPrice) : "-";
+          const suggDisp = item.suggestedPrice !== null && item.suggestedPrice !== undefined && item.suggestedPrice !== "" ? formatEnglishNumber(item.suggestedPrice) : "-";
+          const minDisp = item.minPrice !== null && item.minPrice !== undefined && item.minPrice !== "" ? formatEnglishNumber(item.minPrice) : "-";
+          const dateDisp = item.date ? toEnglishDigits(item.date) : "-";
 
           return `
             <tr>
-              <td style="font-weight:700;">${item.serial}</td>
+              <td style="font-weight:700;">${serialDisp}</td>
               <td>${getTypeLabel(item.deviceType)}</td>
-              <td>${item.category || "-"}</td>
-              <td>${item.model || "-"}</td>
-              <td>${item.supplierName || "-"}</td>
-              <td>${item.costPrice !== null && item.costPrice !== undefined ? item.costPrice : "-"}</td>
-              <td>${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
-              <td>${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
+              <td>${toEnglishDigits(item.category || "-")}</td>
+              <td>${toEnglishDigits(item.model || "-")}</td>
+              <td>${toEnglishDigits(item.supplierName || "-")}</td>
+              <td>${costDisp}</td>
+              <td>${suggDisp}</td>
+              <td>${minDisp}</td>
               <td>${item.status || "متاح"}</td>
-              <td>${item.date || "-"}</td>
+              <td>${dateDisp}</td>
               <td>${userDisplay}</td>
               <td>
                 <div class="action-cell">
-                  <button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${item.serial}')" title="تعديل">✏️</button>
+                  <button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${serialDisp}')" title="تعديل">✏️</button>
                   ${deleteBtnHtml}
                 </div>
               </td>
@@ -1741,12 +1785,12 @@
 
       const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
       if (Array.isArray(localCfg.categoriesList)) {
-        categoriesList = localCfg.categoriesList;
+        categoriesList = localCfg.categoriesList.map(c => toEnglishDigits(c));
       }
 
       const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
       if (Array.isArray(localSuppliers)) {
-        suppliersList = localSuppliers;
+        suppliersList = localSuppliers.map(s => toEnglishDigits(s));
       }
 
       const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
@@ -1772,7 +1816,7 @@
           if (cfgSnap.exists()) {
             const cData = cfgSnap.data();
             if (Array.isArray(cData.categoriesList)) {
-              categoriesList = cData.categoriesList;
+              categoriesList = cData.categoriesList.map(c => toEnglishDigits(c));
             }
             localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ categoriesList }));
           }
@@ -1787,7 +1831,7 @@
             fetchedLedgers.push(rec);
 
             const type = String(data.type || data.accountType || "").toLowerCase();
-            const name = (data.name || data.supplierName || data.title || "").trim();
+            const name = toEnglishDigits(data.name || data.supplierName || data.title || "").trim();
             if (name && (type.includes("supplier") || type.includes("مورد") || !type)) {
               fetchedSuppliers.add(name);
             }
@@ -1804,11 +1848,11 @@
           const devicesSnap = await getDocs(collection(db, "devices"));
           const cloudMap = new Map();
           devicesData.forEach(d => {
-            if (d.serial) cloudMap.set(String(d.serial), d);
+            if (d.serial) cloudMap.set(cleanSerial(d.serial), d);
           });
           devicesSnap.forEach(d => {
             const dData = d.data();
-            const key = String(dData.serial || d.id);
+            const key = cleanSerial(dData.serial || d.id);
             const existing = cloudMap.get(key);
             if (!existing || (dData.updatedAt || 0) >= (existing.updatedAt || 0)) {
               cloudMap.set(key, { ...dData, serial: key });
