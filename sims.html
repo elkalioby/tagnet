@@ -220,33 +220,37 @@
       color: #fff;
     }
 
-    /* السطر الأول: المشغل، (المدة المصغرة قليلاً + زر +) ثم الرمز، اسم المورد الموسّع قليلاً، التاريخ */
+    /* السطر الأول: المشغل، (المدة + زر + والرمز المتناسقان)، اسم المورد، التاريخ */
     .top-row-grid {
       display: grid;
-      grid-template-columns: minmax(160px, 0.88fr) minmax(330px, 1.75fr) minmax(105px, 0.58fr) minmax(165px, 1.02fr) minmax(130px, 0.82fr);
+      grid-template-columns: minmax(165px, 0.95fr) minmax(320px, 1.65fr) minmax(175px, 1.05fr) minmax(135px, 0.85fr);
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
     }
 
-    .duration-group-box {
+    .duration-code-pair {
       display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .code-group-box {
-      display: flex;
-      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
       width: 100%;
     }
 
-    .code-group-box label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
+    .duration-part {
+      flex: 1.25;
+      min-width: 155px;
+    }
+
+    .code-part {
+      flex: 0.95;
+      min-width: 110px;
+    }
+
+    .duration-group-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      height: 42px;
     }
 
     /* السطر الثاني: سعر التكلفة، سعر البيع المقترح، السعر الأدنى */
@@ -259,7 +263,7 @@
 
     .form-group label {
       display: block;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text);
@@ -296,10 +300,11 @@
 
     .form-control {
       width: 100%;
-      padding: 10px 12px;
+      height: 42px;
+      padding: 8px 11px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       background: #f8fafc;
       color: var(--text);
       text-align: right;
@@ -320,27 +325,10 @@
       cursor: not-allowed;
     }
 
-    .compact-duration-select {
-      max-width: 175px;
-      padding: 10px 8px;
-      font-size: 13.5px;
-    }
-
-    .code-input-large {
-      width: 100%;
+    .code-input-aligned {
       text-align: center;
       font-weight: 700;
-      padding: 10px 8px;
-    }
-
-    .compact-supplier-select {
-      padding: 10px 10px;
-      font-size: 13.5px;
-    }
-
-    .compact-date-input {
-      padding: 10px 8px;
-      font-size: 13px;
+      padding: 8px 8px;
     }
 
     .cost-price-input {
@@ -359,11 +347,12 @@
     }
 
     .serial-field {
+      height: 46px;
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.3px;
       min-width: 260px;
-      padding: 12px 14px;
+      padding: 10px 14px;
     }
 
     .btn {
@@ -782,7 +771,7 @@
         </div>
 
         <form id="simForm" novalidate>
-          <!-- السطر الأول: المشغل، (المدة + زر +)، الرمز، اسم المورد، التاريخ -->
+          <!-- السطر الأول: المشغل، (المدة + زر + والرمز المتناسقان)، اسم المورد، التاريخ -->
           <div class="top-row-grid">
             <div class="form-group">
               <label for="carrierSelect">المشغل / الشركة *</label>
@@ -794,37 +783,39 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="durationSelect">المدة *</label>
-              <div class="duration-group-box">
-                <select id="durationSelect" class="form-control compact-duration-select" required onchange="onDurationChange()">
-                  <option value="">-- اختر المدة --</option>
-                </select>
-                <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
+            <div class="duration-code-pair">
+              <div class="form-group duration-part">
+                <label for="durationSelect">المدة *</label>
+                <div class="duration-group-box">
+                  <select id="durationSelect" class="form-control" required onchange="onDurationChange()">
+                    <option value="">-- اختر المدة --</option>
+                  </select>
+                  <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
+                </div>
               </div>
-            </div>
 
-            <div class="code-group-box">
-              <label for="planCodeInput">الرمز</label>
-              <input
-                type="text"
-                id="planCodeInput"
-                class="form-control code-input-large"
-                aria-label="الرمز"
-                oninput="normalizeInputDigits(this); persistStickyState();"
-              />
+              <div class="form-group code-part">
+                <label for="planCodeInput">الرمز</label>
+                <input
+                  type="text"
+                  id="planCodeInput"
+                  class="form-control code-input-aligned"
+                  aria-label="الرمز"
+                  oninput="normalizeInputDigits(this); persistSessionInputs();"
+                />
+              </div>
             </div>
 
             <div class="form-group">
               <label for="supplierSelect">اسم المورد *</label>
-              <select id="supplierSelect" class="form-control compact-supplier-select" required onchange="persistStickyState()">
+              <select id="supplierSelect" class="form-control" required onchange="persistSessionInputs()">
                 <option value="">-- المورد --</option>
               </select>
             </div>
 
             <div class="form-group">
               <label for="entryDate">التاريخ *</label>
-              <input type="date" id="entryDate" class="form-control compact-date-input" required onchange="persistStickyState()" />
+              <input type="date" id="entryDate" class="form-control" required onchange="persistSessionInputs()" />
             </div>
           </div>
 
@@ -840,7 +831,7 @@
                 id="costPrice"
                 class="form-control cost-price-input"
                 required
-                oninput="validateFourDigitPrice(this); persistStickyState();"
+                oninput="validateFourDigitPrice(this); persistSessionInputs();"
               />
             </div>
 
@@ -854,7 +845,7 @@
                 id="suggestedPrice"
                 class="form-control suggested-price-input"
                 required
-                oninput="validateFourDigitPrice(this); persistStickyState();"
+                oninput="validateFourDigitPrice(this); persistSessionInputs();"
               />
             </div>
 
@@ -868,7 +859,7 @@
                 id="minPrice"
                 class="form-control min-price-input"
                 required
-                oninput="validateFourDigitPrice(this); persistStickyState();"
+                oninput="validateFourDigitPrice(this); persistSessionInputs();"
               />
             </div>
           </div>
@@ -1117,7 +1108,10 @@
     const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
-    const LOCAL_STICKY_KEY = "tajnet_sims_sticky_fields";
+    const SESSION_FORM_KEY = "tajnet_sims_active_session_form";
+
+    // تفريغ أي بيانات قديمة كانت محفوظة في localStorage لتبدأ الحقول فارغة عند الرفرش أو الانتقال
+    localStorage.removeItem("tajnet_sims_sticky_fields");
 
     let addMode = "single";
     let simsData = [];
@@ -1231,7 +1225,7 @@
     const canDeleteRecords = isManagerUser();
     const canEditMinPrice = isManagerUser();
 
-    document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
+    document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${currentUsername}`);
     document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
 
     function applyMinPriceEditPermission() {
@@ -1270,8 +1264,6 @@
       }
     }
 
-    document.getElementById("entryDate").value = getTodayISO();
-
     function showAlert(message, type = "success") {
       const box = document.getElementById("alertBox");
       box.textContent = toEnglishDigits(message);
@@ -1288,6 +1280,20 @@
       box.textContent = "";
     }
 
+    function warnIfMissingPlanCodeBeforeAction(contextText = "") {
+      const codeVal = toEnglishDigits(document.getElementById("planCodeInput").value).trim();
+      if (!codeVal) {
+        showAlert(
+          contextText
+            ? `تنبيه: لم تتم إضافة رمز (${contextText}).`
+            : "تنبيه: لم تتم إضافة رمز للشريحة.",
+          "warning"
+        );
+        return true;
+      }
+      return false;
+    }
+
     window.validateFourDigitPrice = function(inputEl) {
       const raw = toEnglishDigits(inputEl.value || "");
       const intPart = raw.split(".")[0].replace(/[^0-9]/g, "");
@@ -1300,80 +1306,92 @@
       }
     };
 
-    function getStickyState() {
+    function clearSessionInputs() {
       try {
-        return JSON.parse(localStorage.getItem(LOCAL_STICKY_KEY) || "{}");
-      } catch (_) {
-        return {};
-      }
+        sessionStorage.removeItem(SESSION_FORM_KEY);
+      } catch (_) {}
+      batchSerials = [];
+      addMode = "single";
+      document.getElementById("singleModeTab").classList.add("active");
+      document.getElementById("multiModeTab").classList.remove("active");
+      document.getElementById("multiAddBtn").style.display = "none";
+      document.getElementById("batchContainer").style.display = "none";
+
+      document.getElementById("carrierSelect").value = "";
+      document.getElementById("durationSelect").value = "";
+      document.getElementById("planCodeInput").value = "";
+      document.getElementById("supplierSelect").value = "";
+      document.getElementById("entryDate").value = "";
+      document.getElementById("costPrice").value = "";
+      document.getElementById("suggestedPrice").value = "";
+      document.getElementById("minPrice").value = "";
+      document.getElementById("serialInput").value = "";
+      renderBatchChips();
     }
 
-    window.persistStickyState = function() {
-      const carrier = toEnglishDigits(document.getElementById("carrierSelect").value);
-      const duration = toEnglishDigits(document.getElementById("durationSelect").value);
-      const planCode = toEnglishDigits(document.getElementById("planCodeInput").value).trim();
-      const supplier = toEnglishDigits(document.getElementById("supplierSelect").value);
-      const date = toEnglishDigits(document.getElementById("entryDate").value || getTodayISO());
-      const costPrice = toEnglishDigits(document.getElementById("costPrice").value);
-      const suggestedPrice = toEnglishDigits(document.getElementById("suggestedPrice").value);
-      const minPrice = toEnglishDigits(document.getElementById("minPrice").value);
-
-      const sticky = {
-        carrier,
-        duration,
-        planCode,
-        supplier,
-        date,
-        costPrice,
-        suggestedPrice,
-        minPrice
+    window.persistSessionInputs = function() {
+      const state = {
+        addMode,
+        carrier: toEnglishDigits(document.getElementById("carrierSelect").value),
+        duration: toEnglishDigits(document.getElementById("durationSelect").value),
+        planCode: toEnglishDigits(document.getElementById("planCodeInput").value),
+        supplier: toEnglishDigits(document.getElementById("supplierSelect").value),
+        date: toEnglishDigits(document.getElementById("entryDate").value),
+        costPrice: toEnglishDigits(document.getElementById("costPrice").value),
+        suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
+        minPrice: toEnglishDigits(document.getElementById("minPrice").value),
+        batchSerials: batchSerials.map(s => toEnglishDigits(s))
       };
-      localStorage.setItem(LOCAL_STICKY_KEY, JSON.stringify(sticky));
-
-      if (carrier || duration) {
-        pricingRules[getPriceKey(carrier, duration)] = {
-          planCode,
-          costPrice,
-          suggestedPrice,
-          minPrice
-        };
-        try {
-          const cfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
-          localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({
-            ...cfg,
-            carriersList,
-            durationsList,
-            pricingRules
-          }));
-        } catch (_) {}
-      }
+      try {
+        sessionStorage.setItem(SESSION_FORM_KEY, JSON.stringify(state));
+      } catch (_) {}
     };
 
-    function applyStickyStateToInputs() {
-      const sticky = getStickyState();
-      if (sticky.carrier && carriersList.includes(sticky.carrier)) {
-        document.getElementById("carrierSelect").value = sticky.carrier;
-      }
-      if (sticky.duration && durationsList.includes(sticky.duration)) {
-        document.getElementById("durationSelect").value = sticky.duration;
-      }
-      if (sticky.planCode !== undefined) {
-        document.getElementById("planCodeInput").value = toEnglishDigits(sticky.planCode);
-      }
-      if (sticky.supplier && suppliersList.includes(sticky.supplier)) {
-        document.getElementById("supplierSelect").value = sticky.supplier;
-      }
-      if (sticky.date) {
-        document.getElementById("entryDate").value = toEnglishDigits(sticky.date);
-      }
-      if (sticky.costPrice !== undefined && sticky.costPrice !== "") {
-        document.getElementById("costPrice").value = toEnglishDigits(sticky.costPrice);
-      }
-      if (sticky.suggestedPrice !== undefined && sticky.suggestedPrice !== "") {
-        document.getElementById("suggestedPrice").value = toEnglishDigits(sticky.suggestedPrice);
-      }
-      if (sticky.minPrice !== undefined && sticky.minPrice !== "") {
-        document.getElementById("minPrice").value = toEnglishDigits(sticky.minPrice);
+    function restoreSessionInputs() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_FORM_KEY);
+        if (!raw) {
+          clearSessionInputs();
+          return;
+        }
+        const st = JSON.parse(raw);
+        if (st.addMode === "multi" || st.addMode === "single") {
+          addMode = st.addMode;
+          document.getElementById("singleModeTab").classList.toggle("active", addMode === "single");
+          document.getElementById("multiModeTab").classList.toggle("active", addMode === "multi");
+          document.getElementById("multiAddBtn").style.display = addMode === "multi" ? "inline-block" : "none";
+          document.getElementById("batchContainer").style.display = addMode === "multi" ? "block" : "none";
+        }
+        if (st.carrier && carriersList.includes(st.carrier)) {
+          document.getElementById("carrierSelect").value = st.carrier;
+        }
+        if (st.duration && durationsList.includes(st.duration)) {
+          document.getElementById("durationSelect").value = st.duration;
+        }
+        if (st.planCode !== undefined) {
+          document.getElementById("planCodeInput").value = toEnglishDigits(st.planCode);
+        }
+        if (st.supplier && suppliersList.includes(st.supplier)) {
+          document.getElementById("supplierSelect").value = st.supplier;
+        }
+        if (st.date) {
+          document.getElementById("entryDate").value = toEnglishDigits(st.date);
+        }
+        if (st.costPrice !== undefined) {
+          document.getElementById("costPrice").value = toEnglishDigits(st.costPrice);
+        }
+        if (st.suggestedPrice !== undefined) {
+          document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
+        }
+        if (st.minPrice !== undefined) {
+          document.getElementById("minPrice").value = toEnglishDigits(st.minPrice);
+        }
+        if (Array.isArray(st.batchSerials)) {
+          batchSerials = st.batchSerials.map(s => cleanSerial(s)).filter(Boolean);
+          renderBatchChips();
+        }
+      } catch (_) {
+        clearSessionInputs();
       }
     }
 
@@ -1495,8 +1513,7 @@
 
     function renderCarriersDropdown(selectedValue = null) {
       const select = document.getElementById("carrierSelect");
-      const sticky = getStickyState();
-      const current = selectedValue !== null ? selectedValue : (select.value || sticky.carrier || "");
+      const current = selectedValue !== null ? selectedValue : select.value;
       let html = `<option value="">-- اختر الشركة --</option>`;
       carriersList.forEach(c => {
         const disp = toEnglishDigits(c);
@@ -1511,8 +1528,7 @@
     function renderDurationsDropdown(selectedValue = null) {
       durationsList = sortDurationsSequential(durationsList);
       const select = document.getElementById("durationSelect");
-      const sticky = getStickyState();
-      const current = selectedValue !== null ? selectedValue : (select.value || sticky.duration || "");
+      const current = selectedValue !== null ? selectedValue : select.value;
       let html = `<option value="">-- اختر المدة --</option>`;
       durationsList.forEach(d => {
         const disp = toEnglishDigits(d);
@@ -1527,8 +1543,7 @@
     function renderSuppliersDropdown(selectedValue = null) {
       suppliersList = sortSuppliersAlphabetically(suppliersList);
       const select = document.getElementById("supplierSelect");
-      const sticky = getStickyState();
-      const current = selectedValue !== null ? selectedValue : (select.value || sticky.supplier || "");
+      const current = selectedValue !== null ? selectedValue : select.value;
       let html = `<option value="">-- المورد --</option>`;
       suppliersList.forEach(name => {
         const disp = toEnglishDigits(name);
@@ -1562,11 +1577,11 @@
           document.getElementById("minPrice").value = toEnglishDigits(rule.minPrice);
         }
       }
-      persistStickyState();
+      persistSessionInputs();
     };
 
     window.onCarrierChange = function() {
-      persistStickyState();
+      persistSessionInputs();
     };
 
     window.switchAddMode = function(mode) {
@@ -1576,6 +1591,7 @@
       document.getElementById("multiAddBtn").style.display = mode === "multi" ? "inline-block" : "none";
       document.getElementById("batchContainer").style.display = mode === "multi" ? "block" : "none";
       renderBatchChips();
+      persistSessionInputs();
     };
 
     window.openDurationModal = function() {
@@ -1600,7 +1616,7 @@
       durationsList = sortDurationsSequential(durationsList);
       renderDurationsDropdown(val);
       closeDurationModal();
-      persistStickyState();
+      persistSessionInputs();
       await persistConfigToCloud();
       showAlert(`تمت إضافة المدة (${val}).`, "success");
     };
@@ -1626,7 +1642,7 @@
       }
       renderCarriersDropdown(val);
       closeCarrierModal();
-      persistStickyState();
+      persistSessionInputs();
       await persistConfigToCloud();
       showAlert(`تمت إضافة الشركة (${val}).`, "success");
     };
@@ -1670,6 +1686,7 @@
       const normalized = cleanSerial(code);
       batchSerials = batchSerials.filter(c => cleanSerial(c) !== normalized);
       renderBatchChips();
+      persistSessionInputs();
     };
 
     window.addCurrentSerialToBatch = function(fromScanner = false) {
@@ -1690,8 +1707,12 @@
         return false;
       }
 
+      // تنبيه الرمز يظهر قبل إضافة الشريحة
+      warnIfMissingPlanCodeBeforeAction(`الشريحة ${cleaned}`);
+
       batchSerials.push(cleaned);
       renderBatchChips();
+      persistSessionInputs();
       input.value = "";
       input.focus();
       const dur = toEnglishDigits(document.getElementById("durationSelect").value);
@@ -1753,6 +1774,8 @@
 
             if (addMode === "multi") {
               addCurrentSerialToBatch(true);
+            } else {
+              warnIfMissingPlanCodeBeforeAction(`الشريحة ${code}`);
             }
           }
         );
@@ -1785,7 +1808,6 @@
     };
 
     async function persistConfigToCloud() {
-      persistStickyState();
       durationsList = sortDurationsSequential(durationsList);
       const payload = {
         carriersList,
@@ -1910,11 +1932,17 @@
         return;
       }
 
+      // إظهار تنبيه الرمز قبل الحفظ وليس بعده
+      const missingCodeBeforeSave = !planCode;
+      if (missingCodeBeforeSave) {
+        showAlert("تنبيه: لم تتم إضافة رمز، جاري حفظ الشريحة...", "warning");
+      }
+
       const saveBtn = document.getElementById("saveBtn");
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
-      persistStickyState();
+      persistSessionInputs();
 
       const now = Date.now();
       const addedBy = getCurrentUsername();
@@ -1950,6 +1978,7 @@
       document.getElementById("serialInput").value = "";
       batchSerials = [];
       renderBatchChips();
+      persistSessionInputs();
       renderSimsTable();
 
       saveBtn.disabled = false;
@@ -1958,9 +1987,7 @@
       const countDisp = formatEnglishNumber(targets.length);
       const totalCostDisp = formatEnglishNumber(Number((costPrice * targets.length).toFixed(2)));
 
-      if (!planCode) {
-        showAlert(`تم حفظ (${countDisp}) شريحة وإضافة التكلفة (${totalCostDisp}) على حساب المورد (${supplier})، تنبيه: لم تتم إضافة رمز.`, "warning");
-      } else {
+      if (!missingCodeBeforeSave) {
         showAlert(`تم حفظ (${countDisp}) شريحة وإضافة التكلفة (${totalCostDisp}) على حساب المورد (${supplier}) بنجاح.`, "success");
       }
     });
@@ -2186,7 +2213,7 @@
       renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
-      applyStickyStateToInputs();
+      restoreSessionInputs();
       renderSimsTable();
 
       if (navigator.onLine) {
@@ -2252,7 +2279,7 @@
       renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
-      applyStickyStateToInputs();
+      restoreSessionInputs();
       renderSimsTable();
       updateSyncBadge();
     }
