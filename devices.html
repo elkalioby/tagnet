@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاج النت | الروترات والمقويات</title>
+  <title>تاج النت | الروتر والمقويات (Router & Repeater)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -171,7 +171,7 @@
 
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -194,7 +194,7 @@
     .stat-values {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -206,7 +206,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 6px 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--primary-dark);
     }
@@ -226,36 +226,9 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
-    .mode-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      background: #f1f5f9;
-      padding: 6px;
-      border-radius: 12px;
-    }
-
-    .mode-tab {
-      flex: 1;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      background: transparent;
-      color: var(--muted);
-      transition: all 0.2s;
-    }
-
-    .mode-tab.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
     .form-grid-top {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
@@ -456,41 +429,6 @@
       overflow: hidden;
     }
 
-    .batch-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 10px 12px;
-      background: #fff;
-    }
-
-    .batch-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .chip {
-      background: #e0f2fe;
-      color: var(--primary-dark);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .chip button {
-      background: none;
-      border: none;
-      color: var(--danger);
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
     .alert-box {
       display: none;
       padding: 12px 14px;
@@ -680,7 +618,7 @@
         </a>
         <a href="devices.html" class="side-link active">
           <span class="side-icon">📡</span>
-          <span>الروتر والمقويات</span>
+          <span>الروتر والمقويات (Router & Repeater)</span>
         </a>
         <a href="pos.html" class="side-link">
           <span class="side-icon">🧾</span>
@@ -708,7 +646,7 @@
     <!-- المحتوى الرئيسي -->
     <main class="main-content">
       <div class="page-header">
-        <h1>الروتر والمقويات</h1>
+        <h1>الروتر والمقويات (Router & Repeater)</h1>
         <div class="header-meta">
           <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
           <span id="syncStatus" class="sync-badge">متصل</span>
@@ -718,10 +656,10 @@
       <!-- ملخص المخزون -->
       <div class="summary-grid">
         <div class="stat-card">
-          <div class="stat-title">متاح بالمخزن (روترات / مقويات)</div>
+          <div class="stat-title">متاح بالمخزن (Router / Repeater)</div>
           <div class="stat-values">
-            <span class="stat-pill" title="روترات متاحة">📡 <span id="availableRoutersCount">0</span></span>
-            <span class="stat-pill" title="مقويات متاحة">📶 <span id="availableRepeatersCount">0</span></span>
+            <span class="stat-pill" title="Router متاح">📡 راوتر (Router): <span id="availableRoutersCount">0</span></span>
+            <span class="stat-pill" title="Repeater متاح">📶 مقوي (Repeater): <span id="availableRepeatersCount">0</span></span>
           </div>
         </div>
 
@@ -734,18 +672,13 @@
       <div class="card">
         <div id="alertBox" class="alert-box"></div>
 
-        <div class="mode-tabs">
-          <button type="button" id="singleModeTab" class="mode-tab active" onclick="switchAddMode('single')">إضافة جهاز فردي</button>
-          <button type="button" id="multiModeTab" class="mode-tab" onclick="switchAddMode('multi')">إضافة أجهزة متعدد</button>
-        </div>
-
         <form id="deviceForm" novalidate>
           <div class="form-grid-top">
             <div class="form-group">
               <label for="deviceTypeSelect">نوع الجهاز *</label>
               <select id="deviceTypeSelect" class="form-control" required onchange="persistStickyState()">
-                <option value="router">راوتر</option>
-                <option value="repeater">مقوي شبكة</option>
+                <option value="router">راوتر (Router)</option>
+                <option value="repeater">مقوي شبكة (Repeater)</option>
               </select>
             </div>
 
@@ -824,7 +757,6 @@
                   required
                   onkeydown="handleSerialKeydown(event)"
                 />
-                <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
               </div>
 
               <div class="scan-toolbar">
@@ -841,13 +773,6 @@
               </div>
 
               <div id="reader"></div>
-
-              <div id="batchContainer" class="batch-box" style="display:none;">
-                <div style="font-size:13px; font-weight:800;">
-                  الأجهزة المضافة في الدفعة الحالية (<span id="batchCount">0</span>):
-                </div>
-                <div id="batchChips" class="batch-chips"></div>
-              </div>
             </div>
           </div>
 
@@ -859,7 +784,7 @@
 
       <div class="card">
         <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
-          <h2 style="font-size:17px; font-weight:800;">سجل الروترات والمقويات</h2>
+          <h2 style="font-size:17px; font-weight:800;">سجل الروترات والمقويات (Router & Repeater)</h2>
           <input
             type="text"
             id="searchDevicesInput"
@@ -923,8 +848,8 @@
         <div class="modal-field">
           <label for="editDeviceType">نوع الجهاز</label>
           <select id="editDeviceType" class="form-control">
-            <option value="router">راوتر</option>
-            <option value="repeater">مقوي شبكة</option>
+            <option value="router">راوتر (Router)</option>
+            <option value="repeater">مقوي شبكة (Repeater)</option>
           </select>
         </div>
         <div class="modal-field">
@@ -996,9 +921,7 @@
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const LOCAL_STICKY_KEY = "tajnet_devices_sticky_fields";
 
-    let addMode = "single";
     let devicesData = [];
-    let batchSerials = [];
     let categoriesList = [];
     let suppliersList = [];
 
@@ -1205,15 +1128,6 @@
       }
     }
 
-    window.switchAddMode = function(mode) {
-      addMode = mode;
-      document.getElementById("singleModeTab").classList.toggle("active", mode === "single");
-      document.getElementById("multiModeTab").classList.toggle("active", mode === "multi");
-      document.getElementById("multiAddBtn").style.display = mode === "multi" ? "inline-block" : "none";
-      document.getElementById("batchContainer").style.display = mode === "multi" ? "block" : "none";
-      renderBatchChips();
-    };
-
     window.openCategoryModal = function() {
       document.getElementById("newCategoryValue").value = "";
       document.getElementById("categoryModal").style.display = "flex";
@@ -1268,71 +1182,15 @@
     }
 
     function isDuplicateSerial(code) {
-      return (
-        devicesData.some(d => String(d.serial) === String(code)) ||
-        batchSerials.includes(String(code))
-      );
+      return devicesData.some(d => String(d.serial) === String(code));
     }
-
-    function renderBatchChips() {
-      const container = document.getElementById("batchChips");
-      const countEl = document.getElementById("batchCount");
-      countEl.textContent = batchSerials.length;
-      if (!batchSerials.length) {
-        container.innerHTML = `<span style="font-size:12.5px; color:#64748b;">لا توجد أجهزة في الدفعة بعد.</span>`;
-        return;
-      }
-      container.innerHTML = batchSerials
-        .map(code => `
-          <span class="chip">
-            <span>${code}</span>
-            <button type="button" onclick="removeBatchSerial('${code}')" title="حذف">×</button>
-          </span>
-        `)
-        .join("");
-    }
-
-    window.removeBatchSerial = function(code) {
-      batchSerials = batchSerials.filter(c => c !== code);
-      renderBatchChips();
-    };
-
-    window.addCurrentSerialToBatch = function(fromScanner = false) {
-      hideAlert();
-      const input = document.getElementById("serialInput");
-      const cleaned = cleanSerial(input.value);
-      if (!cleaned) {
-        if (!fromScanner) showAlert("يرجى إدخال أو مسح السيريال أولاً.", "error");
-        return false;
-      }
-      if (cleaned.length < 4) {
-        showAlert("السيريال قصير جداً.", "error");
-        return false;
-      }
-      if (isDuplicateSerial(cleaned)) {
-        showAlert(`السيريال (${cleaned}) مسجل مسبقاً.`, "error");
-        if (!fromScanner) input.value = "";
-        return false;
-      }
-
-      batchSerials.push(cleaned);
-      renderBatchChips();
-      input.value = "";
-      input.focus();
-      document.getElementById("scanStatus").textContent = `تمت إضافة الجهاز (${cleaned}) إلى الدفعة.`;
-      return true;
-    };
 
     window.handleSerialKeydown = function(event) {
       if (event.key === "Enter") {
         event.preventDefault();
         const cleaned = cleanSerial(event.target.value);
         if (!cleaned) return;
-        if (addMode === "multi") {
-          addCurrentSerialToBatch(false);
-        } else {
-          document.getElementById("deviceForm").requestSubmit();
-        }
+        document.getElementById("deviceForm").requestSubmit();
       }
     };
 
@@ -1371,10 +1229,6 @@
 
             document.getElementById("serialInput").value = code;
             document.getElementById("scanStatus").textContent = `تم التقاط الباركود: ${code}`;
-
-            if (addMode === "multi") {
-              addCurrentSerialToBatch(true);
-            }
           }
         );
         isCameraRunning = true;
@@ -1448,6 +1302,7 @@
       const date = document.getElementById("entryDate").value.trim();
       const suggestedPriceRaw = document.getElementById("suggestedPrice").value.trim();
       const minPriceRaw = document.getElementById("minPrice").value.trim();
+      const serial = cleanSerial(document.getElementById("serialInput").value);
 
       if (!deviceType) {
         showAlert("يرجى اختيار نوع الجهاز.", "error");
@@ -1496,32 +1351,12 @@
         return;
       }
 
-      const targets = [];
-      if (addMode === "multi") {
-        const currentTyped = cleanSerial(document.getElementById("serialInput").value);
-        if (currentTyped) {
-          if (isDuplicateSerial(currentTyped)) {
-            showAlert(`السيريال (${currentTyped}) مسجل مسبقاً.`, "error");
-            return;
-          }
-          targets.push(currentTyped);
-        }
-        batchSerials.forEach(c => targets.push(c));
-      } else {
-        const singleCode = cleanSerial(document.getElementById("serialInput").value);
-        if (!singleCode) {
-          showAlert("يرجى إدخال السيريال / IMEI.", "error");
-          return;
-        }
-        if (isDuplicateSerial(singleCode)) {
-          showAlert(`السيريال (${singleCode}) مسجل مسبقاً.`, "error");
-          return;
-        }
-        targets.push(singleCode);
+      if (!serial) {
+        showAlert("يرجى إدخال السيريال / IMEI.", "error");
+        return;
       }
-
-      if (!targets.length) {
-        showAlert("يرجى إدخال جهاز واحد على الأقل.", "error");
+      if (isDuplicateSerial(serial)) {
+        showAlert(`السيريال (${serial}) مسجل مسبقاً.`, "error");
         return;
       }
 
@@ -1532,35 +1367,31 @@
       persistStickyState();
 
       const now = Date.now();
-      for (const serial of targets) {
-        await saveDeviceRecordToCloud({
-          id: serial,
-          serial,
-          deviceType,
-          category,
-          model,
-          supplierName: supplier,
-          suggestedPrice,
-          minPrice,
-          status: "متاح",
-          date,
-          createdAt: now,
-          updatedAt: now
-        });
-      }
+      await saveDeviceRecordToCloud({
+        id: serial,
+        serial,
+        deviceType,
+        category,
+        model,
+        supplierName: supplier,
+        suggestedPrice,
+        minPrice,
+        status: "متاح",
+        date,
+        createdAt: now,
+        updatedAt: now
+      });
 
       await persistConfigToCloud();
 
       document.getElementById("serialInput").value = "";
-      batchSerials = [];
-      renderBatchChips();
       renderSummaryCounts();
       renderDevicesTable();
 
       saveBtn.disabled = false;
       saveBtn.textContent = "حفظ";
 
-      showAlert(`تم حفظ (${targets.length}) جهاز بنجاح.`, "success");
+      showAlert(`تم حفظ الجهاز (${serial}) بنجاح.`, "success");
     });
 
     window.openEditDeviceModal = function(serial) {
@@ -1646,7 +1477,7 @@
     };
 
     function getTypeLabel(type) {
-      return type === "repeater" ? "📶 مقوي شبكة" : "📡 راوتر";
+      return type === "repeater" ? "📶 مقوي شبكة (Repeater)" : "📡 راوتر (Router)";
     }
 
     function renderSummaryCounts() {
