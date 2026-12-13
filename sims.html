@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تاج النت | شرائح الإنترنت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #082f49;
+      --primary-hover: #0a365c;
+      --accent: #00a896;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-width: 260px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* القائمة الجانبية الموحدة */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      padding: 24px 16px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 21px; font-weight: 800; }
+    .brand span { font-size: 12px; color: #bae6fd; }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 16px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card strong { display: block; font-size: 14px; color: #ffffff; }
+    .user-card small { font-size: 12px; color: #bae6fd; }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(220, 38, 38, 0.18);
+      color: #fecaca;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      margin-right: var(--sidebar-width);
+      flex: 1;
+      padding: 28px 32px;
+      max-width: calc(100% - var(--sidebar-width));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h2 { font-size: 24px; font-weight: 800; }
+    .topbar p { font-size: 14px; color: var(--text-muted); }
+
+    .top-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-teal {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover { background: #008b7c; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* بطاقات الإحصائيات المصغرة */
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .mini-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .mini-card span {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-card strong {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* شريط الفلترة والبحث */
+    .filter-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* الجدول */
+    .table-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 13px 14px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .mono {
+      font-family: monospace;
+      font-size: 13px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .st-available { background: #dcfce7; color: #166534; }
+    .st-sold { background: #e0f2fe; color: #075985; }
+    .st-activated { background: #f3e8ff; color: #6b21a8; }
+    .st-returned { background: #fee2e2; color: #991b1b; }
+
+    .action-select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .btn-del:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 560px;
+      padding: 24px 26px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+      font-family: monospace;
+      direction: ltr;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1100px) {
+      .mini-stats { grid-template-columns: repeat(2, 1fr); }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; }
+      body { flex-direction: column; }
+      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">📡</div>
+        <div>
+          <h1>تاج النت</h1>
+          <span>إدارة المحل والمخزون</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
+        <li><a href="sims.html" class="nav-link active">📱 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+        <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
+        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
+        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مدير النظام</small>
+      </div>
+      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <h2>إدارة شرائح الإنترنت (SIM Cards)</h2>
+        <p>إضافة، تتبع السيريالات والأرقام، وحالة التفعيل والمخزون</p>
+      </div>
+      <div class="top-buttons">
+        <button class="btn btn-teal" id="openBulkModalBtn">📥 إضافة دفعة شرائح</button>
+        <button class="btn btn-primary" id="openSingleModalBtn">+ إضافة شريحة جديدة</button>
+      </div>
+    </div>
+
+    <!-- ملخص سريع للشرائح -->
+    <section class="mini-stats">
+      <div class="mini-card">
+        <span>إجمالي الشرائح المسجلة</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="mini-card">
+        <span>متاحة بالمخزن</span>
+        <strong id="statAvailable" style="color: var(--success);">0</strong>
+      </div>
+      <div class="mini-card">
+        <span>مباعة / مفعّلة</span>
+        <strong id="statSold" style="color: var(--primary);">0</strong>
+      </div>
+      <div class="mini-card">
+        <span>مرتجعة / تالفة</span>
+        <strong id="statReturned" style="color: var(--danger);">0</strong>
+      </div>
+    </section>
+
+    <!-- شريط البحث والفلترة -->
+    <section class="filter-bar">
+      <input
+        type="text"
+        id="searchInput"
+        class="form-control"
+        placeholder="ابحث برقم الشريحة (Serial / ICCID) أو رقم الجوال أو اسم الباقة..."
+      />
+      <select id="carrierFilter" class="form-control">
+        <option value="">كل المشغلين / الشركات</option>
+        <option value="STC">STC</option>
+        <option value="موبايلي">موبايلي</option>
+        <option value="زين">زين</option>
+        <option value="Red Bull">Red Bull</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+      <select id="statusFilter" class="form-control">
+        <option value="">كل الحالات</option>
+        <option value="available">متاحة بالمخزن</option>
+        <option value="sold">مباعة</option>
+        <option value="activated">مفعّلة</option>
+        <option value="returned">مرتجعة</option>
+      </select>
+      <button class="btn btn-outline" id="resetFiltersBtn">إعادة ضبط</button>
+    </section>
+
+    <!-- جدول الشرائح -->
+    <section class="table-panel">
+      <div class="table-wrap" id="simsTableWrap">
+        <div class="empty-state">جاري تحميل بيانات الشرائح من قاعدة البيانات...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة شريحة واحدة -->
+  <div class="modal-backdrop" id="singleModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>إضافة شريحة إنترنت جديدة</h3>
+        <button class="close-modal" data-close="singleModal">&times;</button>
+      </div>
+      <form id="singleSimForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="simCarrier">المشغّل / الشركة *</label>
+            <select id="simCarrier" class="form-control" required>
+              <option value="STC">STC</option>
+              <option value="موبايلي">موبايلي</option>
+              <option value="زين">زين</option>
+              <option value="Red Bull">Red Bull</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="simPackage">الباقة / الصلاحية *</label>
+            <input type="text" id="simPackage" class="form-control" placeholder="مثال: 100 جيجا - 3 شهور" required />
+          </div>
+          <div class="form-group">
+            <label for="simSerial">رقم الشريحة (Serial / ICCID) *</label>
+            <input type="text" id="simSerial" class="form-control" placeholder="89966..." required dir="ltr" />
+          </div>
+          <div class="form-group">
+            <label for="simPhone">رقم الجوال / البيانات (اختياري)</label>
+            <input type="text" id="simPhone" class="form-control" placeholder="05..." dir="ltr" />
+          </div>
+          <div class="form-group">
+            <label for="simCost">سعر التكلفة</label>
+            <input type="number" step="0.01" id="simCost" class="form-control" placeholder="0" required />
+          </div>
+          <div class="form-group">
+            <label for="simPrice">سعر البيع المقترح</label>
+            <input type="number" step="0.01" id="simPrice" class="form-control" placeholder="0" required />
+          </div>
+          <div class="form-group full">
+            <label for="simSupplier">اسم المورد / الموزع (اختياري)</label>
+            <input type="text" id="simSupplier" class="form-control" placeholder="اسم المورد" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="singleModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveSingleBtn">حفظ الشريحة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة دفعة شرائح -->
+  <div class="modal-backdrop" id="bulkModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>إضافة دفعة شرائح (كمية بالجملة)</h3>
+        <button class="close-modal" data-close="bulkModal">&times;</button>
+      </div>
+      <form id="bulkSimForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bulkCarrier">المشغّل / الشركة *</label>
+            <select id="bulkCarrier" class="form-control" required>
+              <option value="STC">STC</option>
+              <option value="موبايلي">موبايلي</option>
+              <option value="زين">زين</option>
+              <option value="Red Bull">Red Bull</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bulkPackage">الباقة / الصلاحية *</label>
+            <input type="text" id="bulkPackage" class="form-control" placeholder="مثال: لا محدود - شهر" required />
+          </div>
+          <div class="form-group">
+            <label for="bulkCost">سعر التكلفة للقطعة</label>
+            <input type="number" step="0.01" id="bulkCost" class="form-control" placeholder="0" required />
+          </div>
+          <div class="form-group">
+            <label for="bulkPrice">سعر البيع للقطعة</label>
+            <input type="number" step="0.01" id="bulkPrice" class="form-control" placeholder="0" required />
+          </div>
+          <div class="form-group full">
+            <label for="bulkSupplier">اسم المورد (اختياري)</label>
+            <input type="text" id="bulkSupplier" class="form-control" placeholder="اسم المورد" />
+          </div>
+          <div class="form-group full">
+            <label for="bulkSerials">أرقام السيريال (اكتب أو الصق كل سيريال في سطر مستقل) *</label>
+            <textarea
+              id="bulkSerials"
+              class="form-control"
+              placeholder="899660100000001&#10;899660100000002&#10;899660100000003"
+              required
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="bulkModal">إلغاء</button>
+          <button type="submit" class="btn btn-teal" id="saveBulkBtn">حفظ الدفعة بالكامل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ربط Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+      authDomain: "tagnet-1ebb0.firebaseapp.com",
+      projectId: "tagnet-1ebb0",
+      storageBucket: "tagnet-1ebb0.firebasestorage.app",
+      messagingSenderId: "402830091232",
+      appId: "1:402830091232:web:bbe5394218216de57e0185"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allSims = [];
+
+    // عرض بيانات المستخدم
+    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
+    if (savedUser) {
+      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
+      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user && !savedUser) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (user && !savedUser) {
+        document.getElementById("userName").textContent = user.email;
+      }
+      fetchSims();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      sessionStorage.removeItem("tajnet_user");
+      try { await signOut(auth); } catch (_) {}
+      window.location.href = "index.html";
+    });
+
+    // التحكم في النوافذ المنبثقة
+    document.getElementById("openSingleModalBtn").addEventListener("click", () => {
+      document.getElementById("singleModal").classList.add("open");
+    });
+    document.getElementById("openBulkModalBtn").addEventListener("click", () => {
+      document.getElementById("bulkModal").classList.add("open");
+    });
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    // جلب الشرائح من Firestore
+    async function fetchSims() {
+      try {
+        const snap = await getDocs(collection(db, "sims"));
+        allSims = [];
+        snap.forEach((d) => {
+          allSims.push({ id: d.id, ...d.data() });
+        });
+        // ترتيب الأحدث أولاً
+        allSims.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        updateStats();
+        applyFilters();
+      } catch (err) {
+        console.error("Error fetching sims:", err);
+        document.getElementById("simsTableWrap").innerHTML =
+          `<div class="empty-state">تعذر تحميل الشرائح. تأكد من الاتصال وصلاحيات Firestore.</div>`;
+      }
+    }
+
+    function updateStats() {
+      const total = allSims.length;
+      const available = allSims.filter((s) => (s.status || "available") === "available").length;
+      const sold = allSims.filter((s) => s.status === "sold" || s.status === "activated").length;
+      const returned = allSims.filter((s) => s.status === "returned").length;
+
+      document.getElementById("statTotal").textContent = total.toLocaleString("ar-EG");
+      document.getElementById("statAvailable").textContent = available.toLocaleString("ar-EG");
+      document.getElementById("statSold").textContent = sold.toLocaleString("ar-EG");
+      document.getElementById("statReturned").textContent = returned.toLocaleString("ar-EG");
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const carrier = document.getElementById("carrierFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      const filtered = allSims.filter((item) => {
+        const matchCarrier = !carrier || item.carrier === carrier;
+        const itemStatus = item.status || "available";
+        const matchStatus = !status || itemStatus === status;
+        const matchQuery =
+          !q ||
+          (item.serial || "").toLowerCase().includes(q) ||
+          (item.phone || "").toLowerCase().includes(q) ||
+          (item.package || "").toLowerCase().includes(q) ||
+          (item.supplier || "").toLowerCase().includes(q);
+        return matchCarrier && matchStatus && matchQuery;
+      });
+
+      renderTable(filtered);
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "sold":
+          return `<span class="badge st-sold">مباعة</span>`;
+        case "activated":
+          return `<span class="badge st-activated">مفعّلة</span>`;
+        case "returned":
+          return `<span class="badge st-returned">مرتجعة</span>`;
+        default:
+          return `<span class="badge st-available">متاحة بالمخزن</span>`;
+      }
+    }
+
+    function renderTable(list) {
+      const wrap = document.getElementById("simsTableWrap");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد شرائح مطابقة للبحث الحالي. اضغط على "+ إضافة شريحة جديدة" للبدء.</div>`;
+        return;
+      }
+
+      const rows = list.map((sim) => {
+        const st = sim.status || "available";
+        return `
+          <tr>
+            <td><strong>${sim.carrier || "-"}</strong></td>
+            <td>${sim.package || "-"}</td>
+            <td><span class="mono">${sim.serial || "-"}</span></td>
+            <td><span class="mono">${sim.phone || "-"}</span></td>
+            <td>${Number(sim.cost || 0).toLocaleString("ar-EG")}</td>
+            <td><strong>${Number(sim.price || 0).toLocaleString("ar-EG")}</strong></td>
+            <td>${sim.supplier || "-"}</td>
+            <td>${getStatusBadge(st)}</td>
+            <td>
+              <select class="action-select" data-status-id="${sim.id}">
+                <option value="available" ${st === "available" ? "selected" : ""}>متاحة</option>
+                <option value="sold" ${st === "sold" ? "selected" : ""}>مباعة</option>
+                <option value="activated" ${st === "activated" ? "selected" : ""}>مفعّلة</option>
+                <option value="returned" ${st === "returned" ? "selected" : ""}>مرتجعة</option>
+              </select>
+              <button class="btn-del" data-del-id="${sim.id}">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>المشغّل</th>
+              <th>الباقة</th>
+              <th>السيريال (ICCID)</th>
+              <th>رقم الشريحة</th>
+              <th>التكلفة</th>
+              <th>سعر البيع</th>
+              <th>المورد</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      // ربط أحداث تغيير الحالة
+      wrap.querySelectorAll("[data-status-id]").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const id = e.target.getAttribute("data-status-id");
+          const newStatus = e.target.value;
+          try {
+            await updateDoc(doc(db, "sims", id), { status: newStatus });
+            const target = allSims.find((x) => x.id === id);
+            if (target) target.status = newStatus;
+            updateStats();
+            applyFilters();
+          } catch (err) {
+            alert("تعذر تحديث حالة الشريحة.");
+          }
+        });
+      });
+
+      // ربط أحداث الحذف
+      wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del-id");
+          if (!confirm("هل أنت متأكد من حذف هذه الشريحة نهائياً؟")) return;
+          try {
+            await deleteDoc(doc(db, "sims", id));
+            allSims = allSims.filter((x) => x.id !== id);
+            updateStats();
+            applyFilters();
+          } catch (err) {
+            alert("تعذر حذف الشريحة.");
+          }
+        });
+      });
+    }
+
+    // حفظ شريحة واحدة
+    document.getElementById("singleSimForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveSingleBtn");
+      const serial = document.getElementById("simSerial").value.trim();
+
+      if (allSims.some((s) => (s.serial || "").trim() === serial)) {
+        alert("تنبيه: رقم السيريال هذا مسجل بالفعل في النظام!");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      try {
+        await addDoc(collection(db, "sims"), {
+          carrier: document.getElementById("simCarrier").value,
+          package: document.getElementById("simPackage").value.trim(),
+          serial,
+          phone: document.getElementById("simPhone").value.trim(),
+          cost: Number(document.getElementById("simCost").value || 0),
+          price: Number(document.getElementById("simPrice").value || 0),
+          supplier: document.getElementById("simSupplier").value.trim(),
+          status: "available",
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("singleSimForm").reset();
+        document.getElementById("singleModal").classList.remove("open");
+        await fetchSims();
+      } catch (err) {
+        console.error(err);
+        alert("حدث خطأ أثناء حفظ الشريحة.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "حفظ الشريحة";
+      }
+    });
+
+    // حفظ دفعة شرائح
+    document.getElementById("bulkSimForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveBulkBtn");
+      const rawLines = document.getElementById("bulkSerials").value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      const uniqueSerials = [...new Set(rawLines)];
+      if (!uniqueSerials.length) {
+        alert("يرجى إدخال سيريال واحد على الأقل.");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = `جاري حفظ ${uniqueSerials.length} شريحة...`;
+
+      const carrier = document.getElementById("bulkCarrier").value;
+      const pkg = document.getElementById("bulkPackage").value.trim();
+      const cost = Number(document.getElementById("bulkCost").value || 0);
+      const price = Number(document.getElementById("bulkPrice").value || 0);
+      const supplier = document.getElementById("bulkSupplier").value.trim();
+
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      try {
+        for (const serial of uniqueSerials) {
+          if (allSims.some((s) => (s.serial || "").trim() === serial)) {
+            skippedCount++;
+            continue;
+          }
+          await addDoc(collection(db, "sims"), {
+            carrier,
+            package: pkg,
+            serial,
+            phone: "",
+            cost,
+            price,
+            supplier,
+            status: "available",
+            createdAt: serverTimestamp()
+          });
+          addedCount++;
+        }
+
+        document.getElementById("bulkSimForm").reset();
+        document.getElementById("bulkModal").classList.remove("open");
+        alert(`تمت إضافة ${addedCount} شريحة بنجاح${skippedCount ? ` (تم تخطي ${skippedCount} سيريال مكرر)` : ""}.`);
+        await fetchSims();
+      } catch (err) {
+        console.error(err);
+        alert("حدث خطأ أثناء حفظ الدفعة.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "حفظ الدفعة بالكامل";
+      }
+    });
+
+    // أحداث البحث والفلترة
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+    document.getElementById("carrierFilter").addEventListener("change", applyFilters);
+    document.getElementById("statusFilter").addEventListener("change", applyFilters);
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("carrierFilter").value = "";
+      document.getElementById("statusFilter").value = "";
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
