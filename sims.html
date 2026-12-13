@@ -40,11 +40,11 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
-    .topbar {
+    .header-card {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
       padding: 16px 20px;
@@ -54,35 +54,39 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 25px rgba(8, 47, 73, 0.18);
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(8, 47, 73, 0.16);
     }
 
-    .topbar h1 {
+    .header-card h1 {
       font-size: 20px;
       font-weight: 800;
     }
 
-    .nav-links {
+    .nav-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
     }
 
-    .nav-links a {
-      color: #fff;
+    .nav-bar a {
+      color: var(--text);
+      background: #fff;
+      border: 1px solid #e2e8f0;
       text-decoration: none;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
-      transition: background 0.2s;
+      transition: all 0.2s;
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-      background: var(--accent);
+    .nav-bar a:hover,
+    .nav-bar a.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     .card {
@@ -156,6 +160,7 @@
       text-align: right;
       direction: rtl;
       outline: none;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .form-control:focus {
@@ -163,8 +168,25 @@
       background: #fff;
     }
 
+    .price-compact {
+      max-width: 160px;
+    }
+
+    .wide-field {
+      min-width: 240px;
+    }
+
+    .serial-field {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      min-width: 290px;
+      padding: 12px 14px;
+    }
+
     .btn {
-      padding: 10px 16px;
+      padding: 10px 15px;
       border: none;
       border-radius: 10px;
       font-size: 13.5px;
@@ -178,13 +200,22 @@
       opacity: 0.92;
     }
 
-    .btn-primary {
-      background: var(--primary);
+    .btn-plus {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
       color: #fff;
+      flex-shrink: 0;
     }
 
-    .btn-accent {
-      background: var(--accent);
+    .btn-primary {
+      background: var(--primary);
       color: #fff;
     }
 
@@ -203,19 +234,42 @@
       color: #fff;
     }
 
-    .scan-box {
+    .serial-panel {
       background: #f8fafc;
-      border: 1.5px dashed #94a3b8;
+      border: 1.5px solid #cbd5e1;
       border-radius: 14px;
       padding: 14px;
-      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .scan-actions {
+    .serial-top-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .serial-top-row .serial-field {
+      flex: 1;
+    }
+
+    .scan-toolbar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .scan-hint {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border-right: 3px solid var(--primary);
     }
 
     .zoom-row {
@@ -225,7 +279,6 @@
       background: #e2e8f0;
       padding: 8px 12px;
       border-radius: 10px;
-      margin-bottom: 10px;
       font-size: 13px;
       font-weight: 700;
     }
@@ -239,25 +292,13 @@
       width: 100%;
       border-radius: 10px;
       overflow: hidden;
-      margin-bottom: 10px;
     }
 
-    .scan-status {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      background: #e0f2fe;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    .batch-list {
-      margin-top: 12px;
+    .batch-box {
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      background: #fafafa;
+      border-radius: 11px;
+      padding: 10px 12px;
+      background: #fff;
     }
 
     .batch-chips {
@@ -273,6 +314,7 @@
       padding: 5px 10px;
       border-radius: 8px;
       font-size: 13px;
+      font-family: monospace;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -316,8 +358,8 @@
     }
 
     .btn-save {
-      min-width: 160px;
-      padding: 12px 24px;
+      min-width: 150px;
+      padding: 11px 24px;
       font-size: 15.5px;
     }
 
@@ -342,6 +384,26 @@
       background: var(--primary-dark);
       color: #fff;
       font-weight: 700;
+    }
+
+    .col-serial {
+      min-width: 220px;
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .col-supplier {
+      min-width: 210px;
+    }
+
+    .col-date {
+      min-width: 150px;
+    }
+
+    .col-price {
+      width: 90px;
+      max-width: 95px;
     }
 
     .modal-backdrop {
@@ -380,18 +442,19 @@
 </head>
 <body>
   <div class="container">
-    <div class="topbar">
+    <div class="header-card">
       <h1>تاج النت — إدارة الشرائح</h1>
-      <div class="nav-links">
-        <a href="dashboard.html">الرئيسية</a>
-        <a href="sims.html" class="active">الشرائح</a>
-        <a href="devices.html">الأجهزة</a>
-        <a href="pos.html">الفواتير</a>
-        <a href="returns.html">المرتجعات</a>
-        <a href="ledgers.html">العملاء والموردين</a>
-        <a href="expenses.html">المصروفات</a>
-        <a href="users.html">المستخدمين</a>
-      </div>
+    </div>
+
+    <div class="nav-bar">
+      <a href="dashboard.html">الرئيسية</a>
+      <a href="sims.html" class="active">الشرائح</a>
+      <a href="devices.html">الأجهزة</a>
+      <a href="pos.html">الفواتير</a>
+      <a href="returns.html">المرتجعات</a>
+      <a href="ledgers.html">العملاء والموردين</a>
+      <a href="expenses.html">المصروفات</a>
+      <a href="users.html">المستخدمين</a>
     </div>
 
     <div class="card">
@@ -406,51 +469,80 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="carrierSelect">المشغل / الشركة *</label>
-            <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
-              <option value="STC">STC</option>
-              <option value="Mobily">Mobily</option>
-              <option value="Zain">Zain</option>
-              <option value="Redbull">Redbull</option>
-            </select>
+            <div class="inline-row">
+              <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
+                <option value="">-- اختر الشركة --</option>
+              </select>
+              <button type="button" class="btn btn-plus" onclick="openCarrierModal()" title="إضافة شركة">+</button>
+            </div>
           </div>
 
           <div class="form-group">
             <label for="durationSelect">المدة *</label>
             <div class="inline-row">
-              <select id="durationSelect" class="form-control"></select>
-              <button type="button" class="btn btn-accent" onclick="openDurationModal()">+ إضافة المدد</button>
+              <select id="durationSelect" class="form-control" onchange="applySavedPricingForSelection()">
+                <option value="">-- اختر المدة --</option>
+              </select>
+              <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
             </div>
           </div>
 
           <div class="form-group">
             <label for="supplierSelect">اسم المورد</label>
-            <select id="supplierSelect" class="form-control">
+            <select id="supplierSelect" class="form-control wide-field">
               <option value="">-- اختر المورد --</option>
             </select>
           </div>
 
           <div class="form-group">
             <label for="entryDate">التاريخ</label>
-            <input type="date" id="entryDate" class="form-control" />
+            <input type="date" id="entryDate" class="form-control wide-field" />
           </div>
 
           <div class="form-group">
             <label for="suggestedPrice">سعر البيع المقترح</label>
-            <input type="number" step="0.01" min="0" id="suggestedPrice" class="form-control" placeholder="مثال: 150" oninput="syncPriceRules()" />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              max="9999"
+              id="suggestedPrice"
+              class="form-control price-compact"
+              oninput="validateFourDigitPrice(this); syncPriceRules();"
+            />
           </div>
 
           <div class="form-group">
             <label for="minPrice">السعر الأدنى</label>
-            <input type="number" step="0.01" min="0" id="minPrice" class="form-control" placeholder="أقل سعر مسموح به في الفاتورة" />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              max="9999"
+              id="minPrice"
+              class="form-control price-compact"
+              oninput="validateFourDigitPrice(this); syncPriceRules();"
+            />
           </div>
 
           <div class="form-group full-col">
             <label for="serialInput">رقم الشريحة *</label>
-            <div class="scan-box">
-              <div class="scan-actions">
+            <div class="serial-panel">
+              <div class="serial-top-row">
+                <input
+                  type="text"
+                  id="serialInput"
+                  class="form-control serial-field"
+                  inputmode="numeric"
+                  maxlength="24"
+                  onkeydown="handleSerialKeydown(event)"
+                />
+                <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
+              </div>
+
+              <div class="scan-toolbar">
                 <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
                 <button type="button" id="torchBtn" class="btn btn-warning" style="display:none;" onclick="toggleTorch()">الفلاش</button>
-                <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
               </div>
 
               <div id="zoomRow" class="zoom-row">
@@ -460,19 +552,10 @@
               </div>
 
               <div id="reader"></div>
-              <div id="scanStatus" class="scan-status">جاهز للمسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</div>
+              <div id="scanStatus" class="scan-hint">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</div>
 
-              <input
-                type="text"
-                id="serialInput"
-                class="form-control"
-                inputmode="numeric"
-                placeholder=""
-                onkeydown="handleSerialKeydown(event)"
-              />
-
-              <div id="batchContainer" class="batch-list" style="display:none;">
-                <div style="font-size:13.5px; font-weight:800;">
+              <div id="batchContainer" class="batch-box" style="display:none;">
+                <div style="font-size:13px; font-weight:800;">
                   الشرائح المضافة في الدفعة الحالية (<span id="batchCount">0</span>):
                 </div>
                 <div id="batchChips" class="batch-chips"></div>
@@ -490,20 +573,20 @@
     <div class="card">
       <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
         <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
-        <input type="text" id="searchSimsInput" class="form-control" style="max-width:320px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
+        <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>رقم الشريحة</th>
-              <th>المشغل</th>
+              <th class="col-serial">رقم الشريحة</th>
+              <th>المشغل / الشركة</th>
               <th>المدة</th>
-              <th>اسم المورد</th>
-              <th>سعر البيع المقترح</th>
-              <th>السعر الأدنى</th>
-              <th>التاريخ</th>
+              <th class="col-supplier">اسم المورد</th>
+              <th class="col-price">سعر البيع المقترح</th>
+              <th class="col-price">السعر الأدنى</th>
+              <th class="col-date">التاريخ</th>
               <th>حذف</th>
             </tr>
           </thead>
@@ -513,15 +596,28 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة المدد -->
+  <!-- نافذة إضافة المدة -->
   <div id="durationModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>إضافة مدة جديدة</h3>
-      <label for="newDurationValue" style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px;">اسم / رقم المدة</label>
-      <input type="text" id="newDurationValue" class="form-control" placeholder="مثال: 30 يوم، 60 يوم، 3 شهور..." onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDuration();}" />
+      <label for="newDurationValue" style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px;">المدة</label>
+      <input type="text" id="newDurationValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDuration();}" />
       <div class="modal-actions">
-        <button type="button" class="btn btn-success" onclick="saveNewDuration()">حفظ المدة</button>
+        <button type="button" class="btn btn-success" onclick="saveNewDuration()">حفظ</button>
         <button type="button" class="btn btn-danger" onclick="closeDurationModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة شركة / مشغل -->
+  <div id="carrierModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>إضافة شركة / مشغل</h3>
+      <label for="newCarrierValue" style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px;">اسم الشركة</label>
+      <input type="text" id="newCarrierValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCarrier();}" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" onclick="saveNewCarrier()">حفظ</button>
+        <button type="button" class="btn btn-danger" onclick="closeCarrierModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -558,7 +654,8 @@
     let addMode = "single";
     let simsData = [];
     let batchSerials = [];
-    let durationsList = ["30 يوم", "60 يوم", "90 يوم"];
+    let carriersList = [];
+    let durationsList = [];
     let suppliersList = [];
     let pricingRules = {};
 
@@ -587,6 +684,16 @@
       box.style.display = "none";
       box.textContent = "";
     }
+
+    window.validateFourDigitPrice = function(inputEl) {
+      const raw = String(inputEl.value || "");
+      const intPart = raw.split(".")[0].replace(/[^0-9]/g, "");
+      if (intPart.length > 4) {
+        const trimmedInt = intPart.slice(0, 4);
+        const decPart = raw.includes(".") ? "." + raw.split(".")[1].slice(0, 2) : "";
+        inputEl.value = trimmedInt + decPart;
+      }
+    };
 
     function queueSyncOperation(op) {
       try {
@@ -617,12 +724,28 @@
       } catch (_) {}
     }
 
+    function renderCarriersDropdown(selectedValue = null) {
+      const select = document.getElementById("carrierSelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      let html = `<option value="">-- اختر الشركة --</option>`;
+      carriersList.forEach(c => {
+        html += `<option value="${c}">${c}</option>`;
+      });
+      select.innerHTML = html;
+      if (current && carriersList.includes(current)) {
+        select.value = current;
+      }
+      applySavedPricingForSelection();
+    }
+
     function renderDurationsDropdown(selectedValue = null) {
       const select = document.getElementById("durationSelect");
       const current = selectedValue !== null ? selectedValue : select.value;
-      select.innerHTML = durationsList
-        .map(d => `<option value="${d}">${d}</option>`)
-        .join("");
+      let html = `<option value="">-- اختر المدة --</option>`;
+      durationsList.forEach(d => {
+        html += `<option value="${d}">${d}</option>`;
+      });
+      select.innerHTML = html;
       if (current && durationsList.includes(current)) {
         select.value = current;
       }
@@ -643,7 +766,7 @@
     }
 
     function getPriceKey(carrier, duration) {
-      return `${carrier || "STC"}__${duration || ""}`;
+      return `${carrier || ""}__${duration || ""}`;
     }
 
     function applySavedPricingForSelection() {
@@ -665,7 +788,7 @@
       const duration = document.getElementById("durationSelect").value;
       const suggested = document.getElementById("suggestedPrice").value;
       const minP = document.getElementById("minPrice").value;
-      if (duration) {
+      if (carrier || duration) {
         pricingRules[getPriceKey(carrier, duration)] = {
           suggestedPrice: suggested,
           minPrice: minP
@@ -673,21 +796,7 @@
       }
     };
 
-    function detectCarrierFromSerial(code) {
-      if (code.includes("8996601")) return "STC";
-      if (code.includes("8996603")) return "Mobily";
-      if (code.includes("8996604")) return "Zain";
-      return null;
-    }
-
     window.onCarrierChange = function() {
-      const carrier = document.getElementById("carrierSelect").value;
-      const durSelect = document.getElementById("durationSelect");
-      if (carrier === "Redbull" && durationsList.includes("30 يوم")) {
-        durSelect.value = "30 يوم";
-      } else if (durationsList.includes("60 يوم")) {
-        durSelect.value = "60 يوم";
-      }
       applySavedPricingForSelection();
     };
 
@@ -722,7 +831,32 @@
       renderDurationsDropdown(val);
       closeDurationModal();
       await persistConfig();
-      showAlert(`تمت إضافة المدة (${val}) بنجاح.`);
+      showAlert(`تمت إضافة المدة (${val}).`);
+    };
+
+    window.openCarrierModal = function() {
+      document.getElementById("newCarrierValue").value = "";
+      document.getElementById("carrierModal").style.display = "flex";
+      document.getElementById("newCarrierValue").focus();
+    };
+
+    window.closeCarrierModal = function() {
+      document.getElementById("carrierModal").style.display = "none";
+    };
+
+    window.saveNewCarrier = async function() {
+      const val = document.getElementById("newCarrierValue").value.trim();
+      if (!val) {
+        showAlert("يرجى إدخال اسم الشركة أولاً.", true);
+        return;
+      }
+      if (!carriersList.includes(val)) {
+        carriersList.push(val);
+      }
+      renderCarriersDropdown(val);
+      closeCarrierModal();
+      await persistConfig();
+      showAlert(`تمت إضافة الشركة (${val}).`);
     };
 
     function cleanSerial(raw) {
@@ -730,15 +864,6 @@
         .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
         .replace(/[^0-9A-Za-z]/g, "")
         .trim();
-    }
-
-    function autoFillFromScannedCode(code) {
-      const detectedCarrier = detectCarrierFromSerial(code);
-      if (detectedCarrier) {
-        document.getElementById("carrierSelect").value = detectedCarrier;
-        onCarrierChange();
-      }
-      applySavedPricingForSelection();
     }
 
     function isDuplicateSerial(code) {
@@ -789,12 +914,14 @@
         return false;
       }
 
-      autoFillFromScannedCode(cleaned);
       batchSerials.push(cleaned);
       renderBatchChips();
       input.value = "";
       input.focus();
-      document.getElementById("scanStatus").textContent = `تمت إضافة (${cleaned}) إلى الدفعة — المدة مثبتة على: ${document.getElementById("durationSelect").value}`;
+      const dur = document.getElementById("durationSelect").value;
+      document.getElementById("scanStatus").textContent = dur
+        ? `تمت إضافة (${cleaned}) — المدة المثبتة: ${dur}`
+        : `تمت إضافة (${cleaned}) إلى الدفعة`;
       return true;
     };
 
@@ -803,8 +930,6 @@
         event.preventDefault();
         const cleaned = cleanSerial(event.target.value);
         if (!cleaned) return;
-        autoFillFromScannedCode(cleaned);
-
         if (addMode === "multi") {
           addCurrentSerialToBatch(false);
         } else {
@@ -846,7 +971,6 @@
             lastScannedCode = code;
             lastScanTimestamp = now;
 
-            autoFillFromScannedCode(code);
             const serialInput = document.getElementById("serialInput");
             serialInput.value = code;
             document.getElementById("scanStatus").textContent = `تم التقاط الباركود: ${code}`;
@@ -886,6 +1010,7 @@
     async function persistConfig() {
       syncPriceRules();
       const payload = {
+        carriersList,
         durationsList,
         pricingRules,
         updatedAt: Date.now()
@@ -924,8 +1049,18 @@
       const suggestedPrice = suggestedPriceRaw !== "" ? Number(suggestedPriceRaw) : null;
       const minPrice = minPriceRaw !== "" ? Number(minPriceRaw) : null;
 
+      if (!carrier) {
+        showAlert("يرجى اختيار المشغل / الشركة.", true);
+        return;
+      }
+
       if (!duration) {
         showAlert("يرجى اختيار المدة.", true);
+        return;
+      }
+
+      if ((suggestedPrice !== null && suggestedPrice > 9999) || (minPrice !== null && minPrice > 9999)) {
+        showAlert("الحد الأقصى للسعر هو 4 أرقام (9999).", true);
         return;
       }
 
@@ -1030,13 +1165,13 @@
       tbody.innerHTML = rows
         .map(item => `
           <tr>
-            <td style="font-family:monospace; font-weight:700;">${item.serial}</td>
+            <td class="col-serial">${item.serial}</td>
             <td>${item.carrier || "-"}</td>
             <td>${item.duration || "-"}</td>
-            <td>${item.supplierName || "-"}</td>
-            <td>${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
-            <td>${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
-            <td>${item.date || "-"}</td>
+            <td class="col-supplier">${item.supplierName || "-"}</td>
+            <td class="col-price">${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
+            <td class="col-price">${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
+            <td class="col-date">${item.date || "-"}</td>
             <td><button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteSimItem('${item.serial}')">حذف</button></td>
           </tr>
         `)
@@ -1045,7 +1180,10 @@
 
     async function loadInitialData() {
       const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
-      if (Array.isArray(localCfg.durationsList) && localCfg.durationsList.length) {
+      if (Array.isArray(localCfg.carriersList)) {
+        carriersList = localCfg.carriersList;
+      }
+      if (Array.isArray(localCfg.durationsList)) {
         durationsList = localCfg.durationsList;
       }
       if (localCfg.pricingRules && typeof localCfg.pricingRules === "object") {
@@ -1062,6 +1200,7 @@
         simsData = localSims;
       }
 
+      renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
       renderSimsTable();
@@ -1072,13 +1211,16 @@
           const cfgSnap = await getDoc(doc(db, "settings", "sims_config"));
           if (cfgSnap.exists()) {
             const cData = cfgSnap.data();
-            if (Array.isArray(cData.durationsList) && cData.durationsList.length) {
+            if (Array.isArray(cData.carriersList)) {
+              carriersList = cData.carriersList;
+            }
+            if (Array.isArray(cData.durationsList)) {
               durationsList = cData.durationsList;
             }
             if (cData.pricingRules && typeof cData.pricingRules === "object") {
               pricingRules = { ...pricingRules, ...cData.pricingRules };
             }
-            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ durationsList, pricingRules }));
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ carriersList, durationsList, pricingRules }));
           }
 
           const ledgerSnap = await getDocs(collection(db, "ledgers"));
@@ -1112,14 +1254,13 @@
         } catch (_) {}
       }
 
+      renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
       renderSimsTable();
     }
 
-    document.getElementById("durationSelect").addEventListener("change", applySavedPricingForSelection);
     window.addEventListener("online", loadInitialData);
-
     loadInitialData();
   </script>
 </body>
