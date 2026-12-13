@@ -49,7 +49,7 @@
 
     /* القائمة الجانبية اليمنى */
     .sidebar {
-      width: 265px;
+      width: 255px;
       flex-shrink: 0;
       background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
       color: #e2e8f0;
@@ -118,7 +118,7 @@
     /* المحتوى الرئيسي */
     .main-content {
       flex: 1;
-      padding: 22px;
+      padding: 20px;
       min-width: 0;
     }
 
@@ -126,8 +126,8 @@
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      padding: 15px 20px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -164,15 +164,15 @@
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
-      background: #e0f2fe;
-      color: var(--primary-dark);
+      background: #dcfce7;
+      color: #166534;
     }
 
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .stat-card {
@@ -219,69 +219,59 @@
     .card {
       background: var(--card);
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
-    .form-grid-top {
+    /* كل مربعات الإدخال في سطر واحد على الشاشات الواسعة */
+    .form-single-line-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(150px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
       margin-bottom: 16px;
       align-items: end;
     }
 
-    @media (min-width: 900px) {
-      .form-grid-top {
-        grid-template-columns: 0.95fr 1.35fr 0.65fr 1.05fr;
+    @media (min-width: 1180px) {
+      .form-single-line-grid {
+        grid-template-columns:
+          minmax(115px, 1fr)
+          minmax(145px, 1.35fr)
+          minmax(95px, 0.9fr)
+          minmax(115px, 1.05fr)
+          minmax(88px, 0.8fr)
+          minmax(88px, 0.8fr)
+          minmax(88px, 0.8fr)
+          minmax(122px, 1.05fr);
       }
-    }
-
-    @media (max-width: 899px) {
-      .form-grid-top {
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      }
-    }
-
-    /* سطر سعر التكلفة وسعر البيع المقترح والتاريخ معاً */
-    .cost-suggested-date-row-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(175px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-      align-items: end;
-    }
-
-    .min-price-row-grid {
-      display: grid;
-      grid-template-columns: minmax(190px, 280px);
-      gap: 14px;
-      margin-bottom: 16px;
-      align-items: end;
     }
 
     .form-group label {
       display: block;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .inline-row {
       display: flex;
-      gap: 8px;
+      gap: 5px;
       align-items: center;
     }
 
     .form-control {
       width: 100%;
-      padding: 10px 12px;
+      min-width: 0;
+      padding: 8px 9px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
+      border-radius: 9px;
+      font-size: 13px;
       background: #f8fafc;
       color: var(--text);
       text-align: right;
@@ -296,14 +286,14 @@
     }
 
     .search-compact {
-      width: 215px;
+      width: 220px;
       max-width: 100%;
       padding: 8px 11px;
       font-size: 13px;
     }
 
     .btn {
-      padding: 10px 15px;
+      padding: 9px 14px;
       border: none;
       border-radius: 10px;
       font-size: 13.5px;
@@ -318,10 +308,10 @@
     }
 
     .btn-plus {
-      width: 42px;
-      height: 42px;
+      width: 35px;
+      height: 35px;
       padding: 0;
-      font-size: 20px;
+      font-size: 18px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -332,10 +322,10 @@
     }
 
     .btn-cat-delete {
-      width: 42px;
-      height: 42px;
+      width: 35px;
+      height: 35px;
       padding: 0;
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -371,6 +361,7 @@
 
     .serial-label-row label {
       margin-bottom: 0;
+      font-size: 13.5px;
     }
 
     .serial-panel {
@@ -387,7 +378,7 @@
       width: 100%;
       font-size: 15px;
       font-weight: 700;
-      padding: 12px 14px;
+      padding: 11px 14px;
     }
 
     .scan-status-line {
@@ -425,15 +416,15 @@
     }
 
     .save-bar {
-      margin-top: 18px;
+      margin-top: 16px;
       display: flex;
       justify-content: flex-start;
     }
 
     .btn-save {
       min-width: 150px;
-      padding: 11px 24px;
-      font-size: 15.5px;
+      padding: 10px 24px;
+      font-size: 15px;
     }
 
     .table-wrap {
@@ -443,12 +434,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     th, td {
       border: 1px solid #e2e8f0;
-      padding: 10px 8px;
+      padding: 9px 7px;
       text-align: center;
       white-space: nowrap;
     }
@@ -667,6 +658,7 @@
       <div class="page-header">
         <h1>الروتر والمقويات (Router & Repeater)</h1>
         <div class="header-meta">
+          <span id="currentUserBadge" class="role-badge">المستخدم: مدير</span>
           <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
           <span id="syncStatus" class="sync-badge">متصل</span>
         </div>
@@ -692,7 +684,7 @@
         <div id="alertBox" class="alert-box"></div>
 
         <form id="deviceForm" novalidate>
-          <div class="form-grid-top">
+          <div class="form-single-line-grid">
             <div class="form-group">
               <label for="deviceTypeSelect">نوع الجهاز *</label>
               <select id="deviceTypeSelect" class="form-control" required onchange="persistStickyState()">
@@ -723,9 +715,7 @@
                 <option value="">-- اختر المورد --</option>
               </select>
             </div>
-          </div>
 
-          <div class="cost-suggested-date-row-grid">
             <div class="form-group">
               <label for="costPrice">سعر التكلفة *</label>
               <input
@@ -755,13 +745,6 @@
             </div>
 
             <div class="form-group">
-              <label for="entryDate">التاريخ *</label>
-              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
-            </div>
-          </div>
-
-          <div class="min-price-row-grid">
-            <div class="form-group">
               <label for="minPrice">السعر الأدنى *</label>
               <input
                 type="number"
@@ -773,6 +756,11 @@
                 required
                 oninput="validateFourDigitPrice(this); persistStickyState();"
               />
+            </div>
+
+            <div class="form-group">
+              <label for="entryDate">التاريخ *</label>
+              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
             </div>
           </div>
 
@@ -826,6 +814,7 @@
                 <th>السعر الأدنى</th>
                 <th>الحالة</th>
                 <th>التاريخ</th>
+                <th>أضيف بواسطة</th>
                 <th>إجراء</th>
               </tr>
             </thead>
@@ -943,6 +932,7 @@
     const LOCAL_DEVICES_KEY = "tajnet_devices_list";
     const LOCAL_CONFIG_KEY = "tajnet_devices_config";
     const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
+    const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const LOCAL_STICKY_KEY = "tajnet_devices_sticky_fields";
     const DEVICES_PER_PAGE = 10;
@@ -950,13 +940,34 @@
     let devicesData = [];
     let categoriesList = [];
     let suppliersList = [];
+    let ledgersRecords = [];
     let currentDevicesPage = 1;
+
+    function getSessionObject() {
+      try {
+        const raw =
+          localStorage.getItem("tajnet_session") ||
+          sessionStorage.getItem("tajnet_session") ||
+          localStorage.getItem("tagnet_user") ||
+          "";
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function getCurrentUsername() {
+      const s = getSessionObject();
+      const name = String(
+        s.username || s.userName || s.name || s.fullName || s.user || s.email || ""
+      ).trim();
+      return name || "مدير";
+    }
 
     function isManagerUser() {
       try {
-        const rawSession = localStorage.getItem("tajnet_session") || sessionStorage.getItem("tajnet_session") || localStorage.getItem("tagnet_user") || "";
-        if (!rawSession) return true;
-        const parsed = JSON.parse(rawSession);
+        const parsed = getSessionObject();
         const role = String(parsed.role || parsed.userRole || parsed.permissions || "").toLowerCase();
         if (!role) return true;
         return role.includes("admin") || role.includes("manager") || role.includes("مدير") || role.includes("كامل");
@@ -965,7 +976,9 @@
       }
     }
 
+    const currentUsername = getCurrentUsername();
     const canDeleteRecords = isManagerUser();
+    document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
     document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مستخدم";
     document.getElementById("deleteCategoryBtn").style.display = canDeleteRecords ? "inline-flex" : "none";
 
@@ -1103,6 +1116,86 @@
         localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
       } catch (_) {}
       updateSyncBadge();
+    }
+
+    function slugSupplierId(name) {
+      return "sup_" + encodeURIComponent(String(name || "").trim().toLowerCase().replace(/\s+/g, "_"));
+    }
+
+    function findSupplierLedgerDoc(supplierName) {
+      const target = String(supplierName || "").trim();
+      if (!target) return null;
+      return ledgersRecords.find(r => {
+        const rName = String(r.name || r.supplierName || r.title || "").trim();
+        return rName === target;
+      }) || null;
+    }
+
+    async function syncSupplierBalanceDelta(supplierName, deltaCost, deviceSerial, noteText) {
+      const cleanName = String(supplierName || "").trim();
+      const amountDelta = Number(deltaCost) || 0;
+      if (!cleanName || amountDelta === 0) return;
+
+      let ledgerDoc = findSupplierLedgerDoc(cleanName);
+      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
+
+      const prevBalance = Number(
+        (ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0
+      );
+      const newBalance = Number((prevBalance + amountDelta).toFixed(2));
+
+      const appliedSerials = Array.isArray(ledgerDoc && ledgerDoc.appliedDeviceSerials)
+        ? [...ledgerDoc.appliedDeviceSerials]
+        : [];
+      if (deviceSerial && amountDelta > 0 && !appliedSerials.includes(String(deviceSerial))) {
+        appliedSerials.push(String(deviceSerial));
+      } else if (deviceSerial && amountDelta < 0) {
+        const idxS = appliedSerials.indexOf(String(deviceSerial));
+        if (idxS >= 0) appliedSerials.splice(idxS, 1);
+      }
+
+      const entries = Array.isArray(ledgerDoc && ledgerDoc.entries)
+        ? [...ledgerDoc.entries]
+        : [];
+      entries.push({
+        refType: "device_cost",
+        serial: String(deviceSerial || ""),
+        delta: amountDelta,
+        balanceAfter: newBalance,
+        note: noteText || "",
+        date: getTodayISO(),
+        createdAt: Date.now()
+      });
+
+      const updatedLedger = {
+        ...(ledgerDoc || {}),
+        id: docId,
+        name: cleanName,
+        supplierName: cleanName,
+        type: (ledgerDoc && ledgerDoc.type) || "supplier",
+        accountType: (ledgerDoc && ledgerDoc.accountType) || "مورد",
+        balance: newBalance,
+        dueAmount: newBalance,
+        appliedDeviceSerials: appliedSerials,
+        entries,
+        updatedAt: Date.now()
+      };
+
+      const idx = ledgersRecords.findIndex(r => String(r.id) === docId);
+      if (idx >= 0) {
+        ledgersRecords[idx] = updatedLedger;
+      } else {
+        ledgersRecords.push(updatedLedger);
+      }
+      localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "ledgers", docId), updatedLedger, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "ledgers", id: docId, data: updatedLedger });
+      }
     }
 
     function renderCategoriesDropdown(selectedValue = null) {
@@ -1290,12 +1383,12 @@
         showAlert("يرجى إدخال سعر البيع المقترح.", "error");
         return;
       }
-      if (!date) {
-        showAlert("يرجى تحديد التاريخ.", "error");
-        return;
-      }
       if (minPriceRaw === "") {
         showAlert("يرجى إدخال السعر الأدنى.", "error");
+        return;
+      }
+      if (!date) {
+        showAlert("يرجى تحديد التاريخ.", "error");
         return;
       }
 
@@ -1334,6 +1427,8 @@
       persistStickyState();
 
       const now = Date.now();
+      const addedBy = getCurrentUsername();
+
       await saveDeviceRecordToCloud({
         id: serial,
         serial,
@@ -1346,9 +1441,18 @@
         minPrice,
         status: "متاح",
         date,
+        addedBy,
+        createdBy: addedBy,
         createdAt: now,
         updatedAt: now
       });
+
+      await syncSupplierBalanceDelta(
+        supplier,
+        costPrice,
+        serial,
+        `إضافة جهاز IMEI: ${serial} (${model})`
+      );
 
       await persistConfigToCloud();
 
@@ -1361,7 +1465,7 @@
       saveBtn.disabled = false;
       saveBtn.textContent = "حفظ";
 
-      showAlert(`تم حفظ الجهاز (${serial}) بنجاح.`, "success");
+      showAlert(`تم حفظ الجهاز (${serial}) وإضافة التكلفة (${costPrice}) على حساب المورد (${supplier}).`, "success");
     });
 
     window.openEditDeviceModal = function(serial) {
@@ -1397,15 +1501,39 @@
       const existing = devicesData.find(d => String(d.serial) === String(serial));
       if (!existing) return;
 
+      const oldSupplier = String(existing.supplierName || "").trim();
+      const oldCost = Number(existing.costPrice) || 0;
+
       const deviceType = document.getElementById("editDeviceType").value.trim() || "router";
       const category = document.getElementById("editCategory").value.trim();
       const model = document.getElementById("editModel").value.trim();
       const supplierName = document.getElementById("editSupplier").value.trim();
-      const costPrice = Number(document.getElementById("editCostPrice").value);
-      const suggestedPrice = Number(document.getElementById("editSuggestedPrice").value);
-      const minPrice = Number(document.getElementById("editMinPrice").value);
+      const costPriceRaw = document.getElementById("editCostPrice").value.trim();
+      const suggestedPriceRaw = document.getElementById("editSuggestedPrice").value.trim();
+      const minPriceRaw = document.getElementById("editMinPrice").value.trim();
       const status = document.getElementById("editStatus").value.trim() || "متاح";
       const date = document.getElementById("editDate").value || getTodayISO();
+
+      const costPrice = Number(costPriceRaw);
+      const suggestedPrice = Number(suggestedPriceRaw);
+      const minPrice = Number(minPriceRaw);
+
+      if (
+        Number.isNaN(costPrice) ||
+        Number.isNaN(suggestedPrice) ||
+        Number.isNaN(minPrice) ||
+        costPrice > 9999 ||
+        suggestedPrice > 9999 ||
+        minPrice > 9999
+      ) {
+        showAlert("يرجى إدخال أسعار صحيحة بحد أقصى 4 أرقام (9999).", "error");
+        return;
+      }
+
+      if (minPrice > suggestedPrice) {
+        showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+        return;
+      }
 
       const updatedRecord = {
         ...existing,
@@ -1422,10 +1550,25 @@
       };
 
       await saveDeviceRecordToCloud(updatedRecord);
+
+      if (oldSupplier === supplierName) {
+        const diff = Number((costPrice - oldCost).toFixed(2));
+        if (diff !== 0 && supplierName) {
+          await syncSupplierBalanceDelta(supplierName, diff, serial, `تعديل تكلفة الجهاز IMEI: ${serial}`);
+        }
+      } else {
+        if (oldSupplier && oldCost !== 0) {
+          await syncSupplierBalanceDelta(oldSupplier, -oldCost, serial, `نقل الجهاز IMEI: ${serial} من المورد`);
+        }
+        if (supplierName && costPrice !== 0) {
+          await syncSupplierBalanceDelta(supplierName, costPrice, serial, `استلام الجهاز IMEI: ${serial} للمورد`);
+        }
+      }
+
       renderSummaryCounts();
       renderDevicesTable();
       closeEditDeviceModal();
-      showAlert(`تم تحديث بيانات الجهاز (${serial}).`, "success");
+      showAlert(`تم تحديث بيانات الجهاز (${serial}) وحساب المورد.`, "success");
     };
 
     window.deleteDeviceItem = async function(serial) {
@@ -1433,10 +1576,21 @@
         showAlert("الحذف متاح للمدير فقط.", "error");
         return;
       }
+      const targetItem = devicesData.find(d => String(d.serial) === String(serial));
       if (!confirm(`هل تريد حذف الجهاز (${serial})؟`)) return;
 
       devicesData = devicesData.filter(d => String(d.serial) !== String(serial));
       localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+
+      if (targetItem && targetItem.supplierName && Number(targetItem.costPrice) > 0) {
+        await syncSupplierBalanceDelta(
+          targetItem.supplierName,
+          -Number(targetItem.costPrice),
+          serial,
+          `حذف الجهاز IMEI: ${serial}`
+        );
+      }
+
       renderSummaryCounts();
       renderDevicesTable();
 
@@ -1513,12 +1667,13 @@
           String(item.category || "").toLowerCase().includes(q) ||
           String(item.model || "").toLowerCase().includes(q) ||
           String(item.supplierName || "").toLowerCase().includes(q) ||
-          String(item.status || "").toLowerCase().includes(q)
+          String(item.status || "").toLowerCase().includes(q) ||
+          String(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
         );
       });
 
       if (!filteredRows.length) {
-        tbody.innerHTML = `<tr><td colspan="11" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
         renderDevicesPagination(0, 0);
         return;
       }
@@ -1537,6 +1692,8 @@
             ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${item.serial}')" title="حذف">🗑️</button>`
             : "";
 
+          const userDisplay = item.addedBy || item.createdBy || "-";
+
           return `
             <tr>
               <td style="font-weight:700;">${item.serial}</td>
@@ -1549,6 +1706,7 @@
               <td>${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
               <td>${item.status || "متاح"}</td>
               <td>${item.date || "-"}</td>
+              <td>${userDisplay}</td>
               <td>
                 <div class="action-cell">
                   <button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${item.serial}')" title="تعديل">✏️</button>
@@ -1576,6 +1734,11 @@
         suppliersList = localSuppliers;
       }
 
+      const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
+      if (Array.isArray(localLedgers)) {
+        ledgersRecords = localLedgers;
+      }
+
       const localDevices = JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY) || "[]");
       if (Array.isArray(localDevices)) {
         devicesData = localDevices;
@@ -1601,14 +1764,25 @@
 
           const ledgerSnap = await getDocs(collection(db, "ledgers"));
           const fetchedSuppliers = new Set(suppliersList);
+          const fetchedLedgers = [];
+
           ledgerSnap.forEach(d => {
             const data = d.data();
+            const rec = { ...data, id: String(data.id || d.id) };
+            fetchedLedgers.push(rec);
+
             const type = String(data.type || data.accountType || "").toLowerCase();
             const name = (data.name || data.supplierName || data.title || "").trim();
             if (name && (type.includes("supplier") || type.includes("مورد") || !type)) {
               fetchedSuppliers.add(name);
             }
           });
+
+          if (fetchedLedgers.length > 0) {
+            ledgersRecords = fetchedLedgers;
+            localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+          }
+
           suppliersList = Array.from(fetchedSuppliers);
           localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
 
