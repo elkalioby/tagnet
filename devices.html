@@ -245,9 +245,18 @@
       }
     }
 
-    .pricing-date-row-grid {
+    /* سطر سعر التكلفة وسعر البيع المقترح والتاريخ معاً */
+    .cost-suggested-date-row-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    .min-price-row-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 280px);
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
@@ -716,7 +725,21 @@
             </div>
           </div>
 
-          <div class="pricing-date-row-grid">
+          <div class="cost-suggested-date-row-grid">
+            <div class="form-group">
+              <label for="costPrice">سعر التكلفة *</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="9999"
+                id="costPrice"
+                class="form-control"
+                required
+                oninput="validateFourDigitPrice(this); persistStickyState();"
+              />
+            </div>
+
             <div class="form-group">
               <label for="suggestedPrice">سعر البيع المقترح *</label>
               <input
@@ -732,6 +755,13 @@
             </div>
 
             <div class="form-group">
+              <label for="entryDate">التاريخ *</label>
+              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
+            </div>
+          </div>
+
+          <div class="min-price-row-grid">
+            <div class="form-group">
               <label for="minPrice">السعر الأدنى *</label>
               <input
                 type="number"
@@ -743,11 +773,6 @@
                 required
                 oninput="validateFourDigitPrice(this); persistStickyState();"
               />
-            </div>
-
-            <div class="form-group">
-              <label for="entryDate">التاريخ *</label>
-              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
             </div>
           </div>
 
@@ -796,6 +821,7 @@
                 <th>المشغل</th>
                 <th>الموديل</th>
                 <th>اسم المورد</th>
+                <th>سعر التكلفة</th>
                 <th>سعر البيع المقترح</th>
                 <th>السعر الأدنى</th>
                 <th>الحالة</th>
@@ -858,6 +884,10 @@
         <div class="modal-field">
           <label for="editSupplier">اسم المورد</label>
           <select id="editSupplier" class="form-control"></select>
+        </div>
+        <div class="modal-field">
+          <label for="editCostPrice">سعر التكلفة</label>
+          <input type="number" step="0.01" max="9999" id="editCostPrice" class="form-control" oninput="validateFourDigitPrice(this)" />
         </div>
         <div class="modal-field">
           <label for="editSuggestedPrice">سعر البيع المقترح</label>
@@ -1004,9 +1034,10 @@
         category: document.getElementById("categorySelect").value,
         model: document.getElementById("modelInput").value,
         supplier: document.getElementById("supplierSelect").value,
-        date: document.getElementById("entryDate").value || getTodayISO(),
+        costPrice: document.getElementById("costPrice").value,
         suggestedPrice: document.getElementById("suggestedPrice").value,
-        minPrice: document.getElementById("minPrice").value
+        minPrice: document.getElementById("minPrice").value,
+        date: document.getElementById("entryDate").value || getTodayISO()
       };
       localStorage.setItem(LOCAL_STICKY_KEY, JSON.stringify(sticky));
     };
@@ -1025,14 +1056,17 @@
       if (sticky.supplier && suppliersList.includes(sticky.supplier)) {
         document.getElementById("supplierSelect").value = sticky.supplier;
       }
-      if (sticky.date) {
-        document.getElementById("entryDate").value = sticky.date;
+      if (sticky.costPrice !== undefined && sticky.costPrice !== "") {
+        document.getElementById("costPrice").value = sticky.costPrice;
       }
       if (sticky.suggestedPrice !== undefined && sticky.suggestedPrice !== "") {
         document.getElementById("suggestedPrice").value = sticky.suggestedPrice;
       }
       if (sticky.minPrice !== undefined && sticky.minPrice !== "") {
         document.getElementById("minPrice").value = sticky.minPrice;
+      }
+      if (sticky.date) {
+        document.getElementById("entryDate").value = sticky.date;
       }
     }
 
@@ -1226,6 +1260,7 @@
       const category = document.getElementById("categorySelect").value.trim();
       const model = document.getElementById("modelInput").value.trim();
       const supplier = document.getElementById("supplierSelect").value.trim();
+      const costPriceRaw = document.getElementById("costPrice").value.trim();
       const suggestedPriceRaw = document.getElementById("suggestedPrice").value.trim();
       const minPriceRaw = document.getElementById("minPrice").value.trim();
       const date = document.getElementById("entryDate").value.trim();
@@ -1247,28 +1282,33 @@
         showAlert("يرجى اختيار اسم المورد.", "error");
         return;
       }
-      if (suggestedPriceRaw === "") {
-        showAlert("يرجى إدخال سعر البيع المقترح.", "error");
+      if (costPriceRaw === "") {
+        showAlert("يرجى إدخال سعر التكلفة.", "error");
         return;
       }
-      if (minPriceRaw === "") {
-        showAlert("يرجى إدخال السعر الأدنى.", "error");
+      if (suggestedPriceRaw === "") {
+        showAlert("يرجى إدخال سعر البيع المقترح.", "error");
         return;
       }
       if (!date) {
         showAlert("يرجى تحديد التاريخ.", "error");
         return;
       }
+      if (minPriceRaw === "") {
+        showAlert("يرجى إدخال السعر الأدنى.", "error");
+        return;
+      }
 
+      const costPrice = Number(costPriceRaw);
       const suggestedPrice = Number(suggestedPriceRaw);
       const minPrice = Number(minPriceRaw);
 
-      if (Number.isNaN(suggestedPrice) || Number.isNaN(minPrice)) {
+      if (Number.isNaN(costPrice) || Number.isNaN(suggestedPrice) || Number.isNaN(minPrice)) {
         showAlert("يرجى إدخال أرقام صحيحة للأسعار.", "error");
         return;
       }
 
-      if (suggestedPrice > 9999 || minPrice > 9999) {
+      if (costPrice > 9999 || suggestedPrice > 9999 || minPrice > 9999) {
         showAlert("الحد الأقصى للسعر هو 4 أرقام (9999).", "error");
         return;
       }
@@ -1301,6 +1341,7 @@
         category,
         model,
         supplierName: supplier,
+        costPrice,
         suggestedPrice,
         minPrice,
         status: "متاح",
@@ -1335,6 +1376,7 @@
       document.getElementById("editCategory").value = item.category || "";
       document.getElementById("editModel").value = item.model || "";
       document.getElementById("editSupplier").value = item.supplierName || "";
+      document.getElementById("editCostPrice").value = item.costPrice ?? "";
       document.getElementById("editSuggestedPrice").value = item.suggestedPrice ?? "";
       document.getElementById("editMinPrice").value = item.minPrice ?? "";
       document.getElementById("editStatus").value = item.status || "متاح";
@@ -1359,6 +1401,7 @@
       const category = document.getElementById("editCategory").value.trim();
       const model = document.getElementById("editModel").value.trim();
       const supplierName = document.getElementById("editSupplier").value.trim();
+      const costPrice = Number(document.getElementById("editCostPrice").value);
       const suggestedPrice = Number(document.getElementById("editSuggestedPrice").value);
       const minPrice = Number(document.getElementById("editMinPrice").value);
       const status = document.getElementById("editStatus").value.trim() || "متاح";
@@ -1370,6 +1413,7 @@
         category,
         model,
         supplierName,
+        costPrice,
         suggestedPrice,
         minPrice,
         status,
@@ -1474,7 +1518,7 @@
       });
 
       if (!filteredRows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
         renderDevicesPagination(0, 0);
         return;
       }
@@ -1500,6 +1544,7 @@
               <td>${item.category || "-"}</td>
               <td>${item.model || "-"}</td>
               <td>${item.supplierName || "-"}</td>
+              <td>${item.costPrice !== null && item.costPrice !== undefined ? item.costPrice : "-"}</td>
               <td>${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
               <td>${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
               <td>${item.status || "متاح"}</td>
