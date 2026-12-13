@@ -627,7 +627,7 @@
     <div class="page-header">
       <h2>نقطة البيع والفواتير</h2>
       <div class="header-meta">
-        <span id="currentUserBadge" class="role-badge">المستخدم: مدير</span>
+        <span id="currentUserBadge" class="role-badge">المستخدم: ADMIN</span>
         <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
         <span id="syncStatus" class="sync-badge">متصل</span>
       </div>
@@ -909,7 +909,11 @@
 
     function getCurrentUsername() {
       const s = getSessionObject();
-      return toEnglishDigits(String(s.username || s.userName || s.name || s.user || auth.currentUser?.email || "مدير").trim() || "مدير");
+      const rawUser = String(s.username || s.userName || s.name || s.user || "").trim();
+      if (!rawUser || rawUser.includes("@")) {
+        return "ADMIN";
+      }
+      return toEnglishDigits(rawUser);
     }
 
     function isManagerUser() {
@@ -1593,9 +1597,12 @@
         const pageInvoices = allInvoices.slice(start, start + INVOICES_PER_PAGE);
 
         const isMgr = isManagerUser();
+        const activeUser = getCurrentUsername();
 
         const rows = pageInvoices.map((inv) => {
           const editAllowed = canEditInvoice(inv);
+          const rawCreator = String(inv.createdBy || "").trim();
+          const displayCreator = (!rawCreator || rawCreator.includes("@")) ? activeUser : toEnglishDigits(rawCreator);
           return `
             <tr>
               <td><strong>${escapeHtml(toEnglishDigits(inv.invoiceNumber || inv.id))}</strong></td>
@@ -1605,7 +1612,7 @@
               <td>${escapeHtml(toEnglishDigits(inv.paymentMethod || "نقدي"))}</td>
               <td><strong>${formatEnNumber(inv.total || 0)}</strong></td>
               <td>${formatEnNumber(inv.paid ?? inv.total ?? 0)}</td>
-              <td>${escapeHtml(toEnglishDigits(inv.createdBy || "-"))}</td>
+              <td>${escapeHtml(displayCreator)}</td>
               <td>
                 <div class="actions-cell">
                   <button type="button" class="btn-print" data-print-id="${escapeHtml(inv.id)}">🖨️ طباعة</button>
@@ -1687,11 +1694,9 @@
     function printInvoice(inv) {
       const win = window.open("", "_blank", "width=760,height=920");
       const items = Array.isArray(inv.items) ? inv.items : [];
-      const totalVal = Number(toEnglishDigits(inv.total ?? 0)) || 0;
-      const paidVal = Number(toEnglishDigits(inv.paid ?? totalVal)) || 0;
-      const remainingVal = Math.max(0, totalVal - paidVal);
       const dateStr = formatInvoiceDateOnly(inv);
-      const employeeName = toEnglishDigits(inv.createdBy || getCurrentUsername() || "-");
+      const rawCreator = String(inv.createdBy || "").trim();
+      const employeeName = (!rawCreator || rawCreator.includes("@")) ? getCurrentUsername() : toEnglishDigits(rawCreator);
 
       const itemsHtml = items.map((it, idx) => {
         const linePrice = Number(toEnglishDigits(it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0)) || 0;
@@ -1840,47 +1845,9 @@
               text-align: right;
               margin-top: 2px;
             }
-            .summary-wrap {
-              display: flex;
-              justify-content: flex-end;
+            .summary-spacer {
+              min-height: 138px;
               margin-bottom: 22px;
-            }
-            .summary-box {
-              width: 310px;
-              max-width: 100%;
-              border: 1px solid #cbd5e1;
-              border-radius: 10px;
-              overflow: hidden;
-              background: #ffffff;
-              direction: rtl;
-            }
-            .summary-line {
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              padding: 9px 14px;
-              font-size: 13.5px;
-              border-bottom: 1px solid #e2e8f0;
-              text-align: right;
-            }
-            .summary-line span:last-child {
-              direction: ltr;
-              font-weight: 800;
-            }
-            .summary-line:last-child {
-              border-bottom: none;
-            }
-            .summary-line.total-line {
-              background: #f0f9ff;
-              color: #082f49;
-              font-weight: 800;
-              font-size: 15px;
-            }
-            .summary-line.paid-line span:last-child {
-              color: #00a896;
-            }
-            .summary-line.rem-line span:last-child {
-              color: #0f4c81;
             }
             .sign-stamp-box {
               display: grid;
@@ -1966,22 +1933,7 @@
                 </tbody>
               </table>
 
-              <div class="summary-wrap">
-                <div class="summary-box">
-                  <div class="summary-line total-line">
-                    <span>الإجمالي:</span>
-                    <span>${formatEnNumber(totalVal)}</span>
-                  </div>
-                  <div class="summary-line paid-line">
-                    <span>المدفوع:</span>
-                    <span>${formatEnNumber(paidVal)}</span>
-                  </div>
-                  <div class="summary-line rem-line">
-                    <span>المتبقي:</span>
-                    <span>${formatEnNumber(remainingVal)}</span>
-                  </div>
-                </div>
-              </div>
+              <div class="summary-spacer"></div>
 
               <div class="sign-stamp-box">
                 <div class="sign-col">
