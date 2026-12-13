@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاج النت | إدارة الشرائح</title>
+  <title>تاج النت | شرائح الإنترنت</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -11,6 +11,10 @@
 
   <style>
     :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-dark: #0f172a;
+      --sidebar-active: #f8fafc;
+      --sidebar-active-text: #0f172a;
       --primary: #0f4c81;
       --primary-dark: #082f49;
       --accent: #00a896;
@@ -34,59 +38,109 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 18px;
       direction: rtl;
       text-align: right;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
     }
 
-    .header-card {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 16px 20px;
+    /* القائمة الجانبية اليمنى */
+    .sidebar {
+      width: 265px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      color: #e2e8f0;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .brand-box {
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .side-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .side-link.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .side-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      flex: 1;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .page-header {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(8, 47, 73, 0.16);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
     }
 
-    .header-card h1 {
+    .page-header h1 {
       font-size: 20px;
       font-weight: 800;
-    }
-
-    .nav-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .nav-bar a {
-      color: var(--text);
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      transition: all 0.2s;
-    }
-
-    .nav-bar a:hover,
-    .nav-bar a.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .card {
@@ -125,14 +179,20 @@
       color: #fff;
     }
 
-    .form-grid {
+    /* السطر الأول: المشغل، المدة، اسم المورد، التاريخ */
+    .top-row-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, minmax(190px, 1fr));
       gap: 14px;
+      margin-bottom: 16px;
     }
 
-    .full-col {
-      grid-column: 1 / -1;
+    /* السطر الثاني: سعر البيع المقترح، السعر الأدنى */
+    .pricing-row-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 260px));
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
     .form-group label {
@@ -168,20 +228,25 @@
       background: #fff;
     }
 
-    .price-compact {
-      max-width: 160px;
+    .suggested-price-input {
+      max-width: 230px;
+      font-weight: 700;
+    }
+
+    .min-price-input {
+      max-width: 165px;
+      font-weight: 700;
     }
 
     .wide-field {
-      min-width: 240px;
+      min-width: 220px;
     }
 
     .serial-field {
-      font-family: monospace;
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.6px;
-      min-width: 290px;
+      letter-spacing: 0.4px;
+      min-width: 300px;
       padding: 12px 14px;
     }
 
@@ -246,7 +311,7 @@
 
     .serial-top-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -255,21 +320,22 @@
       flex: 1;
     }
 
+    .scan-hint-inline {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #e0f2fe;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-right: 3px solid var(--primary);
+      white-space: nowrap;
+    }
+
     .scan-toolbar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-    }
-
-    .scan-hint {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      background: #e0f2fe;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border-right: 3px solid var(--primary);
     }
 
     .zoom-row {
@@ -314,7 +380,6 @@
       padding: 5px 10px;
       border-radius: 8px;
       font-size: 13px;
-      font-family: monospace;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -387,23 +452,27 @@
     }
 
     .col-serial {
-      min-width: 220px;
-      font-family: monospace;
+      min-width: 230px;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
     }
 
     .col-supplier {
-      min-width: 210px;
+      min-width: 215px;
     }
 
     .col-date {
-      min-width: 150px;
+      min-width: 155px;
     }
 
-    .col-price {
-      width: 90px;
-      max-width: 95px;
+    .col-suggested {
+      min-width: 145px;
+      width: 150px;
+    }
+
+    .col-min-price {
+      min-width: 95px;
+      width: 100px;
     }
 
     .modal-backdrop {
@@ -441,91 +510,131 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header-card">
-      <h1>تاج النت — إدارة الشرائح</h1>
-    </div>
-
-    <div class="nav-bar">
-      <a href="dashboard.html">الرئيسية</a>
-      <a href="sims.html" class="active">الشرائح</a>
-      <a href="devices.html">الأجهزة</a>
-      <a href="pos.html">الفواتير</a>
-      <a href="returns.html">المرتجعات</a>
-      <a href="ledgers.html">العملاء والموردين</a>
-      <a href="expenses.html">المصروفات</a>
-      <a href="users.html">المستخدمين</a>
-    </div>
-
-    <div class="card">
-      <div id="alertBox" class="alert-box"></div>
-
-      <div class="mode-tabs">
-        <button type="button" id="singleModeTab" class="mode-tab active" onclick="switchAddMode('single')">إضافة شريحة فردية</button>
-        <button type="button" id="multiModeTab" class="mode-tab" onclick="switchAddMode('multi')">إضافة شريحة متعدد</button>
+  <div class="app-shell">
+    <!-- القائمة الجانبية اليمنى -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">تاج النت</div>
+        <div class="brand-sub">إدارة المحل والمخزون</div>
       </div>
 
-      <form id="simForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="carrierSelect">المشغل / الشركة *</label>
-            <div class="inline-row">
-              <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
-                <option value="">-- اختر الشركة --</option>
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-link">
+          <span class="side-icon">📊</span>
+          <span>لوحة التحكم</span>
+        </a>
+        <a href="sims.html" class="side-link active">
+          <span class="side-icon">📶</span>
+          <span>شرائح الإنترنت</span>
+        </a>
+        <a href="devices.html" class="side-link">
+          <span class="side-icon">📡</span>
+          <span>الروتر والمقويات</span>
+        </a>
+        <a href="pos.html" class="side-link">
+          <span class="side-icon">🧾</span>
+          <span>نقطة البيع والفواتير</span>
+        </a>
+        <a href="returns.html" class="side-link">
+          <span class="side-icon">↩️</span>
+          <span>المرتجعات والضمان</span>
+        </a>
+        <a href="ledgers.html" class="side-link">
+          <span class="side-icon">📒</span>
+          <span>العملاء والموردين</span>
+        </a>
+        <a href="expenses.html" class="side-link">
+          <span class="side-icon">💰</span>
+          <span>المصروفات والأرباح</span>
+        </a>
+        <a href="users.html" class="side-link">
+          <span class="side-icon">👥</span>
+          <span>المستخدمين والصلاحيات</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+      <div class="page-header">
+        <h1>شرائح الإنترنت</h1>
+      </div>
+
+      <div class="card">
+        <div id="alertBox" class="alert-box"></div>
+
+        <div class="mode-tabs">
+          <button type="button" id="singleModeTab" class="mode-tab active" onclick="switchAddMode('single')">إضافة شريحة فردية</button>
+          <button type="button" id="multiModeTab" class="mode-tab" onclick="switchAddMode('multi')">إضافة شريحة متعدد</button>
+        </div>
+
+        <form id="simForm">
+          <!-- السطر الأول: المشغل، المدة، اسم المورد، التاريخ -->
+          <div class="top-row-grid">
+            <div class="form-group">
+              <label for="carrierSelect">المشغل / الشركة *</label>
+              <div class="inline-row">
+                <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
+                  <option value="">-- اختر الشركة --</option>
+                </select>
+                <button type="button" class="btn btn-plus" onclick="openCarrierModal()" title="إضافة شركة">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="durationSelect">المدة *</label>
+              <div class="inline-row">
+                <select id="durationSelect" class="form-control" onchange="applySavedPricingForSelection()">
+                  <option value="">-- اختر المدة --</option>
+                </select>
+                <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="supplierSelect">اسم المورد</label>
+              <select id="supplierSelect" class="form-control wide-field">
+                <option value="">-- اختر المورد --</option>
               </select>
-              <button type="button" class="btn btn-plus" onclick="openCarrierModal()" title="إضافة شركة">+</button>
+            </div>
+
+            <div class="form-group">
+              <label for="entryDate">التاريخ</label>
+              <input type="date" id="entryDate" class="form-control wide-field" />
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="durationSelect">المدة *</label>
-            <div class="inline-row">
-              <select id="durationSelect" class="form-control" onchange="applySavedPricingForSelection()">
-                <option value="">-- اختر المدة --</option>
-              </select>
-              <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
+          <!-- السطر الثاني: سعر البيع المقترح، السعر الأدنى -->
+          <div class="pricing-row-grid">
+            <div class="form-group">
+              <label for="suggestedPrice">سعر البيع المقترح</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="9999"
+                id="suggestedPrice"
+                class="form-control suggested-price-input"
+                oninput="validateFourDigitPrice(this); syncPriceRules();"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="minPrice">السعر الأدنى</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="9999"
+                id="minPrice"
+                class="form-control min-price-input"
+                oninput="validateFourDigitPrice(this); syncPriceRules();"
+              />
             </div>
           </div>
 
+          <!-- السطر الثالث: رقم الشريحة * وأدوات المسح -->
           <div class="form-group">
-            <label for="supplierSelect">اسم المورد</label>
-            <select id="supplierSelect" class="form-control wide-field">
-              <option value="">-- اختر المورد --</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="entryDate">التاريخ</label>
-            <input type="date" id="entryDate" class="form-control wide-field" />
-          </div>
-
-          <div class="form-group">
-            <label for="suggestedPrice">سعر البيع المقترح</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              max="9999"
-              id="suggestedPrice"
-              class="form-control price-compact"
-              oninput="validateFourDigitPrice(this); syncPriceRules();"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="minPrice">السعر الأدنى</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              max="9999"
-              id="minPrice"
-              class="form-control price-compact"
-              oninput="validateFourDigitPrice(this); syncPriceRules();"
-            />
-          </div>
-
-          <div class="form-group full-col">
             <label for="serialInput">رقم الشريحة *</label>
             <div class="serial-panel">
               <div class="serial-top-row">
@@ -537,6 +646,7 @@
                   maxlength="24"
                   onkeydown="handleSerialKeydown(event)"
                 />
+                <span id="scanStatus" class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
                 <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
               </div>
 
@@ -552,7 +662,6 @@
               </div>
 
               <div id="reader"></div>
-              <div id="scanStatus" class="scan-hint">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</div>
 
               <div id="batchContainer" class="batch-box" style="display:none;">
                 <div style="font-size:13px; font-weight:800;">
@@ -562,38 +671,38 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="save-bar">
-          <button type="submit" id="saveBtn" class="btn btn-primary btn-save">حفظ</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
-        <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
-        <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
+          <div class="save-bar">
+            <button type="submit" id="saveBtn" class="btn btn-primary btn-save">حفظ</button>
+          </div>
+        </form>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th class="col-serial">رقم الشريحة</th>
-              <th>المشغل / الشركة</th>
-              <th>المدة</th>
-              <th class="col-supplier">اسم المورد</th>
-              <th class="col-price">سعر البيع المقترح</th>
-              <th class="col-price">السعر الأدنى</th>
-              <th class="col-date">التاريخ</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody id="simsTableBody"></tbody>
-        </table>
+      <div class="card">
+        <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
+          <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
+          <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-serial">رقم الشريحة</th>
+                <th>المشغل / الشركة</th>
+                <th>المدة</th>
+                <th class="col-supplier">اسم المورد</th>
+                <th class="col-suggested">سعر البيع المقترح</th>
+                <th class="col-min-price">السعر الأدنى</th>
+                <th class="col-date">التاريخ</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="simsTableBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </main>
   </div>
 
   <!-- نافذة إضافة المدة -->
@@ -1169,8 +1278,8 @@
             <td>${item.carrier || "-"}</td>
             <td>${item.duration || "-"}</td>
             <td class="col-supplier">${item.supplierName || "-"}</td>
-            <td class="col-price">${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
-            <td class="col-price">${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
+            <td class="col-suggested">${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
+            <td class="col-min-price">${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
             <td class="col-date">${item.date || "-"}</td>
             <td><button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteSimItem('${item.serial}')">حذف</button></td>
           </tr>
