@@ -1669,7 +1669,7 @@
       }
     }
 
-    function formatInvoiceDateTime(inv) {
+    function formatInvoiceDateOnly(inv) {
       let dObj = null;
       if (inv?.createdAt?.seconds) {
         dObj = new Date(inv.createdAt.seconds * 1000);
@@ -1681,9 +1681,7 @@
       const yyyy = dObj.getFullYear();
       const mm = String(dObj.getMonth() + 1).padStart(2, "0");
       const dd = String(dObj.getDate()).padStart(2, "0");
-      const hh = String(dObj.getHours()).padStart(2, "0");
-      const min = String(dObj.getMinutes()).padStart(2, "0");
-      return toEnglishDigits(`${yyyy}-${mm}-${dd} ${hh}:${min}`);
+      return toEnglishDigits(`${yyyy}-${mm}-${dd}`);
     }
 
     function printInvoice(inv) {
@@ -1692,7 +1690,7 @@
       const totalVal = Number(toEnglishDigits(inv.total ?? 0)) || 0;
       const paidVal = Number(toEnglishDigits(inv.paid ?? totalVal)) || 0;
       const remainingVal = Math.max(0, totalVal - paidVal);
-      const dateTimeStr = formatInvoiceDateTime(inv);
+      const dateStr = formatInvoiceDateOnly(inv);
       const employeeName = toEnglishDigits(inv.createdBy || getCurrentUsername() || "-");
 
       const itemsHtml = items.map((it, idx) => {
@@ -1844,7 +1842,7 @@
             }
             .summary-wrap {
               display: flex;
-              justify-content: flex-start;
+              justify-content: flex-end;
               margin-bottom: 22px;
             }
             .summary-box {
@@ -1854,6 +1852,7 @@
               border-radius: 10px;
               overflow: hidden;
               background: #ffffff;
+              direction: rtl;
             }
             .summary-line {
               display: flex;
@@ -1862,6 +1861,11 @@
               padding: 9px 14px;
               font-size: 13.5px;
               border-bottom: 1px solid #e2e8f0;
+              text-align: right;
+            }
+            .summary-line span:last-child {
+              direction: ltr;
+              font-weight: 800;
             }
             .summary-line:last-child {
               border-bottom: none;
@@ -1874,11 +1878,9 @@
             }
             .summary-line.paid-line span:last-child {
               color: #00a896;
-              font-weight: 800;
             }
             .summary-line.rem-line span:last-child {
               color: #0f4c81;
-              font-weight: 800;
             }
             .sign-stamp-box {
               display: grid;
@@ -1947,7 +1949,7 @@
               <div class="info-card">
                 <div class="info-row"><span class="info-label">اسم العميل:</span> ${escapeHtml(toEnglishDigits(inv.customerName || "-"))}</div>
                 <div class="info-row"><span class="info-label">رقم الجوال:</span> <span dir="ltr">${escapeHtml(toEnglishDigits(inv.customerPhone || "-"))}</span></div>
-                <div class="info-row"><span class="info-label">التاريخ والوقت:</span> <span dir="ltr">${escapeHtml(dateTimeStr)}</span></div>
+                <div class="info-row"><span class="info-label">التاريخ:</span> <span dir="ltr">${escapeHtml(dateStr)}</span></div>
                 <div class="info-row"><span class="info-label">طريقة الدفع:</span> ${escapeHtml(toEnglishDigits(inv.paymentMethod || "نقدي"))}</div>
               </div>
 
