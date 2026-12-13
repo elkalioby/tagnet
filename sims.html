@@ -205,13 +205,24 @@
       color: #fff;
     }
 
-    /* السطر الأول: المشغل، المدة + الرمز الكبير، اسم المورد، التاريخ المصغر */
+    /* السطر الأول: المشغل، المدة الكبيرة + الرمز الكبير، اسم المورد المصغر، التاريخ */
     .top-row-grid {
       display: grid;
-      grid-template-columns: minmax(175px, 1fr) minmax(245px, 1.35fr) minmax(150px, 0.95fr) minmax(135px, 0.85fr);
-      gap: 12px;
+      grid-template-columns: minmax(165px, 0.95fr) minmax(320px, 1.75fr) minmax(115px, 0.65fr) minmax(135px, 0.85fr);
+      gap: 14px;
       margin-bottom: 16px;
       align-items: end;
+    }
+
+    .duration-code-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .duration-select-wide {
+      flex: 1;
+      min-width: 145px;
     }
 
     /* السطر الثاني: سعر البيع المقترح، السعر الأدنى */
@@ -279,11 +290,16 @@
     }
 
     .code-input-large {
-      width: 132px;
+      width: 125px;
       flex-shrink: 0;
       text-align: center;
       font-weight: 700;
       padding: 10px 10px;
+    }
+
+    .compact-supplier-select {
+      padding: 10px 8px;
+      font-size: 13.5px;
     }
 
     .compact-date-input {
@@ -583,48 +599,75 @@
       color: var(--danger);
     }
 
+    /* النوافذ المنبثقة */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 999;
+      overflow-y: auto;
     }
 
     .modal-card {
       background: #fff;
       width: 100%;
       max-width: 440px;
+      max-height: 88vh;
       border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: auto;
     }
 
-    .modal-card h3 {
+    .modal-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
       font-size: 17px;
       font-weight: 800;
-      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+
+    .modal-body {
+      padding: 14px 20px;
+      overflow-y: auto;
+      flex: 1;
     }
 
     .modal-field {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .modal-field label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+    }
+
+    .modal-field .form-control {
+      padding: 8px 10px;
+      font-size: 13.5px;
     }
 
     .modal-actions {
+      padding: 12px 20px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
       display: flex;
       gap: 8px;
-      margin-top: 14px;
       justify-content: flex-end;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -706,8 +749,8 @@
 
             <div class="form-group">
               <label for="durationSelect">المدة * — الرمز</label>
-              <div class="inline-row">
-                <select id="durationSelect" class="form-control" required onchange="onDurationChange()">
+              <div class="duration-code-row">
+                <select id="durationSelect" class="form-control duration-select-wide" required onchange="onDurationChange()">
                   <option value="">-- اختر المدة --</option>
                 </select>
                 <input
@@ -723,8 +766,8 @@
 
             <div class="form-group">
               <label for="supplierSelect">اسم المورد *</label>
-              <select id="supplierSelect" class="form-control" required onchange="persistStickyState()">
-                <option value="">-- اختر المورد --</option>
+              <select id="supplierSelect" class="form-control compact-supplier-select" required onchange="persistStickyState()">
+                <option value="">-- المورد --</option>
               </select>
             </div>
 
@@ -847,10 +890,14 @@
   <!-- نافذة إضافة المدة -->
   <div id="durationModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>إضافة مدة جديدة</h3>
-      <div class="modal-field">
-        <label for="newDurationValue">المدة</label>
-        <input type="text" id="newDurationValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDuration();}" />
+      <div class="modal-header">
+        <h3>إضافة مدة جديدة</h3>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label for="newDurationValue">المدة</label>
+          <input type="text" id="newDurationValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDuration();}" />
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-success" onclick="saveNewDuration()">حفظ</button>
@@ -862,10 +909,14 @@
   <!-- نافذة إضافة شركة / مشغل -->
   <div id="carrierModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>إضافة شركة / مشغل</h3>
-      <div class="modal-field">
-        <label for="newCarrierValue">اسم الشركة</label>
-        <input type="text" id="newCarrierValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCarrier();}" />
+      <div class="modal-header">
+        <h3>إضافة شركة / مشغل</h3>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label for="newCarrierValue">اسم الشركة</label>
+          <input type="text" id="newCarrierValue" class="form-control" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCarrier();}" />
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-success" onclick="saveNewCarrier()">حفظ</button>
@@ -877,38 +928,41 @@
   <!-- نافذة تعديل الشريحة -->
   <div id="editSimModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>تعديل بيانات الشريحة</h3>
-      <input type="hidden" id="editOriginalSerial" />
+      <div class="modal-header">
+        <h3>تعديل بيانات الشريحة</h3>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editOriginalSerial" />
 
-      <div class="modal-field">
-        <label for="editCarrier">المشغل</label>
-        <input type="text" id="editCarrier" class="form-control" />
+        <div class="modal-field">
+          <label for="editCarrier">المشغل</label>
+          <input type="text" id="editCarrier" class="form-control" />
+        </div>
+        <div class="modal-field">
+          <label for="editDuration">المدة</label>
+          <input type="text" id="editDuration" class="form-control" />
+        </div>
+        <div class="modal-field">
+          <label for="editPlanCode">الرمز</label>
+          <input type="text" id="editPlanCode" class="form-control" />
+        </div>
+        <div class="modal-field">
+          <label for="editSupplier">اسم المورد</label>
+          <input type="text" id="editSupplier" class="form-control" />
+        </div>
+        <div class="modal-field">
+          <label for="editSuggestedPrice">سعر البيع المقترح</label>
+          <input type="number" step="0.01" max="9999" id="editSuggestedPrice" class="form-control" oninput="validateFourDigitPrice(this)" />
+        </div>
+        <div class="modal-field">
+          <label for="editMinPrice">السعر الأدنى</label>
+          <input type="number" step="0.01" max="9999" id="editMinPrice" class="form-control" oninput="validateFourDigitPrice(this)" />
+        </div>
+        <div class="modal-field">
+          <label for="editDate">التاريخ</label>
+          <input type="date" id="editDate" class="form-control" />
+        </div>
       </div>
-      <div class="modal-field">
-        <label for="editDuration">المدة</label>
-        <input type="text" id="editDuration" class="form-control" />
-      </div>
-      <div class="modal-field">
-        <label for="editPlanCode">الرمز</label>
-        <input type="text" id="editPlanCode" class="form-control" />
-      </div>
-      <div class="modal-field">
-        <label for="editSupplier">اسم المورد</label>
-        <input type="text" id="editSupplier" class="form-control" />
-      </div>
-      <div class="modal-field">
-        <label for="editSuggestedPrice">سعر البيع المقترح</label>
-        <input type="number" step="0.01" max="9999" id="editSuggestedPrice" class="form-control" oninput="validateFourDigitPrice(this)" />
-      </div>
-      <div class="modal-field">
-        <label for="editMinPrice">السعر الأدنى</label>
-        <input type="number" step="0.01" max="9999" id="editMinPrice" class="form-control" oninput="validateFourDigitPrice(this)" />
-      </div>
-      <div class="modal-field">
-        <label for="editDate">التاريخ</label>
-        <input type="date" id="editDate" class="form-control" />
-      </div>
-
       <div class="modal-actions">
         <button type="button" class="btn btn-success" onclick="saveEditedSim()">حفظ التعديل</button>
         <button type="button" class="btn btn-danger" onclick="closeEditSimModal()">إغلاق</button>
@@ -1165,7 +1219,7 @@
       const select = document.getElementById("supplierSelect");
       const sticky = getStickyState();
       const current = selectedValue !== null ? selectedValue : (select.value || sticky.supplier || "");
-      let html = `<option value="">-- اختر المورد --</option>`;
+      let html = `<option value="">-- المورد --</option>`;
       suppliersList.forEach(name => {
         html += `<option value="${name}">${name}</option>`;
       });
@@ -1582,7 +1636,10 @@
       document.getElementById("editMinPrice").value = item.minPrice ?? "";
       document.getElementById("editDate").value = item.date || getTodayISO();
 
-      document.getElementById("editSimModal").style.display = "flex";
+      const modalEl = document.getElementById("editSimModal");
+      modalEl.style.display = "flex";
+      const bodyEl = modalEl.querySelector(".modal-body");
+      if (bodyEl) bodyEl.scrollTop = 0;
     };
 
     window.closeEditSimModal = function() {
