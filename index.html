@@ -58,11 +58,11 @@
     }
 
     .logo-box {
-      width: 62px;
-      height: 62px;
+      width: 64px;
+      height: 64px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -212,20 +212,43 @@
 
   <div class="login-wrapper">
     <div class="login-header">
-      <!-- شعار مدمج: تاج + شريحة + راوتر -->
+      <!-- شعار مدمج: تاج ملكي أنيق + شريحة + راوتر -->
       <div class="logo-box" aria-hidden="true">
-        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- التاج أعلى الشعار -->
-          <path d="M10 14L15 7L24 12L33 7L38 14L35 18H13L10 14Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2" stroke-linejoin="round"/>
-          <!-- جسم الشريحة والراوتر المدمج -->
-          <rect x="9" y="20" width="30" height="19" rx="5" fill="#ffffff" fill-opacity="0.95"/>
+        <svg width="46" height="46" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="crownGrad" x1="26" y1="4" x2="26" y2="19" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="55%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+
+          <!-- التاج الملكي ذو الخمس رؤوس وجواهره -->
+          <path
+            d="M9 17L12.5 8.5L19.5 13.5L26 6.5L32.5 13.5L39.5 8.5L43 17L40.5 20.5H11.5L9 17Z"
+            fill="url(#crownGrad)"
+            stroke="#fef9c3"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+          <rect x="12.5" y="18.2" width="27" height="2.4" rx="1.2" fill="#fef08a"/>
+          <circle cx="26" cy="14.5" r="1.5" fill="#0f4c81"/>
+          <circle cx="17.5" cy="15.5" r="1.2" fill="#dc2626"/>
+          <circle cx="34.5" cy="15.5" r="1.2" fill="#00a896"/>
+
+          <!-- جسم الراوتر والشريحة المدمج -->
+          <rect x="8" y="23" width="36" height="21" rx="6" fill="#ffffff"/>
+          <rect x="8" y="23" width="36" height="21" rx="6" stroke="#bae6fd" stroke-width="1.2"/>
+
           <!-- شريحة SIM داخل الجسم -->
-          <path d="M14 24H21L24 27V35H14V24Z" fill="#0f4c81"/>
-          <rect x="16" y="29" width="6" height="4" rx="1" fill="#38bdf8"/>
-          <!-- مؤشرات الراوتر والشبكة -->
-          <circle cx="29" cy="26" r="2" fill="#00a896"/>
-          <path d="M27 32C28.5 30.5 31.5 30.5 33 32" stroke="#0f4c81" stroke-width="2" stroke-linecap="round"/>
-          <path d="M25.5 35C28 32.5 32 32.5 34.5 35" stroke="#0f4c81" stroke-width="2" stroke-linecap="round"/>
+          <path d="M13 27.5H21.5L25 31V40H13V27.5Z" fill="#0f4c81"/>
+          <path d="M15.5 32.5H22.5M15.5 36H22.5M19 30V39" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+
+          <!-- مؤشرات الراوتر وإشارات الشبكة -->
+          <circle cx="31.5" cy="28.5" r="2.2" fill="#00a896"/>
+          <circle cx="37.5" cy="28.5" r="1.7" fill="#38bdf8"/>
+          <path d="M30.5 35.5C32.5 33.5 36.5 33.5 38.5 35.5" stroke="#0f4c81" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28.5 39C31.5 36 37.5 36 40.5 39" stroke="#0f4c81" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </div>
 
@@ -271,7 +294,7 @@
         <div class="remember-row">
           <label class="remember-label" for="rememberMe">
             <input type="checkbox" id="rememberMe" checked />
-            <span>تذكرني (30 يوم)</span>
+            <span>تذكرني</span>
           </label>
         </div>
 
