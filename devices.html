@@ -298,6 +298,13 @@
       background: #fff;
     }
 
+    .form-control:disabled,
+    .form-control[readonly] {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
     .search-compact {
       width: 220px;
       max-width: 100%;
@@ -1012,7 +1019,16 @@
     function isManagerUser() {
       try {
         const parsed = getSessionObject();
-        const role = String(parsed.role || parsed.userRole || parsed.permissions || "").toLowerCase();
+        const role = String(parsed.role || parsed.userRole || parsed.permissions || "").trim().toLowerCase();
+        if (
+          role.includes("sales") ||
+          role.includes("مبيعات") ||
+          role.includes("cashier") ||
+          role.includes("كاشير") ||
+          role.includes("مندوب")
+        ) {
+          return false;
+        }
         if (!role) return true;
         return role.includes("admin") || role.includes("manager") || role.includes("مدير") || role.includes("كامل");
       } catch (_) {
@@ -1022,9 +1038,21 @@
 
     const currentUsername = getCurrentUsername();
     const canDeleteRecords = isManagerUser();
+    const canEditMinPrice = isManagerUser();
+
     document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
-    document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مستخدم";
+    document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
     document.getElementById("deleteCategoryBtn").style.display = canDeleteRecords ? "inline-flex" : "none";
+
+    function applyMinPriceEditPermission() {
+      const minPriceEl = document.getElementById("editMinPrice");
+      if (!minPriceEl) return;
+      minPriceEl.disabled = !canEditMinPrice;
+      minPriceEl.readOnly = !canEditMinPrice;
+      minPriceEl.title = canEditMinPrice
+        ? "تعديل السعر الأدنى"
+        : "السعر الأدنى متاح للتعديل لمدير النظام فقط";
+    }
 
     function getTodayISO() {
       const now = new Date();
@@ -1538,6 +1566,8 @@
       document.getElementById("editStatus").value = item.status || "متاح";
       document.getElementById("editDate").value = toEnglishDigits(item.date || getTodayISO());
 
+      applyMinPriceEditPermission();
+
       const modalEl = document.getElementById("editDeviceModal");
       modalEl.style.display = "flex";
       const bodyEl = modalEl.querySelector(".modal-body");
@@ -1562,7 +1592,9 @@
       const supplierName = toEnglishDigits(document.getElementById("editSupplier").value).trim();
       const costPriceRaw = toEnglishDigits(document.getElementById("editCostPrice").value).trim();
       const suggestedPriceRaw = toEnglishDigits(document.getElementById("editSuggestedPrice").value).trim();
-      const minPriceRaw = toEnglishDigits(document.getElementById("editMinPrice").value).trim();
+      const minPriceRaw = canEditMinPrice
+        ? toEnglishDigits(document.getElementById("editMinPrice").value).trim()
+        : toEnglishDigits(existing.minPrice ?? "");
       const status = document.getElementById("editStatus").value.trim() || "متاح";
       const date = toEnglishDigits(document.getElementById("editDate").value) || getTodayISO();
 
