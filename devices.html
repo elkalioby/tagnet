@@ -20,8 +20,6 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <script src="https://unpkg.com/html5-qrcode"></script>
-
 
 
   <style>
@@ -384,60 +382,6 @@
 
 
 
-    .mode-tabs {
-
-      display: flex;
-
-      gap: 10px;
-
-      margin-bottom: 18px;
-
-      background: #f1f5f9;
-
-      padding: 6px;
-
-      border-radius: 12px;
-
-    }
-
-
-
-    .mode-tab {
-
-      flex: 1;
-
-      padding: 10px 14px;
-
-      border: none;
-
-      border-radius: 9px;
-
-      font-size: 14px;
-
-      font-weight: 800;
-
-      cursor: pointer;
-
-      background: transparent;
-
-      color: var(--muted);
-
-      transition: all 0.2s;
-
-    }
-
-
-
-    .mode-tab.active {
-
-      background: var(--primary);
-
-      color: #fff;
-
-    }
-
-
-
     .top-row-grid {
 
       display: grid;
@@ -587,136 +531,6 @@
     .btn-success { background: var(--success); color: #fff; }
 
     .btn-danger { background: var(--danger); color: #fff; }
-
-
-
-    .serial-panel {
-
-      background: #f8fafc;
-
-      border: 1.5px solid #cbd5e1;
-
-      border-radius: 14px;
-
-      padding: 14px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 10px;
-
-    }
-
-
-
-    .serial-top-row {
-
-      display: flex;
-
-      gap: 10px;
-
-      align-items: center;
-
-      flex-wrap: wrap;
-
-    }
-
-
-
-    .serial-top-row .form-control {
-
-      flex: 1;
-
-      min-width: 240px;
-
-      height: 46px;
-
-      font-size: 15px;
-
-      font-weight: 700;
-
-    }
-
-
-
-    #reader {
-
-      width: 100%;
-
-      border-radius: 10px;
-
-      overflow: hidden;
-
-    }
-
-
-
-    .batch-box {
-
-      border: 1px solid #e2e8f0;
-
-      border-radius: 11px;
-
-      padding: 10px 12px;
-
-      background: #fff;
-
-    }
-
-
-
-    .batch-chips {
-
-      display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 8px;
-
-      margin-top: 8px;
-
-    }
-
-
-
-    .chip {
-
-      background: #e0f2fe;
-
-      color: var(--primary-dark);
-
-      padding: 5px 10px;
-
-      border-radius: 8px;
-
-      font-size: 13px;
-
-      font-weight: 700;
-
-      display: inline-flex;
-
-      align-items: center;
-
-      gap: 6px;
-
-    }
-
-
-
-    .chip button {
-
-      background: none;
-
-      border: none;
-
-      color: var(--danger);
-
-      font-weight: 800;
-
-      cursor: pointer;
-
-    }
 
 
 
@@ -1002,16 +816,6 @@
 
 
 
-        <div class="mode-tabs">
-
-          <button type="button" id="singleModeTab" class="mode-tab active" onclick="switchDeviceMode('single')">إضافة جهاز فردي</button>
-
-          <button type="button" id="multiModeTab" class="mode-tab" onclick="switchDeviceMode('multi')">إضافة جهاز متعدد</button>
-
-        </div>
-
-
-
         <form id="deviceForm" novalidate>
 
           <div class="top-row-grid">
@@ -1098,57 +902,27 @@
 
           <div class="form-group">
 
-            <label for="imeiInput">رقم IMEI / السيريال *</label>
+            <label for="imeiInput">رقم IMEI *</label>
 
-            <div class="serial-panel">
+            <input
 
-              <div class="serial-top-row">
+              type="text"
 
-                <input
+              id="imeiInput"
 
-                  type="text"
+              class="form-control"
 
-                  id="imeiInput"
+              inputmode="numeric"
 
-                  class="form-control"
+              maxlength="24"
 
-                  inputmode="numeric"
+              required
 
-                  maxlength="24"
+              oninput="normalizeInputDigits(this)"
 
-                  required
+              onkeydown="handleImeiKeydown(event)"
 
-                  oninput="normalizeInputDigits(this)"
-
-                  onkeydown="handleImeiKeydown(event)"
-
-                />
-
-                <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleDeviceCamera()">مسح بكاميرا الموبايل</button>
-
-                <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentImeiToBatch()">إضافة للقائمة</button>
-
-              </div>
-
-
-
-              <div id="reader"></div>
-
-
-
-              <div id="batchContainer" class="batch-box" style="display:none;">
-
-                <div style="font-size:13px; font-weight:800;">
-
-                  الأجهزة المضافة في الدفعة الحالية (<span id="batchCount">0</span>):
-
-                </div>
-
-                <div id="batchChips" class="batch-chips"></div>
-
-              </div>
-
-            </div>
+            />
 
           </div>
 
@@ -1186,7 +960,7 @@
 
               <tr>
 
-                <th>رقم IMEI / السيريال</th>
+                <th>رقم IMEI</th>
 
                 <th>النوع / الموديل</th>
 
@@ -1414,23 +1188,13 @@
 
 
 
-    let addMode = "single";
-
     let devicesData = [];
-
-    let batchImeis = [];
 
     let deviceTypesList = [];
 
     let suppliersList = [];
 
     let ledgersRecords = [];
-
-
-
-    const html5QrCode = new Html5Qrcode("reader", { verbose: false });
-
-    let isCameraRunning = false;
 
 
 
@@ -1684,18 +1448,6 @@
 
       } catch (_) {}
 
-      batchImeis = [];
-
-      addMode = "single";
-
-      document.getElementById("singleModeTab").classList.add("active");
-
-      document.getElementById("multiModeTab").classList.remove("active");
-
-      document.getElementById("multiAddBtn").style.display = "none";
-
-      document.getElementById("batchContainer").style.display = "none";
-
 
 
       document.getElementById("deviceTypeSelect").value = "";
@@ -1712,8 +1464,6 @@
 
       document.getElementById("imeiInput").value = "";
 
-      renderBatchChips();
-
     }
 
 
@@ -1721,8 +1471,6 @@
     window.persistDeviceSessionInputs = function() {
 
       const state = {
-
-        addMode,
 
         deviceType: toEnglishDigits(document.getElementById("deviceTypeSelect").value),
 
@@ -1734,9 +1482,7 @@
 
         suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
 
-        minPrice: toEnglishDigits(document.getElementById("minPrice").value),
-
-        batchImeis: batchImeis.map(i => toEnglishDigits(i))
+        minPrice: toEnglishDigits(document.getElementById("minPrice").value)
 
       };
 
@@ -1766,20 +1512,6 @@
 
         const st = JSON.parse(raw);
 
-        if (st.addMode === "multi" || st.addMode === "single") {
-
-          addMode = st.addMode;
-
-          document.getElementById("singleModeTab").classList.toggle("active", addMode === "single");
-
-          document.getElementById("multiModeTab").classList.toggle("active", addMode === "multi");
-
-          document.getElementById("multiAddBtn").style.display = addMode === "multi" ? "inline-block" : "none";
-
-          document.getElementById("batchContainer").style.display = addMode === "multi" ? "block" : "none";
-
-        }
-
         if (st.deviceType && deviceTypesList.includes(st.deviceType)) {
 
           document.getElementById("deviceTypeSelect").value = st.deviceType;
@@ -1799,14 +1531,6 @@
         if (st.suggestedPrice !== undefined) document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
 
         if (st.minPrice !== undefined) document.getElementById("minPrice").value = toEnglishDigits(st.minPrice);
-
-        if (Array.isArray(st.batchImeis)) {
-
-          batchImeis = st.batchImeis.map(i => cleanImei(i)).filter(Boolean);
-
-          renderBatchChips();
-
-        }
 
       } catch (_) {
 
@@ -2044,26 +1768,6 @@
 
 
 
-    window.switchDeviceMode = function(mode) {
-
-      addMode = mode;
-
-      document.getElementById("singleModeTab").classList.toggle("active", mode === "single");
-
-      document.getElementById("multiModeTab").classList.toggle("active", mode === "multi");
-
-      document.getElementById("multiAddBtn").style.display = mode === "multi" ? "inline-block" : "none";
-
-      document.getElementById("batchContainer").style.display = mode === "multi" ? "block" : "none";
-
-      renderBatchChips();
-
-      persistDeviceSessionInputs();
-
-    };
-
-
-
     window.openDeviceTypeModal = function() {
 
       document.getElementById("newDeviceTypeValue").value = "";
@@ -2138,99 +1842,9 @@
 
       const normalized = cleanImei(code);
 
-      return devicesData.some(d => cleanImei(d.imei) === normalized) || batchImeis.includes(normalized);
+      return devicesData.some(d => cleanImei(d.imei) === normalized);
 
     }
-
-
-
-    function renderBatchChips() {
-
-      const container = document.getElementById("batchChips");
-
-      document.getElementById("batchCount").textContent = formatEnglishNumber(batchImeis.length);
-
-      if (!batchImeis.length) {
-
-        container.innerHTML = `<span style="font-size:12.5px; color:#64748b;">لا توجد أجهزة في الدفعة بعد.</span>`;
-
-        return;
-
-      }
-
-      container.innerHTML = batchImeis.map(code => {
-
-        const disp = toEnglishDigits(code);
-
-        return `<span class="chip"><span>${disp}</span><button type="button" onclick="removeBatchImei('${disp}')">×</button></span>`;
-
-      }).join("");
-
-    }
-
-
-
-    window.removeBatchImei = function(code) {
-
-      const norm = cleanImei(code);
-
-      batchImeis = batchImeis.filter(i => cleanImei(i) !== norm);
-
-      renderBatchChips();
-
-      persistDeviceSessionInputs();
-
-    };
-
-
-
-    window.addCurrentImeiToBatch = function(fromScanner = false) {
-
-      hideAlert();
-
-      const input = document.getElementById("imeiInput");
-
-      const cleaned = cleanImei(input.value);
-
-      if (!cleaned) {
-
-        if (!fromScanner) showAlert("يرجى إدخال أو مسح رقم IMEI أولاً.", "error");
-
-        return false;
-
-      }
-
-      if (cleaned.length < 6) {
-
-        showAlert("رقم IMEI قصير جداً.", "error");
-
-        return false;
-
-      }
-
-      if (isDuplicateImei(cleaned)) {
-
-        showAlert(`رقم IMEI (${cleaned}) مسجل مسبقاً.`, "error");
-
-        if (!fromScanner) input.value = "";
-
-        return false;
-
-      }
-
-      batchImeis.push(cleaned);
-
-      renderBatchChips();
-
-      persistDeviceSessionInputs();
-
-      input.value = "";
-
-      input.focus();
-
-      return true;
-
-    };
 
 
 
@@ -2244,61 +1858,7 @@
 
         if (!cleaned) return;
 
-        if (addMode === "multi") addCurrentImeiToBatch(false);
-
-        else document.getElementById("deviceForm").requestSubmit();
-
-      }
-
-    };
-
-
-
-    window.toggleDeviceCamera = async function() {
-
-      const btn = document.getElementById("cameraBtn");
-
-      if (isCameraRunning) {
-
-        await html5QrCode.stop();
-
-        isCameraRunning = false;
-
-        btn.textContent = "مسح بكاميرا الموبايل";
-
-        return;
-
-      }
-
-      try {
-
-        await html5QrCode.start(
-
-          { facingMode: "environment" },
-
-          { fps: 18, qrbox: { width: 260, height: 140 } },
-
-          (decodedText) => {
-
-            const code = cleanImei(decodedText);
-
-            if (!code || code.length < 6) return;
-
-            document.getElementById("imeiInput").value = code;
-
-            if (addMode === "multi") addCurrentImeiToBatch(true);
-
-          }
-
-        );
-
-        isCameraRunning = true;
-
-        btn.textContent = "إيقاف الكاميرا";
-
-      } catch (_) {
-
-        showAlert("تعذر تشغيل الكاميرا، تأكد من منح الإذن.", "error");
+        document.getElementById("deviceForm").requestSubmit();
 
       }
 
@@ -2326,6 +1886,8 @@
 
       const minPrice = Number(toEnglishDigits(document.getElementById("minPrice").value).trim());
 
+      const imei = cleanImei(document.getElementById("imeiInput").value);
+
 
 
       if (!deviceType || !supplier || !date) {
@@ -2352,59 +1914,17 @@
 
       }
 
+      if (!imei) {
 
+        showAlert("يرجى إدخال رقم IMEI.", "error");
 
-      const targets = [];
-
-      if (addMode === "multi") {
-
-        const cur = cleanImei(document.getElementById("imeiInput").value);
-
-        if (cur) {
-
-          if (isDuplicateImei(cur)) {
-
-            showAlert(`رقم IMEI (${cur}) مسجل مسبقاً.`, "error");
-
-            return;
-
-          }
-
-          targets.push(cur);
-
-        }
-
-        batchImeis.forEach(c => targets.push(c));
-
-      } else {
-
-        const single = cleanImei(document.getElementById("imeiInput").value);
-
-        if (!single) {
-
-          showAlert("يرجى إدخال رقم IMEI.", "error");
-
-          return;
-
-        }
-
-        if (isDuplicateImei(single)) {
-
-          showAlert(`رقم IMEI (${single}) مسجل مسبقاً.`, "error");
-
-          return;
-
-        }
-
-        targets.push(single);
+        return;
 
       }
 
+      if (isDuplicateImei(imei)) {
 
-
-      if (!targets.length) {
-
-        showAlert("يرجى إدخال رقم جهاز واحد على الأقل.", "error");
+        showAlert(`رقم IMEI (${imei}) مسجل مسبقاً.`, "error");
 
         return;
 
@@ -2426,73 +1946,67 @@
 
 
 
-      for (const imei of targets) {
+      const record = {
 
-        const record = {
+        id: imei,
 
-          id: imei,
+        imei,
 
-          imei,
+        deviceType,
 
-          deviceType,
+        supplierName: supplier,
 
-          supplierName: supplier,
+        costPrice,
 
-          costPrice,
+        suggestedPrice,
 
-          suggestedPrice,
+        minPrice,
 
-          minPrice,
+        date,
 
-          date,
+        addedBy,
 
-          addedBy,
+        createdBy: addedBy,
 
-          createdBy: addedBy,
+        createdAt: now,
 
-          createdAt: now,
+        updatedAt: now
 
-          updatedAt: now
-
-        };
-
-        const idx = devicesData.findIndex(d => String(d.imei) === String(imei));
-
-        if (idx >= 0) devicesData[idx] = record;
-
-        else devicesData.unshift(record);
-
-        localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+      };
 
 
 
-        try {
+      const idx = devicesData.findIndex(d => String(d.imei) === String(imei));
 
-          if (!navigator.onLine) throw new Error("offline");
+      if (idx >= 0) devicesData[idx] = record;
 
-          await setDoc(doc(db, "devices", String(imei)), record, { merge: true });
+      else devicesData.unshift(record);
 
-          updateSyncBadge();
-
-        } catch (_) {
-
-          queueSyncOperation({ op: "set", col: "devices", id: String(imei), data: record });
-
-        }
+      localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
 
 
 
-        await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز IMEI: ${imei} (${deviceType})`);
+      try {
+
+        if (!navigator.onLine) throw new Error("offline");
+
+        await setDoc(doc(db, "devices", String(imei)), record, { merge: true });
+
+        updateSyncBadge();
+
+      } catch (_) {
+
+        queueSyncOperation({ op: "set", col: "devices", id: String(imei), data: record });
 
       }
 
 
 
+      await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز IMEI: ${imei} (${deviceType})`);
+
+
+
       document.getElementById("imeiInput").value = "";
-
-      batchImeis = [];
-
-      renderBatchChips();
 
       persistDeviceSessionInputs();
 
@@ -2508,7 +2022,7 @@
 
       showAlert(
 
-        `تم حفظ (${formatEnglishNumber(targets.length)}) جهاز وإضافة التكلفة (${formatEnglishNumber(Number((costPrice * targets.length).toFixed(2)))}) على حساب المورد (${supplier}) بنجاح.`,
+        `تم حفظ الجهاز وإضافة التكلفة (${formatEnglishNumber(costPrice)}) على حساب المورد (${supplier}) بنجاح.`,
 
         "success"
 
