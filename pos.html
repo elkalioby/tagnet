@@ -3106,79 +3106,1021 @@
 
 
 
+    function escapeHtml(str) {
+
+      return String(str ?? "")
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;")
+
+        .replace(/"/g, "&quot;");
+
+    }
+
+
+
+    function formatInvoiceDateEn(inv) {
+
+      let d = new Date();
+
+      if (inv?.createdAt?.seconds) {
+
+        d = new Date(inv.createdAt.seconds * 1000);
+
+      } else if (typeof inv?.createdAtMs === "number" && inv.createdAtMs > 0) {
+
+        d = new Date(inv.createdAtMs);
+
+      }
+
+      const yyyy = String(d.getFullYear()).padStart(4, "0");
+
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+
+      const dd = String(d.getDate()).padStart(2, "0");
+
+      return toEnglishDigits(`${yyyy}-${mm}-${dd}`);
+
+    }
+
+
+
     function printInvoice(inv) {
 
-      const win = window.open("", "_blank", "width=420,height=650");
+      const win = window.open("", "_blank", "width=820,height=980");
 
-      const itemsHtml = (inv.items || []).map((it) => {
+      if (!win) {
 
-        const linePrice = it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0;
+        alert("يرجى السماح للنوافذ المنبثقة لطباعة الفاتورة.");
+
+        return;
+
+      }
+
+
+
+      const invNumber = escapeHtml(toEnglishDigits(inv.invoiceNumber || inv.id || ""));
+
+      const invDate = escapeHtml(formatInvoiceDateEn(inv));
+
+      const custName = escapeHtml(toEnglishDigits(inv.customerName || "-"));
+
+      const custPhone = escapeHtml(toEnglishDigits(inv.customerPhone || "-"));
+
+      const payMethod = escapeHtml(toEnglishDigits(inv.paymentMethod || "نقدي"));
+
+      const createdBy = escapeHtml(toEnglishDigits(inv.createdBy || "-"));
+
+      const totalVal = Number(toEnglishDigits(inv.total ?? 0)) || 0;
+
+      const paidVal = Number(toEnglishDigits(inv.paid ?? totalVal)) || 0;
+
+      const dueVal = Math.max(0, Number((totalVal - paidVal).toFixed(2)));
+
+
+
+      const itemsList = Array.isArray(inv.items) ? inv.items : [];
+
+      const itemsHtml = itemsList.map((it, index) => {
+
+        const seqNum = toEnglishDigits(String(index + 1));
+
+        const basePrice = Number(toEnglishDigits(it.sellPrice ?? it.finalPrice ?? it.discountedPrice ?? 0)) || 0;
+
+        const linePrice = Number(toEnglishDigits(it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0)) || 0;
+
+        const hasDiscount = it.discountedPrice !== undefined && it.discountedPrice !== null && String(it.discountedPrice).trim() !== "";
+
+        const titleStr = escapeHtml(toEnglishDigits(it.title || ""));
+
+        const idStr = escapeHtml(toEnglishDigits(it.identifier || "-"));
+
+
+
+        const priceCellHtml = hasDiscount
+
+          ? `<div><span style="text-decoration:line-through; color:#6b7280; font-size:11.5px;">${formatEnNumber(basePrice)}</span> <strong>${formatEnNumber(linePrice)}</strong></div>`
+
+          : `<strong>${formatEnNumber(linePrice)}</strong>`;
+
+
 
         return `
 
           <tr>
 
-            <td style="padding:6px; border-bottom:1px solid #ddd;">${toEnglishDigits(it.title)}<br><small>${toEnglishDigits(it.identifier)}</small></td>
+            <td class="num-col">${seqNum}</td>
 
-            <td style="padding:6px; border-bottom:1px solid #ddd; text-align:left;">${formatEnNumber(linePrice)}</td>
+            <td class="item-col">
+
+              <div class="item-title">${titleStr}</div>
+
+              <div class="item-serial">${idStr}</div>
+
+            </td>
+
+            <td class="num-col">1</td>
+
+            <td class="num-col">${priceCellHtml}</td>
+
+            <td class="num-col total-cell"><strong>${formatEnNumber(linePrice)}</strong></td>
 
           </tr>
 
         `;
 
-      }).join("");
+      }).join("") || `
+
+        <tr>
+
+          <td colspan="5" style="text-align:center; padding:18px; color:#6b7280;">لا توجد أصناف</td>
+
+        </tr>
+
+      `;
 
 
 
       win.document.write(`
 
+        <!DOCTYPE html>
+
         <html lang="ar" dir="rtl">
 
-        <head><title>فاتورة ${toEnglishDigits(inv.invoiceNumber || "")}</title></head>
+        <head>
 
-        <body style="font-family: Arial, sans-serif; padding: 18px;">
+          <meta charset="UTF-8" />
 
-          <h2 style="text-align:center; margin-bottom:4px;">تاج النت</h2>
+          <title>فاتورة ${invNumber}</title>
 
-          <p style="text-align:center; font-size:12px; color:#555; margin-top:0;">فاتورة مبيعات</p>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-          <hr>
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-          <p><strong>رقم الفاتورة:</strong> ${toEnglishDigits(inv.invoiceNumber || "")}</p>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
-          <p><strong>العميل:</strong> ${toEnglishDigits(inv.customerName || "-")}</p>
+          <style>
 
-          <p><strong>الجوال:</strong> ${toEnglishDigits(inv.customerPhone || "-")}</p>
+            :root {
 
-          <p><strong>طريقة الدفع:</strong> ${toEnglishDigits(inv.paymentMethod || "نقدي")}</p>
+              --purple-deep: #3b1548;
 
-          <table style="width:100%; border-collapse:collapse; margin:12px 0;">
+              --purple-mid: #581c87;
 
-            <thead>
+              --purple-soft: #f5f3ff;
 
-              <tr style="background:#f3f4f6;">
+              --amber-warm: #f3c652;
 
-                <th style="padding:6px; text-align:right;">الصنف / السيريال</th>
+              --amber-deep: #eab308;
 
-                <th style="padding:6px; text-align:left;">السعر</th>
+              --amber-soft: #fef9e7;
 
-              </tr>
+              --ink-dark: #1e1b2e;
 
-            </thead>
+              --ink-muted: #5b556b;
 
-            <tbody>${itemsHtml}</tbody>
+              --line-soft: #e9e4f5;
 
-          </table>
+            }
 
-          <hr>
 
-          <p><strong>الإجمالي:</strong> ${formatEnNumber(inv.total || 0)}</p>
 
-          <p><strong>المدفوع:</strong> ${formatEnNumber(inv.paid ?? inv.total ?? 0)}</p>
+            * {
 
-          <p style="text-align:center; margin-top:20px; font-size:12px;">شكراً لتعاملكم مع تاج النت</p>
+              box-sizing: border-box;
 
-          <script>window.onload = function(){ window.print(); }<\/script>
+              margin: 0;
+
+              padding: 0;
+
+              font-family: 'Cairo', sans-serif;
+
+              -webkit-print-color-adjust: exact !important;
+
+              print-color-adjust: exact !important;
+
+            }
+
+
+
+            body {
+
+              background: #e5e7eb;
+
+              color: var(--ink-dark);
+
+              padding: 20px;
+
+              display: flex;
+
+              justify-content: center;
+
+            }
+
+
+
+            .invoice-sheet {
+
+              width: 100%;
+
+              max-width: 780px;
+
+              background: #ffffff;
+
+              border-radius: 14px;
+
+              overflow: hidden;
+
+              box-shadow: 0 12px 32px rgba(59, 21, 72, 0.12);
+
+              position: relative;
+
+            }
+
+
+
+            .top-banner {
+
+              background: linear-gradient(90deg, var(--amber-warm) 0%, var(--amber-deep) 68%, #f8d675 100%);
+
+              padding: 0 28px;
+
+              display: flex;
+
+              align-items: flex-start;
+
+              justify-content: space-between;
+
+              gap: 16px;
+
+              min-height: 118px;
+
+              position: relative;
+
+            }
+
+
+
+            .inv-pill-wrap {
+
+              padding-top: 18px;
+
+              display: flex;
+
+              flex-direction: column;
+
+              gap: 6px;
+
+            }
+
+
+
+            .inv-tag {
+
+              display: inline-block;
+
+              background: #ffffff;
+
+              color: var(--purple-deep);
+
+              font-weight: 900;
+
+              font-size: 14px;
+
+              padding: 4px 14px;
+
+              border-radius: 999px;
+
+              border: 2px solid var(--purple-deep);
+
+              direction: ltr;
+
+              width: fit-content;
+
+            }
+
+
+
+            .inv-sub-meta {
+
+              font-size: 12px;
+
+              font-weight: 700;
+
+              color: var(--purple-deep);
+
+            }
+
+
+
+            .brand-ribbon {
+
+              background: var(--purple-deep);
+
+              color: #ffffff;
+
+              padding: 20px 26px 24px;
+
+              border-bottom-left-radius: 26px;
+
+              border-bottom-right-radius: 26px;
+
+              text-align: center;
+
+              min-width: 195px;
+
+              box-shadow: 0 8px 18px rgba(59, 21, 72, 0.22);
+
+            }
+
+
+
+            .brand-ribbon .store-name {
+
+              font-size: 24px;
+
+              font-weight: 900;
+
+              letter-spacing: 0.2px;
+
+              line-height: 1.2;
+
+            }
+
+
+
+            .brand-ribbon .store-sub {
+
+              display: inline-block;
+
+              margin-top: 6px;
+
+              font-size: 12px;
+
+              font-weight: 700;
+
+              color: var(--amber-warm);
+
+              background: rgba(255, 255, 255, 0.1);
+
+              padding: 2px 10px;
+
+              border-radius: 999px;
+
+            }
+
+
+
+            .sheet-body {
+
+              padding: 22px 28px 26px;
+
+            }
+
+
+
+            .client-header-row {
+
+              display: flex;
+
+              justify-content: space-between;
+
+              align-items: flex-start;
+
+              gap: 16px;
+
+              padding-bottom: 16px;
+
+              margin-bottom: 18px;
+
+              border-bottom: 2px solid var(--line-soft);
+
+              flex-wrap: wrap;
+
+            }
+
+
+
+            .client-block-title {
+
+              font-size: 12.5px;
+
+              font-weight: 800;
+
+              color: var(--purple-mid);
+
+              margin-bottom: 4px;
+
+            }
+
+
+
+            .client-name {
+
+              font-size: 18px;
+
+              font-weight: 900;
+
+              color: var(--ink-dark);
+
+            }
+
+
+
+            .client-phone {
+
+              font-size: 13.5px;
+
+              font-weight: 700;
+
+              color: var(--ink-muted);
+
+              direction: ltr;
+
+              text-align: right;
+
+              margin-top: 2px;
+
+            }
+
+
+
+            .meta-side {
+
+              text-align: left;
+
+              display: flex;
+
+              flex-direction: column;
+
+              gap: 6px;
+
+            }
+
+
+
+            .date-badge {
+
+              background: var(--purple-soft);
+
+              color: var(--purple-deep);
+
+              border: 1px solid #ddd6fe;
+
+              padding: 5px 12px;
+
+              border-radius: 8px;
+
+              font-size: 12.5px;
+
+              font-weight: 800;
+
+              direction: ltr;
+
+              display: inline-block;
+
+            }
+
+
+
+            .pay-meta {
+
+              font-size: 12.5px;
+
+              font-weight: 700;
+
+              color: var(--ink-muted);
+
+            }
+
+
+
+            table.inv-table {
+
+              width: 100%;
+
+              border-collapse: collapse;
+
+              margin-bottom: 16px;
+
+              border-radius: 10px;
+
+              overflow: hidden;
+
+            }
+
+
+
+            table.inv-table thead th {
+
+              background: var(--amber-warm);
+
+              color: var(--purple-deep);
+
+              font-weight: 900;
+
+              font-size: 13px;
+
+              padding: 11px 10px;
+
+              border-bottom: 2px solid var(--purple-deep);
+
+              text-align: center;
+
+            }
+
+
+
+            table.inv-table thead th.item-col {
+
+              text-align: right;
+
+            }
+
+
+
+            table.inv-table tbody td {
+
+              padding: 10px 10px;
+
+              font-size: 13px;
+
+              border-bottom: 1px solid var(--line-soft);
+
+              vertical-align: middle;
+
+            }
+
+
+
+            table.inv-table tbody tr:nth-child(even) {
+
+              background: #fcfbfe;
+
+            }
+
+
+
+            td.num-col {
+
+              text-align: center;
+
+              font-weight: 700;
+
+            }
+
+
+
+            td.item-col {
+
+              text-align: right;
+
+            }
+
+
+
+            .item-title {
+
+              font-weight: 800;
+
+              color: var(--ink-dark);
+
+              font-size: 13.5px;
+
+            }
+
+
+
+            .item-serial {
+
+              font-family: monospace;
+
+              font-size: 11.5px;
+
+              color: var(--ink-muted);
+
+              direction: ltr;
+
+              text-align: right;
+
+              margin-top: 2px;
+
+            }
+
+
+
+            .summary-grid {
+
+              display: flex;
+
+              justify-content: flex-end;
+
+              margin-bottom: 20px;
+
+            }
+
+
+
+            .summary-box {
+
+              width: 100%;
+
+              max-width: 340px;
+
+              border: 1px solid var(--line-soft);
+
+              border-radius: 10px;
+
+              overflow: hidden;
+
+            }
+
+
+
+            .summary-line {
+
+              display: flex;
+
+              justify-content: space-between;
+
+              align-items: center;
+
+              padding: 9px 14px;
+
+              font-size: 13px;
+
+              font-weight: 700;
+
+              border-bottom: 1px solid var(--line-soft);
+
+              background: #ffffff;
+
+            }
+
+
+
+            .summary-line.grand-row {
+
+              background: var(--amber-warm);
+
+              color: var(--purple-deep);
+
+              font-size: 15.5px;
+
+              font-weight: 900;
+
+              border-bottom: none;
+
+            }
+
+
+
+            .bottom-grid {
+
+              display: grid;
+
+              grid-template-columns: 1.35fr 0.85fr;
+
+              gap: 16px;
+
+              align-items: stretch;
+
+              margin-bottom: 18px;
+
+            }
+
+
+
+            .terms-card {
+
+              background: var(--purple-soft);
+
+              border-right: 4px solid var(--purple-mid);
+
+              border-radius: 10px;
+
+              padding: 12px 14px;
+
+            }
+
+
+
+            .terms-card h4 {
+
+              font-size: 13px;
+
+              font-weight: 900;
+
+              color: var(--purple-deep);
+
+              margin-bottom: 6px;
+
+            }
+
+
+
+            .terms-card p {
+
+              font-size: 11.5px;
+
+              line-height: 1.65;
+
+              color: var(--ink-muted);
+
+              font-weight: 600;
+
+            }
+
+
+
+            .sign-card {
+
+              background: #fcfbfe;
+
+              border: 1px dashed #c4b5fd;
+
+              border-radius: 10px;
+
+              padding: 12px 14px;
+
+              display: flex;
+
+              flex-direction: column;
+
+              justify-content: space-between;
+
+            }
+
+
+
+            .sign-card .sign-label {
+
+              font-size: 12.5px;
+
+              font-weight: 800;
+
+              color: var(--purple-deep);
+
+            }
+
+
+
+            .sign-line {
+
+              margin-top: 26px;
+
+              border-top: 1px solid #9ca3af;
+
+              padding-top: 4px;
+
+              font-size: 11px;
+
+              color: var(--ink-muted);
+
+              text-align: center;
+
+            }
+
+
+
+            .sheet-footer {
+
+              background: var(--purple-deep);
+
+              color: #ffffff;
+
+              padding: 12px 24px;
+
+              display: flex;
+
+              justify-content: space-between;
+
+              align-items: center;
+
+              flex-wrap: wrap;
+
+              gap: 10px;
+
+              font-size: 12px;
+
+              font-weight: 700;
+
+            }
+
+
+
+            .sheet-footer span.accent-txt {
+
+              color: var(--amber-warm);
+
+              font-weight: 800;
+
+            }
+
+
+
+            @media print {
+
+              body {
+
+                background: #ffffff;
+
+                padding: 0;
+
+              }
+
+              .invoice-sheet {
+
+                box-shadow: none;
+
+                border-radius: 0;
+
+                max-width: 100%;
+
+              }
+
+            }
+
+          </style>
+
+        </head>
+
+        <body>
+
+          <div class="invoice-sheet">
+
+            <div class="top-banner">
+
+              <div class="inv-pill-wrap">
+
+                <div class="inv-tag">#${invNumber}</div>
+
+                <div class="inv-sub-meta">فاتورة مبيعات</div>
+
+              </div>
+
+              <div class="brand-ribbon">
+
+                <div class="store-name">تاج النت</div>
+
+                <div class="store-sub">إدارة المحل والمخزون</div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="sheet-body">
+
+              <div class="client-header-row">
+
+                <div>
+
+                  <div class="client-block-title">فاتورة إلى:</div>
+
+                  <div class="client-name">${custName}</div>
+
+                  <div class="client-phone">${custPhone}</div>
+
+                </div>
+
+                <div class="meta-side">
+
+                  <div class="date-badge">${invDate}</div>
+
+                  <div class="pay-meta">طريقة الدفع: <strong>${payMethod}</strong></div>
+
+                  <div class="pay-meta">بواسطة: <strong>${createdBy}</strong></div>
+
+                </div>
+
+              </div>
+
+
+
+              <table class="inv-table">
+
+                <thead>
+
+                  <tr>
+
+                    <th style="width:48px;">#</th>
+
+                    <th class="item-col">الصنف / السيريال</th>
+
+                    <th style="width:65px;">العدد</th>
+
+                    <th style="width:115px;">السعر</th>
+
+                    <th style="width:115px;">الإجمالي</th>
+
+                  </tr>
+
+                </thead>
+
+                <tbody>
+
+                  ${itemsHtml}
+
+                </tbody>
+
+              </table>
+
+
+
+              <div class="summary-grid">
+
+                <div class="summary-box">
+
+                  <div class="summary-line">
+
+                    <span>المدفوع</span>
+
+                    <strong>${formatEnNumber(paidVal)}</strong>
+
+                  </div>
+
+                  <div class="summary-line">
+
+                    <span>المتبقي</span>
+
+                    <strong>${formatEnNumber(dueVal)}</strong>
+
+                  </div>
+
+                  <div class="summary-line grand-row">
+
+                    <span>الإجمالي</span>
+
+                    <span>${formatEnNumber(totalVal)}</span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <div class="bottom-grid">
+
+                <div class="terms-card">
+
+                  <h4>القواعد والتعليمات</h4>
+
+                  <p>
+
+                    يرجى الاحتفاظ بالفاتورة الأصلية لأي مراجعة أو متابعة للضمان.
+
+                    تخضع الشرائح والأجهزة لشروط التشغيل والضمان المعتمدة لدى المتجر.
+
+                  </p>
+
+                </div>
+
+                <div class="sign-card">
+
+                  <div class="sign-label">التوقيع والختم</div>
+
+                  <div class="sign-line">تاج النت</div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="sheet-footer">
+
+              <span class="accent-txt">شكراً لتعاملكم مع تاج النت</span>
+
+              <span>رقم الفاتورة: ${invNumber}</span>
+
+            </div>
+
+          </div>
+
+
+
+          <script>
+
+            window.onload = function () {
+
+              setTimeout(function () {
+
+                window.print();
+
+              }, 250);
+
+            };
+
+          <\/script>
 
         </body>
 
