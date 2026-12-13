@@ -1,3207 +1,1537 @@
 <!DOCTYPE html>
-
 <html lang="ar" dir="rtl">
-
 <head>
-
   <meta charset="UTF-8" />
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-
   <title>تاج النت | نقطة البيع والفواتير</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-
-
   <style>
-
     :root {
-
       --primary: #0f4c81;
-
       --primary-dark: #082f49;
-
       --primary-hover: #0a365c;
-
       --accent: #00a896;
-
       --bg-page: #f1f5f9;
-
       --card-bg: #ffffff;
-
       --text-main: #1e293b;
-
       --text-muted: #64748b;
-
       --border: #e2e8f0;
-
       --success: #16a34a;
-
       --warning: #d97706;
-
       --danger: #dc2626;
-
       --sidebar-width: 260px;
-
     }
-
-
 
     * {
-
       box-sizing: border-box;
-
       margin: 0;
-
       padding: 0;
-
       font-family: 'Cairo', sans-serif;
-
     }
-
-
 
     body {
-
       background: var(--bg-page);
-
       color: var(--text-main);
-
       min-height: 100vh;
-
       display: flex;
-
       -webkit-user-select: none;
-
       -moz-user-select: none;
-
       -ms-user-select: none;
-
       user-select: none;
-
     }
-
-
 
     input,
-
     textarea,
-
     select {
-
       -webkit-user-select: text;
-
       -moz-user-select: text;
-
       -ms-user-select: text;
-
       user-select: text;
-
     }
-
-
 
     .sidebar {
-
       width: var(--sidebar-width);
-
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-
       color: #ffffff;
-
       display: flex;
-
       flex-direction: column;
-
       justify-content: space-between;
-
       position: fixed;
-
       top: 0;
-
       right: 0;
-
       bottom: 0;
-
       padding: 24px 16px;
-
       z-index: 100;
-
     }
-
-
 
     .brand {
-
       display: flex;
-
       align-items: center;
-
       gap: 12px;
-
       padding: 0 8px 20px;
-
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-
       margin-bottom: 18px;
-
     }
-
-
 
     .brand-badge {
-
       width: 44px;
-
       height: 44px;
-
       border-radius: 12px;
-
       background: rgba(255, 255, 255, 0.15);
-
       display: flex;
-
       align-items: center;
-
       justify-content: center;
-
       font-size: 22px;
-
       flex-shrink: 0;
-
     }
-
-
 
     .brand h1 { font-size: 21px; font-weight: 800; }
-
     .brand span { font-size: 12px; color: #bae6fd; }
 
-
-
     .nav-list {
-
       list-style: none;
-
       display: flex;
-
       flex-direction: column;
-
       gap: 6px;
-
     }
-
-
 
     .nav-link {
-
       display: flex;
-
       align-items: center;
-
       gap: 12px;
-
       padding: 11px 14px;
-
       border-radius: 10px;
-
       color: #e2e8f0;
-
       text-decoration: none;
-
       font-size: 14px;
-
       font-weight: 700;
-
       transition: background 0.2s, color 0.2s;
-
     }
-
-
 
     .nav-link:hover {
-
       background: rgba(255, 255, 255, 0.12);
-
       color: #ffffff;
-
     }
-
-
 
     .nav-link.active {
-
       background: #ffffff;
-
       color: var(--primary);
-
     }
-
-
 
     .sidebar-footer {
-
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-
       padding-top: 16px;
-
     }
-
-
 
     .logout-btn {
-
       width: 100%;
-
       padding: 10px;
-
       border: 1px solid rgba(255, 255, 255, 0.25);
-
       background: rgba(220, 38, 38, 0.18);
-
       color: #fecaca;
-
       border-radius: 10px;
-
       font-size: 14px;
-
       font-weight: 700;
-
       cursor: pointer;
-
     }
-
-
 
     .logout-btn:hover {
-
       background: var(--danger);
-
       color: #ffffff;
-
       border-color: var(--danger);
-
     }
-
-
 
     .main-content {
-
       margin-right: var(--sidebar-width);
-
       flex: 1;
-
-      padding: 24px 32px;
-
+      padding: 24px 28px;
       max-width: calc(100% - var(--sidebar-width));
-
     }
-
-
 
     .page-header {
-
       background: #ffffff;
-
       border: 1px solid var(--border);
-
       border-radius: 16px;
-
       padding: 16px 20px;
-
       margin-bottom: 22px;
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       flex-wrap: wrap;
-
       gap: 12px;
-
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
-
     }
-
-
 
     .page-header h2 {
-
       font-size: 22px;
-
       font-weight: 800;
-
       color: var(--primary-dark);
-
     }
-
-
 
     .header-meta {
-
       display: flex;
-
       align-items: center;
-
       gap: 10px;
-
       flex-wrap: wrap;
-
     }
-
-
 
     .role-badge {
-
       font-size: 12.5px;
-
       font-weight: 700;
-
       padding: 6px 12px;
-
       border-radius: 999px;
-
       background: #f1f5f9;
-
       color: var(--text-main);
-
       border: 1px solid #cbd5e1;
-
     }
-
-
 
     .sync-badge {
-
       font-size: 12.5px;
-
       font-weight: 700;
-
       padding: 6px 12px;
-
       border-radius: 999px;
-
       background: #dcfce7;
-
       color: #166534;
-
     }
 
-
-
-    /* تقليل عرض الأصناف المتاحة وتوسيع مساحة إنشاء الفاتورة */
-
+    /* تقليل عرض مربع الأصناف المتاحة وتوسيع مساحة إنشاء الفاتورة */
     .pos-layout {
-
       display: grid;
-
-      grid-template-columns: 0.78fr 1.32fr;
-
-      gap: 20px;
-
+      grid-template-columns: 1.48fr 0.78fr;
+      gap: 18px;
       margin-bottom: 28px;
-
       align-items: start;
-
     }
-
-
 
     .panel {
-
       background: var(--card-bg);
-
       border: 1px solid var(--border);
-
       border-radius: 16px;
-
       padding: 20px;
-
     }
-
-
 
     .panel-title {
-
       font-size: 17px;
-
       font-weight: 800;
-
       margin-bottom: 14px;
-
       padding-bottom: 10px;
-
       border-bottom: 1px solid var(--border);
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 10px;
-
     }
-
-
 
     .tabs {
-
       display: flex;
-
       gap: 6px;
-
       margin-bottom: 12px;
-
-      flex-wrap: wrap;
-
     }
-
-
 
     .tab-btn {
-
       flex: 1;
-
-      min-width: 75px;
-
       padding: 8px 8px;
-
       border-radius: 10px;
-
       border: 1px solid var(--border);
-
       background: #f8fafc;
-
       font-size: 12.5px;
-
       font-weight: 700;
-
       cursor: pointer;
-
       color: var(--text-main);
-
+      white-space: nowrap;
     }
-
-
 
     .tab-btn.active {
-
       background: var(--primary);
-
       color: #ffffff;
-
       border-color: var(--primary);
-
     }
-
-
 
     .form-control {
-
       width: 100%;
-
       padding: 10px 12px;
-
       border: 1.5px solid var(--border);
-
       border-radius: 10px;
-
       font-size: 14px;
-
       background: #f8fafc;
-
       outline: none;
-
     }
-
-
 
     .form-control:focus {
-
       border-color: var(--primary);
-
       background: #ffffff;
-
     }
-
-
 
     .stock-list {
-
       margin-top: 12px;
-
       max-height: 430px;
-
       overflow-y: auto;
-
       display: flex;
-
       flex-direction: column;
-
       gap: 8px;
-
     }
-
-
 
     .stock-item {
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
       padding: 10px 12px;
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 8px;
-
       background: #ffffff;
-
     }
 
-
+    .stock-info {
+      min-width: 0;
+      flex: 1;
+    }
 
     .stock-info strong {
-
       display: block;
-
-      font-size: 13px;
-
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-
 
     .stock-info small {
-
       color: var(--text-muted);
-
-      font-size: 11.5px;
-
+      font-size: 11px;
       font-family: monospace;
-
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-
 
     .stock-right {
-
       display: flex;
-
       align-items: center;
-
       gap: 8px;
-
       flex-shrink: 0;
-
     }
 
+    .price-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
 
+    .price-caption {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
 
     .price-tag {
-
       font-weight: 800;
-
       color: var(--primary);
-
-      font-size: 14px;
-
+      font-size: 14.5px;
     }
-
-
 
     .btn-add-item {
-
       background: var(--accent);
-
       color: #ffffff;
-
       border: none;
-
-      padding: 6px 10px;
-
+      padding: 7px 10px;
       border-radius: 8px;
-
-      font-size: 12.5px;
-
+      font-size: 12px;
       font-weight: 700;
-
       cursor: pointer;
-
+      white-space: nowrap;
     }
-
-
 
     .btn-add-item:disabled {
-
       background: #cbd5e1;
-
       cursor: not-allowed;
-
     }
-
-
 
     .customer-grid {
-
       display: grid;
-
       grid-template-columns: 1fr 1fr;
-
       gap: 12px;
-
-      margin-bottom: 16px;
-
+      margin-bottom: 14px;
     }
-
-
 
     .field label {
-
       display: block;
-
-      font-size: 13px;
-
+      font-size: 12.5px;
       font-weight: 700;
-
-      margin-bottom: 5px;
-
+      margin-bottom: 4px;
       color: var(--text-muted);
-
     }
-
-
 
     .cart-table-wrap {
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
       overflow-x: auto;
-
-      margin-bottom: 16px;
-
+      margin-bottom: 14px;
     }
-
-
 
     table {
-
       width: 100%;
-
       border-collapse: collapse;
-
     }
-
-
 
     th, td {
-
       text-align: right;
-
       padding: 10px 10px;
-
       font-size: 13px;
-
       border-bottom: 1px solid var(--border);
-
       vertical-align: middle;
-
     }
-
-
 
     th {
-
       background: #f8fafc;
-
       color: var(--text-muted);
-
       font-weight: 800;
-
+      white-space: nowrap;
     }
-
-
 
     .price-input {
-
-      width: 95px;
-
-      padding: 6px 8px;
-
+      width: 86px;
+      padding: 5px 7px;
       border: 1px solid var(--border);
-
       border-radius: 6px;
-
       font-size: 13px;
-
       font-weight: 700;
-
       text-align: center;
-
+      background: #ffffff;
     }
 
-
+    .discount-input {
+      width: 86px;
+      padding: 5px 7px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary-dark);
+      background: #f0f9ff;
+    }
 
     .btn-remove {
-
       background: #fee2e2;
-
       color: var(--danger);
-
       border: none;
-
-      padding: 5px 9px;
-
+      padding: 4px 8px;
       border-radius: 6px;
-
       font-size: 12px;
-
       font-weight: 700;
-
       cursor: pointer;
-
     }
-
-
 
     .totals-box {
-
       background: #f8fafc;
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
-      padding: 14px 16px;
-
-      margin-bottom: 16px;
-
+      padding: 14px;
+      margin-bottom: 14px;
     }
-
-
 
     .total-row.grand {
-
       display: flex;
-
       justify-content: space-between;
-
       align-items: center;
-
       font-size: 18px;
-
       font-weight: 800;
-
       color: var(--primary);
-
     }
-
-
 
     .btn-save-invoice {
-
       width: 100%;
-
-      padding: 14px;
-
+      padding: 13px;
       background: var(--primary);
-
       color: #ffffff;
-
       border: none;
-
       border-radius: 12px;
-
       font-size: 16px;
-
       font-weight: 800;
-
       cursor: pointer;
-
     }
-
-
 
     .btn-save-invoice:hover {
-
       background: var(--primary-hover);
-
     }
 
-
-
-    .history-items-list {
-
+    .actions-cell {
       display: flex;
-
-      flex-direction: column;
-
-      gap: 4px;
-
-      font-size: 12px;
-
-    }
-
-
-
-    .history-item-line {
-
-      background: #f8fafc;
-
-      border: 1px solid #e2e8f0;
-
-      border-radius: 6px;
-
-      padding: 4px 7px;
-
-      line-height: 1.45;
-
-    }
-
-
-
-    .history-item-serial {
-
-      font-family: monospace;
-
-      color: var(--primary-dark);
-
-      font-weight: 700;
-
-      direction: ltr;
-
-      display: inline-block;
-
-    }
-
-
-
-    .action-btns {
-
-      display: flex;
-
+      align-items: center;
       gap: 6px;
-
-      flex-wrap: wrap;
-
+      flex-wrap: nowrap;
     }
-
-
 
     .btn-print {
-
       background: #e0f2fe;
-
       color: var(--primary);
-
       border: none;
-
       padding: 5px 9px;
-
       border-radius: 8px;
-
       font-size: 12px;
-
       font-weight: 700;
-
       cursor: pointer;
-
+      white-space: nowrap;
     }
 
-
-
-    .btn-edit-inv {
-
+    .btn-edit {
       background: #fef3c7;
-
       color: #92400e;
-
       border: none;
-
       padding: 5px 9px;
-
       border-radius: 8px;
-
       font-size: 12px;
-
       font-weight: 700;
-
       cursor: pointer;
-
+      white-space: nowrap;
     }
 
+    .btn-edit:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
 
-
-    .btn-delete-inv {
-
+    .btn-del {
       background: #fee2e2;
-
       color: var(--danger);
-
       border: none;
-
       padding: 5px 9px;
-
       border-radius: 8px;
-
       font-size: 12px;
-
       font-weight: 700;
-
       cursor: pointer;
-
+      white-space: nowrap;
     }
 
+    .btn-del:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
 
+    .history-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .history-items-list small {
+      color: var(--text-muted);
+      font-family: monospace;
+    }
 
     .empty-state {
-
       text-align: center;
-
       padding: 24px 12px;
-
       color: var(--text-muted);
-
       font-size: 13.5px;
-
     }
 
-
-
-    /* نافذة تعديل الفاتورة */
-
-    .modal-backdrop {
-
-      position: fixed;
-
-      inset: 0;
-
-      background: rgba(15, 23, 42, 0.55);
-
-      display: none;
-
-      align-items: center;
-
-      justify-content: center;
-
-      z-index: 500;
-
-      padding: 16px;
-
-    }
-
-
-
-    .modal-backdrop.open {
-
-      display: flex;
-
-    }
-
-
-
-    .modal-card {
-
-      background: #ffffff;
-
-      border-radius: 16px;
-
-      width: 100%;
-
-      max-width: 520px;
-
-      padding: 22px;
-
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-
-    }
-
-
-
-    .modal-header {
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      padding-bottom: 12px;
-
-      margin-bottom: 16px;
-
-      border-bottom: 1px solid var(--border);
-
-    }
-
-
-
-    .modal-header h3 {
-
-      font-size: 18px;
-
-      font-weight: 800;
-
-      color: var(--primary-dark);
-
-    }
-
-
-
-    .modal-close {
-
-      background: #f1f5f9;
-
-      border: none;
-
-      width: 32px;
-
-      height: 32px;
-
-      border-radius: 8px;
-
-      font-weight: 800;
-
-      cursor: pointer;
-
-    }
-
-
-
-    .modal-grid {
-
-      display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
-      gap: 12px;
-
-      margin-bottom: 16px;
-
-    }
-
-
-
-    .modal-actions {
-
-      display: flex;
-
-      gap: 10px;
-
-      justify-content: flex-end;
-
-    }
-
-
-
-    .btn-cancel-modal {
-
-      padding: 10px 16px;
-
-      border-radius: 10px;
-
-      border: 1px solid var(--border);
-
-      background: #f8fafc;
-
-      font-weight: 700;
-
-      cursor: pointer;
-
-    }
-
-
-
-    .btn-save-modal {
-
-      padding: 10px 20px;
-
-      border-radius: 10px;
-
-      border: none;
-
-      background: var(--primary);
-
-      color: #ffffff;
-
-      font-weight: 800;
-
-      cursor: pointer;
-
-    }
-
-
-
-    @media (max-width: 1100px) {
-
+    @media (max-width: 1150px) {
       .pos-layout { grid-template-columns: 1fr; }
-
     }
-
-
 
     @media (max-width: 768px) {
-
       .sidebar { position: static; width: 100%; }
-
       body { flex-direction: column; }
-
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
-
-      .customer-grid, .modal-grid { grid-template-columns: 1fr; }
-
+      .customer-grid { grid-template-columns: 1fr; }
     }
-
   </style>
-
 </head>
-
 <body>
 
-
-
   <aside class="sidebar">
-
     <div>
-
       <div class="brand">
-
         <div class="brand-badge">📡</div>
-
         <div>
-
           <h1>تاج النت</h1>
-
           <span>إدارة المحل والمخزون</span>
-
         </div>
-
       </div>
-
-
 
       <ul class="nav-list">
-
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
-
         <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
-
         <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
-
         <li><a href="pos.html" class="nav-link active">🧾 نقطة البيع والفواتير</a></li>
-
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
-
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
-
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
-
       </ul>
-
     </div>
-
-
 
     <div class="sidebar-footer">
-
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
-
     </div>
-
   </aside>
 
-
-
   <main class="main-content">
-
     <div class="page-header">
-
       <h2>نقطة البيع والفواتير</h2>
-
       <div class="header-meta">
-
         <span id="currentUserBadge" class="role-badge">المستخدم: مدير</span>
-
         <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
-
         <span id="syncStatus" class="sync-badge">متصل</span>
-
       </div>
-
     </div>
-
-
 
     <div class="pos-layout">
-
-      <!-- الأصناف المتاحة بالمخزن (عرض مضغوط) -->
-
       <section class="panel">
-
         <div class="panel-title">
-
-          <span>1. الأصناف المتاحة بالمخزن</span>
-
-          <small id="availCountBadge" style="color: var(--accent);">0 متاح</small>
-
-        </div>
-
-
-
-        <div class="tabs">
-
-          <button type="button" class="tab-btn active" data-tab="all">الكل</button>
-
-          <button type="button" class="tab-btn" data-tab="sim">📱 شرائح</button>
-
-          <button type="button" class="tab-btn" data-tab="device">📶 أجهزة</button>
-
-        </div>
-
-
-
-        <input
-
-          type="text"
-
-          id="stockSearch"
-
-          class="form-control"
-
-          placeholder="ابحث بالسيريال أو IMEI أو الصنف..."
-
-        />
-
-
-
-        <div class="stock-list" id="stockList">
-
-          <div class="empty-state">جاري تحميل المخزون المتاح...</div>
-
-        </div>
-
-      </section>
-
-
-
-      <!-- إنشاء الفاتورة (مساحة موسعة) -->
-
-      <section class="panel">
-
-        <div class="panel-title">
-
           <span>2. إنشاء الفاتورة الحالية</span>
-
           <span id="invoiceNumPreview" style="font-size: 14px; font-weight: 800; color: var(--primary);">INV2000</span>
-
         </div>
-
-
 
         <div class="customer-grid">
-
           <div class="field">
-
             <label for="customerName">اسم العميل *</label>
-
             <input type="text" id="customerName" class="form-control" placeholder="أدخل اسم العميل" required />
-
           </div>
-
           <div class="field">
-
             <label for="customerPhone">رقم جوال العميل *</label>
-
             <input type="text" id="customerPhone" class="form-control" placeholder="05XXXXXXXX" dir="ltr" required />
-
           </div>
-
           <div class="field">
-
             <label for="paymentMethod">طريقة الدفع</label>
-
             <select id="paymentMethod" class="form-control">
-
               <option value="نقدي">نقدي</option>
-
               <option value="شبكة / تحويل">شبكة / تحويل بنكي</option>
-
             </select>
-
           </div>
-
           <div class="field">
-
             <label for="paidAmount">المبلغ المدفوع الآن</label>
-
             <input type="text" inputmode="decimal" id="paidAmount" class="form-control" />
-
           </div>
-
         </div>
-
-
 
         <div class="cart-table-wrap">
-
           <table>
-
             <thead>
-
               <tr>
-
                 <th>الصنف</th>
-
                 <th>السيريال / IMEI</th>
-
                 <th>سعر البيع</th>
-
+                <th>بعد الخصم</th>
                 <th>حذف</th>
-
               </tr>
-
             </thead>
-
             <tbody id="cartBody">
-
               <tr>
-
-                <td colspan="4" class="empty-state">لم تتم إضافة أصناف للفاتورة بعد</td>
-
+                <td colspan="5" class="empty-state">لم تتم إضافة أصناف للفاتورة بعد</td>
               </tr>
-
             </tbody>
-
           </table>
-
         </div>
-
-
 
         <div class="totals-box">
-
           <div class="total-row grand">
-
             <span>إجمالي الفاتورة:</span>
-
             <span id="grandTotal">0</span>
-
           </div>
-
         </div>
-
-
 
         <button type="button" id="saveInvoiceBtn" class="btn-save-invoice">حفظ الفاتورة</button>
-
       </section>
 
+      <section class="panel">
+        <div class="panel-title">
+          <span>1. الأصناف المتاحة بالمخزن</span>
+          <small id="availCountBadge" style="color: var(--accent);">0 متاح</small>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="all">الكل</button>
+          <button type="button" class="tab-btn" data-tab="sim">📱 شرائح</button>
+          <button type="button" class="tab-btn" data-tab="device">📶 أجهزة</button>
+        </div>
+
+        <input
+          type="text"
+          id="stockSearch"
+          class="form-control"
+          placeholder="ابحث بالسيريال أو IMEI أو الصنف..."
+        />
+
+        <div class="stock-list" id="stockList">
+          <div class="empty-state">جاري تحميل المخزون المتاح...</div>
+        </div>
+      </section>
     </div>
-
-
-
-    <!-- سجل الفواتير السابقة -->
 
     <section class="panel">
-
       <div class="panel-title">
-
         <span>سجل الفواتير السابقة</span>
-
         <small id="invoicesTotalBadge" style="color: var(--text-muted);">0 فاتورة</small>
-
       </div>
-
       <div style="overflow-x: auto;" id="invoicesHistoryWrap">
-
         <div class="empty-state">جاري تحميل سجل الفواتير...</div>
-
       </div>
-
     </section>
-
   </main>
 
-
-
-  <!-- نافذة تعديل الفاتورة -->
-
-  <div id="editInvoiceModal" class="modal-backdrop">
-
-    <div class="modal-card">
-
-      <div class="modal-header">
-
-        <h3 id="editModalTitle">تعديل الفاتورة</h3>
-
-        <button type="button" class="modal-close" id="closeEditModalBtn">✕</button>
-
-      </div>
-
-      <div class="modal-grid">
-
-        <div class="field">
-
-          <label for="editCustomerName">اسم العميل *</label>
-
-          <input type="text" id="editCustomerName" class="form-control" />
-
-        </div>
-
-        <div class="field">
-
-          <label for="editCustomerPhone">رقم الجوال *</label>
-
-          <input type="text" id="editCustomerPhone" class="form-control" dir="ltr" />
-
-        </div>
-
-        <div class="field">
-
-          <label for="editPaymentMethod">طريقة الدفع</label>
-
-          <select id="editPaymentMethod" class="form-control">
-
-            <option value="نقدي">نقدي</option>
-
-            <option value="شبكة / تحويل">شبكة / تحويل بنكي</option>
-
-          </select>
-
-        </div>
-
-        <div class="field">
-
-          <label for="editPaidAmount">المدفوع</label>
-
-          <input type="text" inputmode="decimal" id="editPaidAmount" class="form-control" />
-
-        </div>
-
-      </div>
-
-      <div class="modal-actions">
-
-        <button type="button" class="btn-cancel-modal" id="cancelEditModalBtn">إلغاء</button>
-
-        <button type="button" class="btn-save-modal" id="confirmEditInvoiceBtn">حفظ التعديلات</button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-
   <script>
-
     (function setupPageProtection() {
-
       function isEditableElement(el) {
-
         if (!el) return false;
-
         const tag = (el.tagName || "").toLowerCase();
-
         return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
-
       }
-
-
 
       document.addEventListener("contextmenu", function(e) {
-
         if (!isEditableElement(e.target)) e.preventDefault();
-
       });
-
-
 
       ["copy", "cut", "paste", "dragstart"].forEach(function(evtName) {
-
         document.addEventListener(evtName, function(e) {
-
           if (!isEditableElement(e.target)) e.preventDefault();
-
         });
-
       });
-
-
 
       document.addEventListener("keydown", function(e) {
-
         const key = String(e.key || "").toLowerCase();
-
         const isEditable = isEditableElement(e.target);
 
-
-
         if (key === "f12") {
-
           e.preventDefault();
-
           return false;
-
         }
-
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
-
           e.preventDefault();
-
           return false;
-
         }
-
         if ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key)) {
-
           e.preventDefault();
-
           return false;
-
         }
-
         if ((e.ctrlKey || e.metaKey) && ["c", "x", "v"].includes(key) && !isEditable) {
-
           e.preventDefault();
-
           return false;
-
         }
-
       });
-
     })();
-
   </script>
 
-
-
   <script type="module">
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
     import {
-
       getFirestore,
-
       collection,
-
       getDocs,
-
       addDoc,
-
       updateDoc,
-
       deleteDoc,
-
       doc,
-
       getDoc,
-
       setDoc,
-
       serverTimestamp
-
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
-
     const firebaseConfig = {
-
       apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
-
       authDomain: "tagnet-1ebb0.firebaseapp.com",
-
       projectId: "tagnet-1ebb0",
-
       storageBucket: "tagnet-1ebb0.firebasestorage.app",
-
       messagingSenderId: "402830091232",
-
       appId: "1:402830091232:web:bbe5394218216de57e0185"
-
     };
 
-
-
     const app = initializeApp(firebaseConfig);
-
     const auth = getAuth(app);
-
     const db = getFirestore(app);
 
-
-
     const USED_INV_NUMBERS_KEY = "tajnet_used_invoice_numbers";
-
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
-
-    const TEN_MINUTES_MS = 10 * 60 * 1000;
-
-
+    const EDIT_WINDOW_MS = 10 * 60 * 1000;
 
     let availableStock = [];
-
     let cart = [];
-
     let allInvoices = [];
-
     let activeTab = "all";
-
     let paidManuallyEdited = false;
-
     let usedInvoiceNumbers = new Set();
 
-    let editingInvoiceId = null;
-
-
-
     function toEnglishDigits(value) {
-
       return String(value ?? "")
-
         .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-
         .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
-
     }
-
-
 
     function formatEnNumber(val) {
-
       const n = Number(toEnglishDigits(val));
-
       if (Number.isNaN(n) || !Number.isFinite(n)) return "0";
-
       return toEnglishDigits(String(n));
-
     }
-
-
 
     function normalizeInput(el) {
-
       if (!el) return;
-
       const converted = toEnglishDigits(el.value);
-
       if (el.value !== converted) {
-
         const pos = el.selectionStart;
-
         el.value = converted;
-
         if (typeof pos === "number" && el.setSelectionRange) {
-
           try { el.setSelectionRange(pos, pos); } catch (_) {}
-
         }
-
       }
-
     }
 
-
+    function getEffectiveItemPrice(item) {
+      const rawDiscount = item.discountedPrice;
+      if (rawDiscount !== undefined && rawDiscount !== null && String(rawDiscount).trim() !== "") {
+        const parsedDiscount = Number(toEnglishDigits(rawDiscount));
+        if (!Number.isNaN(parsedDiscount) && parsedDiscount >= 0) {
+          return parsedDiscount;
+        }
+      }
+      return Number(toEnglishDigits(item.sellPrice) || 0);
+    }
 
     function getSessionObject() {
-
       try {
-
         const raw =
-
           localStorage.getItem("tajnet_session") ||
-
           sessionStorage.getItem("tajnet_session") ||
-
           sessionStorage.getItem("tajnet_user") ||
-
           localStorage.getItem("tagnet_user") ||
-
           "";
-
         return raw ? JSON.parse(raw) : {};
-
       } catch (_) {
-
         return {};
-
       }
-
     }
-
-
 
     function getCurrentUsername() {
-
       const s = getSessionObject();
-
       return toEnglishDigits(String(s.username || s.userName || s.name || s.user || auth.currentUser?.email || "مدير").trim() || "مدير");
-
     }
-
-
 
     function isManagerUser() {
-
       const s = getSessionObject();
-
       const role = String(s.role || s.userRole || s.permissions || "").trim().toLowerCase();
-
       if (role.includes("sales") || role.includes("مبيعات") || role.includes("cashier") || role.includes("كاشير")) {
-
         return false;
-
       }
-
       return true;
-
     }
 
-
+    function canEditInvoice(inv) {
+      if (isManagerUser()) return true;
+      const createdMs = inv?.createdAt?.seconds
+        ? inv.createdAt.seconds * 1000
+        : (typeof inv?.createdAtMs === "number" ? inv.createdAtMs : 0);
+      if (!createdMs) return false;
+      return (Date.now() - createdMs) <= EDIT_WINDOW_MS;
+    }
 
     function renderHeaderMeta() {
-
       const uname = getCurrentUsername();
-
       const isMgr = isManagerUser();
-
       document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${uname}`);
-
       document.getElementById("roleBadge").textContent = isMgr ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
-
       const badge = document.getElementById("syncStatus");
-
       const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
-
       if (!navigator.onLine) {
-
         badge.textContent = toEnglishDigits(`غير متصل (${q.length})`);
-
         badge.style.background = "#fef3c7";
-
         badge.style.color = "#92400e";
-
       } else {
-
         badge.textContent = "متصل";
-
         badge.style.background = "#dcfce7";
-
         badge.style.color = "#166534";
-
       }
-
     }
-
-
 
     renderHeaderMeta();
 
-
-
     function loadUsedNumbersLocal() {
-
       try {
-
         const arr = JSON.parse(localStorage.getItem(USED_INV_NUMBERS_KEY) || "[]");
-
         if (Array.isArray(arr)) {
-
           arr.forEach(num => {
-
             const n = Number(toEnglishDigits(num));
-
             if (!Number.isNaN(n) && n >= 2000) usedInvoiceNumbers.add(n);
-
           });
-
         }
-
       } catch (_) {}
-
     }
-
-
 
     function saveUsedNumbersLocal() {
-
       try {
-
         localStorage.setItem(USED_INV_NUMBERS_KEY, JSON.stringify(Array.from(usedInvoiceNumbers)));
-
       } catch (_) {}
-
     }
-
-
 
     function extractInvNumber(invStr) {
-
       const clean = toEnglishDigits(String(invStr || "")).toUpperCase().trim();
-
       const match = clean.match(/^INV(\d+)$/);
-
       if (!match) return null;
-
       const num = Number(match[1]);
-
       return Number.isNaN(num) ? null : num;
-
     }
-
-
 
     async function syncInvoiceSequenceFromCloud(invoicesList) {
-
       loadUsedNumbersLocal();
-
       (invoicesList || []).forEach(inv => {
-
         const n = extractInvNumber(inv.invoiceNumber || inv.id);
-
         if (n !== null && n >= 2000) usedInvoiceNumbers.add(n);
-
       });
 
-
-
       try {
-
         const seqSnap = await getDoc(doc(db, "settings", "pos_invoice_sequence"));
-
         if (seqSnap.exists()) {
-
           const data = seqSnap.data();
-
           if (Array.isArray(data.usedNumbers)) {
-
             data.usedNumbers.forEach(num => {
-
               const n = Number(toEnglishDigits(num));
-
               if (!Number.isNaN(n) && n >= 2000) usedInvoiceNumbers.add(n);
-
             });
-
           }
-
           const lastNum = Number(toEnglishDigits(data.lastNumber || 1999));
-
           if (!Number.isNaN(lastNum) && lastNum >= 2000) {
-
             for (let i = 2000; i <= lastNum; i++) usedInvoiceNumbers.add(i);
-
           }
-
         }
-
       } catch (_) {}
 
-
-
       saveUsedNumbersLocal();
-
     }
-
-
 
     function getNextSequentialInvoiceNumber() {
-
       let candidate = 2000;
-
       while (usedInvoiceNumbers.has(candidate)) {
-
         candidate += 1;
-
       }
-
       return toEnglishDigits(`INV${candidate}`);
-
     }
-
-
 
     async function reserveInvoiceNumber(invStr) {
-
       const n = extractInvNumber(invStr);
-
       if (n !== null && n >= 2000) {
-
         usedInvoiceNumbers.add(n);
-
         saveUsedNumbersLocal();
-
         const maxNum = Math.max(...Array.from(usedInvoiceNumbers));
-
         const payload = {
-
           lastNumber: maxNum,
-
           usedNumbers: Array.from(usedInvoiceNumbers).sort((a, b) => a - b),
-
           updatedAt: Date.now()
-
         };
-
         try {
-
           if (navigator.onLine) {
-
             await setDoc(doc(db, "settings", "pos_invoice_sequence"), payload, { merge: true });
-
           }
-
         } catch (_) {}
-
       }
-
     }
-
-
 
     let currentInvoiceNo = "INV2000";
-
     document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
 
-
-
     function isValidSaudiMobile(phoneRaw) {
-
       const digits = toEnglishDigits(phoneRaw || "").replace(/\s+/g, "").replace(/^\+/, "");
-
       return /^(05\d{8}|9665\d{8})$/.test(digits);
-
     }
-
-
 
     function formatSaudiMobile(phoneRaw) {
-
       return toEnglishDigits(phoneRaw || "").replace(/\s+/g, "").trim();
-
     }
-
-
-
-    function getInvoiceCreatedMillis(inv) {
-
-      if (inv.createdAt && typeof inv.createdAt.seconds === "number") {
-
-        return inv.createdAt.seconds * 1000;
-
-      }
-
-      if (typeof inv.createdAtMillis === "number") {
-
-        return inv.createdAtMillis;
-
-      }
-
-      return 0;
-
-    }
-
-
-
-    function canEditInvoice(inv) {
-
-      if (isManagerUser()) return true;
-
-      const createdMs = getInvoiceCreatedMillis(inv);
-
-      if (!createdMs) return false;
-
-      return (Date.now() - createdMs) <= TEN_MINUTES_MS;
-
-    }
-
-
-
-    function canDeleteInvoice() {
-
-      return isManagerUser();
-
-    }
-
-
 
     function clearCurrentInvoiceFields() {
-
       cart = [];
-
       paidManuallyEdited = false;
-
       document.getElementById("customerName").value = "";
-
       document.getElementById("customerPhone").value = "";
-
       document.getElementById("paymentMethod").value = "نقدي";
-
       document.getElementById("paidAmount").value = "";
-
       currentInvoiceNo = getNextSequentialInvoiceNumber();
-
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
-
       renderCart();
-
       renderStockList();
-
     }
-
-
 
     onAuthStateChanged(auth, (user) => {
-
       const savedUser = getSessionObject();
-
       if (!user && !savedUser.username && !savedUser.name) {
-
         window.location.href = "index.html";
-
         return;
-
       }
-
       renderHeaderMeta();
-
       loadAllData();
-
     });
-
-
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-
       sessionStorage.removeItem("tajnet_user");
-
       sessionStorage.removeItem("tajnet_session");
-
       try { await signOut(auth); } catch (_) {}
-
       window.location.href = "index.html";
-
     });
 
-
-
     async function loadAllData() {
-
       renderHeaderMeta();
-
       await Promise.all([loadAvailableStock(), loadInvoicesHistory()]);
-
       await syncInvoiceSequenceFromCloud(allInvoices);
-
       currentInvoiceNo = getNextSequentialInvoiceNumber();
-
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
-
     }
 
-
-
     async function loadAvailableStock() {
-
       try {
-
         const [simsSnap, devSnap] = await Promise.all([
-
           getDocs(collection(db, "sims")),
-
           getDocs(collection(db, "devices"))
-
         ]);
-
-
 
         availableStock = [];
 
-
-
         simsSnap.forEach((d) => {
-
           const item = d.data();
-
           if ((item.status || "available") === "available") {
-
             availableStock.push({
-
               id: d.id,
-
               type: "sim",
-
               title: toEnglishDigits(`شريحة ${item.carrier || ""} - ${item.duration || item.package || ""}`),
-
               identifier: toEnglishDigits(item.serial || item.phone || "-"),
-
               cost: Number(toEnglishDigits(item.costPrice ?? item.cost ?? 0)) || 0,
-
               price: Number(toEnglishDigits(item.suggestedPrice ?? item.price ?? 0)) || 0
-
             });
-
           }
-
         });
-
-
 
         devSnap.forEach((d) => {
-
           const dev = d.data();
-
           if ((dev.status || "available") === "available") {
-
             const label = dev.category === "repeater" ? "مقوي شبكة" : "راوتر";
-
             availableStock.push({
-
               id: d.id,
-
               type: "device",
-
               title: toEnglishDigits(`${label}: ${dev.deviceType || dev.model || ""}`),
-
               identifier: toEnglishDigits(dev.imei || dev.serial || "-"),
-
               cost: Number(toEnglishDigits(dev.costPrice ?? dev.cost ?? 0)) || 0,
-
               price: Number(toEnglishDigits(dev.suggestedPrice ?? dev.price ?? 0)) || 0
-
             });
-
           }
-
         });
-
-
 
         renderStockList();
-
       } catch (err) {
-
         console.error("Error loading stock:", err);
-
         document.getElementById("stockList").innerHTML =
-
           `<div class="empty-state">تعذر تحميل المخزون. تأكد من الاتصال وصلاحيات Firestore.</div>`;
-
       }
-
     }
-
-
 
     function renderStockList() {
-
       const stockSearchEl = document.getElementById("stockSearch");
-
       normalizeInput(stockSearchEl);
-
       const q = stockSearchEl.value.trim().toLowerCase();
 
-
-
       const filtered = availableStock.filter((item) => {
-
         const matchTab = activeTab === "all" || item.type === activeTab;
-
         const matchQ =
-
           !q ||
-
           toEnglishDigits(item.title).toLowerCase().includes(q) ||
-
           toEnglishDigits(item.identifier).toLowerCase().includes(q);
-
         return matchTab && matchQ;
-
       });
-
-
 
       document.getElementById("availCountBadge").textContent = toEnglishDigits(`${filtered.length} متاح`);
-
       const listEl = document.getElementById("stockList");
 
-
-
       if (!filtered.length) {
-
         listEl.innerHTML = `<div class="empty-state">لا توجد أصناف متاحة مطابقة للبحث.</div>`;
-
         return;
-
       }
-
-
 
       listEl.innerHTML = filtered.map((item) => {
-
         const inCart = cart.some((c) => c.id === item.id && c.type === item.type);
-
         return `
-
           <div class="stock-item">
-
             <div class="stock-info">
-
               <strong>${toEnglishDigits(item.title)}</strong>
-
               <small>${item.type === "sim" ? "Serial" : "IMEI"}: ${toEnglishDigits(item.identifier)}</small>
-
             </div>
-
             <div class="stock-right">
-
-              <span class="price-tag">${formatEnNumber(item.price)}</span>
-
+              <div class="price-box">
+                <span class="price-caption">السعر</span>
+                <span class="price-tag">${formatEnNumber(item.price)}</span>
+              </div>
               <button
-
                 type="button"
-
                 class="btn-add-item"
-
                 data-add-id="${item.id}"
-
                 data-add-type="${item.type}"
-
                 ${inCart ? "disabled" : ""}
-
               >
-
                 ${inCart ? "مضاف" : "+ إضافة"}
-
               </button>
-
             </div>
-
           </div>
-
         `;
-
       }).join("");
 
-
-
       listEl.querySelectorAll("[data-add-id]").forEach((btn) => {
-
         btn.addEventListener("click", () => {
-
           const id = btn.getAttribute("data-add-id");
-
           const type = btn.getAttribute("data-add-type");
-
           const found = availableStock.find((x) => x.id === id && x.type === type);
-
           if (!found) return;
-
           if (cart.some((c) => c.id === id && c.type === type)) return;
 
-
-
-          cart.push({ ...found, sellPrice: found.price });
-
+          cart.push({
+            ...found,
+            sellPrice: found.price,
+            discountedPrice: ""
+          });
           renderStockList();
-
           renderCart();
-
         });
-
       });
-
     }
-
-
 
     function renderCart() {
-
       const tbody = document.getElementById("cartBody");
-
       if (!cart.length) {
-
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">لم تتم إضافة أصناف للفاتورة بعد</td></tr>`;
-
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لم تتم إضافة أصناف للفاتورة بعد</td></tr>`;
         updateTotals();
-
         return;
-
       }
-
-
 
       tbody.innerHTML = cart.map((item, idx) => `
-
         <tr>
-
           <td><strong>${toEnglishDigits(item.title)}</strong></td>
-
           <td style="font-family: monospace; direction: ltr;">${toEnglishDigits(item.identifier)}</td>
-
           <td>
-
             <input
-
               type="text"
-
               inputmode="decimal"
-
               class="price-input"
-
               data-price-idx="${idx}"
-
               value="${formatEnNumber(item.sellPrice)}"
-
             />
-
           </td>
-
           <td>
-
-            <button type="button" class="btn-remove" data-rem-idx="${idx}">✕</button>
-
+            <input
+              type="text"
+              inputmode="decimal"
+              class="discount-input"
+              data-discount-idx="${idx}"
+              value="${toEnglishDigits(item.discountedPrice ?? "")}"
+              placeholder="${formatEnNumber(item.sellPrice)}"
+            />
           </td>
-
+          <td>
+            <button type="button" class="btn-remove" data-rem-idx="${idx}">✕</button>
+          </td>
         </tr>
-
       `).join("");
 
-
-
       tbody.querySelectorAll("[data-price-idx]").forEach((inp) => {
-
         inp.addEventListener("input", (e) => {
-
           normalizeInput(e.target);
-
           const idx = Number(e.target.getAttribute("data-price-idx"));
-
           cart[idx].sellPrice = Number(toEnglishDigits(e.target.value) || 0);
-
           updateTotals();
-
         });
-
       });
 
-
+      tbody.querySelectorAll("[data-discount-idx]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          normalizeInput(e.target);
+          const idx = Number(e.target.getAttribute("data-discount-idx"));
+          cart[idx].discountedPrice = e.target.value.trim();
+          updateTotals();
+        });
+      });
 
       tbody.querySelectorAll("[data-rem-idx]").forEach((btn) => {
-
         btn.addEventListener("click", () => {
-
           const idx = Number(btn.getAttribute("data-rem-idx"));
-
           cart.splice(idx, 1);
-
           renderStockList();
-
           renderCart();
-
         });
-
       });
 
-
-
       updateTotals();
-
     }
 
-
+    function calculateCartTotal() {
+      return cart.reduce((sum, item) => sum + getEffectiveItemPrice(item), 0);
+    }
 
     function updateTotals() {
-
-      const total = cart.reduce((sum, item) => sum + Number(toEnglishDigits(item.sellPrice) || 0), 0);
-
+      const total = calculateCartTotal();
       const paidInput = document.getElementById("paidAmount");
-
       normalizeInput(paidInput);
 
-
-
       if (!paidManuallyEdited) {
-
         paidInput.value = total > 0 ? formatEnNumber(total) : "";
-
       }
-
-
 
       document.getElementById("grandTotal").textContent = formatEnNumber(total);
-
     }
 
-
-
     document.getElementById("paidAmount").addEventListener("input", (e) => {
-
       normalizeInput(e.target);
-
       paidManuallyEdited = true;
-
       updateTotals();
-
     });
-
-
 
     document.getElementById("customerName").addEventListener("input", (e) => normalizeInput(e.target));
-
     document.getElementById("customerPhone").addEventListener("input", (e) => normalizeInput(e.target));
 
-
-
     document.getElementById("paymentMethod").addEventListener("change", () => {
-
       paidManuallyEdited = false;
-
       updateTotals();
-
     });
 
-
-
     document.getElementById("saveInvoiceBtn").addEventListener("click", async () => {
-
       const customerNameEl = document.getElementById("customerName");
-
       const customerPhoneEl = document.getElementById("customerPhone");
-
       const paidAmountEl = document.getElementById("paidAmount");
 
-
-
       normalizeInput(customerNameEl);
-
       normalizeInput(customerPhoneEl);
-
       normalizeInput(paidAmountEl);
 
-
-
       const customerName = customerNameEl.value.trim();
-
       const customerPhone = formatSaudiMobile(customerPhoneEl.value);
 
-
-
       if (!customerName) {
-
         alert("يرجى إدخال اسم العميل.");
-
         customerNameEl.focus();
-
         return;
-
       }
-
-
 
       if (!customerPhone || !isValidSaudiMobile(customerPhone)) {
-
         alert("رقم جوال العميل إجباري ويجب أن يكون رقم جوال سعودي صحيح (مثال: 05XXXXXXXX).");
-
         customerPhoneEl.focus();
-
         return;
-
       }
-
-
 
       if (!cart.length) {
-
         alert("أضف شريحة أو جهاز واحد على الأقل إلى الفاتورة أولاً.");
-
         return;
-
       }
 
-
-
       const invoiceNoToSave = getNextSequentialInvoiceNumber();
-
       currentInvoiceNo = invoiceNoToSave;
-
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
 
-
-
       const paymentMethod = document.getElementById("paymentMethod").value;
-
-      const total = cart.reduce((sum, item) => sum + Number(toEnglishDigits(item.sellPrice) || 0), 0);
-
+      const total = calculateCartTotal();
       const totalCost = cart.reduce((sum, item) => sum + Number(toEnglishDigits(item.cost) || 0), 0);
-
       const paid = paidAmountEl.value.trim() === "" ? total : (Number(toEnglishDigits(paidAmountEl.value)) || 0);
-
       const profit = total - totalCost;
-
       const createdBy = getCurrentUsername();
 
-
-
       const saveBtn = document.getElementById("saveInvoiceBtn");
-
       saveBtn.disabled = true;
-
       saveBtn.textContent = "جاري الحفظ...";
 
-
-
       try {
-
         await addDoc(collection(db, "invoices"), {
-
           invoiceNumber: invoiceNoToSave,
-
           customerName,
-
           customerPhone,
-
           paymentMethod,
-
-          items: cart.map((c) => ({
-
-            id: c.id,
-
-            type: c.type,
-
-            title: toEnglishDigits(c.title),
-
-            identifier: toEnglishDigits(c.identifier),
-
-            cost: Number(toEnglishDigits(c.cost) || 0),
-
-            sellPrice: Number(toEnglishDigits(c.sellPrice) || 0)
-
-          })),
-
+          items: cart.map((c) => {
+            const basePrice = Number(toEnglishDigits(c.sellPrice) || 0);
+            const effectivePrice = getEffectiveItemPrice(c);
+            return {
+              id: c.id,
+              type: c.type,
+              title: toEnglishDigits(c.title),
+              identifier: toEnglishDigits(c.identifier),
+              cost: Number(toEnglishDigits(c.cost) || 0),
+              sellPrice: basePrice,
+              discountedPrice: c.discountedPrice !== "" && c.discountedPrice !== undefined
+                ? Number(toEnglishDigits(c.discountedPrice) || 0)
+                : basePrice,
+              finalPrice: effectivePrice
+            };
+          }),
           total,
-
           totalCost,
-
           profit,
-
           paid,
-
           createdBy,
-
-          createdAtMillis: Date.now(),
-
+          createdAtMs: Date.now(),
           createdAt: serverTimestamp()
-
         });
-
-
 
         await reserveInvoiceNumber(invoiceNoToSave);
 
-
-
         for (const item of cart) {
-
           const targetCol = item.type === "sim" ? "sims" : "devices";
-
           await updateDoc(doc(db, targetCol, item.id), {
-
             status: "sold",
-
             soldInvoice: invoiceNoToSave,
-
             soldTo: customerName,
-
             soldPhone: customerPhone
-
           });
-
         }
-
-
 
         alert(toEnglishDigits(`تم حفظ الفاتورة (${invoiceNoToSave}) بنجاح.`));
 
-
-
         clearCurrentInvoiceFields();
-
         await loadAllData();
-
       } catch (err) {
-
         console.error("Invoice save error:", err);
-
         alert("حدث خطأ أثناء حفظ الفاتورة. تأكد من الاتصال وصلاحيات Firestore.");
-
       } finally {
-
         saveBtn.disabled = false;
-
         saveBtn.textContent = "حفظ الفاتورة";
-
       }
-
     });
 
-
-
-    function formatHistoryItemsCell(items) {
-
-      if (!Array.isArray(items) || !items.length) {
-
-        return `<span style="color: var(--text-muted);">-</span>`;
-
-      }
-
-      return `<div class="history-items-list">` + items.map((it) => {
-
-        const title = toEnglishDigits(it.title || "صنف");
-
-        const serial = toEnglishDigits(it.identifier || "-");
-
-        return `<div class="history-item-line"><strong>${title}</strong> — <span class="history-item-serial">${serial}</span></div>`;
-
-      }).join("") + `</div>`;
-
+    function formatHistoryItems(items) {
+      if (!Array.isArray(items) || !items.length) return "-";
+      return `
+        <div class="history-items-list">
+          ${items.map((it) => `
+            <div>
+              <strong>${toEnglishDigits(it.title || "")}</strong>
+              <small>${toEnglishDigits(it.identifier || "")}</small>
+            </div>
+          `).join("")}
+        </div>
+      `;
     }
 
+    async function handleEditInvoice(inv) {
+      if (!canEditInvoice(inv)) {
+        alert("مسموح لموظف المبيعات بتعديل الفاتورة خلال 10 دقائق فقط من إنشائها.");
+        return;
+      }
 
+      const newCustomerName = prompt("تعديل اسم العميل:", toEnglishDigits(inv.customerName || ""));
+      if (newCustomerName === null) return;
+      const cleanName = toEnglishDigits(newCustomerName).trim();
+      if (!cleanName) {
+        alert("اسم العميل مطلوب.");
+        return;
+      }
+
+      const newPhone = prompt("تعديل رقم جوال العميل (05XXXXXXXX):", formatSaudiMobile(inv.customerPhone || ""));
+      if (newPhone === null) return;
+      const cleanPhone = formatSaudiMobile(newPhone);
+      if (!isValidSaudiMobile(cleanPhone)) {
+        alert("يرجى إدخال رقم جوال سعودي صحيح (05XXXXXXXX).");
+        return;
+      }
+
+      const newTotalRaw = prompt("تعديل إجمالي الفاتورة:", formatEnNumber(inv.total || 0));
+      if (newTotalRaw === null) return;
+      const newTotal = Number(toEnglishDigits(newTotalRaw));
+      if (Number.isNaN(newTotal) || newTotal < 0) {
+        alert("يرجى إدخال إجمالي صحيح.");
+        return;
+      }
+
+      const totalCost = Number(toEnglishDigits(inv.totalCost) || 0);
+      try {
+        await updateDoc(doc(db, "invoices", inv.id), {
+          customerName: cleanName,
+          customerPhone: cleanPhone,
+          total: newTotal,
+          paid: newTotal,
+          profit: newTotal - totalCost,
+          updatedBy: getCurrentUsername(),
+          updatedAt: serverTimestamp()
+        });
+        alert("تم تحديث الفاتورة بنجاح.");
+        await loadInvoicesHistory();
+      } catch (err) {
+        console.error("Edit invoice error:", err);
+        alert("تعذر تعديل الفاتورة.");
+      }
+    }
+
+    async function handleDeleteInvoice(inv) {
+      if (!isManagerUser()) {
+        alert("الحذف متاح لمدير النظام فقط.");
+        return;
+      }
+
+      const confirmed = confirm(toEnglishDigits(`هل أنت متأكد من حذف الفاتورة (${inv.invoiceNumber || inv.id})؟`));
+      if (!confirmed) return;
+
+      try {
+        await deleteDoc(doc(db, "invoices", inv.id));
+        alert("تم حذف الفاتورة بنجاح.");
+        await loadInvoicesHistory();
+      } catch (err) {
+        console.error("Delete invoice error:", err);
+        alert("تعذر حذف الفاتورة.");
+      }
+    }
 
     async function loadInvoicesHistory() {
-
       try {
-
         const snap = await getDocs(collection(db, "invoices"));
-
         allInvoices = [];
-
         snap.forEach((d) => {
-
           const data = d.data();
-
           const invNum = toEnglishDigits(data.invoiceNumber || d.id);
-
           const n = extractInvNumber(invNum);
-
           if (n !== null && n >= 2000) usedInvoiceNumbers.add(n);
-
           allInvoices.push({ id: d.id, ...data, invoiceNumber: invNum });
-
         });
-
         saveUsedNumbersLocal();
 
-
-
-        allInvoices.sort((a, b) => getInvoiceCreatedMillis(b) - getInvoiceCreatedMillis(a));
-
-
+        allInvoices.sort((a, b) => {
+          const aSec = a.createdAt?.seconds || (a.createdAtMs ? a.createdAtMs / 1000 : 0);
+          const bSec = b.createdAt?.seconds || (b.createdAtMs ? b.createdAtMs / 1000 : 0);
+          return bSec - aSec;
+        });
 
         document.getElementById("invoicesTotalBadge").textContent = toEnglishDigits(`${allInvoices.length} فاتورة`);
-
         const wrap = document.getElementById("invoicesHistoryWrap");
 
-
-
         if (!allInvoices.length) {
-
           wrap.innerHTML = `<div class="empty-state">لا توجد فواتير مسجلة حتى الآن.</div>`;
-
           return;
-
         }
 
+        const isMgr = isManagerUser();
 
-
-        const rows = allInvoices.slice(0, 25).map((inv) => {
-
-          const allowEdit = canEditInvoice(inv);
-
-          const allowDelete = canDeleteInvoice();
-
-
-
-          const editBtnHtml = allowEdit
-
-            ? `<button type="button" class="btn-edit-inv" data-edit-id="${inv.id}">✏️ تعديل</button>`
-
-            : "";
-
-
-
-          const deleteBtnHtml = allowDelete
-
-            ? `<button type="button" class="btn-delete-inv" data-del-id="${inv.id}">🗑️ حذف</button>`
-
-            : "";
-
-
-
+        const rows = allInvoices.slice(0, 20).map((inv) => {
+          const editAllowed = canEditInvoice(inv);
           return `
-
             <tr>
-
               <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id)}</strong></td>
-
               <td>${toEnglishDigits(inv.customerName || "-")}</td>
-
               <td>${toEnglishDigits(inv.customerPhone || "-")}</td>
-
-              <td>${formatHistoryItemsCell(inv.items)}</td>
-
+              <td>${formatHistoryItems(inv.items)}</td>
               <td>${toEnglishDigits(inv.paymentMethod || "نقدي")}</td>
-
               <td><strong>${formatEnNumber(inv.total || 0)}</strong></td>
-
               <td>${formatEnNumber(inv.paid ?? inv.total ?? 0)}</td>
-
+              <td>${toEnglishDigits(inv.createdBy || "-")}</td>
               <td>
-
-                <div class="action-btns">
-
+                <div class="actions-cell">
                   <button type="button" class="btn-print" data-print-id="${inv.id}">🖨️ طباعة</button>
-
-                  ${editBtnHtml}
-
-                  ${deleteBtnHtml}
-
+                  <button type="button" class="btn-edit" data-edit-id="${inv.id}" ${editAllowed ? "" : "disabled"}>✏️ تعديل</button>
+                  <button type="button" class="btn-del" data-del-id="${inv.id}" ${isMgr ? "" : "disabled"}>🗑️ حذف</button>
                 </div>
-
               </td>
-
             </tr>
-
           `;
-
         }).join("");
 
-
-
         wrap.innerHTML = `
-
           <table>
-
             <thead>
-
               <tr>
-
                 <th>رقم الفاتورة</th>
-
                 <th>العميل</th>
-
                 <th>الجوال</th>
-
-                <th>الصنف والسيريال</th>
-
+                <th>الأصناف والسيريال</th>
                 <th>الدفع</th>
-
                 <th>الإجمالي</th>
-
                 <th>المدفوع</th>
-
+                <th>بواسطة</th>
                 <th>الإجراء</th>
-
               </tr>
-
             </thead>
-
             <tbody>${rows}</tbody>
-
           </table>
-
         `;
 
-
-
         wrap.querySelectorAll("[data-print-id]").forEach((btn) => {
-
           btn.addEventListener("click", () => {
-
             const id = btn.getAttribute("data-print-id");
-
             const inv = allInvoices.find((x) => x.id === id);
-
             if (inv) printInvoice(inv);
-
           });
-
         });
-
-
 
         wrap.querySelectorAll("[data-edit-id]").forEach((btn) => {
-
           btn.addEventListener("click", () => {
-
             const id = btn.getAttribute("data-edit-id");
-
             const inv = allInvoices.find((x) => x.id === id);
-
-            if (!inv) return;
-
-            if (!canEditInvoice(inv)) {
-
-              alert("انتهت مهلة التعديل لموظف المبيعات (10 دقائق من إنشاء الفاتورة).");
-
-              loadInvoicesHistory();
-
-              return;
-
-            }
-
-            openEditModal(inv);
-
+            if (inv) handleEditInvoice(inv);
           });
-
         });
-
-
 
         wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
-
-          btn.addEventListener("click", async () => {
-
-            if (!canDeleteInvoice()) {
-
-              alert("الحذف متاح لمدير النظام فقط.");
-
-              return;
-
-            }
-
+          btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-del-id");
-
             const inv = allInvoices.find((x) => x.id === id);
-
-            if (!inv) return;
-
-
-
-            const confirmed = confirm(toEnglishDigits(`هل أنت متأكد من حذف الفاتورة (${inv.invoiceNumber || id}) نهائياً؟`));
-
-            if (!confirmed) return;
-
-
-
-            try {
-
-              await deleteDoc(doc(db, "invoices", id));
-
-              await reserveInvoiceNumber(inv.invoiceNumber);
-
-              alert("تم حذف الفاتورة بنجاح.");
-
-              await loadAllData();
-
-            } catch (err) {
-
-              console.error("Delete invoice error:", err);
-
-              alert("تعذر حذف الفاتورة. تأكد من الاتصال والصلاحيات.");
-
-            }
-
+            if (inv) handleDeleteInvoice(inv);
           });
-
         });
-
       } catch (err) {
-
         console.error("History load error:", err);
-
       }
-
     }
-
-
-
-    function openEditModal(inv) {
-
-      editingInvoiceId = inv.id;
-
-      document.getElementById("editModalTitle").textContent = toEnglishDigits(`تعديل الفاتورة ${inv.invoiceNumber || ""}`);
-
-      document.getElementById("editCustomerName").value = toEnglishDigits(inv.customerName || "");
-
-      document.getElementById("editCustomerPhone").value = toEnglishDigits(inv.customerPhone || "");
-
-      document.getElementById("editPaymentMethod").value = inv.paymentMethod || "نقدي";
-
-      document.getElementById("editPaidAmount").value = formatEnNumber(inv.paid ?? inv.total ?? 0);
-
-      document.getElementById("editInvoiceModal").classList.add("open");
-
-    }
-
-
-
-    function closeEditModal() {
-
-      editingInvoiceId = null;
-
-      document.getElementById("editInvoiceModal").classList.remove("open");
-
-    }
-
-
-
-    document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
-
-    document.getElementById("cancelEditModalBtn").addEventListener("click", closeEditModal);
-
-    document.getElementById("editCustomerName").addEventListener("input", (e) => normalizeInput(e.target));
-
-    document.getElementById("editCustomerPhone").addEventListener("input", (e) => normalizeInput(e.target));
-
-    document.getElementById("editPaidAmount").addEventListener("input", (e) => normalizeInput(e.target));
-
-
-
-    document.getElementById("confirmEditInvoiceBtn").addEventListener("click", async () => {
-
-      if (!editingInvoiceId) return;
-
-      const inv = allInvoices.find((x) => x.id === editingInvoiceId);
-
-      if (!inv) return;
-
-
-
-      if (!canEditInvoice(inv)) {
-
-        alert("انتهت مهلة التعديل لموظف المبيعات (10 دقائق من إنشاء الفاتورة).");
-
-        closeEditModal();
-
-        loadInvoicesHistory();
-
-        return;
-
-      }
-
-
-
-      const nameEl = document.getElementById("editCustomerName");
-
-      const phoneEl = document.getElementById("editCustomerPhone");
-
-      const paidEl = document.getElementById("editPaidAmount");
-
-
-
-      normalizeInput(nameEl);
-
-      normalizeInput(phoneEl);
-
-      normalizeInput(paidEl);
-
-
-
-      const customerName = nameEl.value.trim();
-
-      const customerPhone = formatSaudiMobile(phoneEl.value);
-
-      const paymentMethod = document.getElementById("editPaymentMethod").value;
-
-      const paid = Number(toEnglishDigits(paidEl.value)) || 0;
-
-
-
-      if (!customerName) {
-
-        alert("يرجى إدخال اسم العميل.");
-
-        nameEl.focus();
-
-        return;
-
-      }
-
-
-
-      if (!customerPhone || !isValidSaudiMobile(customerPhone)) {
-
-        alert("يرجى إدخال رقم جوال سعودي صحيح (مثال: 05XXXXXXXX).");
-
-        phoneEl.focus();
-
-        return;
-
-      }
-
-
-
-      try {
-
-        await updateDoc(doc(db, "invoices", editingInvoiceId), {
-
-          customerName,
-
-          customerPhone,
-
-          paymentMethod,
-
-          paid,
-
-          updatedBy: getCurrentUsername(),
-
-          updatedAtMillis: Date.now()
-
-        });
-
-
-
-        alert("تم تحديث بيانات الفاتورة بنجاح.");
-
-        closeEditModal();
-
-        await loadInvoicesHistory();
-
-      } catch (err) {
-
-        console.error("Update invoice error:", err);
-
-        alert("حدث خطأ أثناء تعديل الفاتورة.");
-
-      }
-
-    });
-
-
 
     function printInvoice(inv) {
-
       const win = window.open("", "_blank", "width=420,height=650");
-
-      const itemsHtml = (inv.items || []).map((it) => `
-
-        <tr>
-
-          <td style="padding:6px; border-bottom:1px solid #ddd;">${toEnglishDigits(it.title)}<br><small>${toEnglishDigits(it.identifier)}</small></td>
-
-          <td style="padding:6px; border-bottom:1px solid #ddd; text-align:left;">${formatEnNumber(it.sellPrice || 0)}</td>
-
-        </tr>
-
-      `).join("");
-
-
+      const itemsHtml = (inv.items || []).map((it) => {
+        const linePrice = it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0;
+        return `
+          <tr>
+            <td style="padding:6px; border-bottom:1px solid #ddd;">${toEnglishDigits(it.title)}<br><small>${toEnglishDigits(it.identifier)}</small></td>
+            <td style="padding:6px; border-bottom:1px solid #ddd; text-align:left;">${formatEnNumber(linePrice)}</td>
+          </tr>
+        `;
+      }).join("");
 
       win.document.write(`
-
         <html lang="ar" dir="rtl">
-
         <head><title>فاتورة ${toEnglishDigits(inv.invoiceNumber || "")}</title></head>
-
         <body style="font-family: Arial, sans-serif; padding: 18px;">
-
           <h2 style="text-align:center; margin-bottom:4px;">تاج النت</h2>
-
           <p style="text-align:center; font-size:12px; color:#555; margin-top:0;">فاتورة مبيعات</p>
-
           <hr>
-
           <p><strong>رقم الفاتورة:</strong> ${toEnglishDigits(inv.invoiceNumber || "")}</p>
-
           <p><strong>العميل:</strong> ${toEnglishDigits(inv.customerName || "-")}</p>
-
           <p><strong>الجوال:</strong> ${toEnglishDigits(inv.customerPhone || "-")}</p>
-
           <p><strong>طريقة الدفع:</strong> ${toEnglishDigits(inv.paymentMethod || "نقدي")}</p>
-
           <table style="width:100%; border-collapse:collapse; margin:12px 0;">
-
             <thead>
-
               <tr style="background:#f3f4f6;">
-
                 <th style="padding:6px; text-align:right;">الصنف / السيريال</th>
-
                 <th style="padding:6px; text-align:left;">السعر</th>
-
               </tr>
-
             </thead>
-
             <tbody>${itemsHtml}</tbody>
-
           </table>
-
           <hr>
-
           <p><strong>الإجمالي:</strong> ${formatEnNumber(inv.total || 0)}</p>
-
           <p><strong>المدفوع:</strong> ${formatEnNumber(inv.paid ?? inv.total ?? 0)}</p>
-
           <p style="text-align:center; margin-top:20px; font-size:12px;">شكراً لتعاملكم مع تاج النت</p>
-
           <script>window.onload = function(){ window.print(); }<\/script>
-
         </body>
-
         </html>
-
       `);
-
       win.document.close();
-
     }
 
-
-
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-
       btn.addEventListener("click", () => {
-
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-
         btn.classList.add("active");
-
         activeTab = btn.getAttribute("data-tab");
-
         renderStockList();
-
       });
-
     });
 
-
-
     document.getElementById("stockSearch").addEventListener("input", renderStockList);
-
     window.addEventListener("online", loadAllData);
-
     window.addEventListener("offline", renderHeaderMeta);
-
   </script>
-
 </body>
-
 </html>
