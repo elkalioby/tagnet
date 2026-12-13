@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاج النت | شرائح الإنترنت</title>
+  <title>تاج النت | إدارة الشرائح</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
     :root {
       --primary: #0f4c81;
       --primary-dark: #082f49;
-      --primary-hover: #0a365c;
       --accent: #00a896;
-      --bg-page: #f1f5f9;
-      --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
       --success: #16a34a;
-      --warning: #d97706;
       --danger: #dc2626;
-      --sidebar-width: 260px;
+      --warning: #d97706;
     }
 
     * {
@@ -33,214 +32,116 @@
     }
 
     body {
-      background: var(--bg-page);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      direction: rtl;
+      text-align: right;
     }
 
-    /* القائمة الجانبية الموحدة */
-    .sidebar {
-      width: var(--sidebar-width);
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      padding: 24px 16px;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 18px;
-    }
-
-    .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.15);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .brand h1 { font-size: 21px; font-weight: 800; }
-    .brand span { font-size: 12px; color: #bae6fd; }
-
-    .nav-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 700;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .nav-link.active {
-      background: #ffffff;
-      color: var(--primary);
-    }
-
-    .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 16px;
-    }
-
-    .user-card {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .user-card strong { display: block; font-size: 14px; color: #ffffff; }
-    .user-card small { font-size: 12px; color: #bae6fd; }
-
-    .logout-btn {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(220, 38, 38, 0.18);
-      color: #fecaca;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .logout-btn:hover {
-      background: var(--danger);
-      color: #ffffff;
-      border-color: var(--danger);
-    }
-
-    /* المحتوى الرئيسي */
-    .main-content {
-      margin-right: var(--sidebar-width);
-      flex: 1;
-      padding: 28px 32px;
-      max-width: calc(100% - var(--sidebar-width));
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
     }
 
     .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 22px;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(8, 47, 73, 0.18);
     }
 
-    .topbar h2 { font-size: 24px; font-weight: 800; }
-    .topbar p { font-size: 14px; color: var(--text-muted); }
+    .topbar h1 {
+      font-size: 20px;
+      font-weight: 800;
+    }
 
-    .top-buttons {
+    .nav-links {
       display: flex;
-      gap: 10px;
-    }
-
-    .btn {
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      transition: background 0.2s, transform 0.1s;
+      flex-wrap: wrap;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-teal {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-teal:hover { background: #008b7c; }
-
-    .btn-outline {
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover { background: #f8fafc; }
-
-    /* بطاقات الإحصائيات المصغرة */
-    .mini-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-
-    .mini-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-
-    .mini-card span {
-      display: block;
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 7px 13px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      transition: background 0.2s;
     }
 
-    .mini-card strong {
-      font-size: 24px;
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
       font-weight: 800;
-      color: var(--text-main);
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
     }
 
-    /* شريط الفلترة والبحث */
-    .filter-bar {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .form-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 12px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .full-col {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
       align-items: center;
     }
 
@@ -251,20 +152,173 @@
       border-radius: 10px;
       font-size: 14px;
       background: #f8fafc;
+      color: var(--text);
+      text-align: right;
+      direction: rtl;
       outline: none;
     }
 
     .form-control:focus {
       border-color: var(--primary);
-      background: #ffffff;
+      background: #fff;
     }
 
-    /* الجدول */
-    .table-panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .scan-box {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 6px;
+    }
+
+    .scan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .zoom-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .zoom-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
       overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .scan-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .batch-list {
+      margin-top: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+    }
+
+    .batch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .alert-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .save-bar {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-save {
+      min-width: 160px;
+      padding: 12px 24px;
+      font-size: 15.5px;
     }
 
     .table-wrap {
@@ -274,398 +328,214 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 13.5px;
     }
 
     th, td {
-      text-align: right;
-      padding: 13px 14px;
-      font-size: 13.5px;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
+      padding: 10px 8px;
+      text-align: center;
       white-space: nowrap;
     }
 
     th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-weight: 800;
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
-
-    .mono {
-      font-family: monospace;
-      font-size: 13px;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
+      background: var(--primary-dark);
+      color: #fff;
       font-weight: 700;
     }
 
-    .st-available { background: #dcfce7; color: #166534; }
-    .st-sold { background: #e0f2fe; color: #075985; }
-    .st-activated { background: #f3e8ff; color: #6b21a8; }
-    .st-returned { background: #fee2e2; color: #991b1b; }
-
-    .action-select {
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      background: #ffffff;
-      cursor: pointer;
-    }
-
-    .btn-del {
-      background: #fee2e2;
-      color: var(--danger);
-      border: none;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-right: 4px;
-    }
-
-    .btn-del:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    /* النوافذ المنبثقة (Modals) */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      z-index: 200;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
+      padding: 16px;
+      z-index: 999;
     }
 
     .modal-card {
-      background: #ffffff;
-      border-radius: 18px;
+      background: #fff;
       width: 100%;
-      max-width: 560px;
-      padding: 24px 26px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-      max-height: 92vh;
-      overflow-y: auto;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-head h3 {
-      font-size: 18px;
+    .modal-card h3 {
+      font-size: 17px;
       font-weight: 800;
-    }
-
-    .close-modal {
-      background: none;
-      border: none;
-      font-size: 22px;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    textarea.form-control {
-      min-height: 120px;
-      resize: vertical;
-      font-family: monospace;
-      direction: ltr;
+      margin-bottom: 12px;
     }
 
     .modal-actions {
       display: flex;
+      gap: 8px;
+      margin-top: 14px;
       justify-content: flex-end;
-      gap: 10px;
-      margin-top: 10px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (max-width: 1100px) {
-      .mini-stats { grid-template-columns: repeat(2, 1fr); }
-      .filter-bar { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      .sidebar { position: static; width: 100%; }
-      body { flex-direction: column; }
-      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
-      .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-
-  <!-- القائمة الجانبية -->
-  <aside class="sidebar">
-    <div>
-      <div class="brand">
-        <div class="brand-badge">📡</div>
-        <div>
-          <h1>تاج النت</h1>
-          <span>إدارة المحل والمخزون</span>
-        </div>
-      </div>
-
-      <ul class="nav-list">
-        <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
-        <li><a href="sims.html" class="nav-link active">📱 شرائح الإنترنت</a></li>
-        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
-        <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
-        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
-        <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
-        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-        <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
-      </ul>
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="user-card">
-        <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مدير النظام</small>
-      </div>
-      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
-    </div>
-  </aside>
-
-  <!-- المحتوى الرئيسي -->
-  <main class="main-content">
+  <div class="container">
     <div class="topbar">
-      <div>
-        <h2>إدارة شرائح الإنترنت (SIM Cards)</h2>
-        <p>إضافة، تتبع السيريالات والأرقام، وحالة التفعيل والمخزون</p>
-      </div>
-      <div class="top-buttons">
-        <button class="btn btn-teal" id="openBulkModalBtn">📥 إضافة دفعة شرائح</button>
-        <button class="btn btn-primary" id="openSingleModalBtn">+ إضافة شريحة جديدة</button>
+      <h1>تاج النت — إدارة الشرائح</h1>
+      <div class="nav-links">
+        <a href="dashboard.html">الرئيسية</a>
+        <a href="sims.html" class="active">الشرائح</a>
+        <a href="devices.html">الأجهزة</a>
+        <a href="pos.html">الفواتير</a>
+        <a href="returns.html">المرتجعات</a>
+        <a href="ledgers.html">العملاء والموردين</a>
+        <a href="expenses.html">المصروفات</a>
+        <a href="users.html">المستخدمين</a>
       </div>
     </div>
 
-    <!-- ملخص سريع للشرائح -->
-    <section class="mini-stats">
-      <div class="mini-card">
-        <span>إجمالي الشرائح المسجلة</span>
-        <strong id="statTotal">0</strong>
-      </div>
-      <div class="mini-card">
-        <span>متاحة بالمخزن</span>
-        <strong id="statAvailable" style="color: var(--success);">0</strong>
-      </div>
-      <div class="mini-card">
-        <span>مباعة / مفعّلة</span>
-        <strong id="statSold" style="color: var(--primary);">0</strong>
-      </div>
-      <div class="mini-card">
-        <span>مرتجعة / تالفة</span>
-        <strong id="statReturned" style="color: var(--danger);">0</strong>
-      </div>
-    </section>
+    <div class="card">
+      <div id="alertBox" class="alert-box"></div>
 
-    <!-- شريط البحث والفلترة -->
-    <section class="filter-bar">
-      <input
-        type="text"
-        id="searchInput"
-        class="form-control"
-        placeholder="ابحث برقم الشريحة (Serial / ICCID) أو رقم الجوال أو اسم الباقة..."
-      />
-      <select id="carrierFilter" class="form-control">
-        <option value="">كل المشغلين / الشركات</option>
-        <option value="STC">STC</option>
-        <option value="موبايلي">موبايلي</option>
-        <option value="زين">زين</option>
-        <option value="Red Bull">Red Bull</option>
-        <option value="أخرى">أخرى</option>
-      </select>
-      <select id="statusFilter" class="form-control">
-        <option value="">كل الحالات</option>
-        <option value="available">متاحة بالمخزن</option>
-        <option value="sold">مباعة</option>
-        <option value="activated">مفعّلة</option>
-        <option value="returned">مرتجعة</option>
-      </select>
-      <button class="btn btn-outline" id="resetFiltersBtn">إعادة ضبط</button>
-    </section>
-
-    <!-- جدول الشرائح -->
-    <section class="table-panel">
-      <div class="table-wrap" id="simsTableWrap">
-        <div class="empty-state">جاري تحميل بيانات الشرائح من قاعدة البيانات...</div>
+      <div class="mode-tabs">
+        <button type="button" id="singleModeTab" class="mode-tab active" onclick="switchAddMode('single')">إضافة شريحة فردية</button>
+        <button type="button" id="multiModeTab" class="mode-tab" onclick="switchAddMode('multi')">إضافة شريحة متعدد</button>
       </div>
-    </section>
-  </main>
 
-  <!-- نافذة إضافة شريحة واحدة -->
-  <div class="modal-backdrop" id="singleModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>إضافة شريحة إنترنت جديدة</h3>
-        <button class="close-modal" data-close="singleModal">&times;</button>
-      </div>
-      <form id="singleSimForm">
+      <form id="simForm">
         <div class="form-grid">
           <div class="form-group">
-            <label for="simCarrier">المشغّل / الشركة *</label>
-            <select id="simCarrier" class="form-control" required>
+            <label for="carrierSelect">المشغل / الشركة *</label>
+            <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
               <option value="STC">STC</option>
-              <option value="موبايلي">موبايلي</option>
-              <option value="زين">زين</option>
-              <option value="Red Bull">Red Bull</option>
-              <option value="أخرى">أخرى</option>
+              <option value="Mobily">Mobily</option>
+              <option value="Zain">Zain</option>
+              <option value="Redbull">Redbull</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label for="simPackage">الباقة / الصلاحية *</label>
-            <input type="text" id="simPackage" class="form-control" placeholder="مثال: 100 جيجا - 3 شهور" required />
+            <label for="durationSelect">المدة *</label>
+            <div class="inline-row">
+              <select id="durationSelect" class="form-control"></select>
+              <button type="button" class="btn btn-accent" onclick="openDurationModal()">+ إضافة المدد</button>
+            </div>
           </div>
+
           <div class="form-group">
-            <label for="simSerial">رقم الشريحة (Serial / ICCID) *</label>
-            <input type="text" id="simSerial" class="form-control" placeholder="89966..." required dir="ltr" />
+            <label for="supplierSelect">اسم المورد</label>
+            <select id="supplierSelect" class="form-control">
+              <option value="">-- اختر المورد --</option>
+            </select>
           </div>
+
           <div class="form-group">
-            <label for="simPhone">رقم الجوال / البيانات (اختياري)</label>
-            <input type="text" id="simPhone" class="form-control" placeholder="05..." dir="ltr" />
+            <label for="entryDate">التاريخ</label>
+            <input type="date" id="entryDate" class="form-control" />
           </div>
+
           <div class="form-group">
-            <label for="simCost">سعر التكلفة</label>
-            <input type="number" step="0.01" id="simCost" class="form-control" placeholder="0" required />
+            <label for="suggestedPrice">سعر البيع المقترح</label>
+            <input type="number" step="0.01" min="0" id="suggestedPrice" class="form-control" placeholder="مثال: 150" oninput="syncPriceRules()" />
           </div>
+
           <div class="form-group">
-            <label for="simPrice">سعر البيع المقترح</label>
-            <input type="number" step="0.01" id="simPrice" class="form-control" placeholder="0" required />
+            <label for="minPrice">السعر الأدنى</label>
+            <input type="number" step="0.01" min="0" id="minPrice" class="form-control" placeholder="أقل سعر مسموح به في الفاتورة" />
           </div>
-          <div class="form-group full">
-            <label for="simSupplier">اسم المورد / الموزع (اختياري)</label>
-            <input type="text" id="simSupplier" class="form-control" placeholder="اسم المورد" />
+
+          <div class="form-group full-col">
+            <label for="serialInput">رقم الشريحة *</label>
+            <div class="scan-box">
+              <div class="scan-actions">
+                <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
+                <button type="button" id="torchBtn" class="btn btn-warning" style="display:none;" onclick="toggleTorch()">الفلاش</button>
+                <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
+              </div>
+
+              <div id="zoomRow" class="zoom-row">
+                <span>تقريب العدسة:</span>
+                <input type="range" id="zoomSlider" min="1" max="3.5" step="0.1" value="1.5" oninput="applyZoom(this.value)" />
+                <span id="zoomLabel">1.5x</span>
+              </div>
+
+              <div id="reader"></div>
+              <div id="scanStatus" class="scan-status">جاهز للمسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</div>
+
+              <input
+                type="text"
+                id="serialInput"
+                class="form-control"
+                inputmode="numeric"
+                placeholder=""
+                onkeydown="handleSerialKeydown(event)"
+              />
+
+              <div id="batchContainer" class="batch-list" style="display:none;">
+                <div style="font-size:13.5px; font-weight:800;">
+                  الشرائح المضافة في الدفعة الحالية (<span id="batchCount">0</span>):
+                </div>
+                <div id="batchChips" class="batch-chips"></div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" data-close="singleModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary" id="saveSingleBtn">حفظ الشريحة</button>
+
+        <div class="save-bar">
+          <button type="submit" id="saveBtn" class="btn btn-primary btn-save">حفظ</button>
         </div>
       </form>
     </div>
-  </div>
 
-  <!-- نافذة إضافة دفعة شرائح -->
-  <div class="modal-backdrop" id="bulkModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>إضافة دفعة شرائح (كمية بالجملة)</h3>
-        <button class="close-modal" data-close="bulkModal">&times;</button>
+    <div class="card">
+      <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
+        <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
+        <input type="text" id="searchSimsInput" class="form-control" style="max-width:320px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
       </div>
-      <form id="bulkSimForm">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="bulkCarrier">المشغّل / الشركة *</label>
-            <select id="bulkCarrier" class="form-control" required>
-              <option value="STC">STC</option>
-              <option value="موبايلي">موبايلي</option>
-              <option value="زين">زين</option>
-              <option value="Red Bull">Red Bull</option>
-              <option value="أخرى">أخرى</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="bulkPackage">الباقة / الصلاحية *</label>
-            <input type="text" id="bulkPackage" class="form-control" placeholder="مثال: لا محدود - شهر" required />
-          </div>
-          <div class="form-group">
-            <label for="bulkCost">سعر التكلفة للقطعة</label>
-            <input type="number" step="0.01" id="bulkCost" class="form-control" placeholder="0" required />
-          </div>
-          <div class="form-group">
-            <label for="bulkPrice">سعر البيع للقطعة</label>
-            <input type="number" step="0.01" id="bulkPrice" class="form-control" placeholder="0" required />
-          </div>
-          <div class="form-group full">
-            <label for="bulkSupplier">اسم المورد (اختياري)</label>
-            <input type="text" id="bulkSupplier" class="form-control" placeholder="اسم المورد" />
-          </div>
-          <div class="form-group full">
-            <label for="bulkSerials">أرقام السيريال (اكتب أو الصق كل سيريال في سطر مستقل) *</label>
-            <textarea
-              id="bulkSerials"
-              class="form-control"
-              placeholder="899660100000001&#10;899660100000002&#10;899660100000003"
-              required
-            ></textarea>
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" data-close="bulkModal">إلغاء</button>
-          <button type="submit" class="btn btn-teal" id="saveBulkBtn">حفظ الدفعة بالكامل</button>
-        </div>
-      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الشريحة</th>
+              <th>المشغل</th>
+              <th>المدة</th>
+              <th>اسم المورد</th>
+              <th>سعر البيع المقترح</th>
+              <th>السعر الأدنى</th>
+              <th>التاريخ</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="simsTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <!-- ربط Firebase -->
+  <!-- نافذة إضافة المدد -->
+  <div id="durationModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>إضافة مدة جديدة</h3>
+      <label for="newDurationValue" style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px;">اسم / رقم المدة</label>
+      <input type="text" id="newDurationValue" class="form-control" placeholder="مثال: 30 يوم، 60 يوم، 3 شهور..." onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDuration();}" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" onclick="saveNewDuration()">حفظ المدة</button>
+        <button type="button" class="btn btn-danger" onclick="closeDurationModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
       getDocs,
-      addDoc,
-      updateDoc,
-      deleteDoc,
       doc,
-      serverTimestamp
+      setDoc,
+      getDoc,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -678,307 +548,579 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let allSims = [];
+    const LOCAL_SIMS_KEY = "tajnet_sims_list";
+    const LOCAL_CONFIG_KEY = "tajnet_sims_config";
+    const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
+    const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
 
-    // عرض بيانات المستخدم
-    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
-    if (savedUser) {
-      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
-      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+    let addMode = "single";
+    let simsData = [];
+    let batchSerials = [];
+    let durationsList = ["30 يوم", "60 يوم", "90 يوم"];
+    let suppliersList = [];
+    let pricingRules = {};
+
+    const html5QrCode = new Html5Qrcode("reader", { verbose: false });
+    let isCameraRunning = false;
+    let isTorchOn = false;
+    let lastScannedCode = "";
+    let lastScanTimestamp = 0;
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (!user && !savedUser) {
-        window.location.href = "index.html";
-        return;
-      }
-      if (user && !savedUser) {
-        document.getElementById("userName").textContent = user.email;
-      }
-      fetchSims();
-    });
+    document.getElementById("entryDate").value = getTodayISO();
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      sessionStorage.removeItem("tajnet_user");
-      try { await signOut(auth); } catch (_) {}
-      window.location.href = "index.html";
-    });
+    function showAlert(message, isError = false) {
+      const box = document.getElementById("alertBox");
+      box.textContent = message;
+      box.className = `alert-box ${isError ? "alert-error" : "alert-success"}`;
+      box.style.display = "block";
+    }
 
-    // التحكم في النوافذ المنبثقة
-    document.getElementById("openSingleModalBtn").addEventListener("click", () => {
-      document.getElementById("singleModal").classList.add("open");
-    });
-    document.getElementById("openBulkModalBtn").addEventListener("click", () => {
-      document.getElementById("bulkModal").classList.add("open");
-    });
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
-      });
-    });
+    function hideAlert() {
+      const box = document.getElementById("alertBox");
+      box.style.display = "none";
+      box.textContent = "";
+    }
 
-    // جلب الشرائح من Firestore
-    async function fetchSims() {
+    function queueSyncOperation(op) {
       try {
-        const snap = await getDocs(collection(db, "sims"));
-        allSims = [];
-        snap.forEach((d) => {
-          allSims.push({ id: d.id, ...d.data() });
-        });
-        // ترتيب الأحدث أولاً
-        allSims.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        updateStats();
-        applyFilters();
-      } catch (err) {
-        console.error("Error fetching sims:", err);
-        document.getElementById("simsTableWrap").innerHTML =
-          `<div class="empty-state">تعذر تحميل الشرائح. تأكد من الاتصال وصلاحيات Firestore.</div>`;
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        q.push({ ...op, queuedAt: Date.now() });
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
+      } catch (_) {}
+    }
+
+    async function flushSyncQueue() {
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        if (!q.length) return;
+        const remaining = [];
+        for (const item of q) {
+          try {
+            if (item.op === "set") {
+              await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
+            }
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (_) {}
+    }
+
+    function renderDurationsDropdown(selectedValue = null) {
+      const select = document.getElementById("durationSelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      select.innerHTML = durationsList
+        .map(d => `<option value="${d}">${d}</option>`)
+        .join("");
+      if (current && durationsList.includes(current)) {
+        select.value = current;
       }
+      applySavedPricingForSelection();
     }
 
-    function updateStats() {
-      const total = allSims.length;
-      const available = allSims.filter((s) => (s.status || "available") === "available").length;
-      const sold = allSims.filter((s) => s.status === "sold" || s.status === "activated").length;
-      const returned = allSims.filter((s) => s.status === "returned").length;
-
-      document.getElementById("statTotal").textContent = total.toLocaleString("ar-EG");
-      document.getElementById("statAvailable").textContent = available.toLocaleString("ar-EG");
-      document.getElementById("statSold").textContent = sold.toLocaleString("ar-EG");
-      document.getElementById("statReturned").textContent = returned.toLocaleString("ar-EG");
-    }
-
-    function applyFilters() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const carrier = document.getElementById("carrierFilter").value;
-      const status = document.getElementById("statusFilter").value;
-
-      const filtered = allSims.filter((item) => {
-        const matchCarrier = !carrier || item.carrier === carrier;
-        const itemStatus = item.status || "available";
-        const matchStatus = !status || itemStatus === status;
-        const matchQuery =
-          !q ||
-          (item.serial || "").toLowerCase().includes(q) ||
-          (item.phone || "").toLowerCase().includes(q) ||
-          (item.package || "").toLowerCase().includes(q) ||
-          (item.supplier || "").toLowerCase().includes(q);
-        return matchCarrier && matchStatus && matchQuery;
+    function renderSuppliersDropdown(selectedValue = null) {
+      const select = document.getElementById("supplierSelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      let html = `<option value="">-- اختر المورد --</option>`;
+      suppliersList.forEach(name => {
+        html += `<option value="${name}">${name}</option>`;
       });
-
-      renderTable(filtered);
-    }
-
-    function getStatusBadge(status) {
-      switch (status) {
-        case "sold":
-          return `<span class="badge st-sold">مباعة</span>`;
-        case "activated":
-          return `<span class="badge st-activated">مفعّلة</span>`;
-        case "returned":
-          return `<span class="badge st-returned">مرتجعة</span>`;
-        default:
-          return `<span class="badge st-available">متاحة بالمخزن</span>`;
+      select.innerHTML = html;
+      if (current && suppliersList.includes(current)) {
+        select.value = current;
       }
     }
 
-    function renderTable(list) {
-      const wrap = document.getElementById("simsTableWrap");
-      if (!list.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد شرائح مطابقة للبحث الحالي. اضغط على "+ إضافة شريحة جديدة" للبدء.</div>`;
+    function getPriceKey(carrier, duration) {
+      return `${carrier || "STC"}__${duration || ""}`;
+    }
+
+    function applySavedPricingForSelection() {
+      const carrier = document.getElementById("carrierSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      const rule = pricingRules[getPriceKey(carrier, duration)];
+      if (rule) {
+        if (rule.suggestedPrice !== undefined && rule.suggestedPrice !== null && rule.suggestedPrice !== "") {
+          document.getElementById("suggestedPrice").value = rule.suggestedPrice;
+        }
+        if (rule.minPrice !== undefined && rule.minPrice !== null && rule.minPrice !== "") {
+          document.getElementById("minPrice").value = rule.minPrice;
+        }
+      }
+    }
+
+    window.syncPriceRules = function() {
+      const carrier = document.getElementById("carrierSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      const suggested = document.getElementById("suggestedPrice").value;
+      const minP = document.getElementById("minPrice").value;
+      if (duration) {
+        pricingRules[getPriceKey(carrier, duration)] = {
+          suggestedPrice: suggested,
+          minPrice: minP
+        };
+      }
+    };
+
+    function detectCarrierFromSerial(code) {
+      if (code.includes("8996601")) return "STC";
+      if (code.includes("8996603")) return "Mobily";
+      if (code.includes("8996604")) return "Zain";
+      return null;
+    }
+
+    window.onCarrierChange = function() {
+      const carrier = document.getElementById("carrierSelect").value;
+      const durSelect = document.getElementById("durationSelect");
+      if (carrier === "Redbull" && durationsList.includes("30 يوم")) {
+        durSelect.value = "30 يوم";
+      } else if (durationsList.includes("60 يوم")) {
+        durSelect.value = "60 يوم";
+      }
+      applySavedPricingForSelection();
+    };
+
+    window.switchAddMode = function(mode) {
+      addMode = mode;
+      document.getElementById("singleModeTab").classList.toggle("active", mode === "single");
+      document.getElementById("multiModeTab").classList.toggle("active", mode === "multi");
+      document.getElementById("multiAddBtn").style.display = mode === "multi" ? "inline-block" : "none";
+      document.getElementById("batchContainer").style.display = mode === "multi" ? "block" : "none";
+      renderBatchChips();
+    };
+
+    window.openDurationModal = function() {
+      document.getElementById("newDurationValue").value = "";
+      document.getElementById("durationModal").style.display = "flex";
+      document.getElementById("newDurationValue").focus();
+    };
+
+    window.closeDurationModal = function() {
+      document.getElementById("durationModal").style.display = "none";
+    };
+
+    window.saveNewDuration = async function() {
+      const val = document.getElementById("newDurationValue").value.trim();
+      if (!val) {
+        showAlert("يرجى إدخال المدة أولاً.", true);
+        return;
+      }
+      if (!durationsList.includes(val)) {
+        durationsList.push(val);
+      }
+      renderDurationsDropdown(val);
+      closeDurationModal();
+      await persistConfig();
+      showAlert(`تمت إضافة المدة (${val}) بنجاح.`);
+    };
+
+    function cleanSerial(raw) {
+      return String(raw || "")
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[^0-9A-Za-z]/g, "")
+        .trim();
+    }
+
+    function autoFillFromScannedCode(code) {
+      const detectedCarrier = detectCarrierFromSerial(code);
+      if (detectedCarrier) {
+        document.getElementById("carrierSelect").value = detectedCarrier;
+        onCarrierChange();
+      }
+      applySavedPricingForSelection();
+    }
+
+    function isDuplicateSerial(code) {
+      return (
+        simsData.some(s => String(s.serial) === String(code)) ||
+        batchSerials.includes(String(code))
+      );
+    }
+
+    function renderBatchChips() {
+      const container = document.getElementById("batchChips");
+      const countEl = document.getElementById("batchCount");
+      countEl.textContent = batchSerials.length;
+      if (!batchSerials.length) {
+        container.innerHTML = `<span style="font-size:12.5px; color:#64748b;">لا توجد شرائح في الدفعة بعد.</span>`;
+        return;
+      }
+      container.innerHTML = batchSerials
+        .map(code => `
+          <span class="chip">
+            <span>${code}</span>
+            <button type="button" onclick="removeBatchSerial('${code}')" title="حذف">×</button>
+          </span>
+        `)
+        .join("");
+    }
+
+    window.removeBatchSerial = function(code) {
+      batchSerials = batchSerials.filter(c => c !== code);
+      renderBatchChips();
+    };
+
+    window.addCurrentSerialToBatch = function(fromScanner = false) {
+      hideAlert();
+      const input = document.getElementById("serialInput");
+      const cleaned = cleanSerial(input.value);
+      if (!cleaned) {
+        if (!fromScanner) showAlert("يرجى إدخال أو مسح رقم الشريحة أولاً.", true);
+        return false;
+      }
+      if (cleaned.length < 6) {
+        showAlert("رقم الشريحة قصير جداً.", true);
+        return false;
+      }
+      if (isDuplicateSerial(cleaned)) {
+        showAlert(`رقم الشريحة (${cleaned}) مسجل مسبقاً.`, true);
+        if (!fromScanner) input.value = "";
+        return false;
+      }
+
+      autoFillFromScannedCode(cleaned);
+      batchSerials.push(cleaned);
+      renderBatchChips();
+      input.value = "";
+      input.focus();
+      document.getElementById("scanStatus").textContent = `تمت إضافة (${cleaned}) إلى الدفعة — المدة مثبتة على: ${document.getElementById("durationSelect").value}`;
+      return true;
+    };
+
+    window.handleSerialKeydown = function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const cleaned = cleanSerial(event.target.value);
+        if (!cleaned) return;
+        autoFillFromScannedCode(cleaned);
+
+        if (addMode === "multi") {
+          addCurrentSerialToBatch(false);
+        } else {
+          document.getElementById("simForm").requestSubmit();
+        }
+      }
+    };
+
+    window.toggleCameraScanner = async function() {
+      const btn = document.getElementById("cameraBtn");
+      const torchBtn = document.getElementById("torchBtn");
+      const zoomRow = document.getElementById("zoomRow");
+
+      if (isCameraRunning) {
+        await html5QrCode.stop();
+        isCameraRunning = false;
+        isTorchOn = false;
+        btn.textContent = "مسح بكاميرا الموبايل";
+        torchBtn.style.display = "none";
+        zoomRow.style.display = "none";
         return;
       }
 
-      const rows = list.map((sim) => {
-        const st = sim.status || "available";
-        return `
-          <tr>
-            <td><strong>${sim.carrier || "-"}</strong></td>
-            <td>${sim.package || "-"}</td>
-            <td><span class="mono">${sim.serial || "-"}</span></td>
-            <td><span class="mono">${sim.phone || "-"}</span></td>
-            <td>${Number(sim.cost || 0).toLocaleString("ar-EG")}</td>
-            <td><strong>${Number(sim.price || 0).toLocaleString("ar-EG")}</strong></td>
-            <td>${sim.supplier || "-"}</td>
-            <td>${getStatusBadge(st)}</td>
-            <td>
-              <select class="action-select" data-status-id="${sim.id}">
-                <option value="available" ${st === "available" ? "selected" : ""}>متاحة</option>
-                <option value="sold" ${st === "sold" ? "selected" : ""}>مباعة</option>
-                <option value="activated" ${st === "activated" ? "selected" : ""}>مفعّلة</option>
-                <option value="returned" ${st === "returned" ? "selected" : ""}>مرتجعة</option>
-              </select>
-              <button class="btn-del" data-del-id="${sim.id}">حذف</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 20,
+            qrbox: (w, h) => ({
+              width: Math.floor(w * 0.9),
+              height: Math.max(100, Math.floor(h * 0.28))
+            })
+          },
+          (decodedText) => {
+            const code = cleanSerial(decodedText);
+            if (!code || code.length < 6) return;
+            const now = Date.now();
+            if (code === lastScannedCode && now - lastScanTimestamp < 2000) return;
+            lastScannedCode = code;
+            lastScanTimestamp = now;
 
-      wrap.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>المشغّل</th>
-              <th>الباقة</th>
-              <th>السيريال (ICCID)</th>
-              <th>رقم الشريحة</th>
-              <th>التكلفة</th>
-              <th>سعر البيع</th>
-              <th>المورد</th>
-              <th>الحالة</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+            autoFillFromScannedCode(code);
+            const serialInput = document.getElementById("serialInput");
+            serialInput.value = code;
+            document.getElementById("scanStatus").textContent = `تم التقاط الباركود: ${code}`;
 
-      // ربط أحداث تغيير الحالة
-      wrap.querySelectorAll("[data-status-id]").forEach((sel) => {
-        sel.addEventListener("change", async (e) => {
-          const id = e.target.getAttribute("data-status-id");
-          const newStatus = e.target.value;
-          try {
-            await updateDoc(doc(db, "sims", id), { status: newStatus });
-            const target = allSims.find((x) => x.id === id);
-            if (target) target.status = newStatus;
-            updateStats();
-            applyFilters();
-          } catch (err) {
-            alert("تعذر تحديث حالة الشريحة.");
+            if (addMode === "multi") {
+              addCurrentSerialToBatch(true);
+            }
           }
-        });
-      });
+        );
+        isCameraRunning = true;
+        btn.textContent = "إيقاف الكاميرا";
+        torchBtn.style.display = "inline-block";
+        zoomRow.style.display = "flex";
+      } catch (_) {
+        showAlert("تعذر تشغيل الكاميرا، تأكد من منح الإذن للمتصفح.", true);
+      }
+    };
 
-      // ربط أحداث الحذف
-      wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-del-id");
-          if (!confirm("هل أنت متأكد من حذف هذه الشريحة نهائياً؟")) return;
-          try {
-            await deleteDoc(doc(db, "sims", id));
-            allSims = allSims.filter((x) => x.id !== id);
-            updateStats();
-            applyFilters();
-          } catch (err) {
-            alert("تعذر حذف الشريحة.");
-          }
-        });
-      });
+    window.toggleTorch = async function() {
+      if (!isCameraRunning) return;
+      try {
+        isTorchOn = !isTorchOn;
+        await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
+      } catch (_) {
+        showAlert("الفلاش غير مدعوم على هذا الجهاز.", true);
+      }
+    };
+
+    window.applyZoom = async function(val) {
+      document.getElementById("zoomLabel").textContent = `${val}x`;
+      if (!isCameraRunning) return;
+      try {
+        await html5QrCode.applyVideoConstraints({ advanced: [{ zoom: parseFloat(val) }] });
+      } catch (_) {}
+    };
+
+    async function persistConfig() {
+      syncPriceRules();
+      const payload = {
+        durationsList,
+        pricingRules,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(payload));
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "settings", "sims_config"), payload, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "settings", id: "sims_config", data: payload });
+      }
     }
 
-    // حفظ شريحة واحدة
-    document.getElementById("singleSimForm").addEventListener("submit", async (e) => {
+    async function saveSimRecord(record) {
+      simsData.unshift(record);
+      localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "sims", String(record.serial)), record, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "sims", id: String(record.serial), data: record });
+      }
+    }
+
+    document.getElementById("simForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const saveBtn = document.getElementById("saveSingleBtn");
-      const serial = document.getElementById("simSerial").value.trim();
+      hideAlert();
 
-      if (allSims.some((s) => (s.serial || "").trim() === serial)) {
-        alert("تنبيه: رقم السيريال هذا مسجل بالفعل في النظام!");
+      const carrier = document.getElementById("carrierSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      const supplier = document.getElementById("supplierSelect").value;
+      const date = document.getElementById("entryDate").value || getTodayISO();
+      const suggestedPriceRaw = document.getElementById("suggestedPrice").value;
+      const minPriceRaw = document.getElementById("minPrice").value;
+
+      const suggestedPrice = suggestedPriceRaw !== "" ? Number(suggestedPriceRaw) : null;
+      const minPrice = minPriceRaw !== "" ? Number(minPriceRaw) : null;
+
+      if (!duration) {
+        showAlert("يرجى اختيار المدة.", true);
         return;
       }
 
+      if (suggestedPrice !== null && minPrice !== null && minPrice > suggestedPrice) {
+        showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", true);
+        return;
+      }
+
+      const targets = [];
+      if (addMode === "multi") {
+        const currentTyped = cleanSerial(document.getElementById("serialInput").value);
+        if (currentTyped) {
+          if (isDuplicateSerial(currentTyped)) {
+            showAlert(`رقم الشريحة (${currentTyped}) مسجل مسبقاً.`, true);
+            return;
+          }
+          targets.push(currentTyped);
+        }
+        batchSerials.forEach(c => targets.push(c));
+      } else {
+        const singleCode = cleanSerial(document.getElementById("serialInput").value);
+        if (!singleCode) {
+          showAlert("يرجى إدخال رقم الشريحة.", true);
+          return;
+        }
+        if (isDuplicateSerial(singleCode)) {
+          showAlert(`رقم الشريحة (${singleCode}) مسجل مسبقاً.`, true);
+          return;
+        }
+        targets.push(singleCode);
+      }
+
+      if (!targets.length) {
+        showAlert("يرجى إدخال رقم شريحة واحد على الأقل.", true);
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveBtn");
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
-      try {
-        await addDoc(collection(db, "sims"), {
-          carrier: document.getElementById("simCarrier").value,
-          package: document.getElementById("simPackage").value.trim(),
+      const now = Date.now();
+      for (const serial of targets) {
+        await saveSimRecord({
+          id: serial,
           serial,
-          phone: document.getElementById("simPhone").value.trim(),
-          cost: Number(document.getElementById("simCost").value || 0),
-          price: Number(document.getElementById("simPrice").value || 0),
-          supplier: document.getElementById("simSupplier").value.trim(),
-          status: "available",
-          createdAt: serverTimestamp()
+          carrier,
+          duration,
+          supplierName: supplier,
+          suggestedPrice,
+          minPrice,
+          date,
+          createdAt: now,
+          updatedAt: now
         });
-
-        document.getElementById("singleSimForm").reset();
-        document.getElementById("singleModal").classList.remove("open");
-        await fetchSims();
-      } catch (err) {
-        console.error(err);
-        alert("حدث خطأ أثناء حفظ الشريحة.");
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "حفظ الشريحة";
       }
+
+      await persistConfig();
+
+      document.getElementById("serialInput").value = "";
+      batchSerials = [];
+      renderBatchChips();
+      renderSimsTable();
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "حفظ";
+      showAlert(`تم حفظ (${targets.length}) شريحة بنجاح.`);
     });
 
-    // حفظ دفعة شرائح
-    document.getElementById("bulkSimForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const saveBtn = document.getElementById("saveBulkBtn");
-      const rawLines = document.getElementById("bulkSerials").value
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0);
+    window.deleteSimItem = async function(serial) {
+      if (!confirm(`هل تريد حذف الشريحة (${serial})؟`)) return;
+      simsData = simsData.filter(s => String(s.serial) !== String(serial));
+      localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+      renderSimsTable();
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "sims", String(serial)));
+      } catch (_) {
+        queueSyncOperation({ op: "delete", col: "sims", id: String(serial) });
+      }
+    };
 
-      const uniqueSerials = [...new Set(rawLines)];
-      if (!uniqueSerials.length) {
-        alert("يرجى إدخال سيريال واحد على الأقل.");
+    window.renderSimsTable = function() {
+      const q = document.getElementById("searchSimsInput").value.trim().toLowerCase();
+      const tbody = document.getElementById("simsTableBody");
+
+      const rows = simsData.filter(item => {
+        if (!q) return true;
+        return (
+          String(item.serial || "").toLowerCase().includes(q) ||
+          String(item.carrier || "").toLowerCase().includes(q) ||
+          String(item.duration || "").toLowerCase().includes(q) ||
+          String(item.supplierName || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding:16px; color:#64748b;">لا توجد شرائح مسجلة.</td></tr>`;
         return;
       }
 
-      saveBtn.disabled = true;
-      saveBtn.textContent = `جاري حفظ ${uniqueSerials.length} شريحة...`;
+      tbody.innerHTML = rows
+        .map(item => `
+          <tr>
+            <td style="font-family:monospace; font-weight:700;">${item.serial}</td>
+            <td>${item.carrier || "-"}</td>
+            <td>${item.duration || "-"}</td>
+            <td>${item.supplierName || "-"}</td>
+            <td>${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
+            <td>${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
+            <td>${item.date || "-"}</td>
+            <td><button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteSimItem('${item.serial}')">حذف</button></td>
+          </tr>
+        `)
+        .join("");
+    };
 
-      const carrier = document.getElementById("bulkCarrier").value;
-      const pkg = document.getElementById("bulkPackage").value.trim();
-      const cost = Number(document.getElementById("bulkCost").value || 0);
-      const price = Number(document.getElementById("bulkPrice").value || 0);
-      const supplier = document.getElementById("bulkSupplier").value.trim();
-
-      let addedCount = 0;
-      let skippedCount = 0;
-
-      try {
-        for (const serial of uniqueSerials) {
-          if (allSims.some((s) => (s.serial || "").trim() === serial)) {
-            skippedCount++;
-            continue;
-          }
-          await addDoc(collection(db, "sims"), {
-            carrier,
-            package: pkg,
-            serial,
-            phone: "",
-            cost,
-            price,
-            supplier,
-            status: "available",
-            createdAt: serverTimestamp()
-          });
-          addedCount++;
-        }
-
-        document.getElementById("bulkSimForm").reset();
-        document.getElementById("bulkModal").classList.remove("open");
-        alert(`تمت إضافة ${addedCount} شريحة بنجاح${skippedCount ? ` (تم تخطي ${skippedCount} سيريال مكرر)` : ""}.`);
-        await fetchSims();
-      } catch (err) {
-        console.error(err);
-        alert("حدث خطأ أثناء حفظ الدفعة.");
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "حفظ الدفعة بالكامل";
+    async function loadInitialData() {
+      const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
+      if (Array.isArray(localCfg.durationsList) && localCfg.durationsList.length) {
+        durationsList = localCfg.durationsList;
       }
-    });
+      if (localCfg.pricingRules && typeof localCfg.pricingRules === "object") {
+        pricingRules = localCfg.pricingRules;
+      }
 
-    // أحداث البحث والفلترة
-    document.getElementById("searchInput").addEventListener("input", applyFilters);
-    document.getElementById("carrierFilter").addEventListener("change", applyFilters);
-    document.getElementById("statusFilter").addEventListener("change", applyFilters);
-    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("carrierFilter").value = "";
-      document.getElementById("statusFilter").value = "";
-      applyFilters();
-    });
+      const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
+      if (Array.isArray(localSuppliers)) {
+        suppliersList = localSuppliers;
+      }
+
+      const localSims = JSON.parse(localStorage.getItem(LOCAL_SIMS_KEY) || "[]");
+      if (Array.isArray(localSims)) {
+        simsData = localSims;
+      }
+
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      renderSimsTable();
+
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const cfgSnap = await getDoc(doc(db, "settings", "sims_config"));
+          if (cfgSnap.exists()) {
+            const cData = cfgSnap.data();
+            if (Array.isArray(cData.durationsList) && cData.durationsList.length) {
+              durationsList = cData.durationsList;
+            }
+            if (cData.pricingRules && typeof cData.pricingRules === "object") {
+              pricingRules = { ...pricingRules, ...cData.pricingRules };
+            }
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ durationsList, pricingRules }));
+          }
+
+          const ledgerSnap = await getDocs(collection(db, "ledgers"));
+          const fetchedSuppliers = new Set(suppliersList);
+          ledgerSnap.forEach(d => {
+            const data = d.data();
+            const type = String(data.type || data.accountType || "").toLowerCase();
+            const name = (data.name || data.supplierName || data.title || "").trim();
+            if (name && (type.includes("supplier") || type.includes("مورد") || !type)) {
+              fetchedSuppliers.add(name);
+            }
+          });
+          suppliersList = Array.from(fetchedSuppliers);
+          localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+
+          const simsSnap = await getDocs(collection(db, "sims"));
+          const cloudMap = new Map();
+          simsData.forEach(s => {
+            if (s.serial) cloudMap.set(String(s.serial), s);
+          });
+          simsSnap.forEach(d => {
+            const sData = d.data();
+            const key = String(sData.serial || d.id);
+            const existing = cloudMap.get(key);
+            if (!existing || (sData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              cloudMap.set(key, { ...sData, serial: key });
+            }
+          });
+          simsData = Array.from(cloudMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+        } catch (_) {}
+      }
+
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      renderSimsTable();
+    }
+
+    document.getElementById("durationSelect").addEventListener("change", applySavedPricingForSelection);
+    window.addEventListener("online", loadInitialData);
+
+    loadInitialData();
   </script>
 </body>
 </html>
