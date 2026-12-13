@@ -386,7 +386,7 @@
 
       display: grid;
 
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
 
       gap: 14px;
 
@@ -626,6 +626,18 @@
 
 
 
+    .actions-cell {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+    }
+
+
+
     .icon-btn {
 
       width: 32px;
@@ -649,6 +661,8 @@
     }
 
 
+
+    .icon-edit { background: #fef3c7; color: #92400e; }
 
     .icon-delete { background: #fee2e2; color: var(--danger); }
 
@@ -682,7 +696,7 @@
 
       width: 100%;
 
-      max-width: 420px;
+      max-width: 440px;
 
       border-radius: 16px;
 
@@ -694,7 +708,7 @@
 
     .modal-header { padding: 15px 20px; border-bottom: 1px solid #e2e8f0; }
 
-    .modal-body { padding: 14px 20px; }
+    .modal-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
 
     .modal-actions { padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -822,6 +836,26 @@
 
             <div class="form-group">
 
+              <label for="categorySelect">الصنف *</label>
+
+              <div class="inline-row">
+
+                <select id="categorySelect" class="form-control" required onchange="persistDeviceSessionInputs()">
+
+                  <option value="">-- اختر الصنف --</option>
+
+                </select>
+
+                <button type="button" class="btn btn-plus" onclick="openCategoryModal()" title="إضافة صنف">+</button>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="form-group">
+
               <label for="deviceTypeSelect">النوع / الموديل *</label>
 
               <div class="inline-row">
@@ -902,7 +936,7 @@
 
           <div class="form-group">
 
-            <label for="imeiInput">رقم IMEI *</label>
+            <label for="imeiInput">رقم IMEI / السيريال *</label>
 
             <input
 
@@ -946,7 +980,7 @@
 
           <h2 style="font-size:17px; font-weight:800;">سجل الروترات والمقويات بالمخزون</h2>
 
-          <input type="text" id="searchDevicesInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم IMEI أو النوع أو المورد..." oninput="normalizeInputDigits(this); renderDevicesTable();" />
+          <input type="text" id="searchDevicesInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم IMEI أو السيريال أو الصنف أو النوع أو المورد..." oninput="normalizeInputDigits(this); renderDevicesTable();" />
 
         </div>
 
@@ -960,7 +994,9 @@
 
               <tr>
 
-                <th>رقم IMEI</th>
+                <th>رقم IMEI / السيريال</th>
+
+                <th>الصنف</th>
 
                 <th>النوع / الموديل</th>
 
@@ -996,6 +1032,44 @@
 
 
 
+  <!-- نافذة إضافة صنف جديد -->
+
+  <div id="categoryModal" class="modal-backdrop">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+
+        <h3>إضافة صنف جديد</h3>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-group">
+
+          <label for="newCategoryValue">اسم الصنف</label>
+
+          <input type="text" id="newCategoryValue" class="form-control" oninput="normalizeInputDigits(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCategory();}" />
+
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button" class="btn btn-success" onclick="saveNewCategory()">حفظ</button>
+
+        <button type="button" class="btn btn-danger" onclick="closeCategoryModal()">إغلاق</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
   <!-- نافذة إضافة نوع / موديل جهاز -->
 
   <div id="deviceTypeModal" class="modal-backdrop">
@@ -1025,6 +1099,100 @@
         <button type="button" class="btn btn-success" onclick="saveNewDeviceType()">حفظ</button>
 
         <button type="button" class="btn btn-danger" onclick="closeDeviceTypeModal()">إغلاق</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- نافذة تعديل جهاز -->
+
+  <div id="editDeviceModal" class="modal-backdrop">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+
+        <h3>تعديل بيانات الجهاز</h3>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-group">
+
+          <label for="editDeviceImei">رقم IMEI / السيريال</label>
+
+          <input type="text" id="editDeviceImei" class="form-control" disabled />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceCategory">الصنف</label>
+
+          <select id="editDeviceCategory" class="form-control"></select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceType">النوع / الموديل</label>
+
+          <select id="editDeviceType" class="form-control"></select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceSupplier">اسم المورد</label>
+
+          <select id="editDeviceSupplier" class="form-control"></select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceCost">سعر التكلفة</label>
+
+          <input type="number" step="0.01" min="0" max="9999" id="editDeviceCost" class="form-control" oninput="validateFourDigitPrice(this)" />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceSuggested">سعر البيع المقترح</label>
+
+          <input type="number" step="0.01" min="0.01" max="9999" id="editDeviceSuggested" class="form-control" oninput="validateFourDigitPrice(this)" />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceMin">السعر الأدنى</label>
+
+          <input type="number" step="0.01" min="0.01" max="9999" id="editDeviceMin" class="form-control" oninput="validateFourDigitPrice(this)" />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editDeviceDate">التاريخ</label>
+
+          <input type="date" id="editDeviceDate" class="form-control" />
+
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="button" class="btn btn-success" onclick="saveEditedDevice()">حفظ التعديل</button>
+
+        <button type="button" class="btn btn-danger" onclick="closeEditDeviceModal()">إلغاء</button>
 
       </div>
 
@@ -1188,13 +1356,21 @@
 
 
 
+    const DEFAULT_CATEGORIES = ["راوتر", "مقوي شبكة"];
+
+
+
     let devicesData = [];
+
+    let categoriesList = [...DEFAULT_CATEGORIES];
 
     let deviceTypesList = [];
 
     let suppliersList = [];
 
     let ledgersRecords = [];
+
+    let editingDeviceId = null;
 
 
 
@@ -1259,6 +1435,24 @@
       const unique = Array.from(new Set((list || []).map(s => toEnglishDigits(s).trim()).filter(Boolean)));
 
       return unique.sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+
+    }
+
+
+
+    function mergeCategoriesList(list) {
+
+      const merged = new Set(DEFAULT_CATEGORIES);
+
+      (list || []).forEach(c => {
+
+        const clean = toEnglishDigits(c).trim();
+
+        if (clean) merged.add(clean);
+
+      });
+
+      return Array.from(merged);
 
     }
 
@@ -1450,6 +1644,8 @@
 
 
 
+      document.getElementById("categorySelect").value = "";
+
       document.getElementById("deviceTypeSelect").value = "";
 
       document.getElementById("supplierSelect").value = "";
@@ -1471,6 +1667,8 @@
     window.persistDeviceSessionInputs = function() {
 
       const state = {
+
+        category: toEnglishDigits(document.getElementById("categorySelect").value),
 
         deviceType: toEnglishDigits(document.getElementById("deviceTypeSelect").value),
 
@@ -1511,6 +1709,12 @@
         }
 
         const st = JSON.parse(raw);
+
+        if (st.category && categoriesList.includes(st.category)) {
+
+          document.getElementById("categorySelect").value = st.category;
+
+        }
 
         if (st.deviceType && deviceTypesList.includes(st.deviceType)) {
 
@@ -1710,6 +1914,66 @@
 
 
 
+    async function persistDevicesConfig() {
+
+      const payload = {
+
+        categoriesList,
+
+        deviceTypesList,
+
+        updatedAt: Date.now()
+
+      };
+
+      localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify(payload));
+
+      try {
+
+        if (!navigator.onLine) throw new Error("offline");
+
+        await setDoc(doc(db, "settings", "devices_config"), payload, { merge: true });
+
+      } catch (_) {
+
+        queueSyncOperation({ op: "set", col: "settings", id: "devices_config", data: payload });
+
+      }
+
+    }
+
+
+
+    function renderCategoriesDropdown(selectedValue = null) {
+
+      categoriesList = mergeCategoriesList(categoriesList);
+
+      const select = document.getElementById("categorySelect");
+
+      const current = selectedValue !== null ? selectedValue : select.value;
+
+      let html = `<option value="">-- اختر الصنف --</option>`;
+
+      categoriesList.forEach(c => {
+
+        const disp = toEnglishDigits(c);
+
+        html += `<option value="${c}">${disp}</option>`;
+
+      });
+
+      select.innerHTML = html;
+
+      if (current && categoriesList.includes(current)) {
+
+        select.value = current;
+
+      }
+
+    }
+
+
+
     function renderDeviceTypesDropdown(selectedValue = null) {
 
       const select = document.getElementById("deviceTypeSelect");
@@ -1768,6 +2032,54 @@
 
 
 
+    window.openCategoryModal = function() {
+
+      document.getElementById("newCategoryValue").value = "";
+
+      document.getElementById("categoryModal").style.display = "flex";
+
+      document.getElementById("newCategoryValue").focus();
+
+    };
+
+
+
+    window.closeCategoryModal = function() {
+
+      document.getElementById("categoryModal").style.display = "none";
+
+    };
+
+
+
+    window.saveNewCategory = async function() {
+
+      const val = toEnglishDigits(document.getElementById("newCategoryValue").value).trim();
+
+      if (!val) {
+
+        showAlert("يرجى إدخال اسم الصنف أولاً.", "error");
+
+        return;
+
+      }
+
+      categoriesList = mergeCategoriesList([...categoriesList, val]);
+
+      renderCategoriesDropdown(val);
+
+      closeCategoryModal();
+
+      persistDeviceSessionInputs();
+
+      await persistDevicesConfig();
+
+      showAlert(`تمت إضافة الصنف (${val}).`, "success");
+
+    };
+
+
+
     window.openDeviceTypeModal = function() {
 
       document.getElementById("newDeviceTypeValue").value = "";
@@ -1808,21 +2120,7 @@
 
       persistDeviceSessionInputs();
 
-      const payload = { deviceTypesList, updatedAt: Date.now() };
-
-      localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify(payload));
-
-      try {
-
-        if (!navigator.onLine) throw new Error("offline");
-
-        await setDoc(doc(db, "settings", "devices_config"), payload, { merge: true });
-
-      } catch (_) {
-
-        queueSyncOperation({ op: "set", col: "settings", id: "devices_config", data: payload });
-
-      }
+      await persistDevicesConfig();
 
       showAlert(`تمت إضافة (${val}).`, "success");
 
@@ -1874,6 +2172,8 @@
 
 
 
+      const category = toEnglishDigits(document.getElementById("categorySelect").value).trim();
+
       const deviceType = toEnglishDigits(document.getElementById("deviceTypeSelect").value).trim();
 
       const supplier = toEnglishDigits(document.getElementById("supplierSelect").value).trim();
@@ -1890,9 +2190,9 @@
 
 
 
-      if (!deviceType || !supplier || !date) {
+      if (!category || !deviceType || !supplier || !date) {
 
-        showAlert("يرجى استكمال النوع والمورد والتاريخ.", "error");
+        showAlert("يرجى استكمال الصنف والنوع والمورد والتاريخ.", "error");
 
         return;
 
@@ -1916,7 +2216,7 @@
 
       if (!imei) {
 
-        showAlert("يرجى إدخال رقم IMEI.", "error");
+        showAlert("يرجى إدخال رقم IMEI / السيريال.", "error");
 
         return;
 
@@ -1924,7 +2224,7 @@
 
       if (isDuplicateImei(imei)) {
 
-        showAlert(`رقم IMEI (${imei}) مسجل مسبقاً.`, "error");
+        showAlert(`رقم IMEI / السيريال (${imei}) مسجل مسبقاً.`, "error");
 
         return;
 
@@ -1951,6 +2251,8 @@
         id: imei,
 
         imei,
+
+        category,
 
         deviceType,
 
@@ -2002,7 +2304,7 @@
 
 
 
-      await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز IMEI: ${imei} (${deviceType})`);
+      await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز (${category} - ${deviceType}) IMEI/سيريال: ${imei}`);
 
 
 
@@ -2032,6 +2334,228 @@
 
 
 
+    window.openEditDeviceModal = function(imei) {
+
+      const cleanId = cleanImei(imei);
+
+      const item = devicesData.find(d => String(d.imei) === String(cleanId));
+
+      if (!item) return;
+
+
+
+      editingDeviceId = cleanId;
+
+      document.getElementById("editDeviceImei").value = toEnglishDigits(item.imei);
+
+
+
+      const catSel = document.getElementById("editDeviceCategory");
+
+      const allCats = mergeCategoriesList([...categoriesList, item.category]);
+
+      catSel.innerHTML = allCats.map(c => `<option value="${c}">${toEnglishDigits(c)}</option>`).join("");
+
+      catSel.value = item.category || allCats[0] || "";
+
+
+
+      const typeSel = document.getElementById("editDeviceType");
+
+      const allTypes = Array.from(new Set([...deviceTypesList, item.deviceType].filter(Boolean)));
+
+      typeSel.innerHTML = `<option value="">-- اختر النوع أو الموديل --</option>` + allTypes.map(t => `<option value="${t}">${toEnglishDigits(t)}</option>`).join("");
+
+      typeSel.value = item.deviceType || "";
+
+
+
+      const supSel = document.getElementById("editDeviceSupplier");
+
+      const allSups = sortSuppliersAlphabetically([...suppliersList, item.supplierName]);
+
+      supSel.innerHTML = `<option value="">-- المورد --</option>` + allSups.map(s => `<option value="${s}">${toEnglishDigits(s)}</option>`).join("");
+
+      supSel.value = item.supplierName || "";
+
+
+
+      document.getElementById("editDeviceCost").value = formatEnglishNumber(item.costPrice ?? 0);
+
+      document.getElementById("editDeviceSuggested").value = formatEnglishNumber(item.suggestedPrice ?? 0);
+
+      document.getElementById("editDeviceMin").value = formatEnglishNumber(item.minPrice ?? 0);
+
+      document.getElementById("editDeviceDate").value = toEnglishDigits(item.date || getTodayISO());
+
+
+
+      document.getElementById("editDeviceModal").style.display = "flex";
+
+    };
+
+
+
+    window.closeEditDeviceModal = function() {
+
+      editingDeviceId = null;
+
+      document.getElementById("editDeviceModal").style.display = "none";
+
+    };
+
+
+
+    window.saveEditedDevice = async function() {
+
+      if (!editingDeviceId) return;
+
+      hideAlert();
+
+
+
+      const idx = devicesData.findIndex(d => String(d.imei) === String(editingDeviceId));
+
+      if (idx < 0) return;
+
+
+
+      const oldItem = devicesData[idx];
+
+      const newCategory = toEnglishDigits(document.getElementById("editDeviceCategory").value).trim();
+
+      const newType = toEnglishDigits(document.getElementById("editDeviceType").value).trim();
+
+      const newSupplier = toEnglishDigits(document.getElementById("editDeviceSupplier").value).trim();
+
+      const newCost = Number(toEnglishDigits(document.getElementById("editDeviceCost").value).trim());
+
+      const newSuggested = Number(toEnglishDigits(document.getElementById("editDeviceSuggested").value).trim());
+
+      const newMin = Number(toEnglishDigits(document.getElementById("editDeviceMin").value).trim());
+
+      const newDate = toEnglishDigits(document.getElementById("editDeviceDate").value || getTodayISO()).trim();
+
+
+
+      if (!newCategory || !newType || !newSupplier || !newDate) {
+
+        showAlert("يرجى استكمال جميع حقول التعديل.", "error");
+
+        return;
+
+      }
+
+      if ([newCost, newSuggested, newMin].some(n => Number.isNaN(n) || n > 9999)) {
+
+        showAlert("يرجى إدخال أسعار صحيحة بحد أقصى 4 أرقام (9999).", "error");
+
+        return;
+
+      }
+
+      if (newMin > newSuggested) {
+
+        showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+
+        return;
+
+      }
+
+
+
+      const oldSupplier = String(oldItem.supplierName || "").trim();
+
+      const oldCost = Number(toEnglishDigits(oldItem.costPrice)) || 0;
+
+
+
+      if (oldSupplier === newSupplier) {
+
+        const diff = Number((newCost - oldCost).toFixed(2));
+
+        if (diff !== 0) {
+
+          await syncSupplierBalanceDelta(newSupplier, diff, editingDeviceId, `تعديل تكلفة جهاز ${editingDeviceId}`);
+
+        }
+
+      } else {
+
+        if (oldSupplier && oldCost !== 0) {
+
+          await syncSupplierBalanceDelta(oldSupplier, -oldCost, editingDeviceId, `نقل جهاز ${editingDeviceId} من المورد`);
+
+        }
+
+        if (newSupplier && newCost !== 0) {
+
+          await syncSupplierBalanceDelta(newSupplier, newCost, editingDeviceId, `نقل جهاز ${editingDeviceId} إلى المورد`);
+
+        }
+
+      }
+
+
+
+      const updatedRecord = {
+
+        ...oldItem,
+
+        category: newCategory,
+
+        deviceType: newType,
+
+        supplierName: newSupplier,
+
+        costPrice: newCost,
+
+        suggestedPrice: newSuggested,
+
+        minPrice: newMin,
+
+        date: newDate,
+
+        updatedBy: getCurrentUsername(),
+
+        updatedAt: Date.now()
+
+      };
+
+
+
+      devicesData[idx] = updatedRecord;
+
+      localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+
+      renderDevicesTable();
+
+      closeEditDeviceModal();
+
+
+
+      try {
+
+        if (!navigator.onLine) throw new Error("offline");
+
+        await setDoc(doc(db, "devices", String(editingDeviceId)), updatedRecord, { merge: true });
+
+        updateSyncBadge();
+
+      } catch (_) {
+
+        queueSyncOperation({ op: "set", col: "devices", id: String(editingDeviceId), data: updatedRecord });
+
+      }
+
+
+
+      showAlert(`تم تحديث بيانات الجهاز (${editingDeviceId}) بنجاح.`, "success");
+
+    };
+
+
+
     window.deleteDeviceItem = async function(imei) {
 
       if (!canDeleteRecords) {
@@ -2058,7 +2582,7 @@
 
       if (target && target.supplierName && Number(toEnglishDigits(target.costPrice)) > 0) {
 
-        await syncSupplierBalanceDelta(target.supplierName, -Number(toEnglishDigits(target.costPrice)), cleanId, `حذف جهاز IMEI: ${cleanId}`);
+        await syncSupplierBalanceDelta(target.supplierName, -Number(toEnglishDigits(target.costPrice)), cleanId, `حذف جهاز ${cleanId}`);
 
       }
 
@@ -2098,6 +2622,8 @@
 
           toEnglishDigits(item.imei || "").toLowerCase().includes(q) ||
 
+          toEnglishDigits(item.category || "").toLowerCase().includes(q) ||
+
           toEnglishDigits(item.deviceType || "").toLowerCase().includes(q) ||
 
           toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
@@ -2112,7 +2638,7 @@
 
       if (!rows.length) {
 
-        tbody.innerHTML = `<tr><td colspan="9" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
 
         return;
 
@@ -2123,6 +2649,8 @@
       tbody.innerHTML = rows.map(item => {
 
         const imeiDisp = toEnglishDigits(item.imei);
+
+        const editBtn = `<button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${imeiDisp}')" title="تعديل">✏️</button>`;
 
         const delBtn = canDeleteRecords
 
@@ -2135,6 +2663,8 @@
           <tr>
 
             <td>${imeiDisp}</td>
+
+            <td>${toEnglishDigits(item.category || "-")}</td>
 
             <td>${toEnglishDigits(item.deviceType || "-")}</td>
 
@@ -2150,7 +2680,7 @@
 
             <td>${toEnglishDigits(item.addedBy || item.createdBy || "-")}</td>
 
-            <td>${delBtn}</td>
+            <td><div class="actions-cell">${editBtn}${delBtn}</div></td>
 
           </tr>
 
@@ -2167,6 +2697,8 @@
       updateSyncBadge();
 
       const localCfg = JSON.parse(localStorage.getItem(LOCAL_DEV_CONFIG_KEY) || "{}");
+
+      categoriesList = mergeCategoriesList(localCfg.categoriesList);
 
       if (Array.isArray(localCfg.deviceTypesList)) deviceTypesList = localCfg.deviceTypesList.map(t => toEnglishDigits(t));
 
@@ -2190,6 +2722,8 @@
 
 
 
+      renderCategoriesDropdown();
+
       renderDeviceTypesDropdown();
 
       renderSuppliersDropdown();
@@ -2208,11 +2742,23 @@
 
           const cfgSnap = await getDoc(doc(db, "settings", "devices_config"));
 
-          if (cfgSnap.exists() && Array.isArray(cfgSnap.data().deviceTypesList)) {
+          if (cfgSnap.exists()) {
 
-            deviceTypesList = cfgSnap.data().deviceTypesList.map(t => toEnglishDigits(t));
+            const cData = cfgSnap.data();
 
-            localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify({ deviceTypesList }));
+            if (Array.isArray(cData.categoriesList)) {
+
+              categoriesList = mergeCategoriesList(cData.categoriesList);
+
+            }
+
+            if (Array.isArray(cData.deviceTypesList)) {
+
+              deviceTypesList = cData.deviceTypesList.map(t => toEnglishDigits(t));
+
+            }
+
+            localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify({ categoriesList, deviceTypesList }));
 
           }
 
@@ -2281,6 +2827,8 @@
       }
 
 
+
+      renderCategoriesDropdown();
 
       renderDeviceTypesDropdown();
 
