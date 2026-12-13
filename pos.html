@@ -1692,7 +1692,7 @@
     }
 
     function printInvoice(inv) {
-      const win = window.open("", "_blank", "width=760,height=920");
+      const win = window.open("", "_blank", "width=800,height=940");
       const items = Array.isArray(inv.items) ? inv.items : [];
       const dateStr = formatInvoiceDateOnly(inv);
       const rawCreator = String(inv.createdBy || "").trim();
@@ -1702,12 +1702,12 @@
         const linePrice = Number(toEnglishDigits(it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0)) || 0;
         return `
           <tr>
-            <td style="text-align:center; font-weight:700;">${formatEnNumber(idx + 1)}</td>
+            <td style="text-align:center; font-weight:800; font-size:15px;">${formatEnNumber(idx + 1)}</td>
             <td>
               <div class="item-title">${escapeHtml(toEnglishDigits(it.title || ""))}</div>
               <div class="item-serial">${escapeHtml(toEnglishDigits(it.identifier || "-"))}</div>
             </td>
-            <td style="text-align:center; font-weight:700;">${formatEnNumber(linePrice)}</td>
+            <td style="text-align:center; font-weight:800; font-size:15px;">${formatEnNumber(linePrice)}</td>
           </tr>
         `;
       }).join("");
@@ -1731,9 +1731,10 @@
             body {
               background: #f1f5f9;
               color: #1e293b;
-              padding: 24px;
+              padding: 20px;
               direction: rtl;
               text-align: right;
+              font-size: 15px;
             }
             .invoice-sheet {
               position: relative;
@@ -1756,9 +1757,9 @@
               padding: 0 24px;
             }
             .watermark-text {
-              font-size: 74px;
+              font-size: 48px;
               font-weight: 800;
-              color: rgba(15, 76, 129, 0.085);
+              color: rgba(15, 76, 129, 0.055);
               transform: rotate(0deg);
               white-space: nowrap;
               letter-spacing: 1px;
@@ -1778,31 +1779,33 @@
               border-bottom: 4px solid #00a896;
             }
             .store-block .store-name {
-              font-size: 24px;
+              font-size: 28px;
               font-weight: 800;
               line-height: 1.2;
               text-align: right;
             }
             .store-block .store-sub {
-              font-size: 12px;
+              font-size: 14px;
               color: #bae6fd;
-              margin-top: 2px;
+              margin-top: 3px;
               text-align: right;
+              font-weight: 700;
             }
             .invoice-no-block {
               text-align: left;
-              background: rgba(255, 255, 255, 0.12);
-              border: 1px solid rgba(255, 255, 255, 0.25);
+              background: rgba(255, 255, 255, 0.14);
+              border: 1px solid rgba(255, 255, 255, 0.28);
               border-radius: 10px;
-              padding: 8px 14px;
+              padding: 8px 16px;
             }
             .invoice-no-label {
-              font-size: 11px;
+              font-size: 12.5px;
               color: #bae6fd;
               display: block;
+              font-weight: 700;
             }
             .invoice-no-val {
-              font-size: 17px;
+              font-size: 20px;
               font-weight: 800;
               direction: ltr;
               display: inline-block;
@@ -1813,19 +1816,20 @@
               padding: 20px 24px;
             }
             .info-card {
-              background: rgba(248, 250, 252, 0.88);
+              background: rgba(248, 250, 252, 0.9);
               border: 1px solid #e2e8f0;
               border-right: 4px solid #0f4c81;
               border-radius: 10px;
-              padding: 14px 16px;
+              padding: 14px 18px;
               margin-bottom: 18px;
               text-align: right;
             }
             .info-row {
-              font-size: 13.5px;
-              line-height: 1.8;
+              font-size: 15.5px;
+              line-height: 1.85;
               color: #1e293b;
               text-align: right;
+              font-weight: 600;
             }
             .info-label {
               font-weight: 800;
@@ -1835,14 +1839,14 @@
               width: 100%;
               border-collapse: collapse;
               margin-bottom: 18px;
-              background: rgba(255, 255, 255, 0.82);
+              background: rgba(255, 255, 255, 0.88);
             }
             table.inv-table th {
               background: #0f4c81;
               color: #ffffff;
-              font-size: 13px;
+              font-size: 15px;
               font-weight: 800;
-              padding: 10px 12px;
+              padding: 11px 14px;
               text-align: right;
               border: 1px solid #0f4c81;
             }
@@ -1851,30 +1855,32 @@
               text-align: center;
             }
             table.inv-table td {
-              padding: 10px 12px;
+              padding: 11px 14px;
               border: 1px solid #e2e8f0;
-              font-size: 13px;
+              font-size: 15px;
               vertical-align: middle;
               text-align: right;
             }
             table.inv-table tbody tr:nth-child(even) {
-              background: rgba(248, 250, 252, 0.85);
+              background: rgba(248, 250, 252, 0.88);
             }
             .item-title {
-              font-weight: 700;
+              font-weight: 800;
+              font-size: 15.5px;
               color: #1e293b;
             }
             .item-serial {
-              font-size: 11.5px;
+              font-size: 13px;
               color: #475569;
               font-family: monospace;
               direction: ltr;
               text-align: right;
-              margin-top: 2px;
+              margin-top: 3px;
+              font-weight: 700;
             }
             .summary-spacer {
-              min-height: 138px;
-              margin-bottom: 22px;
+              min-height: 36px;
+              margin-bottom: 14px;
             }
             .sign-stamp-box {
               display: grid;
@@ -1883,33 +1889,35 @@
               border: 1px dashed #94a3b8;
               border-radius: 10px;
               padding: 14px 16px;
-              background: rgba(248, 250, 252, 0.9);
+              background: rgba(248, 250, 252, 0.92);
               margin-bottom: 12px;
             }
             .sign-col {
               text-align: center;
-              font-size: 13px;
-              font-weight: 700;
+              font-size: 15px;
+              font-weight: 800;
               color: #334155;
             }
             .sign-line {
-              margin-top: 28px;
+              margin-top: 24px;
               border-top: 1px solid #cbd5e1;
-              padding-top: 4px;
-              font-size: 11.5px;
+              padding-top: 5px;
+              font-size: 13px;
               color: #64748b;
+              font-weight: 600;
             }
             .employee-footer {
               text-align: right;
-              font-size: 13px;
-              font-weight: 700;
+              font-size: 14.5px;
+              font-weight: 800;
               color: #082f49;
               padding: 8px 4px 10px;
               border-bottom: 1px solid #e2e8f0;
             }
             .thanks-note {
               text-align: center;
-              font-size: 12.5px;
+              font-size: 14px;
+              font-weight: 700;
               color: #475569;
               padding-top: 10px;
             }
@@ -1954,9 +1962,9 @@
               <table class="inv-table">
                 <thead>
                   <tr>
-                    <th style="width: 56px;">م</th>
+                    <th style="width: 60px;">م</th>
                     <th>الصنف / السيريال</th>
-                    <th style="width: 120px;">السعر</th>
+                    <th style="width: 130px;">السعر</th>
                   </tr>
                 </thead>
                 <tbody>
