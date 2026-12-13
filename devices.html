@@ -227,10 +227,22 @@
 
     .form-grid-top {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
+    }
+
+    @media (min-width: 900px) {
+      .form-grid-top {
+        grid-template-columns: 0.95fr 1.35fr 0.65fr 1.05fr;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .form-grid-top {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
     }
 
     .pricing-date-row-grid {
@@ -343,24 +355,13 @@
     .serial-label-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      justify-content: flex-start;
       gap: 10px;
       margin-bottom: 8px;
     }
 
     .serial-label-row label {
       margin-bottom: 0;
-    }
-
-    .scan-hint-inline {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      background: #e0f2fe;
-      padding: 5px 12px;
-      border-radius: 8px;
-      border-right: 3px solid var(--primary);
     }
 
     .serial-panel {
@@ -447,6 +448,57 @@
       background: var(--primary-dark);
       color: #fff;
       font-weight: 700;
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pagination-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pagination-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .action-cell {
@@ -576,7 +628,7 @@
         </a>
         <a href="devices.html" class="side-link active">
           <span class="side-icon">📡</span>
-          <span>الروتر والمقويات (Router & Repeater)</span>
+          <span>الروتر ومقويات الشبكة</span>
         </a>
         <a href="pos.html" class="side-link">
           <span class="side-icon">🧾</span>
@@ -702,7 +754,6 @@
           <div class="form-group">
             <div class="serial-label-row">
               <label for="serialInput">IMEI *</label>
-              <span class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
             </div>
 
             <div class="serial-panel">
@@ -732,7 +783,7 @@
             id="searchDevicesInput"
             class="form-control search-compact"
             placeholder="بحث بـ IMEI أو الموديل أو المشغل..."
-            oninput="renderDevicesTable()"
+            oninput="handleSearchDevicesInput()"
           />
         </div>
 
@@ -755,6 +806,8 @@
             <tbody id="devicesTableBody"></tbody>
           </table>
         </div>
+
+        <div id="devicesPaginationBar" class="pagination-bar"></div>
       </div>
     </main>
   </div>
@@ -862,10 +915,12 @@
     const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const LOCAL_STICKY_KEY = "tajnet_devices_sticky_fields";
+    const DEVICES_PER_PAGE = 10;
 
     let devicesData = [];
     let categoriesList = [];
     let suppliersList = [];
+    let currentDevicesPage = 1;
 
     function isManagerUser() {
       try {
@@ -1256,6 +1311,7 @@
 
       await persistConfigToCloud();
 
+      currentDevicesPage = 1;
       document.getElementById("serialInput").value = "";
       document.getElementById("scanStatus").textContent = "";
       renderSummaryCounts();
@@ -1366,11 +1422,47 @@
       document.getElementById("totalDevicesCount").textContent = devicesData.length;
     }
 
+    window.handleSearchDevicesInput = function() {
+      currentDevicesPage = 1;
+      renderDevicesTable();
+    };
+
+    window.goToDevicesPage = function(pageNum) {
+      currentDevicesPage = pageNum;
+      renderDevicesTable();
+    };
+
+    function renderDevicesPagination(totalItems, totalPages) {
+      const bar = document.getElementById("devicesPaginationBar");
+      if (!totalItems) {
+        bar.innerHTML = "";
+        return;
+      }
+
+      const startIdx = (currentDevicesPage - 1) * DEVICES_PER_PAGE + 1;
+      const endIdx = Math.min(currentDevicesPage * DEVICES_PER_PAGE, totalItems);
+
+      let pageButtons = "";
+      for (let p = 1; p <= totalPages; p++) {
+        const activeClass = p === currentDevicesPage ? "active" : "";
+        pageButtons += `<button type="button" class="page-btn ${activeClass}" onclick="goToDevicesPage(${p})">${p}</button>`;
+      }
+
+      bar.innerHTML = `
+        <div class="pagination-info">عرض ${startIdx} - ${endIdx} من ${totalItems} (صفحة ${currentDevicesPage} من ${totalPages})</div>
+        <div class="pagination-controls">
+          <button type="button" class="page-btn" onclick="goToDevicesPage(${currentDevicesPage - 1})" ${currentDevicesPage <= 1 ? "disabled" : ""}>السابق</button>
+          ${pageButtons}
+          <button type="button" class="page-btn" onclick="goToDevicesPage(${currentDevicesPage + 1})" ${currentDevicesPage >= totalPages ? "disabled" : ""}>التالي</button>
+        </div>
+      `;
+    }
+
     window.renderDevicesTable = function() {
       const q = document.getElementById("searchDevicesInput").value.trim().toLowerCase();
       const tbody = document.getElementById("devicesTableBody");
 
-      const rows = devicesData.filter(item => {
+      const filteredRows = devicesData.filter(item => {
         if (!q) return true;
         return (
           String(item.serial || "").toLowerCase().includes(q) ||
@@ -1381,12 +1473,21 @@
         );
       });
 
-      if (!rows.length) {
+      if (!filteredRows.length) {
         tbody.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
+        renderDevicesPagination(0, 0);
         return;
       }
 
-      tbody.innerHTML = rows
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / DEVICES_PER_PAGE));
+      if (currentDevicesPage > totalPages) {
+        currentDevicesPage = totalPages;
+      }
+
+      const startIndex = (currentDevicesPage - 1) * DEVICES_PER_PAGE;
+      const pageRows = filteredRows.slice(startIndex, startIndex + DEVICES_PER_PAGE);
+
+      tbody.innerHTML = pageRows
         .map(item => {
           const deleteBtnHtml = canDeleteRecords
             ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${item.serial}')" title="حذف">🗑️</button>`
@@ -1413,6 +1514,8 @@
           `;
         })
         .join("");
+
+      renderDevicesPagination(filteredRows.length, totalPages);
     };
 
     async function loadInitialData() {
