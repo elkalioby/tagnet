@@ -13,12 +13,12 @@
       --primary: #0f4c81;
       --primary-hover: #0a365c;
       --accent: #00a896;
-      --bg-start: #0b2545;
-      --bg-end: #134074;
+      --bg-gradient-start: #0b2545;
+      --bg-gradient-end: #134074;
       --card-bg: #ffffff;
       --text-main: #1e293b;
       --text-muted: #64748b;
-      --border: #cbd5e1;
+      --border-color: #cbd5e1;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
     }
@@ -35,12 +35,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
       padding: 20px;
       color: var(--text-main);
     }
 
-    .login-box {
+    .login-wrapper {
       width: 100%;
       max-width: 960px;
       display: grid;
@@ -51,7 +51,7 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
     }
 
-    .brand-side {
+    .brand-panel {
       background: linear-gradient(160deg, #0f4c81 0%, #082f49 100%);
       color: #ffffff;
       padding: 48px 40px;
@@ -60,53 +60,53 @@
       justify-content: space-between;
     }
 
-    .brand-header {
+    .brand-logo {
       display: flex;
       align-items: center;
       gap: 14px;
     }
 
-    .brand-icon {
+    .logo-icon {
       width: 54px;
       height: 54px;
-      border-radius: 14px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 26px;
     }
 
-    .brand-header h1 {
+    .brand-title h1 {
       font-size: 28px;
       font-weight: 800;
     }
 
-    .brand-header span {
+    .brand-title span {
       font-size: 13px;
       color: #bae6fd;
     }
 
-    .brand-points {
+    .brand-features {
       margin: 36px 0;
     }
 
-    .brand-points h2 {
+    .brand-features h2 {
       font-size: 20px;
       font-weight: 700;
       margin-bottom: 16px;
       color: #e0f2fe;
     }
 
-    .brand-points ul {
+    .feature-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .brand-points li {
+    .feature-list li {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -114,7 +114,7 @@
       color: #f1f5f9;
     }
 
-    .dot {
+    .feature-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -122,36 +122,37 @@
       flex-shrink: 0;
     }
 
-    .brand-foot {
+    .brand-footer {
       font-size: 12px;
       color: #94a3b8;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       padding-top: 16px;
     }
 
-    .form-side {
+    .form-panel {
       padding: 48px 40px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    .form-title {
-      margin-bottom: 24px;
+    .form-header {
+      margin-bottom: 28px;
     }
 
-    .form-title h2 {
+    .form-header h2 {
       font-size: 24px;
       font-weight: 800;
+      color: var(--text-main);
       margin-bottom: 6px;
     }
 
-    .form-title p {
+    .form-header p {
       font-size: 14px;
       color: var(--text-muted);
     }
 
-    .error-msg {
+    .alert-box {
       display: none;
       background: var(--danger-bg);
       color: var(--danger);
@@ -160,58 +161,56 @@
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
-    .field {
-      margin-bottom: 18px;
+    .form-group {
+      margin-bottom: 20px;
     }
 
-    .field label {
+    .form-group label {
       display: block;
       font-size: 14px;
       font-weight: 700;
       margin-bottom: 8px;
+      color: var(--text-main);
     }
 
-    .input-wrap {
+    .input-wrapper {
       position: relative;
       display: flex;
       align-items: center;
     }
 
-    .input-box {
+    .form-control {
       width: 100%;
       padding: 12px 14px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       font-size: 15px;
-      background: #f8fafc;
       outline: none;
+      background: #f8fafc;
     }
 
-    .input-box:focus {
+    .form-control:focus {
       border-color: var(--primary);
       background: #ffffff;
       box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
     }
 
-    .toggle-btn {
+    .toggle-password {
       position: absolute;
       left: 12px;
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 700;
       cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 6px;
     }
 
-    .toggle-btn:hover {
-      color: var(--primary);
-    }
-
-    .submit-btn {
+    .btn-submit {
       width: 100%;
       padding: 13px;
       background: var(--primary);
@@ -221,27 +220,47 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    .submit-btn:hover {
+    .btn-submit:hover {
       background: var(--primary-hover);
     }
 
-    .submit-btn:disabled {
+    .btn-submit:disabled {
       opacity: 0.7;
       cursor: not-allowed;
     }
 
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     @media (max-width: 768px) {
-      .login-box {
+      .login-wrapper {
         grid-template-columns: 1fr;
       }
-      .brand-points {
+      .brand-panel {
+        padding: 32px 24px;
+      }
+      .brand-features {
         display: none;
       }
-      .brand-side,
-      .form-side {
+      .form-panel {
         padding: 32px 24px;
       }
     }
@@ -249,142 +268,193 @@
 </head>
 <body>
 
-  <div class="login-box">
-    <div class="brand-side">
-      <div class="brand-header">
-        <div class="brand-icon">📡</div>
-        <div>
+  <div class="login-wrapper">
+    <div class="brand-panel">
+      <div class="brand-logo">
+        <div class="logo-icon">📡</div>
+        <div class="brand-title">
           <h1>تاج النت</h1>
-          <span>إدارة الشرائح والروترات ومقويات الشبكة</span>
+          <span>نظام إدارة المبيعات والمخزون</span>
         </div>
       </div>
 
-      <div class="brand-points">
-        <h2>كل ما يحتاجه المحل في مكان واحد</h2>
-        <ul>
-          <li><span class="dot"></span> متابعة شرائح البيانات بالرقم والسيريال والحالة</li>
-          <li><span class="dot"></span> جرد الروترات ومقويات الشبكة بالـ IMEI والضمان</li>
-          <li><span class="dot"></span> فواتير بيع وحسابات العملاء والموردين</li>
-          <li><span class="dot"></span> مصروفات وصافي أرباح وصلاحيات دخول</li>
+      <div class="brand-features">
+        <h2>إدارة شاملة ودقيقة لكل عمليات المحل</h2>
+        <ul class="feature-list">
+          <li><span class="feature-dot"></span> تتبع شرائح الإنترنت بالرقم والسيريال وحالة التفعيل</li>
+          <li><span class="feature-dot"></span> إدارة مخزون الروترات ومقويات الشبكة بالـ IMEI والضمان</li>
+          <li><span class="feature-dot"></span> فواتير بيع سريعة وحسابات العملاء والموردين</li>
+          <li><span class="feature-dot"></span> تقارير أرباح ومصروفات وصلاحيات مستخدمين</li>
         </ul>
       </div>
 
-      <div class="brand-foot">
-        &copy; 2026 تاج النت — نظام إدارة المحل
+      <div class="brand-footer">
+        &copy; 2026 تاج النت — جميع الحقوق محفوظة
       </div>
     </div>
 
-    <div class="form-side">
-      <div class="form-title">
+    <div class="form-panel">
+      <div class="form-header">
         <h2>تسجيل الدخول</h2>
-        <p>اكتب اسم المستخدم وكلمة المرور للدخول إلى النظام</p>
+        <p>أدخل بيانات حسابك للوصول إلى لوحة إدارة تاج النت</p>
       </div>
 
-      <div id="errorBox" class="error-msg"></div>
+      <div id="errorAlert" class="alert-box"></div>
 
-      <form id="loginForm">
-        <div class="field">
-          <label for="username">اسم المستخدم</label>
-          <input
-            type="text"
-            id="username"
-            class="input-box"
-            placeholder="مثال: admin"
-            required
-            dir="ltr"
-          />
+      <form id="loginForm" autocomplete="on">
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="email"
+              class="form-control"
+              placeholder="admin@tajnet.com"
+              required
+              dir="ltr"
+            />
+          </div>
         </div>
 
-        <div class="field">
+        <div class="form-group">
           <label for="password">كلمة المرور</label>
-          <div class="input-wrap">
+          <div class="input-wrapper">
             <input
               type="password"
               id="password"
-              class="input-box"
+              class="form-control"
               placeholder="••••••••"
               required
               dir="ltr"
             />
-            <button type="button" id="togglePass" class="toggle-btn">إظهار</button>
+            <button type="button" id="togglePassword" class="toggle-password">إظهار</button>
           </div>
         </div>
 
-        <button type="submit" id="loginBtn" class="submit-btn">دخول إلى النظام</button>
+        <button type="submit" id="submitBtn" class="btn-submit">
+          <span id="btnText">دخول إلى النظام</span>
+          <span id="btnSpinner" class="spinner"></span>
+        </button>
       </form>
     </div>
   </div>
 
-  <script>
-    // ضع هنا رابط التحقق من جدول المستخدمين في قاعدة بيانات موقعك
-    const AUTH_URL = "PUT_YOUR_AUTH_ENDPOINT_HERE";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+      authDomain: "tagnet-1ebb0.firebaseapp.com",
+      projectId: "tagnet-1ebb0",
+      storageBucket: "tagnet-1ebb0.firebasestorage.app",
+      messagingSenderId: "402830091232",
+      appId: "1:402830091232:web:bbe5394218216de57e0185"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const loginForm = document.getElementById("loginForm");
-    const usernameInput = document.getElementById("username");
+    const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
-    const togglePass = document.getElementById("togglePass");
-    const loginBtn = document.getElementById("loginBtn");
-    const errorBox = document.getElementById("errorBox");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const btnSpinner = document.getElementById("btnSpinner");
+    const errorAlert = document.getElementById("errorAlert");
 
-    togglePass.addEventListener("click", () => {
-      const hidden = passwordInput.type === "password";
-      passwordInput.type = hidden ? "text" : "password";
-      togglePass.textContent = hidden ? "إخفاء" : "إظهار";
+    togglePasswordBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      togglePasswordBtn.textContent = isPassword ? "إخفاء" : "إظهار";
     });
 
-    function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.style.display = "block";
+    function showError(message) {
+      errorAlert.textContent = message;
+      errorAlert.style.display = "block";
     }
 
     function hideError() {
-      errorBox.style.display = "none";
+      errorAlert.style.display = "none";
     }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      btnText.textContent = isLoading ? "جاري التحقق..." : "دخول إلى النظام";
+      btnSpinner.style.display = isLoading ? "inline-block" : "none";
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const userSnap = await getDoc(doc(db, "users", user.uid));
+          if (!userSnap.exists() || userSnap.data().active !== false) {
+            window.location.href = "dashboard.html";
+          }
+        } catch (err) {
+          console.error("Auth check error:", err);
+        }
+      }
+    });
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       hideError();
+      setLoading(true);
 
-      const username = usernameInput.value.trim();
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
 
-      if (!AUTH_URL || AUTH_URL === "PUT_YOUR_AUTH_ENDPOINT_HERE") {
-        showError("لم يتم ضبط رابط التحقق من جدول المستخدمين بعد.");
-        return;
-      }
-
-      loginBtn.disabled = true;
-      loginBtn.textContent = "جاري التحقق...";
-
       try {
-        const res = await fetch(AUTH_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ username, password })
-        });
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
 
-        const result = await res.json().catch(() => ({}));
+        const userDocRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userDocRef);
 
-        if (!res.ok || !result.ok) {
-          showError(result.message || "اسم المستخدم أو كلمة المرور غير صحيحة.");
-          loginBtn.disabled = false;
-          loginBtn.textContent = "دخول إلى النظام";
-          return;
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          if (userData.active === false) {
+            await signOut(auth);
+            showError("تم إيقاف هذا الحساب. يرجى التواصل مع مدير النظام.");
+            setLoading(false);
+            return;
+          }
+          sessionStorage.setItem("tajnet_user", JSON.stringify({
+            uid: user.uid,
+            name: userData.name || email,
+            role: userData.role || "staff",
+            permissions: userData.permissions || {}
+          }));
+        } else {
+          sessionStorage.setItem("tajnet_user", JSON.stringify({
+            uid: user.uid,
+            name: email,
+            role: "admin",
+            permissions: { all: true }
+          }));
         }
 
-        sessionStorage.setItem("tajnet_user", JSON.stringify({
-          loggedIn: true,
-          username: result.user?.username || username,
-          name: result.user?.name || username,
-          role: result.user?.role || "staff"
-        }));
-
         window.location.href = "dashboard.html";
-      } catch (err) {
-        showError("تعذر الاتصال بقاعدة بيانات المستخدمين.");
-        loginBtn.disabled = false;
-        loginBtn.textContent = "دخول إلى النظام";
+      } catch (error) {
+        console.error(error);
+        let msg = "حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.";
+        if (
+          error.code === "auth/invalid-credential" ||
+          error.code === "auth/user-not-found" ||
+          error.code === "auth/wrong-password"
+        ) {
+          msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+        } else if (error.code === "auth/too-many-requests") {
+          msg = "تم حظر المحاولات مؤقتاً لكثرة الإدخال الخاطئ. انتظر قليلاً ثم حاول.";
+        } else if (error.code === "auth/network-request-failed") {
+          msg = "تعذر الاتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى.";
+        }
+        showError(msg);
+        setLoading(false);
       }
     });
   </script>
