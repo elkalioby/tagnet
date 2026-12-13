@@ -1745,27 +1745,6 @@
               border-radius: 14px;
               overflow: hidden;
             }
-            .watermark-bg {
-              position: absolute;
-              inset: 0;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              pointer-events: none;
-              z-index: 2;
-              overflow: hidden;
-              padding: 0 24px;
-            }
-            .watermark-text {
-              font-size: 64px;
-              font-weight: 800;
-              color: rgba(15, 76, 129, 0.11);
-              transform: rotate(0deg);
-              white-space: nowrap;
-              letter-spacing: 1px;
-              line-height: 1.2;
-              user-select: none;
-            }
             .top-banner {
               position: relative;
               z-index: 1;
@@ -1816,7 +1795,7 @@
               padding: 20px 24px;
             }
             .info-card {
-              background: rgba(248, 250, 252, 0.65);
+              background: #f8fafc;
               border: 1px solid #e2e8f0;
               border-right: 4px solid #0f4c81;
               border-radius: 10px;
@@ -1838,11 +1817,11 @@
             table.inv-table {
               width: 100%;
               border-collapse: collapse;
-              margin-bottom: 18px;
-              background: rgba(255, 255, 255, 0.55);
+              margin-bottom: 14px;
+              background: #ffffff;
             }
             table.inv-table th {
-              background: rgba(15, 76, 129, 0.94);
+              background: #0f4c81;
               color: #ffffff;
               font-size: 15.5px;
               font-weight: 800;
@@ -1860,10 +1839,9 @@
               font-size: 15.5px;
               vertical-align: middle;
               text-align: right;
-              background: rgba(255, 255, 255, 0.45);
             }
-            table.inv-table tbody tr:nth-child(even) td {
-              background: rgba(248, 250, 252, 0.52);
+            table.inv-table tbody tr:nth-child(even) {
+              background: #f8fafc;
             }
             .item-title {
               font-weight: 800;
@@ -1880,8 +1858,21 @@
               font-weight: 700;
             }
             .summary-spacer {
-              min-height: 32px;
-              margin-bottom: 12px;
+              min-height: 92px;
+              margin-bottom: 14px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 8px 16px;
+            }
+            .between-boxes-mark {
+              font-size: 42px;
+              font-weight: 800;
+              color: rgba(15, 76, 129, 0.16);
+              letter-spacing: 1px;
+              line-height: 1.2;
+              white-space: nowrap;
+              user-select: none;
             }
             .sign-stamp-box {
               display: grid;
@@ -1890,7 +1881,7 @@
               border: 1px dashed #94a3b8;
               border-radius: 10px;
               padding: 14px 16px;
-              background: rgba(248, 250, 252, 0.65);
+              background: #f8fafc;
               margin-bottom: 12px;
             }
             .sign-col {
@@ -1937,10 +1928,6 @@
         </head>
         <body>
           <div class="invoice-sheet">
-            <div class="watermark-bg">
-              <div class="watermark-text">تاج النت</div>
-            </div>
-
             <div class="top-banner">
               <div class="store-block">
                 <div class="store-name">تاج النت</div>
@@ -1973,7 +1960,9 @@
                 </tbody>
               </table>
 
-              <div class="summary-spacer"></div>
+              <div class="summary-spacer">
+                <span class="between-boxes-mark">تاج النت</span>
+              </div>
 
               <div class="sign-stamp-box">
                 <div class="sign-col">
