@@ -143,6 +143,15 @@
       color: var(--primary-dark);
     }
 
+    .sync-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+    }
+
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -179,10 +188,10 @@
       color: #fff;
     }
 
-    /* السطر الأول: المشغل، المدة، اسم المورد، التاريخ */
+    /* السطر الأول: المشغل، المدة + الرمز، اسم المورد، التاريخ */
     .top-row-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(190px, 1fr));
+      grid-template-columns: repeat(4, minmax(195px, 1fr));
       gap: 14px;
       margin-bottom: 16px;
     }
@@ -201,6 +210,29 @@
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text);
+    }
+
+    .serial-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .serial-label-row label {
+      margin-bottom: 0;
+    }
+
+    .scan-hint-inline {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #e0f2fe;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border-right: 3px solid var(--primary);
     }
 
     .inline-row {
@@ -228,6 +260,13 @@
       background: #fff;
     }
 
+    .code-input {
+      width: 95px;
+      flex-shrink: 0;
+      text-align: center;
+      font-weight: 700;
+    }
+
     .suggested-price-input {
       max-width: 230px;
       font-weight: 700;
@@ -238,14 +277,10 @@
       font-weight: 700;
     }
 
-    .wide-field {
-      min-width: 220px;
-    }
-
     .serial-field {
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       min-width: 300px;
       padding: 12px 14px;
     }
@@ -320,22 +355,17 @@
       flex: 1;
     }
 
-    .scan-hint-inline {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      background: #e0f2fe;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border-right: 3px solid var(--primary);
-      white-space: nowrap;
-    }
-
     .scan-toolbar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
+    }
+
+    .scan-status-line {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .zoom-row {
@@ -454,20 +484,32 @@
     .col-serial {
       min-width: 230px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+    }
+
+    .col-carrier {
+      min-width: 95px;
+      width: 105px;
+    }
+
+    .col-code {
+      min-width: 85px;
+      width: 95px;
+      font-weight: 700;
     }
 
     .col-supplier {
-      min-width: 215px;
+      min-width: 135px;
+      width: 150px;
     }
 
     .col-date {
-      min-width: 155px;
+      min-width: 115px;
+      width: 125px;
     }
 
     .col-suggested {
       min-width: 145px;
-      width: 150px;
+      width: 155px;
     }
 
     .col-min-price {
@@ -558,6 +600,7 @@
     <main class="main-content">
       <div class="page-header">
         <h1>شرائح الإنترنت</h1>
+        <span id="syncStatus" class="sync-badge">جاري المزامنة...</span>
       </div>
 
       <div class="card">
@@ -568,13 +611,13 @@
           <button type="button" id="multiModeTab" class="mode-tab" onclick="switchAddMode('multi')">إضافة شريحة متعدد</button>
         </div>
 
-        <form id="simForm">
-          <!-- السطر الأول: المشغل، المدة، اسم المورد، التاريخ -->
+        <form id="simForm" novalidate>
+          <!-- السطر الأول: المشغل، المدة + الرمز، اسم المورد، التاريخ -->
           <div class="top-row-grid">
             <div class="form-group">
               <label for="carrierSelect">المشغل / الشركة *</label>
               <div class="inline-row">
-                <select id="carrierSelect" class="form-control" onchange="onCarrierChange()">
+                <select id="carrierSelect" class="form-control" required onchange="onCarrierChange()">
                   <option value="">-- اختر الشركة --</option>
                 </select>
                 <button type="button" class="btn btn-plus" onclick="openCarrierModal()" title="إضافة شركة">+</button>
@@ -582,60 +625,74 @@
             </div>
 
             <div class="form-group">
-              <label for="durationSelect">المدة *</label>
+              <label for="durationSelect">المدة * — الرمز *</label>
               <div class="inline-row">
-                <select id="durationSelect" class="form-control" onchange="applySavedPricingForSelection()">
+                <select id="durationSelect" class="form-control" required onchange="onDurationChange()">
                   <option value="">-- اختر المدة --</option>
                 </select>
+                <input
+                  type="text"
+                  id="planCodeInput"
+                  class="form-control code-input"
+                  aria-label="الرمز"
+                  required
+                  oninput="persistStickyState()"
+                />
                 <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="supplierSelect">اسم المورد</label>
-              <select id="supplierSelect" class="form-control wide-field">
+              <label for="supplierSelect">اسم المورد *</label>
+              <select id="supplierSelect" class="form-control" required onchange="persistStickyState()">
                 <option value="">-- اختر المورد --</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="entryDate">التاريخ</label>
-              <input type="date" id="entryDate" class="form-control wide-field" />
+              <label for="entryDate">التاريخ *</label>
+              <input type="date" id="entryDate" class="form-control" required onchange="persistStickyState()" />
             </div>
           </div>
 
           <!-- السطر الثاني: سعر البيع المقترح، السعر الأدنى -->
           <div class="pricing-row-grid">
             <div class="form-group">
-              <label for="suggestedPrice">سعر البيع المقترح</label>
+              <label for="suggestedPrice">سعر البيع المقترح *</label>
               <input
                 type="number"
                 step="0.01"
-                min="0"
+                min="0.01"
                 max="9999"
                 id="suggestedPrice"
                 class="form-control suggested-price-input"
-                oninput="validateFourDigitPrice(this); syncPriceRules();"
+                required
+                oninput="validateFourDigitPrice(this); persistStickyState();"
               />
             </div>
 
             <div class="form-group">
-              <label for="minPrice">السعر الأدنى</label>
+              <label for="minPrice">السعر الأدنى *</label>
               <input
                 type="number"
                 step="0.01"
-                min="0"
+                min="0.01"
                 max="9999"
                 id="minPrice"
                 class="form-control min-price-input"
-                oninput="validateFourDigitPrice(this); syncPriceRules();"
+                required
+                oninput="validateFourDigitPrice(this); persistStickyState();"
               />
             </div>
           </div>
 
           <!-- السطر الثالث: رقم الشريحة * وأدوات المسح -->
           <div class="form-group">
-            <label for="serialInput">رقم الشريحة *</label>
+            <div class="serial-label-row">
+              <label for="serialInput">رقم الشريحة *</label>
+              <span class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
+            </div>
+
             <div class="serial-panel">
               <div class="serial-top-row">
                 <input
@@ -644,9 +701,9 @@
                   class="form-control serial-field"
                   inputmode="numeric"
                   maxlength="24"
+                  required
                   onkeydown="handleSerialKeydown(event)"
                 />
-                <span id="scanStatus" class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
                 <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
               </div>
 
@@ -654,6 +711,8 @@
                 <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
                 <button type="button" id="torchBtn" class="btn btn-warning" style="display:none;" onclick="toggleTorch()">الفلاش</button>
               </div>
+
+              <div id="scanStatus" class="scan-status-line">جاهز للمسح أو الإدخال</div>
 
               <div id="zoomRow" class="zoom-row">
                 <span>تقريب العدسة:</span>
@@ -681,7 +740,7 @@
       <div class="card">
         <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
           <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
-          <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو الشركة أو المدة أو المورد..." oninput="renderSimsTable()" />
+          <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو المشغل أو المدة أو الرمز أو المورد..." oninput="renderSimsTable()" />
         </div>
 
         <div class="table-wrap">
@@ -689,8 +748,9 @@
             <thead>
               <tr>
                 <th class="col-serial">رقم الشريحة</th>
-                <th>المشغل / الشركة</th>
+                <th class="col-carrier">المشغل</th>
                 <th>المدة</th>
+                <th class="col-code">الرمز</th>
                 <th class="col-supplier">اسم المورد</th>
                 <th class="col-suggested">سعر البيع المقترح</th>
                 <th class="col-min-price">السعر الأدنى</th>
@@ -759,6 +819,7 @@
     const LOCAL_CONFIG_KEY = "tajnet_sims_config";
     const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_STICKY_KEY = "tajnet_sims_sticky_fields";
 
     let addMode = "single";
     let simsData = [];
@@ -777,6 +838,24 @@
     function getTodayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncStatus");
+      const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+      if (!navigator.onLine) {
+        badge.textContent = `غير متصل (${q.length} بانتظار المزامنة)`;
+        badge.style.background = "#fef3c7";
+        badge.style.color = "#92400e";
+      } else if (q.length > 0) {
+        badge.textContent = `جاري مزامنة (${q.length})...`;
+        badge.style.background = "#e0f2fe";
+        badge.style.color = "#082f49";
+      } else {
+        badge.textContent = "متصل بـ Firebase";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#166534";
+      }
     }
 
     document.getElementById("entryDate").value = getTodayISO();
@@ -804,19 +883,95 @@
       }
     };
 
+    function getStickyState() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_STICKY_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    window.persistStickyState = function() {
+      const carrier = document.getElementById("carrierSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      const planCode = document.getElementById("planCodeInput").value.trim();
+      const supplier = document.getElementById("supplierSelect").value;
+      const date = document.getElementById("entryDate").value || getTodayISO();
+      const suggestedPrice = document.getElementById("suggestedPrice").value;
+      const minPrice = document.getElementById("minPrice").value;
+
+      const sticky = {
+        carrier,
+        duration,
+        planCode,
+        supplier,
+        date,
+        suggestedPrice,
+        minPrice
+      };
+      localStorage.setItem(LOCAL_STICKY_KEY, JSON.stringify(sticky));
+
+      if (carrier || duration) {
+        pricingRules[getPriceKey(carrier, duration)] = {
+          planCode,
+          suggestedPrice,
+          minPrice
+        };
+        try {
+          const cfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
+          localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({
+            ...cfg,
+            carriersList,
+            durationsList,
+            pricingRules
+          }));
+        } catch (_) {}
+      }
+    };
+
+    function applyStickyStateToInputs() {
+      const sticky = getStickyState();
+      if (sticky.carrier && carriersList.includes(sticky.carrier)) {
+        document.getElementById("carrierSelect").value = sticky.carrier;
+      }
+      if (sticky.duration && durationsList.includes(sticky.duration)) {
+        document.getElementById("durationSelect").value = sticky.duration;
+      }
+      if (sticky.planCode !== undefined) {
+        document.getElementById("planCodeInput").value = sticky.planCode;
+      }
+      if (sticky.supplier && suppliersList.includes(sticky.supplier)) {
+        document.getElementById("supplierSelect").value = sticky.supplier;
+      }
+      if (sticky.date) {
+        document.getElementById("entryDate").value = sticky.date;
+      }
+      if (sticky.suggestedPrice !== undefined && sticky.suggestedPrice !== "") {
+        document.getElementById("suggestedPrice").value = sticky.suggestedPrice;
+      }
+      if (sticky.minPrice !== undefined && sticky.minPrice !== "") {
+        document.getElementById("minPrice").value = sticky.minPrice;
+      }
+    }
+
     function queueSyncOperation(op) {
       try {
         const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
         q.push({ ...op, queuedAt: Date.now() });
         localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
       } catch (_) {}
+      updateSyncBadge();
     }
 
     async function flushSyncQueue() {
+      updateSyncBadge();
       if (!navigator.onLine) return;
       try {
         const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
-        if (!q.length) return;
+        if (!q.length) {
+          updateSyncBadge();
+          return;
+        }
         const remaining = [];
         for (const item of q) {
           try {
@@ -831,11 +986,13 @@
         }
         localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
       } catch (_) {}
+      updateSyncBadge();
     }
 
     function renderCarriersDropdown(selectedValue = null) {
       const select = document.getElementById("carrierSelect");
-      const current = selectedValue !== null ? selectedValue : select.value;
+      const sticky = getStickyState();
+      const current = selectedValue !== null ? selectedValue : (select.value || sticky.carrier || "");
       let html = `<option value="">-- اختر الشركة --</option>`;
       carriersList.forEach(c => {
         html += `<option value="${c}">${c}</option>`;
@@ -844,12 +1001,12 @@
       if (current && carriersList.includes(current)) {
         select.value = current;
       }
-      applySavedPricingForSelection();
     }
 
     function renderDurationsDropdown(selectedValue = null) {
       const select = document.getElementById("durationSelect");
-      const current = selectedValue !== null ? selectedValue : select.value;
+      const sticky = getStickyState();
+      const current = selectedValue !== null ? selectedValue : (select.value || sticky.duration || "");
       let html = `<option value="">-- اختر المدة --</option>`;
       durationsList.forEach(d => {
         html += `<option value="${d}">${d}</option>`;
@@ -858,12 +1015,12 @@
       if (current && durationsList.includes(current)) {
         select.value = current;
       }
-      applySavedPricingForSelection();
     }
 
     function renderSuppliersDropdown(selectedValue = null) {
       const select = document.getElementById("supplierSelect");
-      const current = selectedValue !== null ? selectedValue : select.value;
+      const sticky = getStickyState();
+      const current = selectedValue !== null ? selectedValue : (select.value || sticky.supplier || "");
       let html = `<option value="">-- اختر المورد --</option>`;
       suppliersList.forEach(name => {
         html += `<option value="${name}">${name}</option>`;
@@ -878,35 +1035,26 @@
       return `${carrier || ""}__${duration || ""}`;
     }
 
-    function applySavedPricingForSelection() {
+    window.onDurationChange = function() {
       const carrier = document.getElementById("carrierSelect").value;
       const duration = document.getElementById("durationSelect").value;
       const rule = pricingRules[getPriceKey(carrier, duration)];
       if (rule) {
-        if (rule.suggestedPrice !== undefined && rule.suggestedPrice !== null && rule.suggestedPrice !== "") {
+        if (rule.planCode && !document.getElementById("planCodeInput").value.trim()) {
+          document.getElementById("planCodeInput").value = rule.planCode;
+        }
+        if (rule.suggestedPrice && !document.getElementById("suggestedPrice").value) {
           document.getElementById("suggestedPrice").value = rule.suggestedPrice;
         }
-        if (rule.minPrice !== undefined && rule.minPrice !== null && rule.minPrice !== "") {
+        if (rule.minPrice && !document.getElementById("minPrice").value) {
           document.getElementById("minPrice").value = rule.minPrice;
         }
       }
-    }
-
-    window.syncPriceRules = function() {
-      const carrier = document.getElementById("carrierSelect").value;
-      const duration = document.getElementById("durationSelect").value;
-      const suggested = document.getElementById("suggestedPrice").value;
-      const minP = document.getElementById("minPrice").value;
-      if (carrier || duration) {
-        pricingRules[getPriceKey(carrier, duration)] = {
-          suggestedPrice: suggested,
-          minPrice: minP
-        };
-      }
+      persistStickyState();
     };
 
     window.onCarrierChange = function() {
-      applySavedPricingForSelection();
+      persistStickyState();
     };
 
     window.switchAddMode = function(mode) {
@@ -939,7 +1087,8 @@
       }
       renderDurationsDropdown(val);
       closeDurationModal();
-      await persistConfig();
+      persistStickyState();
+      await persistConfigToCloud();
       showAlert(`تمت إضافة المدة (${val}).`);
     };
 
@@ -964,7 +1113,8 @@
       }
       renderCarriersDropdown(val);
       closeCarrierModal();
-      await persistConfig();
+      persistStickyState();
+      await persistConfigToCloud();
       showAlert(`تمت إضافة الشركة (${val}).`);
     };
 
@@ -1028,9 +1178,9 @@
       input.value = "";
       input.focus();
       const dur = document.getElementById("durationSelect").value;
-      document.getElementById("scanStatus").textContent = dur
-        ? `تمت إضافة (${cleaned}) — المدة المثبتة: ${dur}`
-        : `تمت إضافة (${cleaned}) إلى الدفعة`;
+      const codeVal = document.getElementById("planCodeInput").value.trim();
+      document.getElementById("scanStatus").textContent =
+        `تمت إضافة (${cleaned})${dur ? ` — المدة: ${dur}` : ""}${codeVal ? ` — الرمز: ${codeVal}` : ""}`;
       return true;
     };
 
@@ -1116,8 +1266,8 @@
       } catch (_) {}
     };
 
-    async function persistConfig() {
-      syncPriceRules();
+    async function persistConfigToCloud() {
+      persistStickyState();
       const payload = {
         carriersList,
         durationsList,
@@ -1128,17 +1278,19 @@
       try {
         if (!navigator.onLine) throw new Error("offline");
         await setDoc(doc(db, "settings", "sims_config"), payload, { merge: true });
+        updateSyncBadge();
       } catch (_) {
         queueSyncOperation({ op: "set", col: "settings", id: "sims_config", data: payload });
       }
     }
 
-    async function saveSimRecord(record) {
+    async function saveSimRecordToCloud(record) {
       simsData.unshift(record);
       localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
       try {
         if (!navigator.onLine) throw new Error("offline");
         await setDoc(doc(db, "sims", String(record.serial)), record, { merge: true });
+        updateSyncBadge();
       } catch (_) {
         queueSyncOperation({ op: "set", col: "sims", id: String(record.serial), data: record });
       }
@@ -1148,32 +1300,57 @@
       e.preventDefault();
       hideAlert();
 
-      const carrier = document.getElementById("carrierSelect").value;
-      const duration = document.getElementById("durationSelect").value;
-      const supplier = document.getElementById("supplierSelect").value;
-      const date = document.getElementById("entryDate").value || getTodayISO();
-      const suggestedPriceRaw = document.getElementById("suggestedPrice").value;
-      const minPriceRaw = document.getElementById("minPrice").value;
-
-      const suggestedPrice = suggestedPriceRaw !== "" ? Number(suggestedPriceRaw) : null;
-      const minPrice = minPriceRaw !== "" ? Number(minPriceRaw) : null;
+      const carrier = document.getElementById("carrierSelect").value.trim();
+      const duration = document.getElementById("durationSelect").value.trim();
+      const planCode = document.getElementById("planCodeInput").value.trim();
+      const supplier = document.getElementById("supplierSelect").value.trim();
+      const date = document.getElementById("entryDate").value.trim();
+      const suggestedPriceRaw = document.getElementById("suggestedPrice").value.trim();
+      const minPriceRaw = document.getElementById("minPrice").value.trim();
 
       if (!carrier) {
         showAlert("يرجى اختيار المشغل / الشركة.", true);
         return;
       }
-
       if (!duration) {
         showAlert("يرجى اختيار المدة.", true);
         return;
       }
+      if (!planCode) {
+        showAlert("يرجى إدخال الرمز.", true);
+        return;
+      }
+      if (!supplier) {
+        showAlert("يرجى اختيار اسم المورد.", true);
+        return;
+      }
+      if (!date) {
+        showAlert("يرجى تحديد التاريخ.", true);
+        return;
+      }
+      if (suggestedPriceRaw === "") {
+        showAlert("يرجى إدخال سعر البيع المقترح.", true);
+        return;
+      }
+      if (minPriceRaw === "") {
+        showAlert("يرجى إدخال السعر الأدنى.", true);
+        return;
+      }
 
-      if ((suggestedPrice !== null && suggestedPrice > 9999) || (minPrice !== null && minPrice > 9999)) {
+      const suggestedPrice = Number(suggestedPriceRaw);
+      const minPrice = Number(minPriceRaw);
+
+      if (Number.isNaN(suggestedPrice) || Number.isNaN(minPrice)) {
+        showAlert("يرجى إدخال أرقام صحيحة للأسعار.", true);
+        return;
+      }
+
+      if (suggestedPrice > 9999 || minPrice > 9999) {
         showAlert("الحد الأقصى للسعر هو 4 أرقام (9999).", true);
         return;
       }
 
-      if (suggestedPrice !== null && minPrice !== null && minPrice > suggestedPrice) {
+      if (minPrice > suggestedPrice) {
         showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", true);
         return;
       }
@@ -1211,13 +1388,16 @@
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
+      persistStickyState();
+
       const now = Date.now();
       for (const serial of targets) {
-        await saveSimRecord({
+        await saveSimRecordToCloud({
           id: serial,
           serial,
           carrier,
           duration,
+          planCode,
           supplierName: supplier,
           suggestedPrice,
           minPrice,
@@ -1227,7 +1407,7 @@
         });
       }
 
-      await persistConfig();
+      await persistConfigToCloud();
 
       document.getElementById("serialInput").value = "";
       batchSerials = [];
@@ -1247,6 +1427,7 @@
       try {
         if (!navigator.onLine) throw new Error("offline");
         await deleteDoc(doc(db, "sims", String(serial)));
+        updateSyncBadge();
       } catch (_) {
         queueSyncOperation({ op: "delete", col: "sims", id: String(serial) });
       }
@@ -1262,12 +1443,13 @@
           String(item.serial || "").toLowerCase().includes(q) ||
           String(item.carrier || "").toLowerCase().includes(q) ||
           String(item.duration || "").toLowerCase().includes(q) ||
+          String(item.planCode || "").toLowerCase().includes(q) ||
           String(item.supplierName || "").toLowerCase().includes(q)
         );
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="padding:16px; color:#64748b;">لا توجد شرائح مسجلة.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="padding:16px; color:#64748b;">لا توجد شرائح مسجلة.</td></tr>`;
         return;
       }
 
@@ -1275,8 +1457,9 @@
         .map(item => `
           <tr>
             <td class="col-serial">${item.serial}</td>
-            <td>${item.carrier || "-"}</td>
+            <td class="col-carrier">${item.carrier || "-"}</td>
             <td>${item.duration || "-"}</td>
+            <td class="col-code">${item.planCode || "-"}</td>
             <td class="col-supplier">${item.supplierName || "-"}</td>
             <td class="col-suggested">${item.suggestedPrice !== null && item.suggestedPrice !== undefined ? item.suggestedPrice : "-"}</td>
             <td class="col-min-price">${item.minPrice !== null && item.minPrice !== undefined ? item.minPrice : "-"}</td>
@@ -1288,6 +1471,8 @@
     };
 
     async function loadInitialData() {
+      updateSyncBadge();
+
       const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
       if (Array.isArray(localCfg.carriersList)) {
         carriersList = localCfg.carriersList;
@@ -1312,6 +1497,7 @@
       renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
+      applyStickyStateToInputs();
       renderSimsTable();
 
       if (navigator.onLine) {
@@ -1366,10 +1552,13 @@
       renderCarriersDropdown();
       renderDurationsDropdown();
       renderSuppliersDropdown();
+      applyStickyStateToInputs();
       renderSimsTable();
+      updateSyncBadge();
     }
 
     window.addEventListener("online", loadInitialData);
+    window.addEventListener("offline", updateSyncBadge);
     loadInitialData();
   </script>
 </body>
