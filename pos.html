@@ -848,22 +848,6 @@
 
 
 
-    .min-price-hint {
-
-      display: block;
-
-      font-size: 10.5px;
-
-      color: var(--text-muted);
-
-      margin-top: 3px;
-
-      font-weight: 700;
-
-    }
-
-
-
     .btn-remove {
 
       background: #fee2e2;
@@ -1606,13 +1590,15 @@
 
       const candidates = [
 
-        rawObj.minPrice,
+        rawObj?.minPrice,
 
-        rawObj.minimumPrice,
+        rawObj?.minimumPrice,
 
-        rawObj.minSellPrice,
+        rawObj?.minSellPrice,
 
-        rawObj.lowestPrice
+        rawObj?.lowestPrice,
+
+        rawObj?.min_price
 
       ];
 
@@ -1634,19 +1620,41 @@
 
 
 
-    function isDiscountBelowMin(item) {
+    function getDiscountValueOrNull(item) {
 
-      const rawDiscount = String(item.discountedPrice ?? "").trim();
+      const rawDiscount = item.discountedPrice;
 
-      if (rawDiscount === "") return false;
+      if (rawDiscount === undefined || rawDiscount === null || String(rawDiscount).trim() === "") {
+
+        return null;
+
+      }
 
       const parsedDiscount = Number(toEnglishDigits(rawDiscount));
 
-      if (Number.isNaN(parsedDiscount)) return false;
+      if (Number.isNaN(parsedDiscount) || parsedDiscount < 0) {
+
+        return null;
+
+      }
+
+      return parsedDiscount;
+
+    }
+
+
+
+    function isItemBelowMinPrice(item) {
 
       const minP = Number(toEnglishDigits(item.minPrice) || 0);
 
-      return parsedDiscount < minP;
+      if (minP <= 0) return false;
+
+      const disc = getDiscountValueOrNull(item);
+
+      if (disc !== null && disc < minP) return true;
+
+      return false;
 
     }
 
@@ -1654,19 +1662,11 @@
 
     function getEffectiveItemPrice(item) {
 
-      const rawDiscount = String(item.discountedPrice ?? "").trim();
+      const disc = getDiscountValueOrNull(item);
 
-      if (rawDiscount !== "") {
+      if (disc !== null) {
 
-        const parsedDiscount = Number(toEnglishDigits(rawDiscount));
-
-        const minP = Number(toEnglishDigits(item.minPrice) || 0);
-
-        if (!Number.isNaN(parsedDiscount) && parsedDiscount >= 0) {
-
-          return parsedDiscount < minP ? minP : parsedDiscount;
-
-        }
+        return disc;
 
       }
 
@@ -2300,9 +2300,7 @@
 
       tbody.innerHTML = cart.map((item, idx) => {
 
-        const belowMin = isDiscountBelowMin(item);
-
-        const minVal = Number(toEnglishDigits(item.minPrice) || 0);
+        const belowMin = isItemBelowMinPrice(item);
 
         return `
 
@@ -2346,8 +2344,6 @@
 
               />
 
-              <span class="min-price-hint">${toEnglishDigits(`الحد الأدنى: ${formatEnNumber(minVal)}`)}</span>
-
             </td>
 
             <td>
@@ -2390,11 +2386,29 @@
 
           const idx = Number(e.target.getAttribute("data-discount-idx"));
 
-          cart[idx].discountedPrice = e.target.value.trim();
+          const rawVal = e.target.value.trim();
 
-          if (isDiscountBelowMin(cart[idx])) {
+          cart[idx].discountedPrice = rawVal;
 
-            e.target.classList.add("below-min");
+
+
+          const minP = Number(toEnglishDigits(cart[idx].minPrice) || 0);
+
+          if (rawVal !== "" && minP > 0) {
+
+            const parsed = Number(toEnglishDigits(rawVal));
+
+            if (!Number.isNaN(parsed) && parsed < minP) {
+
+              e.target.classList.add("below-min");
+
+              alert(toEnglishDigits(`تنبيه: السعر بعد الخصم أقل من الحد الأدنى المحدد لهذا الصنف (${formatEnNumber(minP)} ريال).`));
+
+            } else {
+
+              e.target.classList.remove("below-min");
+
+            }
 
           } else {
 
@@ -2402,37 +2416,9 @@
 
           }
 
+
+
           updateTotals();
-
-        });
-
-
-
-        inp.addEventListener("change", (e) => {
-
-          normalizeInput(e.target);
-
-          const idx = Number(e.target.getAttribute("data-discount-idx"));
-
-          const item = cart[idx];
-
-          if (!item) return;
-
-          if (isDiscountBelowMin(item)) {
-
-            const minVal = Number(toEnglishDigits(item.minPrice) || 0);
-
-            alert(toEnglishDigits(`تنبيه: السعر بعد الخصم للصنف (${item.title}) لا يمكن أن يقل عن الحد الأدنى المحدد (${formatEnNumber(minVal)}).`));
-
-            item.discountedPrice = "";
-
-            e.target.value = "";
-
-            e.target.classList.remove("below-min");
-
-            updateTotals();
-
-          }
 
         });
 
@@ -2582,13 +2568,13 @@
 
 
 
-      const invalidItem = cart.find((it) => isDiscountBelowMin(it));
+      const violatingItem = cart.find((it) => isItemBelowMinPrice(it));
 
-      if (invalidItem) {
+      if (violatingItem) {
 
-        const minVal = Number(toEnglishDigits(invalidItem.minPrice) || 0);
+        const minP = Number(toEnglishDigits(violatingItem.minPrice) || 0);
 
-        alert(toEnglishDigits(`تنبيه: السعر بعد الخصم للصنف (${invalidItem.title}) أقل من الحد الأدنى المحدد (${formatEnNumber(minVal)}). يرجى تعديل السعر أولاً.`));
+        alert(toEnglishDigits(`لا يمكن حفظ الفاتورة: السعر بعد الخصم للصنف (${violatingItem.title}) أقل من الحد الأدنى (${formatEnNumber(minP)} ريال).`));
 
         return;
 
@@ -2644,7 +2630,7 @@
 
             const effectivePrice = getEffectiveItemPrice(c);
 
-            const rawDiscount = String(c.discountedPrice ?? "").trim();
+            const discVal = getDiscountValueOrNull(c);
 
             return {
 
@@ -2662,7 +2648,7 @@
 
               sellPrice: basePrice,
 
-              discountedPrice: rawDiscount !== "" ? Number(toEnglishDigits(rawDiscount) || 0) : null,
+              discountedPrice: discVal !== null ? discVal : null,
 
               finalPrice: effectivePrice
 
@@ -2819,6 +2805,26 @@
       if (Number.isNaN(newTotal) || newTotal < 0) {
 
         alert("يرجى إدخال إجمالي صحيح.");
+
+        return;
+
+      }
+
+
+
+      const minAllowedTotal = (inv.items || []).reduce((sum, it) => {
+
+        const m = Number(toEnglishDigits(it.minPrice) || 0);
+
+        return sum + m;
+
+      }, 0);
+
+
+
+      if (minAllowedTotal > 0 && newTotal < minAllowedTotal) {
+
+        alert(toEnglishDigits(`تنبيه: الإجمالي المدخل أقل من الحد الأدنى المسموح (${formatEnNumber(minAllowedTotal)} ريال).`));
 
         return;
 
