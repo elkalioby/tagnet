@@ -1356,13 +1356,9 @@
 
 
 
-    const DEFAULT_CATEGORIES = ["راوتر", "مقوي شبكة"];
-
-
-
     let devicesData = [];
 
-    let categoriesList = [...DEFAULT_CATEGORIES];
+    let deviceCategoriesList = [];
 
     let deviceTypesList = [];
 
@@ -1440,19 +1436,19 @@
 
 
 
-    function mergeCategoriesList(list) {
+    function sanitizeManualCategories(list) {
 
-      const merged = new Set(DEFAULT_CATEGORIES);
+      const unique = new Set();
 
       (list || []).forEach(c => {
 
         const clean = toEnglishDigits(c).trim();
 
-        if (clean) merged.add(clean);
+        if (clean) unique.add(clean);
 
       });
 
-      return Array.from(merged);
+      return Array.from(unique);
 
     }
 
@@ -1710,7 +1706,7 @@
 
         const st = JSON.parse(raw);
 
-        if (st.category && categoriesList.includes(st.category)) {
+        if (st.category && deviceCategoriesList.includes(st.category)) {
 
           document.getElementById("categorySelect").value = st.category;
 
@@ -1918,7 +1914,7 @@
 
       const payload = {
 
-        categoriesList,
+        deviceCategoriesList,
 
         deviceTypesList,
 
@@ -1946,7 +1942,7 @@
 
     function renderCategoriesDropdown(selectedValue = null) {
 
-      categoriesList = mergeCategoriesList(categoriesList);
+      deviceCategoriesList = sanitizeManualCategories(deviceCategoriesList);
 
       const select = document.getElementById("categorySelect");
 
@@ -1954,7 +1950,7 @@
 
       let html = `<option value="">-- اختر الصنف --</option>`;
 
-      categoriesList.forEach(c => {
+      deviceCategoriesList.forEach(c => {
 
         const disp = toEnglishDigits(c);
 
@@ -1964,9 +1960,13 @@
 
       select.innerHTML = html;
 
-      if (current && categoriesList.includes(current)) {
+      if (current && deviceCategoriesList.includes(current)) {
 
         select.value = current;
+
+      } else {
+
+        select.value = "";
 
       }
 
@@ -2064,7 +2064,7 @@
 
       }
 
-      categoriesList = mergeCategoriesList([...categoriesList, val]);
+      deviceCategoriesList = sanitizeManualCategories([...deviceCategoriesList, val]);
 
       renderCategoriesDropdown(val);
 
@@ -2352,11 +2352,11 @@
 
       const catSel = document.getElementById("editDeviceCategory");
 
-      const allCats = mergeCategoriesList([...categoriesList, item.category]);
+      const allCats = sanitizeManualCategories([...deviceCategoriesList, item.category]);
 
-      catSel.innerHTML = allCats.map(c => `<option value="${c}">${toEnglishDigits(c)}</option>`).join("");
+      catSel.innerHTML = `<option value="">-- اختر الصنف --</option>` + allCats.map(c => `<option value="${c}">${toEnglishDigits(c)}</option>`).join("");
 
-      catSel.value = item.category || allCats[0] || "";
+      catSel.value = item.category || "";
 
 
 
@@ -2698,7 +2698,7 @@
 
       const localCfg = JSON.parse(localStorage.getItem(LOCAL_DEV_CONFIG_KEY) || "{}");
 
-      categoriesList = mergeCategoriesList(localCfg.categoriesList);
+      deviceCategoriesList = sanitizeManualCategories(localCfg.deviceCategoriesList);
 
       if (Array.isArray(localCfg.deviceTypesList)) deviceTypesList = localCfg.deviceTypesList.map(t => toEnglishDigits(t));
 
@@ -2746,9 +2746,9 @@
 
             const cData = cfgSnap.data();
 
-            if (Array.isArray(cData.categoriesList)) {
+            if (Array.isArray(cData.deviceCategoriesList)) {
 
-              categoriesList = mergeCategoriesList(cData.categoriesList);
+              deviceCategoriesList = sanitizeManualCategories(cData.deviceCategoriesList);
 
             }
 
@@ -2758,7 +2758,7 @@
 
             }
 
-            localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify({ categoriesList, deviceTypesList }));
+            localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify({ deviceCategoriesList, deviceTypesList }));
 
           }
 
