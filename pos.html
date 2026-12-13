@@ -2338,7 +2338,7 @@
 
           if ((dev.status || "available") === "available") {
 
-            const label = dev.category === "repeater" ? "مقوي شبكة" : "راوتر";
+            const label = dev.category ? dev.category : "جهاز";
 
             availableStock.push({
 
@@ -3412,7 +3412,7 @@
 
 
 
-    function formatInvoiceDateEn(inv) {
+    function formatInvoiceDateTimeEn(inv) {
 
       let d = new Date();
 
@@ -3432,7 +3432,11 @@
 
       const dd = String(d.getDate()).padStart(2, "0");
 
-      return toEnglishDigits(`${yyyy}-${mm}-${dd}`);
+      const hh = String(d.getHours()).padStart(2, "0");
+
+      const min = String(d.getMinutes()).padStart(2, "0");
+
+      return toEnglishDigits(`${yyyy}-${mm}-${dd} ${hh}:${min}`);
 
     }
 
@@ -3454,7 +3458,7 @@
 
       const invNumber = escapeHtml(toEnglishDigits(inv.invoiceNumber || inv.id || ""));
 
-      const invDate = escapeHtml(formatInvoiceDateEn(inv));
+      const invDateTime = escapeHtml(formatInvoiceDateTimeEn(inv));
 
       const custName = escapeHtml(toEnglishDigits(inv.customerName || "-"));
 
@@ -3462,7 +3466,7 @@
 
       const payMethod = escapeHtml(toEnglishDigits(inv.paymentMethod || "نقدي"));
 
-      const createdBy = escapeHtml(toEnglishDigits(inv.createdBy || "-"));
+      const employeeName = escapeHtml(toEnglishDigits(inv.createdBy || "-"));
 
       const totalVal = Number(toEnglishDigits(inv.total ?? 0)) || 0;
 
@@ -3556,17 +3560,15 @@
 
             :root {
 
-              --purple-deep: #3b1548;
+              --purple-primary: #7c3aed;
 
-              --purple-mid: #581c87;
+              --purple-light: #a78bfa;
+
+              --purple-tint: #ede9fe;
 
               --purple-soft: #f5f3ff;
 
-              --amber-warm: #f3c652;
-
-              --amber-deep: #eab308;
-
-              --amber-soft: #fef9e7;
+              --purple-text: #4c1d95;
 
               --ink-dark: #1e1b2e;
 
@@ -3598,9 +3600,13 @@
 
             body {
 
-              background: #e5e7eb;
+              background: #eef2ff;
 
               color: var(--ink-dark);
+
+              direction: rtl;
+
+              text-align: right;
 
               padding: 20px;
 
@@ -3624,7 +3630,9 @@
 
               overflow: hidden;
 
-              box-shadow: 0 12px 32px rgba(59, 21, 72, 0.12);
+              border: 1px solid #ddd6fe;
+
+              box-shadow: 0 12px 32px rgba(124, 58, 237, 0.12);
 
               position: relative;
 
@@ -3634,7 +3642,7 @@
 
             .top-banner {
 
-              background: linear-gradient(90deg, var(--amber-warm) 0%, var(--amber-deep) 68%, #f8d675 100%);
+              background: linear-gradient(90deg, var(--purple-tint) 0%, #ddd6fe 60%, var(--purple-soft) 100%);
 
               padding: 0 28px;
 
@@ -3646,61 +3654,9 @@
 
               gap: 16px;
 
-              min-height: 118px;
+              min-height: 112px;
 
-              position: relative;
-
-            }
-
-
-
-            .inv-pill-wrap {
-
-              padding-top: 18px;
-
-              display: flex;
-
-              flex-direction: column;
-
-              gap: 6px;
-
-            }
-
-
-
-            .inv-tag {
-
-              display: inline-block;
-
-              background: #ffffff;
-
-              color: var(--purple-deep);
-
-              font-weight: 900;
-
-              font-size: 14px;
-
-              padding: 4px 14px;
-
-              border-radius: 999px;
-
-              border: 2px solid var(--purple-deep);
-
-              direction: ltr;
-
-              width: fit-content;
-
-            }
-
-
-
-            .inv-sub-meta {
-
-              font-size: 12px;
-
-              font-weight: 700;
-
-              color: var(--purple-deep);
+              border-bottom: 2px solid #c4b5fd;
 
             }
 
@@ -3708,21 +3664,21 @@
 
             .brand-ribbon {
 
-              background: var(--purple-deep);
+              background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-light) 100%);
 
               color: #ffffff;
 
-              padding: 20px 26px 24px;
+              padding: 18px 26px 22px;
 
               border-bottom-left-radius: 26px;
 
               border-bottom-right-radius: 26px;
 
-              text-align: center;
+              text-align: right;
 
-              min-width: 195px;
+              min-width: 210px;
 
-              box-shadow: 0 8px 18px rgba(59, 21, 72, 0.22);
+              box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
 
             }
 
@@ -3752,13 +3708,51 @@
 
               font-weight: 700;
 
-              color: var(--amber-warm);
+              color: #ffffff;
 
-              background: rgba(255, 255, 255, 0.1);
+              background: rgba(255, 255, 255, 0.18);
 
               padding: 2px 10px;
 
               border-radius: 999px;
+
+            }
+
+
+
+            .inv-number-side {
+
+              padding-top: 24px;
+
+              display: flex;
+
+              flex-direction: column;
+
+              align-items: flex-end;
+
+            }
+
+
+
+            .inv-tag {
+
+              display: inline-block;
+
+              background: #ffffff;
+
+              color: var(--purple-primary);
+
+              font-weight: 900;
+
+              font-size: 15px;
+
+              padding: 6px 16px;
+
+              border-radius: 999px;
+
+              border: 2px solid var(--purple-light);
+
+              direction: ltr;
 
             }
 
@@ -3772,47 +3766,65 @@
 
 
 
-            .client-header-row {
+            .details-card {
 
-              display: flex;
+              background: var(--purple-soft);
 
-              justify-content: space-between;
+              border: 1px solid #ddd6fe;
 
-              align-items: flex-start;
+              border-right: 4px solid var(--purple-primary);
 
-              gap: 16px;
+              border-radius: 10px;
 
-              padding-bottom: 16px;
+              padding: 14px 18px;
 
               margin-bottom: 18px;
 
-              border-bottom: 2px solid var(--line-soft);
+              display: grid;
 
-              flex-wrap: wrap;
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+
+              gap: 10px 24px;
+
+              text-align: right;
 
             }
 
 
 
-            .client-block-title {
+            .detail-row {
 
-              font-size: 12.5px;
+              display: flex;
+
+              align-items: baseline;
+
+              justify-content: flex-start;
+
+              gap: 8px;
+
+              font-size: 13.5px;
+
+              text-align: right;
+
+            }
+
+
+
+            .detail-label {
 
               font-weight: 800;
 
-              color: var(--purple-mid);
+              color: var(--purple-text);
 
-              margin-bottom: 4px;
+              white-space: nowrap;
 
             }
 
 
 
-            .client-name {
+            .detail-value {
 
-              font-size: 18px;
-
-              font-weight: 900;
+              font-weight: 800;
 
               color: var(--ink-dark);
 
@@ -3820,69 +3832,11 @@
 
 
 
-            .client-phone {
-
-              font-size: 13.5px;
-
-              font-weight: 700;
-
-              color: var(--ink-muted);
+            .detail-value.ltr-inline {
 
               direction: ltr;
 
-              text-align: right;
-
-              margin-top: 2px;
-
-            }
-
-
-
-            .meta-side {
-
-              text-align: left;
-
-              display: flex;
-
-              flex-direction: column;
-
-              gap: 6px;
-
-            }
-
-
-
-            .date-badge {
-
-              background: var(--purple-soft);
-
-              color: var(--purple-deep);
-
-              border: 1px solid #ddd6fe;
-
-              padding: 5px 12px;
-
-              border-radius: 8px;
-
-              font-size: 12.5px;
-
-              font-weight: 800;
-
-              direction: ltr;
-
-              display: inline-block;
-
-            }
-
-
-
-            .pay-meta {
-
-              font-size: 12.5px;
-
-              font-weight: 700;
-
-              color: var(--ink-muted);
+              unicode-bidi: isolate;
 
             }
 
@@ -3906,9 +3860,9 @@
 
             table.inv-table thead th {
 
-              background: var(--amber-warm);
+              background: var(--purple-tint);
 
-              color: var(--purple-deep);
+              color: var(--purple-text);
 
               font-weight: 900;
 
@@ -3916,7 +3870,7 @@
 
               padding: 11px 10px;
 
-              border-bottom: 2px solid var(--purple-deep);
+              border-bottom: 2px solid var(--purple-light);
 
               text-align: center;
 
@@ -3948,7 +3902,7 @@
 
             table.inv-table tbody tr:nth-child(even) {
 
-              background: #fcfbfe;
+              background: #faf8ff;
 
             }
 
@@ -4006,7 +3960,7 @@
 
               display: flex;
 
-              justify-content: flex-end;
+              justify-content: flex-start;
 
               margin-bottom: 20px;
 
@@ -4020,7 +3974,7 @@
 
               max-width: 340px;
 
-              border: 1px solid var(--line-soft);
+              border: 1px solid #ddd6fe;
 
               border-radius: 10px;
 
@@ -4054,9 +4008,9 @@
 
             .summary-line.grand-row {
 
-              background: var(--amber-warm);
+              background: linear-gradient(90deg, var(--purple-primary) 0%, var(--purple-light) 100%);
 
-              color: var(--purple-deep);
+              color: #ffffff;
 
               font-size: 15.5px;
 
@@ -4088,11 +4042,13 @@
 
               background: var(--purple-soft);
 
-              border-right: 4px solid var(--purple-mid);
+              border-right: 4px solid var(--purple-light);
 
               border-radius: 10px;
 
               padding: 12px 14px;
+
+              text-align: right;
 
             }
 
@@ -4104,7 +4060,7 @@
 
               font-weight: 900;
 
-              color: var(--purple-deep);
+              color: var(--purple-text);
 
               margin-bottom: 6px;
 
@@ -4128,9 +4084,9 @@
 
             .sign-card {
 
-              background: #fcfbfe;
+              background: #faf8ff;
 
-              border: 1px dashed #c4b5fd;
+              border: 1px dashed var(--purple-light);
 
               border-radius: 10px;
 
@@ -4142,6 +4098,8 @@
 
               justify-content: space-between;
 
+              text-align: right;
+
             }
 
 
@@ -4152,7 +4110,7 @@
 
               font-weight: 800;
 
-              color: var(--purple-deep);
+              color: var(--purple-text);
 
             }
 
@@ -4162,7 +4120,7 @@
 
               margin-top: 26px;
 
-              border-top: 1px solid #9ca3af;
+              border-top: 1px solid #c4b5fd;
 
               padding-top: 4px;
 
@@ -4178,9 +4136,11 @@
 
             .sheet-footer {
 
-              background: var(--purple-deep);
+              background: var(--purple-tint);
 
-              color: #ffffff;
+              color: var(--purple-text);
+
+              border-top: 1px solid #c4b5fd;
 
               padding: 12px 24px;
 
@@ -4204,9 +4164,9 @@
 
             .sheet-footer span.accent-txt {
 
-              color: var(--amber-warm);
+              color: var(--purple-primary);
 
-              font-weight: 800;
+              font-weight: 900;
 
             }
 
@@ -4244,19 +4204,17 @@
 
             <div class="top-banner">
 
-              <div class="inv-pill-wrap">
-
-                <div class="inv-tag">#${invNumber}</div>
-
-                <div class="inv-sub-meta">فاتورة مبيعات</div>
-
-              </div>
-
               <div class="brand-ribbon">
 
                 <div class="store-name">تاج النت</div>
 
                 <div class="store-sub">إدارة المحل والمخزون</div>
+
+              </div>
+
+              <div class="inv-number-side">
+
+                <div class="inv-tag">#${invNumber}</div>
 
               </div>
 
@@ -4266,25 +4224,45 @@
 
             <div class="sheet-body">
 
-              <div class="client-header-row">
+              <div class="details-card">
 
-                <div>
+                <div class="detail-row">
 
-                  <div class="client-block-title">فاتورة إلى:</div>
+                  <span class="detail-label">فاتورة إلى:</span>
 
-                  <div class="client-name">${custName}</div>
-
-                  <div class="client-phone">${custPhone}</div>
+                  <span class="detail-value">${custName}</span>
 
                 </div>
 
-                <div class="meta-side">
+                <div class="detail-row">
 
-                  <div class="date-badge">${invDate}</div>
+                  <span class="detail-label">التاريخ والوقت:</span>
 
-                  <div class="pay-meta">طريقة الدفع: <strong>${payMethod}</strong></div>
+                  <span class="detail-value ltr-inline">${invDateTime}</span>
 
-                  <div class="pay-meta">بواسطة: <strong>${createdBy}</strong></div>
+                </div>
+
+                <div class="detail-row">
+
+                  <span class="detail-label">رقم الجوال:</span>
+
+                  <span class="detail-value ltr-inline">${custPhone}</span>
+
+                </div>
+
+                <div class="detail-row">
+
+                  <span class="detail-label">طريقة الدفع:</span>
+
+                  <span class="detail-value">${payMethod}</span>
+
+                </div>
+
+                <div class="detail-row">
+
+                  <span class="detail-label">الموظف:</span>
+
+                  <span class="detail-value">${employeeName}</span>
 
                 </div>
 
