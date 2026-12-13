@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
   <title>تاج النت | شرائح الإنترنت</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,6 +43,19 @@
       direction: rtl;
       text-align: right;
       min-height: 100vh;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    input,
+    textarea,
+    select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
     }
 
     .app-shell {
@@ -205,34 +220,25 @@
       color: #fff;
     }
 
-    /* السطر الأول: المشغل، (المدة + زر +) ثم الرمز، اسم المورد المصغر، التاريخ */
+    /* السطر الأول: المشغل، (المدة المصغرة قليلاً + زر +) ثم الرمز، اسم المورد الموسّع قليلاً، التاريخ */
     .top-row-grid {
       display: grid;
-      grid-template-columns: minmax(165px, 0.9fr) minmax(350px, 1.9fr) minmax(110px, 0.62fr) minmax(135px, 0.85fr);
+      grid-template-columns: minmax(160px, 0.88fr) minmax(330px, 1.75fr) minmax(105px, 0.58fr) minmax(165px, 1.02fr) minmax(130px, 0.82fr);
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
-    }
-
-    .duration-code-row {
-      display: flex;
-      gap: 16px;
-      align-items: center;
     }
 
     .duration-group-box {
       display: flex;
       gap: 8px;
       align-items: center;
-      flex: 1;
-      min-width: 175px;
     }
 
     .code-group-box {
       display: flex;
       flex-direction: column;
-      width: 122px;
-      flex-shrink: 0;
+      width: 100%;
     }
 
     .code-group-box label {
@@ -314,6 +320,12 @@
       cursor: not-allowed;
     }
 
+    .compact-duration-select {
+      max-width: 175px;
+      padding: 10px 8px;
+      font-size: 13.5px;
+    }
+
     .code-input-large {
       width: 100%;
       text-align: center;
@@ -322,7 +334,7 @@
     }
 
     .compact-supplier-select {
-      padding: 10px 8px;
+      padding: 10px 10px;
       font-size: 13.5px;
     }
 
@@ -350,7 +362,7 @@
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.3px;
-      min-width: 300px;
+      min-width: 260px;
       padding: 12px 14px;
     }
 
@@ -574,8 +586,8 @@
     }
 
     .col-supplier {
-      min-width: 115px;
-      width: 125px;
+      min-width: 125px;
+      width: 135px;
     }
 
     .col-date {
@@ -770,7 +782,7 @@
         </div>
 
         <form id="simForm" novalidate>
-          <!-- السطر الأول: المشغل، (المدة + زر +) ثم الرمز، اسم المورد المصغر، التاريخ -->
+          <!-- السطر الأول: المشغل، (المدة + زر +)، الرمز، اسم المورد، التاريخ -->
           <div class="top-row-grid">
             <div class="form-group">
               <label for="carrierSelect">المشغل / الشركة *</label>
@@ -782,27 +794,25 @@
               </div>
             </div>
 
-            <div class="duration-code-row">
-              <div class="form-group" style="flex:1; margin-bottom:0;">
-                <label for="durationSelect">المدة *</label>
-                <div class="duration-group-box">
-                  <select id="durationSelect" class="form-control" required onchange="onDurationChange()">
-                    <option value="">-- اختر المدة --</option>
-                  </select>
-                  <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
-                </div>
+            <div class="form-group">
+              <label for="durationSelect">المدة *</label>
+              <div class="duration-group-box">
+                <select id="durationSelect" class="form-control compact-duration-select" required onchange="onDurationChange()">
+                  <option value="">-- اختر المدة --</option>
+                </select>
+                <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
               </div>
+            </div>
 
-              <div class="code-group-box">
-                <label for="planCodeInput">الرمز</label>
-                <input
-                  type="text"
-                  id="planCodeInput"
-                  class="form-control code-input-large"
-                  aria-label="الرمز"
-                  oninput="normalizeInputDigits(this); persistStickyState();"
-                />
-              </div>
+            <div class="code-group-box">
+              <label for="planCodeInput">الرمز</label>
+              <input
+                type="text"
+                id="planCodeInput"
+                class="form-control code-input-large"
+                aria-label="الرمز"
+                oninput="normalizeInputDigits(this); persistStickyState();"
+              />
             </div>
 
             <div class="form-group">
@@ -863,7 +873,7 @@
             </div>
           </div>
 
-          <!-- السطر الثالث: رقم الشريحة * وأدوات المسح -->
+          <!-- السطر الثالث: رقم الشريحة * بجانب زر المسح بالكاميرا وأدوات المسح -->
           <div class="form-group">
             <div class="serial-label-row">
               <label for="serialInput">رقم الشريحة *</label>
@@ -882,11 +892,11 @@
                   oninput="normalizeInputDigits(this)"
                   onkeydown="handleSerialKeydown(event)"
                 />
+                <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
                 <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;" onclick="addCurrentSerialToBatch()">إضافة للقائمة</button>
               </div>
 
               <div class="scan-toolbar">
-                <button type="button" id="cameraBtn" class="btn btn-primary" onclick="toggleCameraScanner()">مسح بكاميرا الموبايل</button>
                 <button type="button" id="torchBtn" class="btn btn-warning" style="display:none;" onclick="toggleTorch()">الفلاش</button>
               </div>
 
@@ -1032,6 +1042,52 @@
     </div>
   </div>
 
+  <script>
+    (function setupPageProtection() {
+      function isEditableElement(el) {
+        if (!el) return false;
+        const tag = (el.tagName || "").toLowerCase();
+        return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+      }
+
+      document.addEventListener("contextmenu", function(e) {
+        if (!isEditableElement(e.target)) {
+          e.preventDefault();
+        }
+      });
+
+      ["copy", "cut", "dragstart"].forEach(function(evtName) {
+        document.addEventListener(evtName, function(e) {
+          if (!isEditableElement(e.target)) {
+            e.preventDefault();
+          }
+        });
+      });
+
+      document.addEventListener("keydown", function(e) {
+        const key = String(e.key || "").toLowerCase();
+        const isEditable = isEditableElement(e.target);
+
+        if (key === "f12") {
+          e.preventDefault();
+          return false;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
+          e.preventDefault();
+          return false;
+        }
+        if ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key)) {
+          e.preventDefault();
+          return false;
+        }
+        if ((e.ctrlKey || e.metaKey) && ["c", "x"].includes(key) && !isEditable) {
+          e.preventDefault();
+          return false;
+        }
+      });
+    })();
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1105,6 +1161,29 @@
         }
       }
     };
+
+    function sortDurationsSequential(list) {
+      const unique = Array.from(new Set((list || []).map(d => toEnglishDigits(d).trim()).filter(Boolean)));
+      return unique.sort((a, b) => {
+        const matchA = a.match(/-?\d+(\.\d+)?/);
+        const matchB = b.match(/-?\d+(\.\d+)?/);
+        const numA = matchA ? Number(matchA[0]) : NaN;
+        const numB = matchB ? Number(matchB[0]) : NaN;
+
+        if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+          if (numA !== numB) return numA - numB;
+          return a.localeCompare(b, "ar", { numeric: true });
+        }
+        if (!Number.isNaN(numA)) return -1;
+        if (!Number.isNaN(numB)) return 1;
+        return a.localeCompare(b, "ar", { numeric: true });
+      });
+    }
+
+    function sortSuppliersAlphabetically(list) {
+      const unique = Array.from(new Set((list || []).map(s => toEnglishDigits(s).trim()).filter(Boolean)));
+      return unique.sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+    }
 
     function getSessionObject() {
       try {
@@ -1430,6 +1509,7 @@
     }
 
     function renderDurationsDropdown(selectedValue = null) {
+      durationsList = sortDurationsSequential(durationsList);
       const select = document.getElementById("durationSelect");
       const sticky = getStickyState();
       const current = selectedValue !== null ? selectedValue : (select.value || sticky.duration || "");
@@ -1445,6 +1525,7 @@
     }
 
     function renderSuppliersDropdown(selectedValue = null) {
+      suppliersList = sortSuppliersAlphabetically(suppliersList);
       const select = document.getElementById("supplierSelect");
       const sticky = getStickyState();
       const current = selectedValue !== null ? selectedValue : (select.value || sticky.supplier || "");
@@ -1516,6 +1597,7 @@
       if (!durationsList.includes(val)) {
         durationsList.push(val);
       }
+      durationsList = sortDurationsSequential(durationsList);
       renderDurationsDropdown(val);
       closeDurationModal();
       persistStickyState();
@@ -1704,6 +1786,7 @@
 
     async function persistConfigToCloud() {
       persistStickyState();
+      durationsList = sortDurationsSequential(durationsList);
       const payload = {
         carriersList,
         durationsList,
@@ -2079,7 +2162,7 @@
         carriersList = localCfg.carriersList.map(c => toEnglishDigits(c));
       }
       if (Array.isArray(localCfg.durationsList)) {
-        durationsList = localCfg.durationsList.map(d => toEnglishDigits(d));
+        durationsList = sortDurationsSequential(localCfg.durationsList);
       }
       if (localCfg.pricingRules && typeof localCfg.pricingRules === "object") {
         pricingRules = localCfg.pricingRules;
@@ -2087,7 +2170,7 @@
 
       const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
       if (Array.isArray(localSuppliers)) {
-        suppliersList = localSuppliers.map(s => toEnglishDigits(s));
+        suppliersList = sortSuppliersAlphabetically(localSuppliers);
       }
 
       const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
@@ -2116,7 +2199,7 @@
               carriersList = cData.carriersList.map(c => toEnglishDigits(c));
             }
             if (Array.isArray(cData.durationsList)) {
-              durationsList = cData.durationsList.map(d => toEnglishDigits(d));
+              durationsList = sortDurationsSequential(cData.durationsList);
             }
             if (cData.pricingRules && typeof cData.pricingRules === "object") {
               pricingRules = { ...pricingRules, ...cData.pricingRules };
@@ -2145,7 +2228,7 @@
             localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
           }
 
-          suppliersList = Array.from(fetchedSuppliers);
+          suppliersList = sortSuppliersAlphabetically(Array.from(fetchedSuppliers));
           localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
 
           const simsSnap = await getDocs(collection(db, "sims"));
