@@ -1702,12 +1702,12 @@
         const linePrice = Number(toEnglishDigits(it.finalPrice ?? it.discountedPrice ?? it.sellPrice ?? 0)) || 0;
         return `
           <tr>
-            <td style="text-align:center; font-weight:800; font-size:15px;">${formatEnNumber(idx + 1)}</td>
+            <td style="text-align:center; font-weight:800; font-size:15.5px;">${formatEnNumber(idx + 1)}</td>
             <td>
               <div class="item-title">${escapeHtml(toEnglishDigits(it.title || ""))}</div>
               <div class="item-serial">${escapeHtml(toEnglishDigits(it.identifier || "-"))}</div>
             </td>
-            <td style="text-align:center; font-weight:800; font-size:15px;">${formatEnNumber(linePrice)}</td>
+            <td style="text-align:center; font-weight:800; font-size:15.5px;">${formatEnNumber(linePrice)}</td>
           </tr>
         `;
       }).join("");
@@ -1734,7 +1734,7 @@
               padding: 20px;
               direction: rtl;
               text-align: right;
-              font-size: 15px;
+              font-size: 15.5px;
             }
             .invoice-sheet {
               position: relative;
@@ -1752,14 +1752,14 @@
               align-items: center;
               justify-content: center;
               pointer-events: none;
-              z-index: 0;
+              z-index: 2;
               overflow: hidden;
               padding: 0 24px;
             }
             .watermark-text {
-              font-size: 48px;
+              font-size: 64px;
               font-weight: 800;
-              color: rgba(15, 76, 129, 0.055);
+              color: rgba(15, 76, 129, 0.11);
               transform: rotate(0deg);
               white-space: nowrap;
               letter-spacing: 1px;
@@ -1779,13 +1779,13 @@
               border-bottom: 4px solid #00a896;
             }
             .store-block .store-name {
-              font-size: 28px;
+              font-size: 29px;
               font-weight: 800;
               line-height: 1.2;
               text-align: right;
             }
             .store-block .store-sub {
-              font-size: 14px;
+              font-size: 14.5px;
               color: #bae6fd;
               margin-top: 3px;
               text-align: right;
@@ -1799,13 +1799,13 @@
               padding: 8px 16px;
             }
             .invoice-no-label {
-              font-size: 12.5px;
+              font-size: 13px;
               color: #bae6fd;
               display: block;
               font-weight: 700;
             }
             .invoice-no-val {
-              font-size: 20px;
+              font-size: 21px;
               font-weight: 800;
               direction: ltr;
               display: inline-block;
@@ -1816,7 +1816,7 @@
               padding: 20px 24px;
             }
             .info-card {
-              background: rgba(248, 250, 252, 0.9);
+              background: rgba(248, 250, 252, 0.65);
               border: 1px solid #e2e8f0;
               border-right: 4px solid #0f4c81;
               border-radius: 10px;
@@ -1825,7 +1825,7 @@
               text-align: right;
             }
             .info-row {
-              font-size: 15.5px;
+              font-size: 16px;
               line-height: 1.85;
               color: #1e293b;
               text-align: right;
@@ -1839,12 +1839,12 @@
               width: 100%;
               border-collapse: collapse;
               margin-bottom: 18px;
-              background: rgba(255, 255, 255, 0.88);
+              background: rgba(255, 255, 255, 0.55);
             }
             table.inv-table th {
-              background: #0f4c81;
+              background: rgba(15, 76, 129, 0.94);
               color: #ffffff;
-              font-size: 15px;
+              font-size: 15.5px;
               font-weight: 800;
               padding: 11px 14px;
               text-align: right;
@@ -1856,22 +1856,23 @@
             }
             table.inv-table td {
               padding: 11px 14px;
-              border: 1px solid #e2e8f0;
-              font-size: 15px;
+              border: 1px solid #cbd5e1;
+              font-size: 15.5px;
               vertical-align: middle;
               text-align: right;
+              background: rgba(255, 255, 255, 0.45);
             }
-            table.inv-table tbody tr:nth-child(even) {
-              background: rgba(248, 250, 252, 0.88);
+            table.inv-table tbody tr:nth-child(even) td {
+              background: rgba(248, 250, 252, 0.52);
             }
             .item-title {
               font-weight: 800;
-              font-size: 15.5px;
+              font-size: 16px;
               color: #1e293b;
             }
             .item-serial {
-              font-size: 13px;
-              color: #475569;
+              font-size: 13.5px;
+              color: #334155;
               font-family: monospace;
               direction: ltr;
               text-align: right;
@@ -1879,8 +1880,8 @@
               font-weight: 700;
             }
             .summary-spacer {
-              min-height: 36px;
-              margin-bottom: 14px;
+              min-height: 32px;
+              margin-bottom: 12px;
             }
             .sign-stamp-box {
               display: grid;
@@ -1889,12 +1890,12 @@
               border: 1px dashed #94a3b8;
               border-radius: 10px;
               padding: 14px 16px;
-              background: rgba(248, 250, 252, 0.92);
+              background: rgba(248, 250, 252, 0.65);
               margin-bottom: 12px;
             }
             .sign-col {
               text-align: center;
-              font-size: 15px;
+              font-size: 15.5px;
               font-weight: 800;
               color: #334155;
             }
@@ -1908,7 +1909,7 @@
             }
             .employee-footer {
               text-align: right;
-              font-size: 14.5px;
+              font-size: 15px;
               font-weight: 800;
               color: #082f49;
               padding: 8px 4px 10px;
@@ -1916,7 +1917,7 @@
             }
             .thanks-note {
               text-align: center;
-              font-size: 14px;
+              font-size: 14.5px;
               font-weight: 700;
               color: #475569;
               padding-top: 10px;
