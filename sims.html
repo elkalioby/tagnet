@@ -205,10 +205,10 @@
       color: #fff;
     }
 
-    /* السطر الأول: المشغل، المدة الكبيرة + الرمز الكبير، اسم المورد المصغر، التاريخ */
+    /* السطر الأول: المشغل، (المدة + زر +) ثم الرمز، اسم المورد المصغر، التاريخ */
     .top-row-grid {
       display: grid;
-      grid-template-columns: minmax(165px, 0.95fr) minmax(320px, 1.75fr) minmax(115px, 0.65fr) minmax(135px, 0.85fr);
+      grid-template-columns: minmax(165px, 0.9fr) minmax(350px, 1.9fr) minmax(110px, 0.62fr) minmax(135px, 0.85fr);
       gap: 14px;
       margin-bottom: 16px;
       align-items: end;
@@ -216,13 +216,31 @@
 
     .duration-code-row {
       display: flex;
-      gap: 10px;
+      gap: 16px;
       align-items: center;
     }
 
-    .duration-select-wide {
+    .duration-group-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
       flex: 1;
-      min-width: 145px;
+      min-width: 175px;
+    }
+
+    .code-group-box {
+      display: flex;
+      flex-direction: column;
+      width: 122px;
+      flex-shrink: 0;
+    }
+
+    .code-group-box label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
     }
 
     /* السطر الثاني: سعر البيع المقترح، السعر الأدنى */
@@ -290,11 +308,10 @@
     }
 
     .code-input-large {
-      width: 125px;
-      flex-shrink: 0;
+      width: 100%;
       text-align: center;
       font-weight: 700;
-      padding: 10px 10px;
+      padding: 10px 8px;
     }
 
     .compact-supplier-select {
@@ -735,7 +752,7 @@
         </div>
 
         <form id="simForm" novalidate>
-          <!-- السطر الأول: المشغل، المدة + الرمز، اسم المورد، التاريخ -->
+          <!-- السطر الأول: المشغل، (المدة + زر +) ثم الرمز، اسم المورد، التاريخ -->
           <div class="top-row-grid">
             <div class="form-group">
               <label for="carrierSelect">المشغل / الشركة *</label>
@@ -747,12 +764,19 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="durationSelect">المدة * — الرمز</label>
-              <div class="duration-code-row">
-                <select id="durationSelect" class="form-control duration-select-wide" required onchange="onDurationChange()">
-                  <option value="">-- اختر المدة --</option>
-                </select>
+            <div class="duration-code-row">
+              <div class="form-group" style="flex:1; margin-bottom:0;">
+                <label for="durationSelect">المدة *</label>
+                <div class="duration-group-box">
+                  <select id="durationSelect" class="form-control" required onchange="onDurationChange()">
+                    <option value="">-- اختر المدة --</option>
+                  </select>
+                  <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
+                </div>
+              </div>
+
+              <div class="code-group-box">
+                <label for="planCodeInput">الرمز</label>
                 <input
                   type="text"
                   id="planCodeInput"
@@ -760,7 +784,6 @@
                   aria-label="الرمز"
                   oninput="persistStickyState()"
                 />
-                <button type="button" class="btn btn-plus" onclick="openDurationModal()" title="إضافة المدد">+</button>
               </div>
             </div>
 
