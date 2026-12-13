@@ -538,10 +538,6 @@
 
       margin-top: 12px;
 
-      max-height: 430px;
-
-      overflow-y: auto;
-
       display: flex;
 
       flex-direction: column;
@@ -699,6 +695,106 @@
     .btn-add-item:disabled {
 
       background: #cbd5e1;
+
+      cursor: not-allowed;
+
+    }
+
+
+
+    .pagination-bar {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      margin-top: 12px;
+
+      padding-top: 10px;
+
+      border-top: 1px solid var(--border);
+
+      flex-wrap: wrap;
+
+    }
+
+
+
+    .pagination-info {
+
+      font-size: 12.5px;
+
+      font-weight: 700;
+
+      color: var(--text-muted);
+
+    }
+
+
+
+    .pagination-controls {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      flex-wrap: wrap;
+
+    }
+
+
+
+    .page-btn {
+
+      padding: 5px 11px;
+
+      border-radius: 8px;
+
+      border: 1px solid var(--border);
+
+      background: #f8fafc;
+
+      color: var(--text-main);
+
+      font-size: 12px;
+
+      font-weight: 700;
+
+      cursor: pointer;
+
+    }
+
+
+
+    .page-btn:hover:not(:disabled) {
+
+      background: #e2e8f0;
+
+    }
+
+
+
+    .page-btn.active {
+
+      background: var(--primary);
+
+      color: #ffffff;
+
+      border-color: var(--primary);
+
+    }
+
+
+
+    .page-btn:disabled {
+
+      opacity: 0.45;
 
       cursor: not-allowed;
 
@@ -1346,6 +1442,10 @@
 
         </div>
 
+
+
+        <div class="pagination-bar" id="stockPagination"></div>
+
       </section>
 
     </div>
@@ -1367,6 +1467,8 @@
         <div class="empty-state">جاري تحميل سجل الفواتير...</div>
 
       </div>
+
+      <div class="pagination-bar" id="invoicesPagination"></div>
 
     </section>
 
@@ -1522,6 +1624,10 @@
 
     const EDIT_WINDOW_MS = 10 * 60 * 1000;
 
+    const STOCK_PER_PAGE = 4;
+
+    const INVOICES_PER_PAGE = 10;
+
 
 
     let availableStock = [];
@@ -1531,6 +1637,10 @@
     let allInvoices = [];
 
     let activeTab = "all";
+
+    let stockCurrentPage = 1;
+
+    let invoicesCurrentPage = 1;
 
     let paidManuallyEdited = false;
 
@@ -2000,6 +2110,130 @@
 
 
 
+    function renderPaginationBar(containerId, totalItems, perPage, currentPage, onPageChange) {
+
+      const container = document.getElementById(containerId);
+
+      if (!container) return;
+
+
+
+      const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+
+      const safePage = Math.min(Math.max(1, currentPage), totalPages);
+
+
+
+      if (totalItems === 0) {
+
+        container.innerHTML = "";
+
+        return;
+
+      }
+
+
+
+      const startItem = (safePage - 1) * perPage + 1;
+
+      const endItem = Math.min(safePage * perPage, totalItems);
+
+
+
+      let pageNumbersHtml = "";
+
+      for (let p = 1; p <= totalPages; p++) {
+
+        pageNumbersHtml += `
+
+          <button
+
+            type="button"
+
+            class="page-btn ${p === safePage ? "active" : ""}"
+
+            data-page="${p}"
+
+          >${toEnglishDigits(String(p))}</button>
+
+        `;
+
+      }
+
+
+
+      container.innerHTML = `
+
+        <div class="pagination-info">
+
+          ${toEnglishDigits(`صفحة ${safePage} من ${totalPages} (${startItem}-${endItem} من ${totalItems})`)}
+
+        </div>
+
+        <div class="pagination-controls">
+
+          <button type="button" class="page-btn" data-nav="prev" ${safePage <= 1 ? "disabled" : ""}>السابق</button>
+
+          ${pageNumbersHtml}
+
+          <button type="button" class="page-btn" data-nav="next" ${safePage >= totalPages ? "disabled" : ""}>التالي</button>
+
+        </div>
+
+      `;
+
+
+
+      container.querySelectorAll("[data-page]").forEach((btn) => {
+
+        btn.addEventListener("click", () => {
+
+          const targetPage = Number(btn.getAttribute("data-page"));
+
+          if (targetPage !== safePage) {
+
+            onPageChange(targetPage);
+
+          }
+
+        });
+
+      });
+
+
+
+      const prevBtn = container.querySelector('[data-nav="prev"]');
+
+      const nextBtn = container.querySelector('[data-nav="next"]');
+
+
+
+      if (prevBtn) {
+
+        prevBtn.addEventListener("click", () => {
+
+          if (safePage > 1) onPageChange(safePage - 1);
+
+        });
+
+      }
+
+
+
+      if (nextBtn) {
+
+        nextBtn.addEventListener("click", () => {
+
+          if (safePage < totalPages) onPageChange(safePage + 1);
+
+        });
+
+      }
+
+    }
+
+
+
     onAuthStateChanged(auth, (user) => {
 
       const savedUser = getSessionObject();
@@ -2140,6 +2374,8 @@
 
           `<div class="empty-state">تعذر تحميل المخزون. تأكد من الاتصال وصلاحيات Firestore.</div>`;
 
+        document.getElementById("stockPagination").innerHTML = "";
+
       }
 
     }
@@ -2184,13 +2420,25 @@
 
         listEl.innerHTML = `<div class="empty-state">لا توجد أصناف متاحة مطابقة للبحث.</div>`;
 
+        document.getElementById("stockPagination").innerHTML = "";
+
         return;
 
       }
 
 
 
-      listEl.innerHTML = filtered.map((item) => {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / STOCK_PER_PAGE));
+
+      if (stockCurrentPage > totalPages) stockCurrentPage = totalPages;
+
+      const startIdx = (stockCurrentPage - 1) * STOCK_PER_PAGE;
+
+      const pageItems = filtered.slice(startIdx, startIdx + STOCK_PER_PAGE);
+
+
+
+      listEl.innerHTML = pageItems.map((item) => {
 
         const inCart = cart.some((c) => c.id === item.id && c.type === item.type);
 
@@ -2275,6 +2523,16 @@
           renderCart();
 
         });
+
+      });
+
+
+
+      renderPaginationBar("stockPagination", filtered.length, STOCK_PER_PAGE, stockCurrentPage, (newPage) => {
+
+        stockCurrentPage = newPage;
+
+        renderStockList();
 
       });
 
@@ -2702,6 +2960,8 @@
 
 
 
+        invoicesCurrentPage = 1;
+
         clearCurrentInvoiceFields();
 
         await loadAllData();
@@ -2908,6 +3168,184 @@
 
 
 
+    function renderInvoicesHistoryTable() {
+
+      document.getElementById("invoicesTotalBadge").textContent = toEnglishDigits(`${allInvoices.length} فاتورة`);
+
+      const wrap = document.getElementById("invoicesHistoryWrap");
+
+
+
+      if (!allInvoices.length) {
+
+        wrap.innerHTML = `<div class="empty-state">لا توجد فواتير مسجلة حتى الآن.</div>`;
+
+        document.getElementById("invoicesPagination").innerHTML = "";
+
+        return;
+
+      }
+
+
+
+      const totalPages = Math.max(1, Math.ceil(allInvoices.length / INVOICES_PER_PAGE));
+
+      if (invoicesCurrentPage > totalPages) invoicesCurrentPage = totalPages;
+
+      const startIdx = (invoicesCurrentPage - 1) * INVOICES_PER_PAGE;
+
+      const pageInvoices = allInvoices.slice(startIdx, startIdx + INVOICES_PER_PAGE);
+
+
+
+      const isMgr = isManagerUser();
+
+
+
+      const rows = pageInvoices.map((inv) => {
+
+        const editAllowed = canEditInvoice(inv);
+
+        return `
+
+          <tr>
+
+            <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id)}</strong></td>
+
+            <td>${toEnglishDigits(inv.customerName || "-")}</td>
+
+            <td>${toEnglishDigits(inv.customerPhone || "-")}</td>
+
+            <td>${formatHistoryItems(inv.items)}</td>
+
+            <td>${toEnglishDigits(inv.paymentMethod || "نقدي")}</td>
+
+            <td><strong>${formatEnNumber(inv.total || 0)}</strong></td>
+
+            <td>${formatEnNumber(inv.paid ?? inv.total ?? 0)}</td>
+
+            <td>${toEnglishDigits(inv.createdBy || "-")}</td>
+
+            <td>
+
+              <div class="actions-cell">
+
+                <button type="button" class="btn-print" data-print-id="${inv.id}">🖨️ طباعة</button>
+
+                <button type="button" class="btn-edit" data-edit-id="${inv.id}" ${editAllowed ? "" : "disabled"}>✏️ تعديل</button>
+
+                <button type="button" class="btn-del" data-del-id="${inv.id}" ${isMgr ? "" : "disabled"}>🗑️ حذف</button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        `;
+
+      }).join("");
+
+
+
+      wrap.innerHTML = `
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>رقم الفاتورة</th>
+
+              <th>العميل</th>
+
+              <th>الجوال</th>
+
+              <th>الأصناف والسيريال</th>
+
+              <th>الدفع</th>
+
+              <th>الإجمالي</th>
+
+              <th>المدفوع</th>
+
+              <th>بواسطة</th>
+
+              <th>الإجراء</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>${rows}</tbody>
+
+        </table>
+
+      `;
+
+
+
+      wrap.querySelectorAll("[data-print-id]").forEach((btn) => {
+
+        btn.addEventListener("click", () => {
+
+          const id = btn.getAttribute("data-print-id");
+
+          const inv = allInvoices.find((x) => x.id === id);
+
+          if (inv) printInvoice(inv);
+
+        });
+
+      });
+
+
+
+      wrap.querySelectorAll("[data-edit-id]").forEach((btn) => {
+
+        btn.addEventListener("click", () => {
+
+          const id = btn.getAttribute("data-edit-id");
+
+          const inv = allInvoices.find((x) => x.id === id);
+
+          if (inv) handleEditInvoice(inv);
+
+        });
+
+      });
+
+
+
+      wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
+
+        btn.addEventListener("click", () => {
+
+          const id = btn.getAttribute("data-del-id");
+
+          const inv = allInvoices.find((x) => x.id === id);
+
+          if (inv) handleDeleteInvoice(inv);
+
+        });
+
+      });
+
+
+
+      renderPaginationBar("invoicesPagination", allInvoices.length, INVOICES_PER_PAGE, invoicesCurrentPage, (newPage) => {
+
+        invoicesCurrentPage = newPage;
+
+        renderInvoicesHistoryTable();
+
+      });
+
+    }
+
+
+
     async function loadInvoicesHistory() {
 
       try {
@@ -2946,155 +3384,7 @@
 
 
 
-        document.getElementById("invoicesTotalBadge").textContent = toEnglishDigits(`${allInvoices.length} فاتورة`);
-
-        const wrap = document.getElementById("invoicesHistoryWrap");
-
-
-
-        if (!allInvoices.length) {
-
-          wrap.innerHTML = `<div class="empty-state">لا توجد فواتير مسجلة حتى الآن.</div>`;
-
-          return;
-
-        }
-
-
-
-        const isMgr = isManagerUser();
-
-
-
-        const rows = allInvoices.slice(0, 20).map((inv) => {
-
-          const editAllowed = canEditInvoice(inv);
-
-          return `
-
-            <tr>
-
-              <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id)}</strong></td>
-
-              <td>${toEnglishDigits(inv.customerName || "-")}</td>
-
-              <td>${toEnglishDigits(inv.customerPhone || "-")}</td>
-
-              <td>${formatHistoryItems(inv.items)}</td>
-
-              <td>${toEnglishDigits(inv.paymentMethod || "نقدي")}</td>
-
-              <td><strong>${formatEnNumber(inv.total || 0)}</strong></td>
-
-              <td>${formatEnNumber(inv.paid ?? inv.total ?? 0)}</td>
-
-              <td>${toEnglishDigits(inv.createdBy || "-")}</td>
-
-              <td>
-
-                <div class="actions-cell">
-
-                  <button type="button" class="btn-print" data-print-id="${inv.id}">🖨️ طباعة</button>
-
-                  <button type="button" class="btn-edit" data-edit-id="${inv.id}" ${editAllowed ? "" : "disabled"}>✏️ تعديل</button>
-
-                  <button type="button" class="btn-del" data-del-id="${inv.id}" ${isMgr ? "" : "disabled"}>🗑️ حذف</button>
-
-                </div>
-
-              </td>
-
-            </tr>
-
-          `;
-
-        }).join("");
-
-
-
-        wrap.innerHTML = `
-
-          <table>
-
-            <thead>
-
-              <tr>
-
-                <th>رقم الفاتورة</th>
-
-                <th>العميل</th>
-
-                <th>الجوال</th>
-
-                <th>الأصناف والسيريال</th>
-
-                <th>الدفع</th>
-
-                <th>الإجمالي</th>
-
-                <th>المدفوع</th>
-
-                <th>بواسطة</th>
-
-                <th>الإجراء</th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>${rows}</tbody>
-
-          </table>
-
-        `;
-
-
-
-        wrap.querySelectorAll("[data-print-id]").forEach((btn) => {
-
-          btn.addEventListener("click", () => {
-
-            const id = btn.getAttribute("data-print-id");
-
-            const inv = allInvoices.find((x) => x.id === id);
-
-            if (inv) printInvoice(inv);
-
-          });
-
-        });
-
-
-
-        wrap.querySelectorAll("[data-edit-id]").forEach((btn) => {
-
-          btn.addEventListener("click", () => {
-
-            const id = btn.getAttribute("data-edit-id");
-
-            const inv = allInvoices.find((x) => x.id === id);
-
-            if (inv) handleEditInvoice(inv);
-
-          });
-
-        });
-
-
-
-        wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
-
-          btn.addEventListener("click", () => {
-
-            const id = btn.getAttribute("data-del-id");
-
-            const inv = allInvoices.find((x) => x.id === id);
-
-            if (inv) handleDeleteInvoice(inv);
-
-          });
-
-        });
+        renderInvoicesHistoryTable();
 
       } catch (err) {
 
@@ -4012,21 +4302,17 @@
 
                     <th class="item-col">الصنف / السيريال</th>
 
-                    <th style="width:65px;">العدد</th>
+                    <th style="width:66px;">العدد</th>
 
                     <th style="width:115px;">السعر</th>
 
-                    <th style="width:115px;">الإجمالي</th>
+                    <th style="width:115px;">المجموع</th>
 
                   </tr>
 
                 </thead>
 
-                <tbody>
-
-                  ${itemsHtml}
-
-                </tbody>
+                <tbody>${itemsHtml}</tbody>
 
               </table>
 
@@ -4038,7 +4324,7 @@
 
                   <div class="summary-line">
 
-                    <span>المدفوع</span>
+                    <span>المدفوع:</span>
 
                     <strong>${formatEnNumber(paidVal)}</strong>
 
@@ -4046,7 +4332,7 @@
 
                   <div class="summary-line">
 
-                    <span>المتبقي</span>
+                    <span>المتبقي:</span>
 
                     <strong>${formatEnNumber(dueVal)}</strong>
 
@@ -4054,7 +4340,7 @@
 
                   <div class="summary-line grand-row">
 
-                    <span>الإجمالي</span>
+                    <span>الإجمالي:</span>
 
                     <span>${formatEnNumber(totalVal)}</span>
 
@@ -4072,13 +4358,7 @@
 
                   <h4>القواعد والتعليمات</h4>
 
-                  <p>
-
-                    يرجى الاحتفاظ بالفاتورة الأصلية لأي مراجعة أو متابعة للضمان.
-
-                    تخضع الشرائح والأجهزة لشروط التشغيل والضمان المعتمدة لدى المتجر.
-
-                  </p>
+                  <p>يرجى الاحتفاظ بالفاتورة الأصلية لأي مراجعة أو ضمان أو استرجاع وفق السياسات المعتمدة لدى المحل.</p>
 
                 </div>
 
@@ -4086,7 +4366,7 @@
 
                   <div class="sign-label">التوقيع والختم</div>
 
-                  <div class="sign-line">تاج النت</div>
+                  <div class="sign-line">تاج النت - إدارة المحل والمخزون</div>
 
                 </div>
 
@@ -4098,15 +4378,13 @@
 
             <div class="sheet-footer">
 
-              <span class="accent-txt">شكراً لتعاملكم مع تاج النت</span>
+              <span>شكراً لتعاملكم مع <span class="accent-txt">تاج النت</span></span>
 
-              <span>رقم الفاتورة: ${invNumber}</span>
+              <span>جميع الأرقام معتمدة بالإنجليزية (0-9)</span>
 
             </div>
 
           </div>
-
-
 
           <script>
 
@@ -4116,7 +4394,7 @@
 
                 window.print();
 
-              }, 250);
+              }, 200);
 
             };
 
@@ -4144,6 +4422,8 @@
 
         activeTab = btn.getAttribute("data-tab");
 
+        stockCurrentPage = 1;
+
         renderStockList();
 
       });
@@ -4152,7 +4432,15 @@
 
 
 
-    document.getElementById("stockSearch").addEventListener("input", renderStockList);
+    document.getElementById("stockSearch").addEventListener("input", () => {
+
+      stockCurrentPage = 1;
+
+      renderStockList();
+
+    });
+
+
 
     window.addEventListener("online", loadAllData);
 
