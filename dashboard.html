@@ -38,6 +38,15 @@
       display: flex;
     }
 
+    .sar-symbol {
+      display: inline-block;
+      width: 0.92em;
+      height: 0.92em;
+      vertical-align: -0.1em;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
     /* القائمة الجانبية */
     .sidebar {
       width: var(--sidebar-width);
@@ -51,7 +60,9 @@
       right: 0;
       bottom: 0;
       padding: 24px 16px;
-      z-index: 100;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      overflow-y: auto;
     }
 
     .brand {
@@ -118,6 +129,7 @@
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 16px;
+      margin-top: 16px;
     }
 
     .user-card {
@@ -157,6 +169,18 @@
       border-color: var(--danger);
     }
 
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 150;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
     /* المحتوى الرئيسي */
     .main-content {
       margin-right: var(--sidebar-width);
@@ -172,6 +196,23 @@
       margin-bottom: 24px;
       flex-wrap: wrap;
       gap: 12px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--primary);
     }
 
     .topbar h2 {
@@ -289,6 +330,9 @@
       font-weight: 800;
       color: var(--text-main);
       margin-bottom: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .stat-sub {
@@ -308,6 +352,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
+      overflow-x: auto;
     }
 
     .panel-header {
@@ -334,6 +379,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      min-width: 360px;
     }
 
     th, td {
@@ -349,8 +395,17 @@
       background: #f8fafc;
     }
 
+    .amount-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 700;
+    }
+
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
@@ -378,25 +433,38 @@
     }
 
     @media (max-width: 768px) {
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       .sidebar {
-        position: static;
-        width: 100%;
+        transform: translateX(100%);
       }
-      body {
-        flex-direction: column;
+
+      .sidebar.open {
+        transform: translateX(0);
       }
+
       .main-content {
         margin-right: 0;
         max-width: 100%;
-        padding: 20px 16px;
+        padding: 18px 14px;
+      }
+
+      .stats-grid, .quick-actions {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
+  <div id="overlay" class="overlay"></div>
+
   <!-- القائمة الجانبية -->
-  <aside class="sidebar">
+  <aside id="sidebar" class="sidebar">
     <div>
       <div class="brand">
         <div class="brand-badge">📡</div>
@@ -421,7 +489,7 @@
     <div class="sidebar-footer">
       <div class="user-card">
         <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مدير النظام</small>
+        <small id="userRole">مستخدم النظام</small>
       </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
@@ -430,9 +498,12 @@
   <!-- المحتوى الرئيسي -->
   <main class="main-content">
     <div class="topbar">
-      <div>
-        <h2>لوحة التحكم الرئيسية</h2>
-        <p>ملخص فوري لحركة المخزون والمبيعات والمستحقات في تاج النت</p>
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>لوحة التحكم الرئيسية</h2>
+          <p>ملخص فوري لحركة المخزون والمبيعات ومستحقات الموردين في تاج النت</p>
+        </div>
       </div>
       <div class="date-badge" id="todayDate">--</div>
     </div>
@@ -488,17 +559,16 @@
 
       <div class="stat-card amber">
         <div class="stat-top">
-          <span class="stat-title">مستحقات وآجل العملاء</span>
+          <span class="stat-title">مستحقات الموردين</span>
           <span class="stat-emoji">📒</span>
         </div>
-        <div class="stat-value" id="pendingReceivables">0</div>
-        <div class="stat-sub">المبالغ المتبقية للتحصيل</div>
+        <div class="stat-value" id="supplierPayablesAmount">0</div>
+        <div class="stat-sub" id="suppliersPayablesSub">المبالغ المستحقة للموردين</div>
       </div>
     </section>
 
     <!-- الجداول التفصيلية -->
     <section class="panels-grid">
-      <!-- آخر الفواتير -->
       <div class="panel">
         <div class="panel-header">
           <h3>آخر فواتير المبيعات</h3>
@@ -509,7 +579,6 @@
         </div>
       </div>
 
-      <!-- حالة المخزون والتنبيهات -->
       <div class="panel">
         <div class="panel-header">
           <h3>ملخص المخزون والتنبيهات</h3>
@@ -522,17 +591,12 @@
     </section>
   </main>
 
-  <!-- ربط Firebase -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
-      getDocs,
-      query,
-      orderBy,
-      limit
+      getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -545,65 +609,115 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // عرض تاريخ اليوم بالعربية
+    const SESSION_KEY = "tajnet_session";
+    const USER_KEY = "tajnet_user";
+
+    const SAR_SVG = `
+      <svg class="sar-symbol" viewBox="0 0 24 24" fill="currentColor" aria-label="ريال" role="img">
+        <path d="M14.2 3h2.4v7.4l4.1-1.3.7 2.3-4.8 1.5v5.6l5.2-1.6.7 2.3-8.3 2.6V3zm-6.4 4.2h2.4v10.9l2.4-.7v2.4L6.2 21V7.2h1.6zm-3.6 3.5l2.2-.7.7 2.3-2.2.7-.7-2.3z"/>
+      </svg>
+    `;
+
+    function toEnglishDigits(value) {
+      return String(value ?? "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
+    }
+
+    function fmtNum(n) {
+      const num = Number(toEnglishDigits(n ?? 0));
+      if (!Number.isFinite(num)) return "0";
+      return toEnglishDigits(num.toLocaleString("en-US"));
+    }
+
+    function fmtAmountSAR(n) {
+      return `${fmtNum(n)}${SAR_SVG}`;
+    }
+
+    function getActiveSessionUser() {
+      try {
+        const rawSession = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+            localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(USER_KEY);
+            return null;
+          }
+          if (parsed.user) return parsed.user;
+        }
+        const rawUser = sessionStorage.getItem(USER_KEY);
+        return rawUser ? JSON.parse(rawUser) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const activeUser = getActiveSessionUser();
+    if (!activeUser) {
+      window.location.href = "index.html";
+    } else {
+      sessionStorage.setItem(USER_KEY, JSON.stringify(activeUser));
+      document.getElementById("userName").textContent = toEnglishDigits(activeUser.name || activeUser.username || "مستخدم النظام");
+      document.getElementById("userRole").textContent = activeUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+      loadDashboardData();
+    }
+
+    // قائمة الموبايل
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuToggle = document.getElementById("menuToggle");
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("show");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      overlay.classList.toggle("show");
+    });
+
+    overlay.addEventListener("click", closeSidebar);
+
+    // تاريخ اليوم بالأرقام الإنجليزية
     const now = new Date();
-    document.getElementById("todayDate").textContent = now.toLocaleDateString("ar-EG", {
+    const formattedDate = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       weekday: "long",
       year: "numeric",
       month: "long",
       day: "numeric"
-    });
+    }).format(now);
+    document.getElementById("todayDate").textContent = toEnglishDigits(formattedDate);
 
-    // عرض اسم المستخدم من الجلسة
-    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
-    if (savedUser) {
-      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
-      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
-    }
-
-    // التحقق من حالة الدخول
-    onAuthStateChanged(auth, (user) => {
-      if (!user && !savedUser) {
-        window.location.href = "index.html";
-        return;
-      }
-      if (user && !savedUser) {
-        document.getElementById("userName").textContent = user.email;
-      }
-      loadDashboardData();
-    });
-
-    // زر تسجيل الخروج
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      sessionStorage.removeItem("tajnet_user");
-      try {
-        await signOut(auth);
-      } catch (_) {}
+    // تسجيل الخروج
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(USER_KEY);
       window.location.href = "index.html";
     });
 
-    // جلب البيانات من Firestore
     async function loadDashboardData() {
       try {
-        // 1. الشرائح (مجموعة sims)
+        // 1. الشرائح
         const simsSnap = await getDocs(collection(db, "sims"));
         let availableSims = 0;
         let soldSims = 0;
         simsSnap.forEach((docSnap) => {
           const item = docSnap.data();
-          if (item.status === "available" || !item.status) {
-            availableSims++;
-          } else if (item.status === "sold") {
-            soldSims++;
-          }
+          const st = String(item.status || "available").toLowerCase();
+          if (st === "sold") soldSims++;
+          else if (st === "available") availableSims++;
         });
-        document.getElementById("availableSimsCount").textContent = availableSims.toLocaleString("ar-EG");
-        document.getElementById("simsSubText").textContent = `مباع: ${soldSims} | إجمالي المسجل: ${simsSnap.size}`;
+        document.getElementById("availableSimsCount").textContent = fmtNum(availableSims);
+        document.getElementById("simsSubText").textContent =
+          toEnglishDigits(`مباع: ${fmtNum(soldSims)} | إجمالي المسجل: ${fmtNum(simsSnap.size)}`);
 
-        // 2. الروترات ومقويات الشبكة (مجموعة devices)
+        // 2. الروترات ومقويات الشبكة
         const devicesSnap = await getDocs(collection(db, "devices"));
         let availableDevices = 0;
         let routersCount = 0;
@@ -612,45 +726,70 @@
 
         devicesSnap.forEach((docSnap) => {
           const dev = docSnap.data();
-          if (dev.status === "available" || !dev.status) {
+          const st = String(dev.status || "available").toLowerCase();
+          const catText = `${dev.category || ""} ${dev.deviceType || ""}`.toLowerCase();
+          if (st === "available") {
             availableDevices++;
-            if (dev.category === "repeater") repeatersCount++;
+            if (catText.includes("repeater") || catText.includes("مقوي")) repeatersCount++;
             else routersCount++;
           }
-          if (dev.status === "warranty") {
+          if (st === "warranty") {
             warrantyDevices++;
           }
         });
-        document.getElementById("availableDevicesCount").textContent = availableDevices.toLocaleString("ar-EG");
-        document.getElementById("devicesSubText").textContent = `روترات: ${routersCount} | مقويات: ${repeatersCount}`;
+        document.getElementById("availableDevicesCount").textContent = fmtNum(availableDevices);
+        document.getElementById("devicesSubText").textContent =
+          toEnglishDigits(`روترات: ${fmtNum(routersCount)} | مقويات: ${fmtNum(repeatersCount)}`);
 
-        // 3. الفواتير والمبيعات (مجموعة invoices)
+        // 3. الفواتير والمبيعات
         const invoicesSnap = await getDocs(collection(db, "invoices"));
         let totalSales = 0;
-        let totalRemaining = 0;
         const allInvoices = [];
 
         invoicesSnap.forEach((docSnap) => {
           const inv = docSnap.data();
-          const total = Number(inv.total || 0);
-          const paid = Number(inv.paid || 0);
+          const total = Number(toEnglishDigits(inv.total ?? 0)) || 0;
+          const paid = Number(toEnglishDigits(inv.paid ?? total)) || 0;
           const remaining = Math.max(0, total - paid);
+          const createdMs = inv.createdAt?.toMillis
+            ? inv.createdAt.toMillis()
+            : (typeof inv.createdAtMs === "number" ? inv.createdAtMs : (inv.createdAt ? new Date(inv.createdAt).getTime() : 0));
 
           totalSales += total;
-          totalRemaining += remaining;
-          allInvoices.push({ id: docSnap.id, ...inv, total, remaining });
+          allInvoices.push({ id: docSnap.id, ...inv, total, remaining, createdMs });
         });
 
-        document.getElementById("totalSalesAmount").textContent = totalSales.toLocaleString("ar-EG");
-        document.getElementById("salesCountSub").textContent = `عدد الفواتير: ${invoicesSnap.size}`;
-        document.getElementById("pendingReceivables").textContent = totalRemaining.toLocaleString("ar-EG");
+        allInvoices.sort((a, b) => b.createdMs - a.createdMs);
 
-        renderRecentInvoices(allInvoices.slice(-6).reverse());
+        document.getElementById("totalSalesAmount").innerHTML = fmtAmountSAR(totalSales);
+        document.getElementById("salesCountSub").textContent = toEnglishDigits(`عدد الفواتير: ${fmtNum(invoicesSnap.size)}`);
+
+        // 4. مستحقات الموردين من مجموعة ledgers
+        const ledgersSnap = await getDocs(collection(db, "ledgers"));
+        let totalSupplierPayables = 0;
+        let suppliersCount = 0;
+
+        ledgersSnap.forEach((docSnap) => {
+          const acc = docSnap.data();
+          const accType = String(acc.type || acc.accountType || "").toLowerCase();
+          const isSupplier = accType.includes("supplier") || accType.includes("مورد");
+          if (isSupplier) {
+            suppliersCount++;
+            const bal = Number(toEnglishDigits(acc.balance ?? acc.dueAmount ?? 0)) || 0;
+            if (bal > 0) totalSupplierPayables += bal;
+          }
+        });
+
+        document.getElementById("supplierPayablesAmount").innerHTML = fmtAmountSAR(totalSupplierPayables);
+        document.getElementById("suppliersPayablesSub").textContent =
+          toEnglishDigits(`عدد الموردين المسجلين: ${fmtNum(suppliersCount)}`);
+
+        renderRecentInvoices(allInvoices.slice(0, 6));
         renderInventoryAlerts(availableSims, availableDevices, warrantyDevices);
       } catch (error) {
         console.error("Dashboard load error:", error);
         document.getElementById("recentInvoicesWrap").innerHTML =
-          `<div class="empty-state">لم يتم تسجيل بيانات بعد أو تحتاج قواعد Firestore للتفعيل.</div>`;
+          `<div class="empty-state">تعذر تحميل الفواتير حالياً، تحقق من البيانات أو قواعد Firestore.</div>`;
         document.getElementById("alertsWrap").innerHTML =
           `<div class="empty-state">ابدأ بإضافة الشرائح والروترات لتظهر التنبيهات هنا تلقائياً.</div>`;
       }
@@ -663,16 +802,16 @@
         return;
       }
 
-      let rows = invoices.map((inv) => {
+      const rows = invoices.map((inv) => {
         const statusBadge = inv.remaining === 0
           ? `<span class="badge badge-paid">خالص</span>`
-          : `<span class="badge badge-partial">متبقي ${inv.remaining}</span>`;
+          : `<span class="badge badge-partial">متبقي ${fmtAmountSAR(inv.remaining)}</span>`;
 
         return `
           <tr>
-            <td><strong>${inv.invoiceNumber || inv.id.slice(0, 6)}</strong></td>
-            <td>${inv.customerName || "عميل نقدي"}</td>
-            <td>${inv.total.toLocaleString("ar-EG")}</td>
+            <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}</strong></td>
+            <td>${toEnglishDigits(inv.customerName || "عميل نقدي")}</td>
+            <td><span class="amount-cell">${fmtAmountSAR(inv.total)}</span></td>
             <td>${statusBadge}</td>
           </tr>
         `;
@@ -700,21 +839,21 @@
       if (simsCount < 10) {
         alerts.push({
           title: "رصيد الشرائح منخفض",
-          detail: `المتبقي بالمخزن ${simsCount} شريحة فقط`,
+          detail: toEnglishDigits(`المتبقي بالمخزن ${fmtNum(simsCount)} شريحة فقط`),
           type: "warn"
         });
       }
       if (devicesCount < 5) {
         alerts.push({
           title: "مخزون الروترات والمقويات منخفض",
-          detail: `المتاح حالياً ${devicesCount} جهاز`,
+          detail: toEnglishDigits(`المتاح حالياً ${fmtNum(devicesCount)} جهاز`),
           type: "warn"
         });
       }
       if (warrantyCount > 0) {
         alerts.push({
           title: "أجهزة قيد الضمان / الصيانة",
-          detail: `يوجد ${warrantyCount} جهاز مسجل بحالة ضمان`,
+          detail: toEnglishDigits(`يوجد ${fmtNum(warrantyCount)} جهاز مسجل بحالة ضمان`),
           type: "partial"
         });
       }
