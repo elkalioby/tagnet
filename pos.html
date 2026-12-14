@@ -1296,7 +1296,6 @@
       }
 
       tbody.innerHTML = cart.map((item, idx) => {
-        const belowMin = isItemBelowMinPrice(item);
         return `
           <tr>
             <td><strong>${escapeHtml(toEnglishDigits(item.title))}</strong></td>
@@ -1314,7 +1313,7 @@
               <input
                 type="text"
                 inputmode="decimal"
-                class="discount-input ${belowMin ? "below-min" : ""}"
+                class="discount-input"
                 data-discount-idx="${idx}"
                 value="${escapeHtml(toEnglishDigits(item.discountedPrice ?? ""))}"
               />
@@ -1339,22 +1338,8 @@
         inp.addEventListener("input", (e) => {
           normalizeInput(e.target);
           const idx = Number(e.target.getAttribute("data-discount-idx"));
-          const rawVal = e.target.value.trim();
-          cart[idx].discountedPrice = rawVal;
-
-          const minP = Number(toEnglishDigits(cart[idx].minPrice) || 0);
-          if (rawVal !== "" && minP > 0) {
-            const parsed = Number(toEnglishDigits(rawVal));
-            if (!Number.isNaN(parsed) && parsed < minP) {
-              e.target.classList.add("below-min");
-              alert(toEnglishDigits(`تنبيه: السعر بعد الخصم أقل من الحد الأدنى المحدد لهذا الصنف (${formatEnNumber(minP)} ريال).`));
-            } else {
-              e.target.classList.remove("below-min");
-            }
-          } else {
-            e.target.classList.remove("below-min");
-          }
-
+          cart[idx].discountedPrice = e.target.value.trim();
+          e.target.classList.remove("below-min");
           updateTotals();
         });
       });
@@ -1430,10 +1415,13 @@
         return;
       }
 
-      const violatingItem = cart.find((it) => isItemBelowMinPrice(it));
-      if (violatingItem) {
+      const violatingIndex = cart.findIndex((it) => isItemBelowMinPrice(it));
+      if (violatingIndex !== -1) {
+        const violatingItem = cart[violatingIndex];
         const minP = Number(toEnglishDigits(violatingItem.minPrice) || 0);
-        alert(toEnglishDigits(`لا يمكن حفظ الفاتورة: السعر بعد الخصم للصنف (${violatingItem.title}) أقل من الحد الأدنى (${formatEnNumber(minP)} ريال).`));
+        const discInp = document.querySelector(`[data-discount-idx="${violatingIndex}"]`);
+        if (discInp) discInp.classList.add("below-min");
+        alert(toEnglishDigits(`تنبيه: السعر بعد الخصم أقل من الحد الأدنى المحدد لهذا الصنف (${formatEnNumber(minP)} ريال).`));
         return;
       }
 
