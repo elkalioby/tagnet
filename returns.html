@@ -1138,15 +1138,20 @@
 
     function isSimAvailableInStock(simItem, excludeSerial = "") {
       if (!simItem) return false;
-      const ser = cleanSerial(simItem.serial);
+      const ser = cleanSerial(simItem.serial ?? simItem.id ?? "");
       if (!ser) return false;
       if (excludeSerial && ser === cleanSerial(excludeSerial)) return false;
 
+      const usedAsReplacement = Array.isArray(returnsData) && returnsData.some(
+        r => cleanSerial(r?.replacementSerial || "") === ser
+      );
+      if (usedAsReplacement) return false;
+
       const st = String(simItem.status || "").trim().toLowerCase();
-      if (!st || st === "undefined" || st === "null") return true;
-      if (["available", "متاح", "متاحة", "in_stock", "instock"].includes(st)) return true;
-      if (["sold", "مباع", "مباعة", "returned", "مرتجع", "مرتجعة", "reserved"].includes(st)) return false;
-      return true;
+      if (!st || st === "undefined" || st === "null" || st === "available" || st === "متاح" || st === "متاحة") {
+        return true;
+      }
+      return false;
     }
 
     function getSessionObject() {
@@ -1449,6 +1454,10 @@
       document.getElementById("partialRefundBlock").style.display =
         choice === "partial_refund" ? "block" : "none";
 
+      if (choice === "replace_from_stock") {
+        handleReplacementSerialInput();
+      }
+
       if (choice === "partial_refund" && matchedSim && currentCalc) {
         customCustomerRefundOverride = null;
         document.getElementById("customerRefundAmount").value = formatEnglishNumber(currentCalc.customerCalculatedRefund);
@@ -1471,7 +1480,10 @@
       const ser = cleanSerial(serialKey);
       selectedReplacementSerial = ser;
       const inputEl = document.getElementById("replacementSimInput");
-      if (inputEl) inputEl.value = ser;
+      if (inputEl) {
+        inputEl.value = ser;
+        inputEl.dataset.fullSerial = ser;
+      }
       const repMatchesBox = document.getElementById("replacementMatchesBox");
       if (repMatchesBox) {
         repMatchesBox.style.display = "none";
@@ -1487,6 +1499,7 @@
 
       const q = cleanSerial(inputEl.value);
       selectedReplacementSerial = "";
+      inputEl.dataset.fullSerial = "";
 
       if (!q) {
         repMatchesBox.style.display = "none";
@@ -1497,20 +1510,24 @@
       const excludeSer = matchedSim ? cleanSerial(matchedSim.serial) : "";
       const availableSims = simsData.filter(s => isSimAvailableInStock(s, excludeSer));
 
-      const exactMatch = availableSims.find(s => cleanSerial(s.serial) === q);
+      const exactMatch = availableSims.find(s => cleanSerial(s.serial ?? s.id) === q);
       if (exactMatch) {
-        selectedReplacementSerial = cleanSerial(exactMatch.serial);
-        inputEl.value = selectedReplacementSerial;
+        const fullSer = cleanSerial(exactMatch.serial ?? exactMatch.id);
+        selectedReplacementSerial = fullSer;
+        inputEl.value = fullSer;
+        inputEl.dataset.fullSerial = fullSer;
         repMatchesBox.style.display = "none";
         repMatchesBox.innerHTML = "";
         return;
       }
 
-      const tailMatches = availableSims.filter(s => cleanSerial(s.serial).endsWith(q));
+      const tailMatches = availableSims.filter(s => cleanSerial(s.serial ?? s.id).endsWith(q));
 
       if (tailMatches.length === 1) {
-        selectedReplacementSerial = cleanSerial(tailMatches[0].serial);
-        inputEl.value = selectedReplacementSerial;
+        const fullSer = cleanSerial(tailMatches[0].serial ?? tailMatches[0].id);
+        selectedReplacementSerial = fullSer;
+        inputEl.value = fullSer;
+        inputEl.dataset.fullSerial = fullSer;
         repMatchesBox.style.display = "none";
         repMatchesBox.innerHTML = "";
       } else if (tailMatches.length > 1) {
@@ -1518,7 +1535,7 @@
         repMatchesBox.innerHTML = `
           <div class="matches-title">اختر رقم السيريال البديل (${formatEnglishNumber(tailMatches.length)}):</div>
           ${tailMatches.map(m => {
-            const ser = cleanSerial(m.serial);
+            const ser = cleanSerial(m.serial ?? m.id);
             return `
               <button type="button" class="match-option-btn" onclick="pickReplacementSerial('${ser}')">
                 <span class="mono">${toEnglishDigits(ser)}</span>
@@ -1527,8 +1544,10 @@
           }).join("")}
         `;
       } else {
-        repMatchesBox.style.display = "none";
-        repMatchesBox.innerHTML = "";
+        repMatchesBox.style.display = "block";
+        repMatchesBox.innerHTML = `
+          <div class="matches-title" style="color: var(--danger);">لا توجد شريحة متاحة في المخزون تطابق (${toEnglishDigits(q)}).</div>
+        `;
       }
     };
 
@@ -1550,7 +1569,7 @@
         return;
       }
 
-      matchedSim = { ...found, serial: cleanSerial(found.serial) };
+      matchedSim = { ...found, serial: cleanSerial(found.serial ?? found.id) };
       customCustomerRefundOverride = null;
       const invoiceInfo = getSimInvoiceSalePrice(matchedSim);
       const custInfo = extractSimCustomerInfo(matchedSim);
@@ -1593,7 +1612,7 @@
     }
 
     window.pickMatchedSimBySerial = function(serialKey) {
-      const target = simsData.find(s => cleanSerial(s.serial) === cleanSerial(serialKey)) || null;
+      const target = simsData.find(s => cleanSerial(s.serial ?? s.id) === cleanSerial(serialKey)) || null;
       selectMatchedSimRecord(target);
       document.querySelectorAll("#matchesListBox .match-option-btn").forEach(btn => {
         btn.classList.toggle("selected", btn.getAttribute("data-serial") === cleanSerial(serialKey));
@@ -1621,9 +1640,9 @@
         return;
       }
 
-      let matches = simsData.filter(s => cleanSerial(s.serial) === q);
+      let matches = simsData.filter(s => cleanSerial(s.serial ?? s.id) === q);
       if (!matches.length) {
-        matches = simsData.filter(s => cleanSerial(s.serial).endsWith(q));
+        matches = simsData.filter(s => cleanSerial(s.serial ?? s.id).endsWith(q));
       }
 
       if (!matches.length) {
@@ -1651,7 +1670,7 @@
         matchesBox.innerHTML = `
           <div class="matches-title">تم العثور على (${formatEnglishNumber(matches.length)}) شرائح مطابقة — اختر الشريحة المطلوبة:</div>
           ${matches.map(m => {
-            const ser = cleanSerial(m.serial);
+            const ser = cleanSerial(m.serial ?? m.id);
             const isSel = matchedSim && cleanSerial(matchedSim.serial) === ser ? "selected" : "";
             return `
               <button type="button" class="match-option-btn ${isSel}" data-serial="${ser}" onclick="pickMatchedSimBySerial('${ser}')">
@@ -1661,7 +1680,7 @@
             `;
           }).join("")}
         `;
-        const currentSelected = matchedSim && matches.some(m => cleanSerial(m.serial) === cleanSerial(matchedSim.serial))
+        const currentSelected = matchedSim && matches.some(m => cleanSerial(m.serial ?? m.id) === cleanSerial(matchedSim.serial))
           ? matchedSim
           : matches[0];
         selectMatchedSimRecord(currentSelected);
@@ -1991,17 +2010,19 @@
     }
 
     async function saveSimToCloud(simObj) {
-      const idx = simsData.findIndex(s => cleanSerial(s.serial) === cleanSerial(simObj.serial));
-      if (idx >= 0) simsData[idx] = simObj;
-      else simsData.unshift(simObj);
+      const key = cleanSerial(simObj.serial ?? simObj.id);
+      const record = { ...simObj, serial: key };
+      const idx = simsData.findIndex(s => cleanSerial(s.serial ?? s.id) === key);
+      if (idx >= 0) simsData[idx] = record;
+      else simsData.unshift(record);
       localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
 
       try {
         if (!navigator.onLine) throw new Error("offline");
-        await setDoc(doc(db, "sims", String(simObj.serial)), simObj, { merge: true });
+        await setDoc(doc(db, "sims", String(key)), record, { merge: true });
         updateSyncBadge();
       } catch (_) {
-        queueSyncOperation({ op: "set", col: "sims", id: String(simObj.serial), data: simObj });
+        queueSyncOperation({ op: "set", col: "sims", id: String(key), data: record });
       }
     }
 
@@ -2045,19 +2066,20 @@
 
       const returnDateISO = toEnglishDigits(document.getElementById("returnDate").value || getTodayISO());
       const choice = document.getElementById("compensationChoice").value;
-      const rawRepQuery = cleanSerial(document.getElementById("replacementSimInput").value);
+      const repInputEl = document.getElementById("replacementSimInput");
+      const rawRepQuery = cleanSerial(repInputEl.dataset.fullSerial || repInputEl.value);
       let replacementSerial = selectedReplacementSerial;
 
       if (choice === "replace_from_stock" && !replacementSerial && rawRepQuery) {
         const excludeSer = matchedSim ? cleanSerial(matchedSim.serial) : "";
         const availableSims = simsData.filter(s => isSimAvailableInStock(s, excludeSer));
-        const exact = availableSims.find(s => cleanSerial(s.serial) === rawRepQuery);
+        const exact = availableSims.find(s => cleanSerial(s.serial ?? s.id) === rawRepQuery);
         if (exact) {
-          replacementSerial = cleanSerial(exact.serial);
+          replacementSerial = cleanSerial(exact.serial ?? exact.id);
         } else {
-          const tail = availableSims.filter(s => cleanSerial(s.serial).endsWith(rawRepQuery));
+          const tail = availableSims.filter(s => cleanSerial(s.serial ?? s.id).endsWith(rawRepQuery));
           if (tail.length === 1) {
-            replacementSerial = cleanSerial(tail[0].serial);
+            replacementSerial = cleanSerial(tail[0].serial ?? tail[0].id);
           }
         }
       }
@@ -2138,7 +2160,7 @@
       };
 
       if (choice === "replace_from_stock") {
-        const repSim = simsData.find(s => cleanSerial(s.serial) === replacementSerial);
+        const repSim = simsData.find(s => cleanSerial(s.serial ?? s.id) === replacementSerial);
         if (repSim) {
           await saveSimToCloud({
             ...repSim,
@@ -2184,6 +2206,7 @@
       await saveReturnRecordToCloud(returnRecord);
 
       document.getElementById("returnForm").reset();
+      repInputEl.dataset.fullSerial = "";
       document.getElementById("returnDate").value = getTodayISO();
       document.getElementById("foundItemBox").style.display = "none";
       document.getElementById("matchesListBox").style.display = "none";
@@ -2274,7 +2297,7 @@
       if (!editingReturnRecord) return;
       const retDate = toEnglishDigits(document.getElementById("editReturnDate").value || editingReturnRecord.returnDate || getTodayISO());
       const statusVal = document.getElementById("editSupplierStatus").value;
-      const simRef = simsData.find(s => cleanSerial(s.serial) === cleanSerial(editingReturnRecord.serial)) || editingReturnRecord;
+      const simRef = simsData.find(s => cleanSerial(s.serial ?? s.id) === cleanSerial(editingReturnRecord.serial)) || editingReturnRecord;
       const calc = calculateReturnMetricsForSim(simRef, retDate);
 
       if (syncInputs) {
@@ -2336,7 +2359,7 @@
         return;
       }
 
-      const simRef = simsData.find(s => cleanSerial(s.serial) === cleanSerial(originalRec.serial)) || originalRec;
+      const simRef = simsData.find(s => cleanSerial(s.serial ?? s.id) === cleanSerial(originalRec.serial)) || originalRec;
       const calc = calculateReturnMetricsForSim(simRef, newReturnDate);
 
       const updatedRecord = {
@@ -2406,7 +2429,7 @@
         await deletePaymentDocById(`ref_ret_${String(rec.id)}`);
       }
 
-      const origSim = simsData.find(s => cleanSerial(s.serial) === cleanSerial(rec.serial));
+      const origSim = simsData.find(s => cleanSerial(s.serial ?? s.id) === cleanSerial(rec.serial));
       if (origSim && String(origSim.status || "").toLowerCase() === "returned") {
         await saveSimToCloud({
           ...origSim,
@@ -2553,11 +2576,13 @@
 
           const simMap = new Map();
           simsData.forEach(s => {
-            if (s.serial) simMap.set(cleanSerial(s.serial), s);
+            const k = cleanSerial(s.serial ?? s.id);
+            if (k) simMap.set(k, { ...s, serial: k });
           });
           sSnap.forEach(d => {
             const data = d.data();
-            const key = cleanSerial(data.serial || d.id);
+            const key = cleanSerial(data.serial ?? d.id);
+            if (!key) return;
             const prev = simMap.get(key);
             if (!prev || (data.updatedAt || 0) >= (prev.updatedAt || 0)) {
               simMap.set(key, { ...data, serial: key });
@@ -2607,6 +2632,9 @@
       renderReturnsTable();
       if (document.getElementById("searchSerial").value.trim()) {
         handleSearchSerial();
+      }
+      if (document.getElementById("replacementSimInput").value.trim()) {
+        handleReplacementSerialInput();
       }
       updateSyncBadge();
     }
