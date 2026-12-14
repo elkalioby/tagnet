@@ -407,7 +407,7 @@
 
     .customer-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -675,10 +675,6 @@
               <option value="شبكة / تحويل">شبكة / تحويل بنكي</option>
             </select>
           </div>
-          <div class="field">
-            <label for="paidAmount">المبلغ المدفوع الآن</label>
-            <input type="text" inputmode="decimal" id="paidAmount" class="form-control" />
-          </div>
         </div>
 
         <div class="cart-table-wrap">
@@ -839,7 +835,6 @@
     let activeTab = "all";
     let stockPage = 1;
     let invoicesPage = 1;
-    let paidManuallyEdited = false;
     let usedInvoiceNumbers = new Set();
 
     function toEnglishDigits(value) {
@@ -1086,11 +1081,9 @@
 
     function clearCurrentInvoiceFields() {
       cart = [];
-      paidManuallyEdited = false;
       document.getElementById("customerName").value = "";
       document.getElementById("customerPhone").value = "";
       document.getElementById("paymentMethod").value = "نقدي";
-      document.getElementById("paidAmount").value = "";
       currentInvoiceNo = getNextSequentialInvoiceNumber();
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
       renderCart();
@@ -1362,38 +1355,18 @@
 
     function updateTotals() {
       const total = calculateCartTotal();
-      const paidInput = document.getElementById("paidAmount");
-      normalizeInput(paidInput);
-
-      if (!paidManuallyEdited) {
-        paidInput.value = total > 0 ? formatEnNumber(total) : "";
-      }
-
       document.getElementById("grandTotal").innerHTML = formatEnSAR(total);
     }
-
-    document.getElementById("paidAmount").addEventListener("input", (e) => {
-      normalizeInput(e.target);
-      paidManuallyEdited = true;
-      updateTotals();
-    });
 
     document.getElementById("customerName").addEventListener("input", (e) => normalizeInput(e.target));
     document.getElementById("customerPhone").addEventListener("input", (e) => normalizeInput(e.target));
 
-    document.getElementById("paymentMethod").addEventListener("change", () => {
-      paidManuallyEdited = false;
-      updateTotals();
-    });
-
     document.getElementById("saveInvoiceBtn").addEventListener("click", async () => {
       const customerNameEl = document.getElementById("customerName");
       const customerPhoneEl = document.getElementById("customerPhone");
-      const paidAmountEl = document.getElementById("paidAmount");
 
       normalizeInput(customerNameEl);
       normalizeInput(customerPhoneEl);
-      normalizeInput(paidAmountEl);
 
       const customerName = customerNameEl.value.trim();
       const customerPhone = formatSaudiMobile(customerPhoneEl.value);
@@ -1432,7 +1405,6 @@
       const paymentMethod = document.getElementById("paymentMethod").value;
       const total = calculateCartTotal();
       const totalCost = cart.reduce((sum, item) => sum + Number(toEnglishDigits(item.cost) || 0), 0);
-      const paid = paidAmountEl.value.trim() === "" ? total : (Number(toEnglishDigits(paidAmountEl.value)) || 0);
       const profit = total - totalCost;
       const createdBy = getCurrentUsername();
 
@@ -1465,7 +1437,7 @@
           total,
           totalCost,
           profit,
-          paid,
+          paid: total,
           createdBy,
           createdAtMs: Date.now(),
           createdAt: serverTimestamp()
@@ -1636,7 +1608,6 @@
               <td>${formatHistoryItems(inv.items)}</td>
               <td>${escapeHtml(toEnglishDigits(inv.paymentMethod || "نقدي"))}</td>
               <td><strong class="amount-with-sar">${formatEnSAR(inv.total || 0)}</strong></td>
-              <td><span class="amount-with-sar">${formatEnSAR(inv.paid ?? inv.total ?? 0)}</span></td>
               <td>${escapeHtml(displayCreator)}</td>
               <td>
                 <div class="actions-cell">
@@ -1659,7 +1630,6 @@
                 <th>الأصناف والسيريال</th>
                 <th>الدفع</th>
                 <th>الإجمالي</th>
-                <th>المدفوع</th>
                 <th>الموظف</th>
                 <th>الإجراء</th>
               </tr>
