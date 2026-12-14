@@ -1080,7 +1080,6 @@
     let currentCalc = null;
     let customCustomerRefundOverride = null;
     let editingReturnRecord = null;
-    let isTypingReplacementSim = false;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -1153,23 +1152,6 @@
         return true;
       }
       return false;
-    }
-
-    function syncReturnedSimPanelsVisibility() {
-      const choice = document.getElementById("compensationChoice")?.value || "";
-      const repVal = cleanSerial(document.getElementById("replacementSimInput")?.value || "");
-      const hideForReplacement = choice === "replace_from_stock" && (isTypingReplacementSim || repVal.length > 0);
-
-      const foundBox = document.getElementById("foundItemBox");
-      const calcBox = document.getElementById("calcSummaryBox");
-
-      if (foundBox && foundBox.dataset.hasContent === "1") {
-        foundBox.style.display = hideForReplacement ? "none" : "block";
-      }
-
-      if (calcBox && calcBox.dataset.hasContent === "1") {
-        calcBox.style.display = hideForReplacement ? "none" : "block";
-      }
     }
 
     function getSessionObject() {
@@ -1472,9 +1454,7 @@
       document.getElementById("partialRefundBlock").style.display =
         choice === "partial_refund" ? "block" : "none";
 
-      if (choice !== "replace_from_stock") {
-        isTypingReplacementSim = false;
-      } else {
+      if (choice === "replace_from_stock") {
         handleReplacementSerialInput();
       }
 
@@ -1483,7 +1463,6 @@
         document.getElementById("customerRefundAmount").value = formatEnglishNumber(currentCalc.customerCalculatedRefund);
       }
       recalculateReturnMetrics();
-      syncReturnedSimPanelsVisibility();
     };
 
     window.updateCustomerRefundFromInput = function() {
@@ -1500,7 +1479,6 @@
     window.pickReplacementSerial = function(serialKey) {
       const ser = cleanSerial(serialKey);
       selectedReplacementSerial = ser;
-      isTypingReplacementSim = false;
       const inputEl = document.getElementById("replacementSimInput");
       if (inputEl) {
         inputEl.value = ser;
@@ -1512,7 +1490,6 @@
         repMatchesBox.innerHTML = "";
       }
       recalculateReturnMetrics();
-      syncReturnedSimPanelsVisibility();
     };
 
     window.handleReplacementSerialInput = function() {
@@ -1523,14 +1500,10 @@
       const q = cleanSerial(inputEl.value);
       selectedReplacementSerial = "";
       inputEl.dataset.fullSerial = "";
-      isTypingReplacementSim = q.length > 0;
-      syncReturnedSimPanelsVisibility();
 
       if (!q) {
-        isTypingReplacementSim = false;
         repMatchesBox.style.display = "none";
         repMatchesBox.innerHTML = "";
-        syncReturnedSimPanelsVisibility();
         return;
       }
 
@@ -1589,12 +1562,10 @@
         document.getElementById("customerName").value = "";
         document.getElementById("customerPhone").value = "";
         saveBtn.disabled = true;
-        document.getElementById("calcSummaryBox").dataset.hasContent = "0";
         document.getElementById("calcSummaryBox").style.display = "none";
-        box.dataset.hasContent = "1";
+        box.style.display = "block";
         box.className = "found-box not-found";
         box.textContent = "لم يتم العثور على شريحة مطابقة في المخزون.";
-        syncReturnedSimPanelsVisibility();
         return;
       }
 
@@ -1607,7 +1578,7 @@
         ? `${formatPriceWithSAR(invoiceInfo.salePrice)} <small style="color:#075985;">(${toEnglishDigits(invoiceInfo.invoiceNumber)})</small>`
         : `<span style="color:#64748b;">لا توجد فاتورة (مرتجع مورد)</span>`;
 
-      box.dataset.hasContent = "1";
+      box.style.display = "block";
       box.className = "found-box";
       box.innerHTML = `
         <div><strong>تم العثور على الشريحة:</strong> <span class="mono">${toEnglishDigits(matchedSim.serial)}</span></div>
@@ -1638,7 +1609,6 @@
       saveBtn.disabled = false;
       onCompensationChoiceChange();
       recalculateReturnMetrics();
-      syncReturnedSimPanelsVisibility();
     }
 
     window.pickMatchedSimBySerial = function(serialKey) {
@@ -1657,11 +1627,9 @@
       const saveBtn = document.getElementById("saveReturnBtn");
 
       if (!q) {
-        box.dataset.hasContent = "0";
         box.style.display = "none";
         matchesBox.style.display = "none";
         matchesBox.innerHTML = "";
-        calcBox.dataset.hasContent = "0";
         calcBox.style.display = "none";
         document.getElementById("customerName").value = "";
         document.getElementById("customerPhone").value = "";
@@ -1685,13 +1653,11 @@
         matchedSim = null;
         currentCalc = null;
         customCustomerRefundOverride = null;
-        calcBox.dataset.hasContent = "0";
         calcBox.style.display = "none";
         saveBtn.disabled = true;
-        box.dataset.hasContent = "1";
+        box.style.display = "block";
         box.className = "found-box not-found";
         box.textContent = toEnglishDigits(`لم يتم العثور على شريحة تطابق (${q}) في المخزون.`);
-        syncReturnedSimPanelsVisibility();
         return;
       }
 
@@ -1724,7 +1690,6 @@
     window.recalculateReturnMetrics = function() {
       const calcBox = document.getElementById("calcSummaryBox");
       if (!matchedSim) {
-        calcBox.dataset.hasContent = "0";
         calcBox.style.display = "none";
         currentCalc = null;
         return;
@@ -1765,7 +1730,7 @@
         ? `فاتورة (${toEnglishDigits(baseCalc.invoiceNumber)}) — سعر البيع: ${formatEnglishNumber(baseCalc.salePrice)}`
         : `لا توجد فاتورة (مرتجع مورد بسعر التوريد: ${formatEnglishNumber(baseCalc.costPrice)})`;
 
-      calcBox.dataset.hasContent = "1";
+      calcBox.style.display = "block";
       calcBox.innerHTML = `
         <div class="calc-title">حسبة المدة المتبقية — ${modeNote}</div>
         <div class="calc-row">
@@ -1801,7 +1766,6 @@
             : ""
         }
       `;
-      syncReturnedSimPanelsVisibility();
     };
 
     function slugPartyId(prefix, name) {
@@ -2243,13 +2207,10 @@
 
       document.getElementById("returnForm").reset();
       repInputEl.dataset.fullSerial = "";
-      isTypingReplacementSim = false;
       document.getElementById("returnDate").value = getTodayISO();
-      document.getElementById("foundItemBox").dataset.hasContent = "0";
       document.getElementById("foundItemBox").style.display = "none";
       document.getElementById("matchesListBox").style.display = "none";
       document.getElementById("replacementMatchesBox").style.display = "none";
-      document.getElementById("calcSummaryBox").dataset.hasContent = "0";
       document.getElementById("calcSummaryBox").style.display = "none";
       document.getElementById("stockReplacementBlock").style.display = "none";
       document.getElementById("directSupplierReplaceBlock").style.display = "none";
