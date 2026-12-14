@@ -517,6 +517,35 @@
       border-radius: 8px;
     }
 
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.05);
+      opacity: 0.92;
+    }
+
+    .icon-edit {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+    }
+
+    .icon-delete {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
     .btn-success {
       background: var(--success);
       color: #ffffff;
@@ -524,16 +553,6 @@
 
     .btn-warning {
       background: var(--warning);
-      color: #ffffff;
-    }
-
-    .btn-info {
-      background: #0284c7;
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
       color: #ffffff;
     }
 
@@ -765,7 +784,7 @@
             <div class="form-group">
               <label for="compensationChoice">خيار التعويض *</label>
               <select id="compensationChoice" class="form-control" required onchange="onCompensationChoiceChange()">
-                <option value="replace_from_stock">1. صرف شريحة بديلة من المخزون (خصم مدة متبقية من المورد / متابعة المورد)</option>
+                <option value="replace_from_stock">1. صرف شريحة بديلة (متابعة مع المورد فقط)</option>
                 <option value="supplier_direct_replace">2. تعويض المورد بشريحة بديلة وتسليمها للعميل (بدون خصم)</option>
                 <option value="partial_refund">3. رد جزء من المبلغ المالي للعميل (حسب سعر البيع + خصم مدة متبقية من المورد)</option>
               </select>
@@ -776,14 +795,6 @@
                 <label for="replacementSimSelect">اختر الشريحة البديلة المتاحة من المخزون *</label>
                 <select id="replacementSimSelect" class="form-control" onchange="recalculateReturnMetrics()">
                   <option value="">-- اختر شريحة متاحة --</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="supplierSettlementMode">موقف تعويض المورد</label>
-                <select id="supplierSettlementMode" class="form-control" onchange="recalculateReturnMetrics()">
-                  <option value="pending_supplier">صرف للعميل الآن وبانتظار رد المورد لاحقاً</option>
-                  <option value="deduct_remaining_now">تطبيق خصم المدة المتبقية على حساب المورد الآن</option>
                 </select>
               </div>
             </div>
@@ -826,18 +837,18 @@
                   id="customerName"
                   class="form-control"
                   placeholder="اسم العميل"
-                  oninput="normalizeInputDigits(this)"
+                  oninput="normalizeInputDigits(this); syncPhoneFromCustomerOrInvoice();"
                 />
               </div>
 
               <div class="form-group">
-                <label for="customerPhone">رقم تلفون العميل</label>
+                <label for="customerPhone">رقم جوال العميل (تلقائي من الحساب/الفاتورة)</label>
                 <input
                   type="tel"
                   id="customerPhone"
                   class="form-control"
                   dir="rtl"
-                  placeholder="05XXXXXXXX"
+                  placeholder="يُضاف تلقائياً من حساب العميل أو الفاتورة"
                   oninput="normalizeInputDigits(this)"
                 />
               </div>
@@ -945,7 +956,7 @@
           </div>
 
           <div class="form-group">
-            <label for="editCustomerPhone">رقم تلفون العميل</label>
+            <label for="editCustomerPhone">رقم جوال العميل</label>
             <input
               type="tel"
               id="editCustomerPhone"
@@ -1052,11 +1063,13 @@
     const LOCAL_SIMS_KEY = "tajnet_sims_list";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_RETURNS_KEY = "tajnet_returns_list";
+    const LOCAL_SALES_KEY = "tajnet_sales_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
 
     let simsData = [];
     let ledgersRecords = [];
     let returnsData = [];
+    let salesRecords = [];
     let matchedSim = null;
     let currentCalc = null;
     let customCustomerRefundOverride = null;
@@ -1115,6 +1128,19 @@
 
     function cleanPhone(raw) {
       return toEnglishDigits(raw || "").trim();
+    }
+
+    function isSimAvailableInStock(simItem, excludeSerial = "") {
+      if (!simItem) return false;
+      const ser = cleanSerial(simItem.serial);
+      if (!ser) return false;
+      if (excludeSerial && ser === cleanSerial(excludeSerial)) return false;
+
+      const st = String(simItem.status || "").trim().toLowerCase();
+      if (!st || st === "undefined" || st === "null") return true;
+      if (["available", "متاح", "متاحة", "in_stock", "instock"].includes(st)) return true;
+      if (["sold", "مباع", "مباعة", "returned", "مرتجع", "مرتجعة", "reserved"].includes(st)) return false;
+      return true;
     }
 
     function getSessionObject() {
@@ -1258,13 +1284,94 @@
       return Number.isNaN(n) ? 0 : n;
     }
 
+    function findSaleRecordForSim(serial) {
+      const targetSerial = cleanSerial(serial);
+      if (!targetSerial || !Array.isArray(salesRecords)) return null;
+      return salesRecords.find(sale => {
+        const directSerial = cleanSerial(sale?.serial || sale?.simSerial || sale?.itemSerial || "");
+        if (directSerial && directSerial === targetSerial) return true;
+        const items = Array.isArray(sale?.items) ? sale.items : [];
+        return items.some(it => cleanSerial(it?.serial || it?.simSerial || it?.id || "") === targetSerial);
+      }) || null;
+    }
+
+    function lookupPhoneFromAccountOrInvoice(customerName, simSerial = "") {
+      const targetNorm = normalizeArabicName(customerName);
+
+      if (simSerial) {
+        const sale = findSaleRecordForSim(simSerial);
+        if (sale) {
+          const salePhone = cleanPhone(
+            sale.customerPhone || sale.phone || sale.mobile || sale.buyerPhone || sale.clientPhone || ""
+          );
+          if (salePhone) return salePhone;
+        }
+      }
+
+      if (targetNorm) {
+        const custLedger = ledgersRecords.find(r => {
+          const rawType = String(r.type || r.accountType || r.partyType || "").toLowerCase();
+          const isCust = rawType.includes("customer") || rawType.includes("عميل");
+          if (!isCust) return false;
+          const rNameNorm = normalizeArabicName(r.name || r.customerName || r.title || "");
+          return rNameNorm === targetNorm;
+        });
+        if (custLedger) {
+          const accPhone = cleanPhone(
+            custLedger.phone || custLedger.mobile || custLedger.customerPhone || custLedger.tel || ""
+          );
+          if (accPhone) return accPhone;
+        }
+
+        const matchedSaleByName = salesRecords.find(sale => {
+          const sName = normalizeArabicName(
+            sale.customerName || sale.clientName || sale.buyerName || sale.name || ""
+          );
+          return sName && sName === targetNorm;
+        });
+        if (matchedSaleByName) {
+          const sPhone = cleanPhone(
+            matchedSaleByName.customerPhone || matchedSaleByName.phone || matchedSaleByName.mobile || ""
+          );
+          if (sPhone) return sPhone;
+        }
+      }
+
+      return "";
+    }
+
+    window.syncPhoneFromCustomerOrInvoice = function() {
+      const custName = toEnglishDigits(document.getElementById("customerName").value).trim();
+      const phoneInput = document.getElementById("customerPhone");
+      const autoPhone = lookupPhoneFromAccountOrInvoice(custName, matchedSim?.serial || "");
+      if (autoPhone && !phoneInput.value.trim()) {
+        phoneInput.value = autoPhone;
+      }
+    };
+
     function extractSimCustomerInfo(simItem) {
+      const sale = findSaleRecordForSim(simItem?.serial || "");
       const name = toEnglishDigits(
-        simItem?.soldTo || simItem?.customerName || simItem?.buyerName || simItem?.clientName || ""
+        simItem?.soldTo ||
+        simItem?.customerName ||
+        simItem?.buyerName ||
+        simItem?.clientName ||
+        sale?.customerName ||
+        sale?.clientName ||
+        sale?.buyerName ||
+        ""
       ).trim();
-      const phone = cleanPhone(
-        simItem?.soldPhone || simItem?.customerPhone || simItem?.buyerPhone || simItem?.phone || simItem?.mobile || ""
+
+      const directPhone = cleanPhone(
+        simItem?.soldPhone ||
+        simItem?.customerPhone ||
+        simItem?.buyerPhone ||
+        simItem?.phone ||
+        simItem?.mobile ||
+        ""
       );
+
+      const phone = directPhone || lookupPhoneFromAccountOrInvoice(name, simItem?.serial || "");
       return { name, phone };
     }
 
@@ -1305,6 +1412,10 @@
       document.getElementById("partialRefundBlock").style.display =
         choice === "partial_refund" ? "block" : "none";
 
+      if (choice === "replace_from_stock") {
+        populateAvailableReplacementSims();
+      }
+
       if (choice === "partial_refund" && matchedSim && currentCalc) {
         customCustomerRefundOverride = null;
         document.getElementById("customerRefundAmount").value = formatEnglishNumber(currentCalc.customerCalculatedRefund);
@@ -1325,22 +1436,23 @@
 
     function populateAvailableReplacementSims() {
       const select = document.getElementById("replacementSimSelect");
+      if (!select) return;
       const currentVal = select.value;
+      const excludeSer = matchedSim ? cleanSerial(matchedSim.serial) : "";
+
       select.innerHTML = `<option value="">-- اختر شريحة متاحة --</option>`;
 
-      const availableSims = simsData.filter(s => {
-        const st = String(s.status || "available").toLowerCase();
-        const sameSerial = matchedSim && cleanSerial(s.serial) === cleanSerial(matchedSim.serial);
-        return st === "available" && !sameSerial;
-      });
+      const availableSims = simsData.filter(s => isSimAvailableInStock(s, excludeSer));
 
       availableSims.forEach(s => {
         const ser = cleanSerial(s.serial);
         const carrier = toEnglishDigits(s.carrier || "");
         const dur = toEnglishDigits(s.duration || "");
+        const code = toEnglishDigits(s.planCode || "");
+        const extra = code ? ` - رمز ${code}` : "";
         const opt = document.createElement("option");
         opt.value = ser;
-        opt.textContent = toEnglishDigits(`${ser} — ${carrier} (${dur})`);
+        opt.textContent = toEnglishDigits(`${ser} — ${carrier} (${dur}${extra})`);
         select.appendChild(opt);
       });
 
@@ -1384,11 +1496,16 @@
         </div>
       `;
 
-      if (custInfo.name && !document.getElementById("customerName").value.trim()) {
+      if (custInfo.name) {
         document.getElementById("customerName").value = custInfo.name;
       }
-      if (custInfo.phone && !document.getElementById("customerPhone").value.trim()) {
+      if (custInfo.phone) {
         document.getElementById("customerPhone").value = custInfo.phone;
+      } else {
+        document.getElementById("customerPhone").value = lookupPhoneFromAccountOrInvoice(
+          document.getElementById("customerName").value,
+          matchedSim.serial
+        );
       }
 
       if (document.getElementById("compensationChoice").value === "partial_refund") {
@@ -1487,7 +1604,6 @@
 
       const returnDateISO = toEnglishDigits(document.getElementById("returnDate").value || getTodayISO());
       const choice = document.getElementById("compensationChoice").value;
-      const settlementMode = document.getElementById("supplierSettlementMode").value;
       const baseCalc = calculateReturnMetricsForSim(matchedSim, returnDateISO);
 
       let supplierDeduction = 0;
@@ -1498,13 +1614,8 @@
         supplierDeduction = 0;
         supplierDeductionLabel = "0 (تعويض مورد بشريحة بديلة - بدون خصم)";
       } else if (choice === "replace_from_stock") {
-        if (settlementMode === "pending_supplier") {
-          supplierDeduction = 0;
-          supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المحسوب: ${formatEnglishNumber(baseCalc.supplierDeductionAmount)})`;
-        } else {
-          supplierDeduction = baseCalc.supplierDeductionAmount;
-          supplierDeductionLabel = formatPriceWithSAR(supplierDeduction);
-        }
+        supplierDeduction = 0;
+        supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المحسوب: ${formatEnglishNumber(baseCalc.supplierDeductionAmount)})`;
       } else if (choice === "partial_refund") {
         supplierDeduction = baseCalc.supplierDeductionAmount;
         supplierDeductionLabel = formatPriceWithSAR(supplierDeduction);
@@ -1517,7 +1628,7 @@
         ...baseCalc,
         returnDateISO,
         choice,
-        settlementMode,
+        settlementMode: "pending_supplier",
         supplierDeduction,
         customerRefund
       };
@@ -1630,10 +1741,10 @@
       }
     }
 
-    // تسوية مبلغ الاسترداد في حساب العميل (ledgers + ledger_payments) بنفس آلية حركة البيع
     async function adjustCustomerRefundForReturn(customerName, customerPhone, oldRefund, newRefund, returnRecord) {
       const cleanName = toEnglishDigits(customerName || returnRecord?.customerName || "").trim();
-      const cleanTel = cleanPhone(customerPhone || returnRecord?.customerPhone || "");
+      const cleanTel = cleanPhone(customerPhone || returnRecord?.customerPhone || "") ||
+        lookupPhoneFromAccountOrInvoice(cleanName, returnRecord?.serial || "");
       const prevAmt = Number(toEnglishDigits(oldRefund ?? 0)) || 0;
       const nextAmt = Number(toEnglishDigits(newRefund ?? 0)) || 0;
       const diff = Number((nextAmt - prevAmt).toFixed(2));
@@ -1858,9 +1969,9 @@
       const choice = document.getElementById("compensationChoice").value;
       const replacementSerial = cleanSerial(document.getElementById("replacementSimSelect").value);
       const supplierCompSerial = cleanSerial(document.getElementById("supplierCompSimSerial").value);
-      const settlementMode = document.getElementById("supplierSettlementMode").value;
       const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() || "عميل";
-      const customerPhone = cleanPhone(document.getElementById("customerPhone").value);
+      const customerPhone = cleanPhone(document.getElementById("customerPhone").value) ||
+        lookupPhoneFromAccountOrInvoice(customerName, matchedSim.serial);
       const reason = toEnglishDigits(document.getElementById("reason").value).trim();
       const customerRefund = choice === "partial_refund"
         ? Number((Number(toEnglishDigits(document.getElementById("customerRefundAmount").value ?? currentCalc.customerCalculatedRefund)) || 0).toFixed(2))
@@ -1897,7 +2008,7 @@
       };
       await saveSimToCloud(updatedOriginalSim);
 
-      let supplierStatus = "compensated_no_deduction";
+      let supplierStatus = "pending_supplier";
       let appliedSupplierDeduction = 0;
 
       const returnRecord = {
@@ -1933,6 +2044,7 @@
         if (repSim) {
           await saveSimToCloud({
             ...repSim,
+            previousStatus: repSim.status || "available",
             status: "sold",
             soldTo: customerName,
             soldPhone: customerPhone,
@@ -1940,22 +2052,8 @@
             updatedAt: now
           });
         }
-
-        if (settlementMode === "pending_supplier") {
-          supplierStatus = "pending_supplier";
-          appliedSupplierDeduction = 0;
-        } else {
-          supplierStatus = "deducted";
-          appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
-          if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
-            await adjustSupplierDeductionForReturn(
-              matchedSim.supplierName,
-              0,
-              appliedSupplierDeduction,
-              { ...returnRecord, supplierDeductionAmount: appliedSupplierDeduction }
-            );
-          }
-        }
+        supplierStatus = "pending_supplier";
+        appliedSupplierDeduction = 0;
       } else if (choice === "supplier_direct_replace") {
         supplierStatus = "compensated_no_deduction";
         appliedSupplierDeduction = 0;
@@ -2001,6 +2099,7 @@
       saveBtn.disabled = false;
       saveBtn.textContent = "💾 حفظ العملية وتحديث الحسابات";
 
+      populateAvailableReplacementSims();
       updateStats();
       renderReturnsTable();
       showAlert("تم تسجيل المرتجع وتحديث المخزون وحساب العميل والمورد بنجاح.", "success");
@@ -2063,7 +2162,9 @@
       document.getElementById("editSupplierDeduction").value = formatEnglishNumber(rec.supplierDeductionAmount ?? 0);
       document.getElementById("editCustomerRefund").value = formatEnglishNumber(rec.customerRefund ?? 0);
       document.getElementById("editCustomerName").value = toEnglishDigits(rec.customerName || "");
-      document.getElementById("editCustomerPhone").value = cleanPhone(rec.customerPhone || "");
+      document.getElementById("editCustomerPhone").value = cleanPhone(
+        rec.customerPhone || lookupPhoneFromAccountOrInvoice(rec.customerName || "", rec.serial || "")
+      );
       document.getElementById("editReason").value = toEnglishDigits(rec.reason || "");
 
       recalculateEditModalMetrics(false);
@@ -2127,7 +2228,8 @@
       const newDeduction = Number((Number(toEnglishDigits(document.getElementById("editSupplierDeduction").value || 0)) || 0).toFixed(2));
       const newRefund = Number((Number(toEnglishDigits(document.getElementById("editCustomerRefund").value || 0)) || 0).toFixed(2));
       const newCustomerName = toEnglishDigits(document.getElementById("editCustomerName").value).trim() || "عميل";
-      const newCustomerPhone = cleanPhone(document.getElementById("editCustomerPhone").value);
+      const newCustomerPhone = cleanPhone(document.getElementById("editCustomerPhone").value) ||
+        lookupPhoneFromAccountOrInvoice(newCustomerName, originalRec.serial || "");
       const newReason = toEnglishDigits(document.getElementById("editReason").value).trim();
 
       if (!newReason) {
@@ -2263,11 +2365,9 @@
               : "");
 
         const custNameDisp = toEnglishDigits(r.customerName || "عميل");
-        const custPhoneDisp = cleanPhone(r.customerPhone || "");
-        const customerCell = custPhoneDisp
-          ? `<strong>${custNameDisp}</strong><br><small class="mono" style="color:#475569;">${custPhoneDisp}</small>`
-          : `<strong>${custNameDisp}</strong>`;
-
+        const custPhoneDisp = cleanPhone(
+          r.customerPhone || lookupPhoneFromAccountOrInvoice(r.customerName || "", r.serial || "")
+        ) || "-";
         const remDaysDisp = `${formatEnglishNumber(r.remainingDays ?? 0)} / ${formatEnglishNumber(r.totalDays ?? 30)} يوم`;
         const dedDisp = formatPriceWithSAR(r.supplierDeductionAmount ?? 0);
         const refundVal = Number(toEnglishDigits(r.customerRefund ?? 0)) || 0;
@@ -2285,15 +2385,16 @@
         const actionsHtml = `
           <div class="action-stack">
             ${supplierQuickBtns}
-            <button type="button" class="btn btn-info btn-sm" onclick="openEditReturnModal('${r.id}')">✏️ تعديل</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteReturnItem('${r.id}')">🗑️ حذف</button>
+            <button type="button" class="icon-btn icon-edit" onclick="openEditReturnModal('${r.id}')" title="تعديل" aria-label="تعديل">✏️</button>
+            <button type="button" class="icon-btn icon-delete" onclick="deleteReturnItem('${r.id}')" title="حذف" aria-label="حذف">🗑️</button>
           </div>
         `;
 
         return `
           <tr>
             <td><span class="mono">${serialDisp}</span>${repDisp}</td>
-            <td>${customerCell}</td>
+            <td><strong>${custNameDisp}</strong></td>
+            <td><span class="mono">${custPhoneDisp}</span></td>
             <td>${toEnglishDigits(r.supplierName || "-")}</td>
             <td>${remDaysDisp}</td>
             <td>${dedDisp}</td>
@@ -2309,7 +2410,8 @@
           <thead>
             <tr>
               <th>الشريحة</th>
-              <th>العميل والتلفون</th>
+              <th>العميل</th>
+              <th>الجوال</th>
               <th>المورد</th>
               <th>المتبقي / المدة</th>
               <th>خصم المورد</th>
@@ -2335,6 +2437,9 @@
       const localReturns = JSON.parse(localStorage.getItem(LOCAL_RETURNS_KEY) || "[]");
       if (Array.isArray(localReturns)) returnsData = localReturns;
 
+      const localSales = JSON.parse(localStorage.getItem(LOCAL_SALES_KEY) || "[]");
+      if (Array.isArray(localSales)) salesRecords = localSales;
+
       updateStats();
       renderReturnsTable();
       populateAvailableReplacementSims();
@@ -2342,10 +2447,11 @@
       if (navigator.onLine) {
         await flushSyncQueue();
         try {
-          const [sSnap, lSnap, rSnap] = await Promise.all([
+          const [sSnap, lSnap, rSnap, slSnap] = await Promise.all([
             getDocs(collection(db, "sims")),
             getDocs(collection(db, "ledgers")),
-            getDocs(collection(db, "returns"))
+            getDocs(collection(db, "returns")),
+            getDocs(collection(db, "sales")).catch(() => null)
           ]);
 
           const simMap = new Map();
@@ -2371,6 +2477,16 @@
           if (fetchedLedgers.length > 0) {
             ledgersRecords = fetchedLedgers;
             localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+          }
+
+          if (slSnap && !slSnap.empty) {
+            const fetchedSales = [];
+            slSnap.forEach(d => {
+              const data = d.data();
+              fetchedSales.push({ ...data, id: String(data.id || d.id) });
+            });
+            salesRecords = fetchedSales;
+            localStorage.setItem(LOCAL_SALES_KEY, JSON.stringify(salesRecords));
           }
 
           const retMap = new Map();
