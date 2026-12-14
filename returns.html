@@ -314,6 +314,8 @@
       font-size: 13.5px;
       background: #f8fafc;
       color: var(--text-main);
+      text-align: right;
+      direction: rtl;
       outline: none;
       transition: border-color 0.2s, background 0.2s;
     }
@@ -327,6 +329,51 @@
     .form-control[readonly] {
       background: #e2e8f0;
       color: #475569;
+    }
+
+    .matches-list {
+      display: none;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .matches-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .match-option-btn {
+      width: 100%;
+      text-align: right;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .match-option-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .match-option-btn:hover,
+    .match-option-btn.selected {
+      background: #e0f2fe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
     }
 
     .found-box {
@@ -600,18 +647,19 @@
 
         <form id="returnForm" novalidate>
           <div class="form-group">
-            <label for="searchSerial">رقم الشريحة المرتجعة *</label>
+            <label for="searchSerial">رقم الشريحة المرتجعة (يمكن البحث بآخر 4 أرقام)</label>
             <input
               type="text"
               id="searchSerial"
               class="form-control"
-              placeholder="أدخل أو امسح رقم الشريحة..."
+              placeholder="اكتب آخر 4 أرقام من السيريال أو رقم الشريحة..."
               required
-              dir="ltr"
+              dir="rtl"
               oninput="normalizeInputDigits(this); handleSearchSerial();"
             />
           </div>
 
+          <div id="matchesListBox" class="matches-list"></div>
           <div id="foundItemBox" class="found-box"></div>
 
           <div class="form-group">
@@ -660,7 +708,7 @@
                 type="text"
                 id="supplierCompSimSerial"
                 class="form-control"
-                dir="ltr"
+                dir="rtl"
                 placeholder="أدخل رقم شريحة التعويض إن وُجد..."
                 oninput="normalizeInputDigits(this)"
               />
@@ -961,7 +1009,6 @@
       updateSyncBadge();
     }
 
-    // استخراج عدد الأيام من مدة الشريحة المسجلة بالأيام
     function parseDurationDays(durationVal) {
       const norm = toEnglishDigits(String(durationVal ?? "")).trim();
       const match = norm.match(/\d+(\.\d+)?/);
@@ -1044,35 +1091,23 @@
       }
     }
 
-    window.handleSearchSerial = function() {
-      const q = cleanSerial(document.getElementById("searchSerial").value);
+    function selectMatchedSimRecord(found) {
       const box = document.getElementById("foundItemBox");
-      const calcBox = document.getElementById("calcSummaryBox");
       const saveBtn = document.getElementById("saveReturnBtn");
-
-      if (!q) {
-        box.style.display = "none";
-        calcBox.style.display = "none";
-        matchedSim = null;
-        currentCalc = null;
-        saveBtn.disabled = true;
-        return;
-      }
-
-      const found = simsData.find(s => cleanSerial(s.serial) === q) || null;
-      box.style.display = "block";
 
       if (!found) {
         matchedSim = null;
         currentCalc = null;
-        calcBox.style.display = "none";
         saveBtn.disabled = true;
+        document.getElementById("calcSummaryBox").style.display = "none";
+        box.style.display = "block";
         box.className = "found-box not-found";
-        box.textContent = toEnglishDigits(`لم يتم العثور على شريحة برقم (${q}) في المخزون.`);
+        box.textContent = "لم يتم العثور على شريحة مطابقة في المخزون.";
         return;
       }
 
       matchedSim = { ...found, serial: cleanSerial(found.serial) };
+      box.style.display = "block";
       box.className = "found-box";
       box.innerHTML = `
         <div><strong>تم العثور على الشريحة:</strong> <span class="mono">${toEnglishDigits(matchedSim.serial)}</span></div>
@@ -1094,6 +1129,80 @@
       saveBtn.disabled = false;
       onCompensationChoiceChange();
       recalculateReturnMetrics();
+    }
+
+    window.pickMatchedSimBySerial = function(serialKey) {
+      const target = simsData.find(s => cleanSerial(s.serial) === cleanSerial(serialKey)) || null;
+      selectMatchedSimRecord(target);
+      document.querySelectorAll(".match-option-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.getAttribute("data-serial") === cleanSerial(serialKey));
+      });
+    };
+
+    window.handleSearchSerial = function() {
+      const q = cleanSerial(document.getElementById("searchSerial").value);
+      const box = document.getElementById("foundItemBox");
+      const matchesBox = document.getElementById("matchesListBox");
+      const calcBox = document.getElementById("calcSummaryBox");
+      const saveBtn = document.getElementById("saveReturnBtn");
+
+      if (!q) {
+        box.style.display = "none";
+        matchesBox.style.display = "none";
+        matchesBox.innerHTML = "";
+        calcBox.style.display = "none";
+        matchedSim = null;
+        currentCalc = null;
+        saveBtn.disabled = true;
+        return;
+      }
+
+      // مطابقة كاملة أولاً، ثم البحث بآخر 4 أرقام أو نهاية السيريال
+      let matches = simsData.filter(s => cleanSerial(s.serial) === q);
+      if (!matches.length) {
+        matches = simsData.filter(s => {
+          const ser = cleanSerial(s.serial);
+          return ser.endsWith(q);
+        });
+      }
+
+      if (!matches.length) {
+        matchesBox.style.display = "none";
+        matchesBox.innerHTML = "";
+        matchedSim = null;
+        currentCalc = null;
+        calcBox.style.display = "none";
+        saveBtn.disabled = true;
+        box.style.display = "block";
+        box.className = "found-box not-found";
+        box.textContent = toEnglishDigits(`لم يتم العثور على شريحة تطابق (${q}) في المخزون.`);
+        return;
+      }
+
+      if (matches.length === 1) {
+        matchesBox.style.display = "none";
+        matchesBox.innerHTML = "";
+        selectMatchedSimRecord(matches[0]);
+      } else {
+        matchesBox.style.display = "block";
+        matchesBox.innerHTML = `
+          <div class="matches-title">تم العثور على (${formatEnglishNumber(matches.length)}) شرائح مطابقة — اختر الشريحة المطلوبة:</div>
+          ${matches.map((m, idx) => {
+            const ser = cleanSerial(m.serial);
+            const isSel = matchedSim && cleanSerial(matchedSim.serial) === ser ? "selected" : "";
+            return `
+              <button type="button" class="match-option-btn ${isSel}" data-serial="${ser}" onclick="pickMatchedSimBySerial('${ser}')">
+                <span>${toEnglishDigits(m.carrier || "-")} (${toEnglishDigits(m.duration || "-")})</span>
+                <span class="mono">${toEnglishDigits(ser)}</span>
+              </button>
+            `;
+          }).join("")}
+        `;
+        const currentSelected = matchedSim && matches.some(m => cleanSerial(m.serial) === cleanSerial(matchedSim.serial))
+          ? matchedSim
+          : matches[0];
+        selectMatchedSimRecord(currentSelected);
+      }
     };
 
     window.recalculateReturnMetrics = function() {
@@ -1143,7 +1252,7 @@
       calcBox.innerHTML = `
         <div class="calc-title">حسبة المدة المتبقية (بناءً على تاريخ دخول المخزن والمدة المسجلة)</div>
         <div class="calc-row">
-          <span>تاريخ دخول المخزن → تاريخ المرتجع:</span>
+          <span>تاريخ دخول المخزن ← تاريخ المرتجع:</span>
           <span>${toEnglishDigits(baseCalc.warehouseDate)} ← ${toEnglishDigits(returnDateISO)}</span>
         </div>
         <div class="calc-row">
@@ -1318,7 +1427,6 @@
       const now = Date.now();
       const returnId = `ret_${matchedSim.serial}_${now}`;
 
-      // تحديث حالة الشريحة المرتجعة
       const updatedOriginalSim = {
         ...matchedSim,
         status: "returned",
@@ -1331,7 +1439,6 @@
       let appliedSupplierDeduction = 0;
 
       if (choice === "replace_from_stock") {
-        // خصم الشريحة البديلة من المخزون
         const repSim = simsData.find(s => cleanSerial(s.serial) === replacementSerial);
         if (repSim) {
           await saveSimToCloud({
@@ -1359,7 +1466,6 @@
           }
         }
       } else if (choice === "supplier_direct_replace") {
-        // تعويض المورد بشريحة بديلة وتسليمها للعميل بدون خصم على المورد أو العميل
         supplierStatus = "compensated_no_deduction";
         appliedSupplierDeduction = 0;
       } else if (choice === "partial_refund") {
@@ -1406,6 +1512,7 @@
       document.getElementById("returnForm").reset();
       document.getElementById("returnDate").value = getTodayISO();
       document.getElementById("foundItemBox").style.display = "none";
+      document.getElementById("matchesListBox").style.display = "none";
       document.getElementById("calcSummaryBox").style.display = "none";
       document.getElementById("stockReplacementBlock").style.display = "none";
       document.getElementById("directSupplierReplaceBlock").style.display = "none";
@@ -1420,7 +1527,6 @@
       showAlert("تم تسجيل المرتجع وتحديث المخزون والحسابات بنجاح.", "success");
     });
 
-    // متابعة رد المورد لاحقاً على عملية كانت معلقة بعد صرف بديل للعميل
     window.resolveSupplierAsCompensated = async function(returnId) {
       const rec = returnsData.find(r => String(r.id) === String(returnId));
       if (!rec) return;
