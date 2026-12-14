@@ -302,6 +302,12 @@
       margin-bottom: 14px;
     }
 
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     .form-group label {
       display: block;
       font-size: 13px;
@@ -500,6 +506,11 @@
       cursor: not-allowed;
     }
 
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
     .btn-sm {
       padding: 6px 10px;
       font-size: 12px;
@@ -513,6 +524,16 @@
 
     .btn-warning {
       background: var(--warning);
+      color: #ffffff;
+    }
+
+    .btn-info {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
       color: #ffffff;
     }
 
@@ -563,6 +584,7 @@
       gap: 6px;
       align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
     }
 
     .empty-state {
@@ -570,6 +592,71 @@
       padding: 28px 14px;
       color: var(--text-muted);
       font-size: 13.5px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
     @media (max-width: 1150px) {
@@ -581,7 +668,7 @@
       .sidebar { position: static; width: 100%; }
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 18px 14px; }
-      .found-grid { grid-template-columns: 1fr; }
+      .found-grid, .form-row-2, .modal-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -731,15 +818,29 @@
 
             <div id="calcSummaryBox" class="calc-box"></div>
 
-            <div class="form-group">
-              <label for="customerName">اسم العميل</label>
-              <input
-                type="text"
-                id="customerName"
-                class="form-control"
-                placeholder="اسم العميل"
-                oninput="normalizeInputDigits(this)"
-              />
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="customerName">اسم العميل</label>
+                <input
+                  type="text"
+                  id="customerName"
+                  class="form-control"
+                  placeholder="اسم العميل"
+                  oninput="normalizeInputDigits(this)"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="customerPhone">رقم تلفون العميل</label>
+                <input
+                  type="tel"
+                  id="customerPhone"
+                  class="form-control"
+                  dir="rtl"
+                  placeholder="05XXXXXXXX"
+                  oninput="normalizeInputDigits(this)"
+                />
+              </div>
             </div>
 
             <div class="form-group">
@@ -769,6 +870,112 @@
       </section>
     </div>
   </main>
+
+  <div id="editReturnModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editReturnModalTitle">تعديل سجل المرتجع</h3>
+        <button type="button" class="close-modal" id="closeEditReturnModal">&times;</button>
+      </div>
+
+      <form id="editReturnForm" novalidate>
+        <input type="hidden" id="editReturnId" />
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label for="editReturnDate">تاريخ المرتجع *</label>
+            <input
+              type="date"
+              id="editReturnDate"
+              class="form-control"
+              required
+              onchange="normalizeInputDigits(this); recalculateEditModalMetrics();"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editSupplierStatus">موقف المورد *</label>
+            <select
+              id="editSupplierStatus"
+              class="form-control"
+              onchange="recalculateEditModalMetrics()"
+            >
+              <option value="pending_supplier">بانتظار رد المورد</option>
+              <option value="compensated_no_deduction">تعويض بدون خصم</option>
+              <option value="deducted">خصم مدة متبقية</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label for="editSupplierDeduction">خصم المورد (ر.س)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              id="editSupplierDeduction"
+              class="form-control"
+              oninput="normalizeInputDigits(this)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editCustomerRefund">مبلغ الاسترداد للعميل (ر.س)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              id="editCustomerRefund"
+              class="form-control"
+              oninput="normalizeInputDigits(this)"
+            />
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label for="editCustomerName">اسم العميل</label>
+            <input
+              type="text"
+              id="editCustomerName"
+              class="form-control"
+              oninput="normalizeInputDigits(this)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="editCustomerPhone">رقم تلفون العميل</label>
+            <input
+              type="tel"
+              id="editCustomerPhone"
+              class="form-control"
+              dir="rtl"
+              oninput="normalizeInputDigits(this)"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editReason">السبب / ملاحظات *</label>
+          <input
+            type="text"
+            id="editReason"
+            class="form-control"
+            required
+            oninput="normalizeInputDigits(this)"
+          />
+        </div>
+
+        <div id="editCalcPreview" class="calc-box" style="display: block; margin-bottom: 0;"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelEditReturnBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">💾 حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     (function setupPageProtection() {
@@ -819,7 +1026,8 @@
       collection,
       getDocs,
       doc,
-      setDoc
+      setDoc,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -852,6 +1060,7 @@
     let matchedSim = null;
     let currentCalc = null;
     let customCustomerRefundOverride = null;
+    let editingReturnRecord = null;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -902,6 +1111,10 @@
       return toEnglishDigits(raw || "")
         .replace(/[^0-9A-Za-z]/g, "")
         .trim();
+    }
+
+    function cleanPhone(raw) {
+      return toEnglishDigits(raw || "").trim();
     }
 
     function getSessionObject() {
@@ -1009,6 +1222,8 @@
           try {
             if (item.op === "set") {
               await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
             }
           } catch (_) {
             remaining.push(item);
@@ -1041,6 +1256,16 @@
       const rawSale = simItem?.soldPrice ?? simItem?.salePrice ?? simItem?.price ?? simItem?.suggestedPrice ?? 0;
       const n = Number(toEnglishDigits(rawSale));
       return Number.isNaN(n) ? 0 : n;
+    }
+
+    function extractSimCustomerInfo(simItem) {
+      const name = toEnglishDigits(
+        simItem?.soldTo || simItem?.customerName || simItem?.buyerName || simItem?.clientName || ""
+      ).trim();
+      const phone = cleanPhone(
+        simItem?.soldPhone || simItem?.customerPhone || simItem?.buyerPhone || simItem?.phone || simItem?.mobile || ""
+      );
+      return { name, phone };
     }
 
     function calculateReturnMetricsForSim(simItem, returnDateISO) {
@@ -1143,6 +1368,7 @@
       matchedSim = { ...found, serial: cleanSerial(found.serial) };
       customCustomerRefundOverride = null;
       const salePrice = getSimSalePrice(matchedSim);
+      const custInfo = extractSimCustomerInfo(matchedSim);
 
       box.style.display = "block";
       box.className = "found-box";
@@ -1158,8 +1384,11 @@
         </div>
       `;
 
-      if (matchedSim.soldTo && !document.getElementById("customerName").value.trim()) {
-        document.getElementById("customerName").value = toEnglishDigits(matchedSim.soldTo);
+      if (custInfo.name && !document.getElementById("customerName").value.trim()) {
+        document.getElementById("customerName").value = custInfo.name;
+      }
+      if (custInfo.phone && !document.getElementById("customerPhone").value.trim()) {
+        document.getElementById("customerPhone").value = custInfo.phone;
       }
 
       if (document.getElementById("compensationChoice").value === "partial_refund") {
@@ -1331,8 +1560,8 @@
       `;
     };
 
-    function slugSupplierId(name) {
-      return "sup_" + encodeURIComponent(normalizeArabicName(name).replace(/\s+/g, "_"));
+    function slugPartyId(prefix, name) {
+      return `${prefix}_${encodeURIComponent(normalizeArabicName(name).replace(/\s+/g, "_"))}`;
     }
 
     function findSupplierLedgerDoc(supplierName) {
@@ -1347,13 +1576,158 @@
       }) || null;
     }
 
-    async function applySupplierRemainingDeduction(supplierName, deductionAmount, simSerial, calcInfo, returnId) {
-      const cleanName = toEnglishDigits(supplierName || "").trim();
-      const amount = Number(toEnglishDigits(deductionAmount)) || 0;
-      if (!cleanName || amount <= 0) return;
+    function findCustomerLedgerDoc(customerName, customerPhone) {
+      const targetNorm = normalizeArabicName(customerName);
+      const targetPhone = cleanPhone(customerPhone);
+      return ledgersRecords.find(r => {
+        const rawType = String(r.type || r.accountType || r.partyType || "").toLowerCase();
+        const isCust = rawType.includes("customer") || rawType.includes("عميل");
+        if (!isCust) return false;
+        const rNameNorm = normalizeArabicName(r.name || r.customerName || r.title || "");
+        const rPhone = cleanPhone(r.phone || r.mobile || r.customerPhone || "");
+        if (targetNorm && rNameNorm === targetNorm) return true;
+        if (targetPhone && rPhone && rPhone === targetPhone) return true;
+        return false;
+      }) || null;
+    }
+
+    async function persistLedgerDoc(updatedLedger) {
+      const docId = String(updatedLedger.id);
+      const idx = ledgersRecords.findIndex(r => String(r.id) === docId);
+      if (idx >= 0) ledgersRecords[idx] = updatedLedger;
+      else ledgersRecords.push(updatedLedger);
+      localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "ledgers", docId), updatedLedger, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "ledgers", id: docId, data: updatedLedger });
+      }
+    }
+
+    async function persistPaymentDoc(paymentDoc) {
+      const pId = String(paymentDoc.id);
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "ledger_payments", pId), paymentDoc, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "ledger_payments", id: pId, data: paymentDoc });
+      }
+    }
+
+    async function deletePaymentDocById(paymentDocId) {
+      if (!paymentDocId) return;
+      const pId = String(paymentDocId);
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "ledger_payments", pId));
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "delete", col: "ledger_payments", id: pId });
+      }
+    }
+
+    // تسوية مبلغ الاسترداد في حساب العميل (ledgers + ledger_payments) بنفس آلية حركة البيع
+    async function adjustCustomerRefundForReturn(customerName, customerPhone, oldRefund, newRefund, returnRecord) {
+      const cleanName = toEnglishDigits(customerName || returnRecord?.customerName || "").trim();
+      const cleanTel = cleanPhone(customerPhone || returnRecord?.customerPhone || "");
+      const prevAmt = Number(toEnglishDigits(oldRefund ?? 0)) || 0;
+      const nextAmt = Number(toEnglishDigits(newRefund ?? 0)) || 0;
+      const diff = Number((nextAmt - prevAmt).toFixed(2));
+
+      if (!cleanName && !cleanTel) return;
+      const effectiveName = cleanName || cleanTel;
+
+      let ledgerDoc = findCustomerLedgerDoc(effectiveName, cleanTel);
+      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugPartyId("cust", effectiveName);
+      const canonicalName = (ledgerDoc && (ledgerDoc.name || ledgerDoc.customerName))
+        ? toEnglishDigits(ledgerDoc.name || ledgerDoc.customerName).trim()
+        : effectiveName;
+      const canonicalPhone = cleanTel || cleanPhone(ledgerDoc?.phone || ledgerDoc?.mobile || "");
+
+      const prevBalance = Number(
+        toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0)
+      ) || 0;
+      const newBalance = Number((prevBalance - diff).toFixed(2));
+
+      const noteText = toEnglishDigits(
+        `استرداد مرتجع شريحة: ${returnRecord.serial} (${returnRecord.reason || "مرتجع"})`
+      );
+
+      const entries = Array.isArray(ledgerDoc && ledgerDoc.entries) ? [...ledgerDoc.entries] : [];
+      if (diff !== 0) {
+        entries.push({
+          refType: "customer_return_refund",
+          label: "استرداد مرتجع",
+          returnId: String(returnRecord.id || ""),
+          serial: toEnglishDigits(returnRecord.serial),
+          phone: canonicalPhone,
+          delta: -diff,
+          refundAmount: nextAmt,
+          balanceAfter: newBalance,
+          note: noteText,
+          date: returnRecord.returnDate || getTodayISO(),
+          createdAt: Date.now()
+        });
+      }
+
+      const updatedLedger = {
+        ...(ledgerDoc || {}),
+        id: docId,
+        name: canonicalName,
+        customerName: canonicalName,
+        phone: canonicalPhone,
+        type: (ledgerDoc && ledgerDoc.type) || "customer",
+        accountType: (ledgerDoc && ledgerDoc.accountType) || "customer",
+        partyType: "customer",
+        balance: newBalance,
+        dueAmount: newBalance,
+        entries,
+        updatedAt: Date.now()
+      };
+
+      await persistLedgerDoc(updatedLedger);
+
+      const paymentDocId = `ref_ret_${String(returnRecord.id)}`;
+      if (nextAmt > 0) {
+        const paymentMovementDoc = {
+          id: paymentDocId,
+          partyType: "customer",
+          accountType: "customer",
+          entryType: "customer_refund",
+          refType: "customer_return_refund",
+          label: "استرداد مرتجع",
+          returnId: String(returnRecord.id || ""),
+          serial: toEnglishDigits(returnRecord.serial),
+          phone: canonicalPhone,
+          accountId: docId,
+          accountName: canonicalName,
+          amount: nextAmt,
+          paymentMethod: "refund",
+          note: noteText,
+          createdBy: currentUsername,
+          createdAtMs: returnRecord.createdAt || Date.now(),
+          createdAt: returnRecord.createdAt || Date.now()
+        };
+        await persistPaymentDoc(paymentMovementDoc);
+      } else {
+        await deletePaymentDocById(paymentDocId);
+      }
+    }
+
+    async function adjustSupplierDeductionForReturn(supplierName, oldDeduction, newDeduction, returnRecord) {
+      const cleanName = toEnglishDigits(supplierName || returnRecord?.supplierName || "").trim();
+      const prevAmt = Number(toEnglishDigits(oldDeduction ?? 0)) || 0;
+      const nextAmt = Number(toEnglishDigits(newDeduction ?? 0)) || 0;
+      const diff = Number((nextAmt - prevAmt).toFixed(2));
+
+      if (!cleanName) return;
 
       let ledgerDoc = findSupplierLedgerDoc(cleanName);
-      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
+      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugPartyId("sup", cleanName);
       const canonicalName = (ledgerDoc && (ledgerDoc.name || ledgerDoc.supplierName))
         ? toEnglishDigits(ledgerDoc.name || ledgerDoc.supplierName).trim()
         : cleanName;
@@ -1361,27 +1735,30 @@
       const prevBalance = Number(
         toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0)
       ) || 0;
-      const newBalance = Number((prevBalance - amount).toFixed(2));
+      const newBalance = Number((prevBalance - diff).toFixed(2));
 
       const noteText = toEnglishDigits(
-        `خصم مدة متبقية — شريحة: ${simSerial} (دخول المخزن: ${calcInfo.warehouseDate}، متبقي ${calcInfo.remainingDays} من ${calcInfo.totalDays} يوم)`
+        `خصم مدة متبقية — شريحة: ${returnRecord.serial} (دخول المخزن: ${returnRecord.warehouseDate}، متبقي ${returnRecord.remainingDays} من ${returnRecord.totalDays} يوم)`
       );
 
       const entries = Array.isArray(ledgerDoc && ledgerDoc.entries) ? [...ledgerDoc.entries] : [];
-      entries.push({
-        refType: "remaining_period_deduction",
-        label: "خصم مدة متبقية",
-        serial: toEnglishDigits(simSerial),
-        warehouseDate: calcInfo.warehouseDate,
-        totalDays: calcInfo.totalDays,
-        remainingDays: calcInfo.remainingDays,
-        delta: -amount,
-        deductionAmount: amount,
-        balanceAfter: newBalance,
-        note: noteText,
-        date: calcInfo.returnDateISO || getTodayISO(),
-        createdAt: Date.now()
-      });
+      if (diff !== 0) {
+        entries.push({
+          refType: "remaining_period_deduction",
+          label: diff > 0 ? "خصم مدة متبقية" : "تعديل / إلغاء خصم مدة متبقية",
+          returnId: String(returnRecord.id || ""),
+          serial: toEnglishDigits(returnRecord.serial),
+          warehouseDate: returnRecord.warehouseDate,
+          totalDays: returnRecord.totalDays,
+          remainingDays: returnRecord.remainingDays,
+          delta: -diff,
+          deductionAmount: nextAmt,
+          balanceAfter: newBalance,
+          note: noteText,
+          date: returnRecord.returnDate || getTodayISO(),
+          createdAt: Date.now()
+        });
+      }
 
       const updatedLedger = {
         ...(ledgerDoc || {}),
@@ -1396,42 +1773,31 @@
         updatedAt: Date.now()
       };
 
-      const idx = ledgersRecords.findIndex(r => String(r.id) === docId);
-      if (idx >= 0) ledgersRecords[idx] = updatedLedger;
-      else ledgersRecords.push(updatedLedger);
-      localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+      await persistLedgerDoc(updatedLedger);
 
-      const createdAtMs = Date.now();
-      const paymentDocId = `ded_${cleanSerial(simSerial)}_${createdAtMs}`;
-      const paymentMovementDoc = {
-        id: paymentDocId,
-        partyType: "supplier",
-        accountType: "supplier",
-        entryType: "remaining_deduction",
-        refType: "remaining_period_deduction",
-        label: "خصم مدة متبقية",
-        returnId: String(returnId || ""),
-        accountId: docId,
-        accountName: canonicalName,
-        amount,
-        deductionAmount: amount,
-        paymentMethod: "deduction",
-        note: noteText,
-        createdBy: currentUsername,
-        createdAtMs,
-        createdAt: createdAtMs
-      };
-
-      try {
-        if (!navigator.onLine) throw new Error("offline");
-        await Promise.all([
-          setDoc(doc(db, "ledgers", docId), updatedLedger, { merge: true }),
-          setDoc(doc(db, "ledger_payments", paymentDocId), paymentMovementDoc, { merge: true })
-        ]);
-        updateSyncBadge();
-      } catch (_) {
-        queueSyncOperation({ op: "set", col: "ledgers", id: docId, data: updatedLedger });
-        queueSyncOperation({ op: "set", col: "ledger_payments", id: paymentDocId, data: paymentMovementDoc });
+      const paymentDocId = `ded_ret_${String(returnRecord.id)}`;
+      if (nextAmt > 0) {
+        const paymentMovementDoc = {
+          id: paymentDocId,
+          partyType: "supplier",
+          accountType: "supplier",
+          entryType: "remaining_deduction",
+          refType: "remaining_period_deduction",
+          label: "خصم مدة متبقية",
+          returnId: String(returnRecord.id || ""),
+          accountId: docId,
+          accountName: canonicalName,
+          amount: nextAmt,
+          deductionAmount: nextAmt,
+          paymentMethod: "deduction",
+          note: noteText,
+          createdBy: currentUsername,
+          createdAtMs: returnRecord.createdAt || Date.now(),
+          createdAt: returnRecord.createdAt || Date.now()
+        };
+        await persistPaymentDoc(paymentMovementDoc);
+      } else {
+        await deletePaymentDocById(paymentDocId);
       }
     }
 
@@ -1465,6 +1831,20 @@
       }
     }
 
+    async function deleteReturnRecordFromCloud(returnId) {
+      const idStr = String(returnId);
+      returnsData = returnsData.filter(r => String(r.id) !== idStr);
+      localStorage.setItem(LOCAL_RETURNS_KEY, JSON.stringify(returnsData));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "returns", idStr));
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "delete", col: "returns", id: idStr });
+      }
+    }
+
     document.getElementById("returnForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       hideAlert();
@@ -1480,6 +1860,7 @@
       const supplierCompSerial = cleanSerial(document.getElementById("supplierCompSimSerial").value);
       const settlementMode = document.getElementById("supplierSettlementMode").value;
       const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() || "عميل";
+      const customerPhone = cleanPhone(document.getElementById("customerPhone").value);
       const reason = toEnglishDigits(document.getElementById("reason").value).trim();
       const customerRefund = choice === "partial_refund"
         ? Number((Number(toEnglishDigits(document.getElementById("customerRefundAmount").value ?? currentCalc.customerCalculatedRefund)) || 0).toFixed(2))
@@ -1509,6 +1890,7 @@
 
       const updatedOriginalSim = {
         ...matchedSim,
+        previousStatus: matchedSim.status || "sold",
         status: "returned",
         returnedAt: returnDateISO,
         updatedAt: now
@@ -1517,51 +1899,6 @@
 
       let supplierStatus = "compensated_no_deduction";
       let appliedSupplierDeduction = 0;
-
-      if (choice === "replace_from_stock") {
-        const repSim = simsData.find(s => cleanSerial(s.serial) === replacementSerial);
-        if (repSim) {
-          await saveSimToCloud({
-            ...repSim,
-            status: "sold",
-            soldTo: customerName,
-            assignedForReturnOf: matchedSim.serial,
-            updatedAt: now
-          });
-        }
-
-        if (settlementMode === "pending_supplier") {
-          supplierStatus = "pending_supplier";
-          appliedSupplierDeduction = 0;
-        } else {
-          supplierStatus = "deducted";
-          appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
-          if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
-            await applySupplierRemainingDeduction(
-              matchedSim.supplierName,
-              appliedSupplierDeduction,
-              matchedSim.serial,
-              currentCalc,
-              returnId
-            );
-          }
-        }
-      } else if (choice === "supplier_direct_replace") {
-        supplierStatus = "compensated_no_deduction";
-        appliedSupplierDeduction = 0;
-      } else if (choice === "partial_refund") {
-        supplierStatus = "deducted";
-        appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
-        if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
-          await applySupplierRemainingDeduction(
-            matchedSim.supplierName,
-            appliedSupplierDeduction,
-            matchedSim.serial,
-            currentCalc,
-            returnId
-          );
-        }
-      }
 
       const returnRecord = {
         id: returnId,
@@ -1580,15 +1917,73 @@
         replacementSerial: replacementSerial || "",
         supplierCompSerial: supplierCompSerial || "",
         customerName,
+        customerPhone,
         customerRefund,
-        supplierDeductionAmount: appliedSupplierDeduction,
+        supplierDeductionAmount: 0,
         calculatedRemainingDeduction: currentCalc.supplierDeductionAmount,
-        supplierStatus,
+        supplierStatus: "pending_supplier",
         reason,
         createdBy: currentUsername,
         createdAt: now,
         updatedAt: now
       };
+
+      if (choice === "replace_from_stock") {
+        const repSim = simsData.find(s => cleanSerial(s.serial) === replacementSerial);
+        if (repSim) {
+          await saveSimToCloud({
+            ...repSim,
+            status: "sold",
+            soldTo: customerName,
+            soldPhone: customerPhone,
+            assignedForReturnOf: matchedSim.serial,
+            updatedAt: now
+          });
+        }
+
+        if (settlementMode === "pending_supplier") {
+          supplierStatus = "pending_supplier";
+          appliedSupplierDeduction = 0;
+        } else {
+          supplierStatus = "deducted";
+          appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
+          if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
+            await adjustSupplierDeductionForReturn(
+              matchedSim.supplierName,
+              0,
+              appliedSupplierDeduction,
+              { ...returnRecord, supplierDeductionAmount: appliedSupplierDeduction }
+            );
+          }
+        }
+      } else if (choice === "supplier_direct_replace") {
+        supplierStatus = "compensated_no_deduction";
+        appliedSupplierDeduction = 0;
+      } else if (choice === "partial_refund") {
+        supplierStatus = "deducted";
+        appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
+        if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
+          await adjustSupplierDeductionForReturn(
+            matchedSim.supplierName,
+            0,
+            appliedSupplierDeduction,
+            { ...returnRecord, supplierDeductionAmount: appliedSupplierDeduction }
+          );
+        }
+      }
+
+      returnRecord.supplierStatus = supplierStatus;
+      returnRecord.supplierDeductionAmount = appliedSupplierDeduction;
+
+      if (customerRefund > 0) {
+        await adjustCustomerRefundForReturn(
+          customerName,
+          customerPhone,
+          0,
+          customerRefund,
+          returnRecord
+        );
+      }
 
       await saveReturnRecordToCloud(returnRecord);
 
@@ -1608,19 +2003,24 @@
 
       updateStats();
       renderReturnsTable();
-      showAlert("تم تسجيل المرتجع وتحديث المخزون وحساب المورد بنجاح.", "success");
+      showAlert("تم تسجيل المرتجع وتحديث المخزون وحساب العميل والمورد بنجاح.", "success");
     });
 
     window.resolveSupplierAsCompensated = async function(returnId) {
       const rec = returnsData.find(r => String(r.id) === String(returnId));
       if (!rec) return;
 
+      const prevDed = Number(toEnglishDigits(rec.supplierDeductionAmount ?? 0)) || 0;
       const updated = {
         ...rec,
         supplierStatus: "compensated_no_deduction",
         supplierDeductionAmount: 0,
         updatedAt: Date.now()
       };
+
+      if (rec.supplierName) {
+        await adjustSupplierDeductionForReturn(rec.supplierName, prevDed, 0, updated);
+      }
       await saveReturnRecordToCloud(updated);
       updateStats();
       renderReturnsTable();
@@ -1630,19 +2030,9 @@
     window.resolveSupplierAsDeduction = async function(returnId) {
       const rec = returnsData.find(r => String(r.id) === String(returnId));
       if (!rec) return;
-      if (rec.supplierStatus === "deducted") return;
 
+      const prevDed = Number(toEnglishDigits(rec.supplierDeductionAmount ?? 0)) || 0;
       const deduction = Number(toEnglishDigits(rec.calculatedRemainingDeduction ?? 0)) || 0;
-      const calcInfo = {
-        warehouseDate: rec.warehouseDate || getTodayISO(),
-        returnDateISO: rec.returnDate || getTodayISO(),
-        totalDays: rec.totalDays || 30,
-        remainingDays: rec.remainingDays || 0
-      };
-
-      if (rec.supplierName && deduction > 0) {
-        await applySupplierRemainingDeduction(rec.supplierName, deduction, rec.serial, calcInfo, rec.id);
-      }
 
       const updated = {
         ...rec,
@@ -1650,10 +2040,185 @@
         supplierDeductionAmount: deduction,
         updatedAt: Date.now()
       };
+
+      if (rec.supplierName && deduction > 0) {
+        await adjustSupplierDeductionForReturn(rec.supplierName, prevDed, deduction, updated);
+      }
+
       await saveReturnRecordToCloud(updated);
       updateStats();
       renderReturnsTable();
       showAlert(`تم تطبيق خصم المدة المتبقية (${deduction}) على المورد (${rec.supplierName || "-"}).`, "success");
+    };
+
+    window.openEditReturnModal = function(returnId) {
+      const rec = returnsData.find(r => String(r.id) === String(returnId));
+      if (!rec) return;
+
+      editingReturnRecord = { ...rec };
+      document.getElementById("editReturnId").value = rec.id;
+      document.getElementById("editReturnModalTitle").textContent = toEnglishDigits(`تعديل مرتجع شريحة: ${rec.serial || "-"}`);
+      document.getElementById("editReturnDate").value = toEnglishDigits(rec.returnDate || getTodayISO());
+      document.getElementById("editSupplierStatus").value = rec.supplierStatus || "pending_supplier";
+      document.getElementById("editSupplierDeduction").value = formatEnglishNumber(rec.supplierDeductionAmount ?? 0);
+      document.getElementById("editCustomerRefund").value = formatEnglishNumber(rec.customerRefund ?? 0);
+      document.getElementById("editCustomerName").value = toEnglishDigits(rec.customerName || "");
+      document.getElementById("editCustomerPhone").value = cleanPhone(rec.customerPhone || "");
+      document.getElementById("editReason").value = toEnglishDigits(rec.reason || "");
+
+      recalculateEditModalMetrics(false);
+      document.getElementById("editReturnModal").classList.add("show");
+    };
+
+    window.recalculateEditModalMetrics = function(syncInputs = true) {
+      if (!editingReturnRecord) return;
+      const retDate = toEnglishDigits(document.getElementById("editReturnDate").value || editingReturnRecord.returnDate || getTodayISO());
+      const statusVal = document.getElementById("editSupplierStatus").value;
+      const simRef = simsData.find(s => cleanSerial(s.serial) === cleanSerial(editingReturnRecord.serial)) || editingReturnRecord;
+      const calc = calculateReturnMetricsForSim(simRef, retDate);
+
+      if (syncInputs) {
+        const expectedDed = statusVal === "deducted" ? calc.supplierDeductionAmount : 0;
+        document.getElementById("editSupplierDeduction").value = formatEnglishNumber(expectedDed);
+        if (editingReturnRecord.choice === "partial_refund") {
+          document.getElementById("editCustomerRefund").value = formatEnglishNumber(calc.customerCalculatedRefund);
+        }
+      }
+
+      document.getElementById("editCalcPreview").innerHTML = `
+        <div class="calc-title">حسبة المدة المتبقية للتاريخ المحدد</div>
+        <div class="calc-row">
+          <span>تاريخ دخول المخزن ← تاريخ المرتجع:</span>
+          <span>${toEnglishDigits(calc.warehouseDate)} ← ${toEnglishDigits(retDate)}</span>
+        </div>
+        <div class="calc-row">
+          <span>الأيام المتبقية / إجمالي المدة:</span>
+          <strong>${formatEnglishNumber(calc.remainingDays)} / ${formatEnglishNumber(calc.totalDays)} يوم</strong>
+        </div>
+        <div class="calc-row">
+          <span>خصم المورد المحسوب (سعر التكلفة):</span>
+          <span>${formatPriceWithSAR(calc.supplierDeductionAmount)}</span>
+        </div>
+        <div class="calc-row">
+          <span>رد العميل المحسوب (سعر البيع):</span>
+          <span>${formatPriceWithSAR(calc.customerCalculatedRefund)}</span>
+        </div>
+      `;
+    };
+
+    function closeEditReturnModal() {
+      document.getElementById("editReturnModal").classList.remove("show");
+      editingReturnRecord = null;
+    }
+
+    document.getElementById("closeEditReturnModal").addEventListener("click", closeEditReturnModal);
+    document.getElementById("cancelEditReturnBtn").addEventListener("click", closeEditReturnModal);
+
+    document.getElementById("editReturnForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingReturnRecord) return;
+
+      const returnId = String(document.getElementById("editReturnId").value);
+      const originalRec = returnsData.find(r => String(r.id) === returnId);
+      if (!originalRec) return;
+
+      const newReturnDate = toEnglishDigits(document.getElementById("editReturnDate").value || originalRec.returnDate || getTodayISO());
+      const newSupplierStatus = document.getElementById("editSupplierStatus").value;
+      const newDeduction = Number((Number(toEnglishDigits(document.getElementById("editSupplierDeduction").value || 0)) || 0).toFixed(2));
+      const newRefund = Number((Number(toEnglishDigits(document.getElementById("editCustomerRefund").value || 0)) || 0).toFixed(2));
+      const newCustomerName = toEnglishDigits(document.getElementById("editCustomerName").value).trim() || "عميل";
+      const newCustomerPhone = cleanPhone(document.getElementById("editCustomerPhone").value);
+      const newReason = toEnglishDigits(document.getElementById("editReason").value).trim();
+
+      if (!newReason) {
+        showAlert("يرجى إدخال سبب المرتجع عند التعديل.", "error");
+        return;
+      }
+
+      const simRef = simsData.find(s => cleanSerial(s.serial) === cleanSerial(originalRec.serial)) || originalRec;
+      const calc = calculateReturnMetricsForSim(simRef, newReturnDate);
+
+      const updatedRecord = {
+        ...originalRec,
+        returnDate: newReturnDate,
+        warehouseDate: calc.warehouseDate,
+        totalDays: calc.totalDays,
+        elapsedDays: calc.elapsedDays,
+        remainingDays: calc.remainingDays,
+        calculatedRemainingDeduction: calc.supplierDeductionAmount,
+        supplierStatus: newSupplierStatus,
+        supplierDeductionAmount: newDeduction,
+        customerRefund: newRefund,
+        customerName: newCustomerName,
+        customerPhone: newCustomerPhone,
+        reason: newReason,
+        updatedAt: Date.now(),
+        updatedBy: currentUsername
+      };
+
+      const oldDeduction = Number(toEnglishDigits(originalRec.supplierDeductionAmount ?? 0)) || 0;
+      if (originalRec.supplierName) {
+        await adjustSupplierDeductionForReturn(
+          originalRec.supplierName,
+          oldDeduction,
+          newDeduction,
+          updatedRecord
+        );
+      }
+
+      const oldRefund = Number(toEnglishDigits(originalRec.customerRefund ?? 0)) || 0;
+      await adjustCustomerRefundForReturn(
+        newCustomerName,
+        newCustomerPhone,
+        oldRefund,
+        newRefund,
+        updatedRecord
+      );
+
+      await saveReturnRecordToCloud(updatedRecord);
+      closeEditReturnModal();
+      updateStats();
+      renderReturnsTable();
+      showAlert(`تم تحديث سجل المرتجع (${originalRec.serial}) والحسابات بنجاح.`, "success");
+    });
+
+    window.deleteReturnItem = async function(returnId) {
+      const rec = returnsData.find(r => String(r.id) === String(returnId));
+      if (!rec) return;
+
+      const confirmMsg = toEnglishDigits(
+        `هل أنت متأكد من حذف مرتجع الشريحة (${rec.serial || "-"})؟ سيتم إلغاء أثر الخصم والاسترداد المرتبطين إن وُجدا.`
+      );
+      if (!confirm(confirmMsg)) return;
+
+      const oldDeduction = Number(toEnglishDigits(rec.supplierDeductionAmount ?? 0)) || 0;
+      if (rec.supplierName && oldDeduction > 0) {
+        await adjustSupplierDeductionForReturn(rec.supplierName, oldDeduction, 0, rec);
+      } else {
+        await deletePaymentDocById(`ded_ret_${String(rec.id)}`);
+      }
+
+      const oldRefund = Number(toEnglishDigits(rec.customerRefund ?? 0)) || 0;
+      if (oldRefund > 0) {
+        await adjustCustomerRefundForReturn(rec.customerName, rec.customerPhone, oldRefund, 0, rec);
+      } else {
+        await deletePaymentDocById(`ref_ret_${String(rec.id)}`);
+      }
+
+      const origSim = simsData.find(s => cleanSerial(s.serial) === cleanSerial(rec.serial));
+      if (origSim && String(origSim.status || "").toLowerCase() === "returned") {
+        await saveSimToCloud({
+          ...origSim,
+          status: origSim.previousStatus || "sold",
+          updatedAt: Date.now()
+        });
+      }
+
+      await deleteReturnRecordFromCloud(rec.id);
+      updateStats();
+      renderReturnsTable();
+      populateAvailableReplacementSims();
+      showAlert(`تم حذف سجل المرتجع (${rec.serial || "-"}) بنجاح.`, "success");
     };
 
     function getStatusBadge(rec) {
@@ -1697,23 +2262,38 @@
               ? `<br><small style="color:#166534;">تعويض مورد: <span class="mono">${toEnglishDigits(r.supplierCompSerial)}</span></small>`
               : "");
 
+        const custNameDisp = toEnglishDigits(r.customerName || "عميل");
+        const custPhoneDisp = cleanPhone(r.customerPhone || "");
+        const customerCell = custPhoneDisp
+          ? `<strong>${custNameDisp}</strong><br><small class="mono" style="color:#475569;">${custPhoneDisp}</small>`
+          : `<strong>${custNameDisp}</strong>`;
+
         const remDaysDisp = `${formatEnglishNumber(r.remainingDays ?? 0)} / ${formatEnglishNumber(r.totalDays ?? 30)} يوم`;
         const dedDisp = formatPriceWithSAR(r.supplierDeductionAmount ?? 0);
-        const refundDisp = r.choice === "partial_refund" ? formatPriceWithSAR(r.customerRefund ?? 0) : "-";
+        const refundVal = Number(toEnglishDigits(r.customerRefund ?? 0)) || 0;
+        const refundDisp = (r.choice === "partial_refund" || refundVal > 0)
+          ? formatPriceWithSAR(refundVal)
+          : "-";
 
-        let actionsHtml = `<span style="color:#64748b; font-size:12px;">مكتمل</span>`;
-        if (r.supplierStatus === "pending_supplier") {
-          actionsHtml = `
-            <div class="action-stack">
-              <button type="button" class="btn btn-success btn-sm" onclick="resolveSupplierAsCompensated('${r.id}')">عوّض المورد</button>
-              <button type="button" class="btn btn-warning btn-sm" onclick="resolveSupplierAsDeduction('${r.id}')">خصم متبقي</button>
-            </div>
-          `;
-        }
+        const supplierQuickBtns = r.supplierStatus === "pending_supplier"
+          ? `
+            <button type="button" class="btn btn-success btn-sm" onclick="resolveSupplierAsCompensated('${r.id}')">عوّض المورد</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="resolveSupplierAsDeduction('${r.id}')">خصم متبقي</button>
+          `
+          : "";
+
+        const actionsHtml = `
+          <div class="action-stack">
+            ${supplierQuickBtns}
+            <button type="button" class="btn btn-info btn-sm" onclick="openEditReturnModal('${r.id}')">✏️ تعديل</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteReturnItem('${r.id}')">🗑️ حذف</button>
+          </div>
+        `;
 
         return `
           <tr>
             <td><span class="mono">${serialDisp}</span>${repDisp}</td>
+            <td>${customerCell}</td>
             <td>${toEnglishDigits(r.supplierName || "-")}</td>
             <td>${remDaysDisp}</td>
             <td>${dedDisp}</td>
@@ -1729,12 +2309,13 @@
           <thead>
             <tr>
               <th>الشريحة</th>
+              <th>العميل والتلفون</th>
               <th>المورد</th>
               <th>المتبقي / المدة</th>
               <th>خصم المورد</th>
-              <th>رد للعميل</th>
+              <th>مبلغ الاسترداد</th>
               <th>الموقف</th>
-              <th>إجراء المورد</th>
+              <th>إجراءات</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
