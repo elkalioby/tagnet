@@ -114,6 +114,7 @@
       font-size: 14px;
       font-weight: 700;
       transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
     }
 
     .nav-link:hover {
@@ -161,6 +162,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: background 0.2s;
+      white-space: nowrap;
     }
 
     .logout-btn:hover {
@@ -240,8 +242,10 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       transition: background 0.2s, transform 0.12s;
+      white-space: nowrap;
     }
 
     .btn:active {
@@ -281,6 +285,8 @@
       padding: 6px 11px;
       font-size: 12px;
       border-radius: 8px;
+      white-space: nowrap;
+      line-height: 1.3;
     }
 
     .btn-danger-soft {
@@ -405,19 +411,13 @@
       color: var(--text-muted);
       cursor: pointer;
       transition: all 0.2s;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
       background: #ffffff;
       color: var(--primary);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-    }
-
-    .search-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
     }
 
     .form-control {
@@ -450,12 +450,13 @@
 
     .table-wrap {
       overflow-x: auto;
+      width: 100%;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
+      min-width: 560px;
     }
 
     th, td {
@@ -470,6 +471,7 @@
       color: var(--text-muted);
       font-weight: 700;
       background: #f8fafc;
+      white-space: nowrap;
     }
 
     .amount-cell {
@@ -477,6 +479,7 @@
       align-items: center;
       gap: 3px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .badge {
@@ -485,21 +488,23 @@
       gap: 4px;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
-    .badge-customer { background: #e0f2fe; color: #0369a1; }
-    .badge-supplier { background: #fef3c7; color: #92400e; }
+    .badge-source { background: #e0f2fe; color: #0369a1; }
     .badge-cash { background: #dcfce7; color: #166534; }
     .badge-network { background: #ede9fe; color: #5b21b6; }
     .badge-clear { background: #f1f5f9; color: #475569; }
     .badge-due { background: #fee2e2; color: #991b1b; }
 
     .actions-cell {
-      display: flex;
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
 
     .empty-state {
@@ -666,7 +671,7 @@
         <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>العملاء والموردين</h2>
-          <p>إدارة بيانات العملاء وحسابات الموردين وسجل السدادات (كاش / شبكة)</p>
+          <p>عرض العملاء المدمجين مع الفواتير وإدارة حسابات وسدادات الموردين</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -733,25 +738,17 @@
         </div>
       </div>
 
-      <!-- نموذج وسجل السدادات -->
+      <!-- نموذج وسجل سداد دفعات الموردين فقط -->
       <div class="panel">
         <div class="panel-header">
-          <h3>سجل سدادات العملاء والموردين</h3>
+          <h3>سداد دفعات الموردين</h3>
         </div>
 
-        <form id="settlementForm" style="margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+        <form id="supplierSettlementForm" style="margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
           <div class="form-group">
-            <label for="partyCategorySelect">الجهة (العملاء / الموردين)</label>
-            <select id="partyCategorySelect" class="form-control" required>
-              <option value="supplier">الموردين</option>
-              <option value="customer">العملاء</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="partyAccountSelect">اختر الاسم</label>
-            <select id="partyAccountSelect" class="form-control" required>
-              <option value="">-- اختر الاسم --</option>
+            <label for="supplierSelect">اختر المورد</label>
+            <select id="supplierSelect" class="form-control" required>
+              <option value="">-- اختر المورد --</option>
             </select>
           </div>
 
@@ -772,25 +769,20 @@
 
           <div class="form-group">
             <label for="settlementNote">ملاحظة / بيان (اختياري)</label>
-            <input type="text" id="settlementNote" class="form-control" placeholder="مثال: سداد دفعة توريد أو فاتورة" />
+            <input type="text" id="settlementNote" class="form-control" placeholder="مثال: دفعة من توريد شرائح أو روترات" />
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
-            💾 حفظ السداد
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            💾 تسجيل سداد المورد
           </button>
         </form>
 
         <div class="panel-header" style="border-bottom: none; padding-bottom: 4px; margin-bottom: 10px;">
-          <h3 style="font-size: 15px;">آخر عمليات السداد</h3>
-          <select id="logFilterSelect" class="form-control" style="width: auto; padding: 6px 10px; font-size: 12px;">
-            <option value="all">الكل</option>
-            <option value="supplier">الموردين فقط</option>
-            <option value="customer">العملاء فقط</option>
-          </select>
+          <h3 style="font-size: 15px;">سجل دفعات الموردين</h3>
         </div>
 
         <div id="settlementsTableWrap" class="table-wrap">
-          <div class="empty-state">لا توجد حركات سداد مسجلة بعد.</div>
+          <div class="empty-state">لا توجد دفعات مسجلة للموردين بعد.</div>
         </div>
       </div>
     </section>
@@ -818,7 +810,7 @@
         </div>
 
         <div class="form-group" id="openingBalanceGroup" style="display: none;">
-          <label for="accOpeningBalance">رصيد مديونية افتتاحي للمورد (إن وجد)</label>
+          <label for="accOpeningBalance">الرصيد المتبقي / المديونية للمورد</label>
           <input type="text" inputmode="decimal" id="accOpeningBalance" class="form-control" value="0" />
         </div>
 
@@ -930,9 +922,11 @@
     }
 
     let currentTab = "customers";
-    let allAccounts = [];
+    let manualAccounts = [];
+    let mergedCustomers = [];
+    let supplierAccounts = [];
     let allInvoices = [];
-    let allSettlements = [];
+    let supplierSettlements = [];
 
     const activeUser = getActiveSessionUser();
     if (!activeUser) {
@@ -964,7 +958,7 @@
       window.location.href = "index.html";
     });
 
-    // تحويل الإدخال لأرقام إنجليزية أثناء الكتابة
+    // تحويل الإدخال لأرقام إنجليزية
     ["settlementAmount", "accPhoneInput", "accOpeningBalance"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
@@ -976,8 +970,17 @@
 
     async function initPage() {
       await loadAllData();
-      populatePartyDropdown();
+      populateSuppliersDropdown();
       renderAll();
+    }
+
+    function normalizeKey(name, phone) {
+      const cleanPhone = toEnglishDigits(phone || "").replace(/\D+/g, "").trim();
+      const cleanName = toEnglishDigits(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (cleanPhone && cleanName) return `${cleanName}__${cleanPhone}`;
+      if (cleanPhone) return `phone__${cleanPhone}`;
+      if (cleanName) return `name__${cleanName}`;
+      return "";
     }
 
     async function loadAllData() {
@@ -988,21 +991,28 @@
           getDocs(collection(db, "ledger_payments"))
         ]);
 
-        allAccounts = [];
+        manualAccounts = [];
+        const rawCustomers = [];
+        supplierAccounts = [];
+
         ledgersSnap.forEach((docSnap) => {
           const data = docSnap.data();
           const rawType = String(data.type || data.accountType || "customer").toLowerCase();
           const normType = (rawType.includes("supplier") || rawType.includes("مورد")) ? "supplier" : "customer";
-          allAccounts.push({
+          const item = {
             id: docSnap.id,
             ...data,
             normType,
-            name: toEnglishDigits(data.name || ""),
-            phone: toEnglishDigits(data.phone || ""),
-            balance: Number(toEnglishDigits(data.balance ?? 0)) || 0,
-            totalDebit: Number(toEnglishDigits(data.totalDebit ?? 0)) || 0,
-            totalPaid: Number(toEnglishDigits(data.totalPaid ?? 0)) || 0
-          });
+            name: toEnglishDigits(data.name || "").trim(),
+            phone: toEnglishDigits(data.phone || "").trim(),
+            balance: Number(toEnglishDigits(data.balance ?? 0)) || 0
+          };
+          manualAccounts.push(item);
+          if (normType === "supplier") {
+            supplierAccounts.push(item);
+          } else {
+            rawCustomers.push(item);
+          }
         });
 
         allInvoices = [];
@@ -1020,25 +1030,100 @@
           });
         });
 
-        allSettlements = [];
+        // دمج العملاء اليدويين مع العملاء المستخرجين من الفواتير تلقائياً
+        const customerMap = new Map();
+
+        rawCustomers.forEach((c) => {
+          const key = normalizeKey(c.name, c.phone) || `id_${c.id}`;
+          customerMap.set(key, {
+            id: c.id,
+            ledgerId: c.id,
+            name: c.name || "عميل بدون اسم",
+            phone: c.phone || "",
+            notes: c.notes || "",
+            purchasesTotal: 0,
+            invoicesCount: 0,
+            fromLedger: true,
+            fromInvoices: false
+          });
+        });
+
+        allInvoices.forEach((inv) => {
+          const invName = toEnglishDigits(inv.customerName || inv.customer || "").trim();
+          const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || "").trim();
+          if (!invName && !invPhone) return;
+
+          // البحث عن عميل مطابق بالهاتف أو الاسم
+          let matchedKey = null;
+          for (const [k, existing] of customerMap.entries()) {
+            const samePhone = invPhone && existing.phone && existing.phone.replace(/\D+/g, "") === invPhone.replace(/\D+/g, "");
+            const sameName = invName && existing.name && existing.name.toLowerCase() === invName.toLowerCase();
+            if (samePhone || sameName) {
+              matchedKey = k;
+              break;
+            }
+          }
+
+          if (matchedKey) {
+            const existing = customerMap.get(matchedKey);
+            if (!existing.phone && invPhone) existing.phone = invPhone;
+            existing.purchasesTotal += inv.total;
+            existing.invoicesCount += 1;
+            existing.fromInvoices = true;
+          } else {
+            const newKey = normalizeKey(invName, invPhone) || `inv_${inv.id}`;
+            customerMap.set(newKey, {
+              id: `inv_${newKey}`,
+              ledgerId: null,
+              name: invName || `عميل (${invPhone})`,
+              phone: invPhone,
+              notes: "",
+              purchasesTotal: inv.total,
+              invoicesCount: 1,
+              fromLedger: false,
+              fromInvoices: true
+            });
+          }
+        });
+
+        mergedCustomers = Array.from(customerMap.values()).map((cust) => {
+          const invSum = allInvoices.reduce((sum, inv) => {
+            const invName = toEnglishDigits(inv.customerName || inv.customer || "").trim().toLowerCase();
+            const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || "").replace(/\D+/g, "");
+            const cPhone = cust.phone.replace(/\D+/g, "");
+            const cName = cust.name.toLowerCase();
+            const match = (cust.ledgerId && inv.customerId === cust.ledgerId) ||
+              (cPhone && invPhone && cPhone === invPhone) ||
+              (cName && invName && cName === invName);
+            return match ? sum + inv.total : sum;
+          }, 0);
+          return {
+            ...cust,
+            purchasesTotal: invSum
+          };
+        });
+
+        supplierSettlements = [];
         paymentsSnap.forEach((docSnap) => {
           const p = docSnap.data();
+          const rawParty = String(p.partyType || p.accountType || "supplier").toLowerCase();
+          // السجل هنا خاص بدفعات الموردين فقط
+          if (rawParty.includes("customer") || rawParty.includes("عميل")) return;
+
           const amount = Number(toEnglishDigits(p.amount ?? 0)) || 0;
           const createdMs = p.createdAt?.toMillis
             ? p.createdAt.toMillis()
             : (typeof p.createdAtMs === "number" ? p.createdAtMs : 0);
-          const rawParty = String(p.partyType || p.accountType || "supplier").toLowerCase();
-          const partyType = (rawParty.includes("supplier") || rawParty.includes("مورد")) ? "supplier" : "customer";
-          allSettlements.push({
+
+          supplierSettlements.push({
             id: docSnap.id,
             ...p,
-            partyType,
             amount,
             createdMs
           });
         });
 
-        allSettlements.sort((a, b) => b.createdMs - a.createdMs);
+        supplierSettlements.sort((a, b) => b.createdMs - a.createdMs);
       } catch (err) {
         console.error("Load ledgers error:", err);
         showToast("حدث خطأ أثناء تحميل البيانات");
@@ -1048,86 +1133,70 @@
     function renderAll() {
       updateStatsCards();
       renderAccountsTable();
-      renderSettlementsTable();
+      renderSupplierSettlementsTable();
     }
 
     function updateStatsCards() {
-      const customers = allAccounts.filter(a => a.normType === "customer");
-      const suppliers = allAccounts.filter(a => a.normType === "supplier");
-
       // 1. إجمالي مبيعات العملاء
       const totalSales = allInvoices.reduce((sum, inv) => sum + inv.total, 0);
       document.getElementById("totalCustomersSales").innerHTML = fmtAmountSAR(totalSales);
-      document.getElementById("customersCountSub").textContent = toEnglishDigits(`عدد العملاء المسجلين: ${fmtNum(customers.length)}`);
+      document.getElementById("customersCountSub").textContent = toEnglishDigits(`عدد العملاء: ${fmtNum(mergedCustomers.length)}`);
 
-      // 2. إجمالي المسدد للموردين من سجل السدادات أو حقول الموردين
-      const supplierPaymentsFromLogs = allSettlements
-        .filter(s => s.partyType === "supplier")
-        .reduce((sum, s) => sum + s.amount, 0);
+      // 2. إجمالي المسدد للموردين
+      const paidSuppliers = supplierSettlements.reduce((sum, s) => sum + s.amount, 0);
 
       // 3. إجمالي المستحق / المتبقي للموردين
-      const remainingSuppliers = suppliers.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
+      const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
 
-      // 4. إجمالي مديونية الموردين = المتبقي الحالي + المسدد
-      const totalDebtSuppliers = remainingSuppliers + supplierPaymentsFromLogs;
+      // 4. إجمالي مديونية الموردين
+      const totalDebtSuppliers = remainingSuppliers + paidSuppliers;
 
       document.getElementById("totalSuppliersDebt").innerHTML = fmtAmountSAR(totalDebtSuppliers);
-      document.getElementById("suppliersCountSub").textContent = toEnglishDigits(`عدد الموردين: ${fmtNum(suppliers.length)}`);
-      document.getElementById("totalSuppliersPaid").innerHTML = fmtAmountSAR(supplierPaymentsFromLogs);
+      document.getElementById("suppliersCountSub").textContent = toEnglishDigits(`عدد الموردين: ${fmtNum(supplierAccounts.length)}`);
+      document.getElementById("totalSuppliersPaid").innerHTML = fmtAmountSAR(paidSuppliers);
       document.getElementById("totalSuppliersRemaining").innerHTML = fmtAmountSAR(remainingSuppliers);
-    }
-
-    function getCustomerPurchasesTotal(customer) {
-      const cName = customer.name.trim().toLowerCase();
-      const cPhone = customer.phone.trim();
-      return allInvoices.reduce((sum, inv) => {
-        const invName = toEnglishDigits(inv.customerName || "").trim().toLowerCase();
-        const invPhone = toEnglishDigits(inv.customerPhone || "").trim();
-        const matchById = inv.customerId && inv.customerId === customer.id;
-        const matchByPhone = cPhone && invPhone && cPhone === invPhone;
-        const matchByName = cName && invName && cName === invName;
-        return (matchById || matchByPhone || matchByName) ? sum + inv.total : sum;
-      }, 0);
     }
 
     function renderAccountsTable() {
       const wrap = document.getElementById("accountsTableWrap");
       const queryText = toEnglishDigits(document.getElementById("searchInput").value || "").trim().toLowerCase();
 
-      const filtered = allAccounts.filter((acc) => {
-        if (currentTab === "customers" && acc.normType !== "customer") return false;
-        if (currentTab === "suppliers" && acc.normType !== "supplier") return false;
-        if (!queryText) return true;
-        return acc.name.toLowerCase().includes(queryText) || acc.phone.includes(queryText);
-      });
-
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty-state">${currentTab === "customers" ? "لا يوجد عملاء مطابقون للبحث." : "لا يوجد موردون مطابقون للبحث."}</div>`;
-        return;
-      }
-
       if (currentTab === "customers") {
+        const filtered = mergedCustomers.filter((c) => {
+          if (!queryText) return true;
+          return c.name.toLowerCase().includes(queryText) || c.phone.includes(queryText);
+        });
+
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">لا يوجد عملاء مطابقون للبحث.</div>`;
+          return;
+        }
+
         const rows = filtered.map((cust) => {
-          const salesTotal = getCustomerPurchasesTotal(cust);
-          const customerPaid = allSettlements
-            .filter(s => s.partyType === "customer" && s.accountId === cust.id)
-            .reduce((sum, s) => sum + s.amount, 0);
+          const sourceLabel = cust.fromLedger && cust.fromInvoices
+            ? "دليل + فواتير"
+            : (cust.fromInvoices ? "من الفواتير" : "مسجل");
+
+          const actionBtns = cust.ledgerId
+            ? `
+              <button class="btn btn-outline btn-sm" onclick="window.viewHistory('${cust.id}')">السجل</button>
+              <button class="btn btn-outline btn-sm" onclick="window.editAccount('${cust.ledgerId}')">تعديل</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="window.removeAccount('${cust.ledgerId}')">حذف</button>
+            `
+            : `
+              <button class="btn btn-outline btn-sm" onclick="window.viewHistory('${cust.id}')">السجل</button>
+            `;
 
           return `
             <tr>
               <td>
                 <strong>${cust.name}</strong>
-                ${cust.notes ? `<div style="font-size:11px;color:var(--text-muted);">${toEnglishDigits(cust.notes)}</div>` : ""}
+                <div style="margin-top:2px;"><span class="badge badge-source">${sourceLabel}</span></div>
               </td>
               <td>${cust.phone || "-"}</td>
-              <td><span class="amount-cell">${fmtAmountSAR(salesTotal)}</span></td>
-              <td><span class="amount-cell">${fmtAmountSAR(customerPaid)}</span></td>
+              <td><span class="amount-cell">${fmtAmountSAR(cust.purchasesTotal)}</span></td>
               <td>
-                <div class="actions-cell">
-                  <button class="btn btn-outline btn-sm" onclick="window.viewHistory('${cust.id}')">السجل</button>
-                  <button class="btn btn-outline btn-sm" onclick="window.editAccount('${cust.id}')">تعديل</button>
-                  <button class="btn btn-danger-soft btn-sm" onclick="window.removeAccount('${cust.id}')">حذف</button>
-                </div>
+                <div class="actions-cell">${actionBtns}</div>
               </td>
             </tr>
           `;
@@ -1140,7 +1209,6 @@
                 <th>اسم العميل</th>
                 <th>الجوال</th>
                 <th>إجمالي المشتريات</th>
-                <th>سدادات مسجلة</th>
                 <th>إجراءات</th>
               </tr>
             </thead>
@@ -1148,9 +1216,19 @@
           </table>
         `;
       } else {
+        const filtered = supplierAccounts.filter((sup) => {
+          if (!queryText) return true;
+          return sup.name.toLowerCase().includes(queryText) || sup.phone.includes(queryText);
+        });
+
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">لا يوجد موردون مطابقون للبحث.</div>`;
+          return;
+        }
+
         const rows = filtered.map((sup) => {
-          const paidToSup = allSettlements
-            .filter(s => s.partyType === "supplier" && s.accountId === sup.id)
+          const paidToSup = supplierSettlements
+            .filter(s => s.accountId === sup.id)
             .reduce((sum, s) => sum + s.amount, 0);
           const remaining = Math.max(0, sup.balance);
           const totalDebt = remaining + paidToSup;
@@ -1198,39 +1276,23 @@
       }
     }
 
-    function populatePartyDropdown() {
-      const selectedCategory = document.getElementById("partyCategorySelect").value;
-      const accountSelect = document.getElementById("partyAccountSelect");
-      const list = allAccounts.filter(a => a.normType === selectedCategory);
-
-      accountSelect.innerHTML = `<option value="">-- اختر ${selectedCategory === "supplier" ? "المورد" : "العميل"} --</option>` +
-        list.map((item) => {
-          const extra = selectedCategory === "supplier"
-            ? ` (المتبقي: ${fmtNum(Math.max(0, item.balance))} ريال)`
-            : (item.phone ? ` (${item.phone})` : "");
-          return `<option value="${item.id}">${item.name}${extra}</option>`;
+    function populateSuppliersDropdown() {
+      const select = document.getElementById("supplierSelect");
+      select.innerHTML = `<option value="">-- اختر المورد --</option>` +
+        supplierAccounts.map((sup) => {
+          const rem = fmtNum(Math.max(0, sup.balance));
+          return `<option value="${sup.id}">${sup.name} (المتبقي: ${rem} ريال)</option>`;
         }).join("");
     }
 
-    function renderSettlementsTable() {
+    function renderSupplierSettlementsTable() {
       const wrap = document.getElementById("settlementsTableWrap");
-      const filterVal = document.getElementById("logFilterSelect").value;
-
-      const list = allSettlements.filter((item) => {
-        if (filterVal === "all") return true;
-        return item.partyType === filterVal;
-      });
-
-      if (!list.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد عمليات سداد مطابقة.</div>`;
+      if (!supplierSettlements.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد دفعات مسجلة للموردين بعد.</div>`;
         return;
       }
 
-      const rows = list.slice(0, 15).map((item) => {
-        const typeBadge = item.partyType === "supplier"
-          ? `<span class="badge badge-supplier">مورد</span>`
-          : `<span class="badge badge-customer">عميل</span>`;
-
+      const rows = supplierSettlements.slice(0, 15).map((item) => {
         const methodBadge = item.paymentMethod === "network"
           ? `<span class="badge badge-network">شبكة</span>`
           : `<span class="badge badge-cash">كاش</span>`;
@@ -1243,7 +1305,7 @@
           <tr>
             <td>
               <strong>${toEnglishDigits(item.accountName || "-")}</strong>
-              <div style="margin-top:3px;">${typeBadge} ${methodBadge}</div>
+              <div style="margin-top:3px;">${methodBadge}</div>
             </td>
             <td><span class="amount-cell">${fmtAmountSAR(item.amount)}</span></td>
             <td>
@@ -1258,7 +1320,7 @@
         <table style="min-width: 100%;">
           <thead>
             <tr>
-              <th>الطرف والطريقة</th>
+              <th>المورد والطريقة</th>
               <th>المبلغ</th>
               <th>التاريخ والبيان</th>
             </tr>
@@ -1279,34 +1341,31 @@
     });
 
     document.getElementById("searchInput").addEventListener("input", renderAccountsTable);
-    document.getElementById("partyCategorySelect").addEventListener("change", populatePartyDropdown);
-    document.getElementById("logFilterSelect").addEventListener("change", renderSettlementsTable);
 
-    // حفظ عملية سداد
-    document.getElementById("settlementForm").addEventListener("submit", async (e) => {
+    // حفظ سداد مورد
+    document.getElementById("supplierSettlementForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const partyType = document.getElementById("partyCategorySelect").value;
-      const accountId = document.getElementById("partyAccountSelect").value;
+      const supplierId = document.getElementById("supplierSelect").value;
       const amount = Number(toEnglishDigits(document.getElementById("settlementAmount").value)) || 0;
       const paymentMethod = document.getElementById("paymentMethodSelect").value;
       const note = toEnglishDigits(document.getElementById("settlementNote").value || "").trim();
 
-      if (!accountId || amount <= 0) {
-        showToast("يرجى اختيار الاسم وإدخال مبلغ صحيح");
+      if (!supplierId || amount <= 0) {
+        showToast("يرجى اختيار المورد وإدخال مبلغ صحيح");
         return;
       }
 
-      const targetAcc = allAccounts.find(a => a.id === accountId);
-      if (!targetAcc) {
-        showToast("الحساب المحدد غير موجود");
+      const targetSup = supplierAccounts.find(s => s.id === supplierId);
+      if (!targetSup) {
+        showToast("المورد المحدد غير موجود");
         return;
       }
 
       try {
         await addDoc(collection(db, "ledger_payments"), {
-          partyType,
-          accountId,
-          accountName: targetAcc.name,
+          partyType: "supplier",
+          accountId: supplierId,
+          accountName: targetSup.name,
           amount,
           paymentMethod,
           note,
@@ -1315,29 +1374,26 @@
           createdAt: serverTimestamp()
         });
 
-        // إذا كان السداد لمورد يتم خصمه من رصيده المتبقي
-        if (partyType === "supplier") {
-          const newBalance = Math.max(0, (Number(targetAcc.balance) || 0) - amount);
-          await updateDoc(doc(db, "ledgers", accountId), {
-            balance: newBalance,
-            updatedAt: serverTimestamp()
-          });
-        }
+        const newBalance = Math.max(0, (Number(targetSup.balance) || 0) - amount);
+        await updateDoc(doc(db, "ledgers", supplierId), {
+          balance: newBalance,
+          updatedAt: serverTimestamp()
+        });
 
         document.getElementById("settlementAmount").value = "";
         document.getElementById("settlementNote").value = "";
-        showToast("تم تسجيل عملية السداد بنجاح");
+        showToast("تم تسجيل سداد المورد بنجاح");
 
         await loadAllData();
-        populatePartyDropdown();
+        populateSuppliersDropdown();
         renderAll();
       } catch (err) {
-        console.error("Save settlement error:", err);
+        console.error("Save supplier settlement error:", err);
         showToast("تعذر حفظ عملية السداد");
       }
     });
 
-    // نافذة إضافة / تعديل عميل أو مورد
+    // نافذة إضافة / تعديل حساب
     const accountModal = document.getElementById("accountModal");
 
     function openAccountModal(type, account = null) {
@@ -1378,9 +1434,8 @@
         return;
       }
 
-      // منع التكرار عند الإضافة
       if (!editId) {
-        const duplicate = allAccounts.some(
+        const duplicate = manualAccounts.some(
           a => a.normType === type && a.name.trim().toLowerCase() === name.toLowerCase()
         );
         if (duplicate) {
@@ -1410,7 +1465,7 @@
 
         accountModal.classList.remove("show");
         await loadAllData();
-        populatePartyDropdown();
+        populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Save account error:", err);
@@ -1418,21 +1473,20 @@
       }
     });
 
-    // دوال عامة للأزرار داخل الجدول
     window.editAccount = (id) => {
-      const acc = allAccounts.find(a => a.id === id);
+      const acc = manualAccounts.find(a => a.id === id);
       if (acc) openAccountModal(acc.normType, acc);
     };
 
     window.removeAccount = async (id) => {
-      const acc = allAccounts.find(a => a.id === id);
+      const acc = manualAccounts.find(a => a.id === id);
       if (!acc) return;
       if (!confirm(`هل أنت متأكد من حذف "${acc.name}"؟`)) return;
       try {
         await deleteDoc(doc(db, "ledgers", id));
         showToast("تم الحذف بنجاح");
         await loadAllData();
-        populatePartyDropdown();
+        populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Delete account error:", err);
@@ -1445,39 +1499,46 @@
     document.getElementById("closeHistoryBtn").addEventListener("click", () => historyModal.classList.remove("show"));
 
     window.viewHistory = (id) => {
-      const acc = allAccounts.find(a => a.id === id);
-      if (!acc) return;
+      const cust = mergedCustomers.find(c => c.id === id || c.ledgerId === id);
+      const sup = supplierAccounts.find(s => s.id === id);
+      const target = cust || sup;
+      if (!target) return;
 
-      document.getElementById("historyModalTitle").textContent = `سجل معاملات: ${acc.name}`;
+      document.getElementById("historyModalTitle").textContent = `سجل معاملات: ${target.name}`;
       const body = document.getElementById("historyModalBody");
 
-      const relatedSettlements = allSettlements.filter(s => s.accountId === acc.id);
-      const relatedInvoices = acc.normType === "customer"
-        ? allInvoices.filter(inv => {
-            const cName = acc.name.trim().toLowerCase();
-            const cPhone = acc.phone.trim();
-            const invName = toEnglishDigits(inv.customerName || "").trim().toLowerCase();
-            const invPhone = toEnglishDigits(inv.customerPhone || "").trim();
-            return (inv.customerId === acc.id) || (cPhone && invPhone && cPhone === invPhone) || (cName && invName === cName);
+      let entries = [];
+      if (sup) {
+        entries = supplierSettlements
+          .filter(s => s.accountId === sup.id)
+          .map(s => ({
+            kind: "سداد مورد",
+            amount: s.amount,
+            method: s.paymentMethod === "network" ? "شبكة" : "كاش",
+            note: toEnglishDigits(s.note || "-"),
+            ms: s.createdMs
+          }));
+      } else {
+        const cPhone = (cust.phone || "").replace(/\D+/g, "");
+        const cName = (cust.name || "").toLowerCase();
+        entries = allInvoices
+          .filter(inv => {
+            const invName = toEnglishDigits(inv.customerName || inv.customer || "").trim().toLowerCase();
+            const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || "").replace(/\D+/g, "");
+            return (cust.ledgerId && inv.customerId === cust.ledgerId) ||
+              (cPhone && invPhone && cPhone === invPhone) ||
+              (cName && invName && cName === invName);
           })
-        : [];
+          .map(inv => ({
+            kind: "فاتورة مبيعات",
+            amount: inv.total,
+            method: inv.paymentMethod === "network" ? "شبكة" : "كاش",
+            note: `فاتورة رقم ${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}`,
+            ms: inv.createdMs
+          }));
+      }
 
-      const entries = [
-        ...relatedInvoices.map(inv => ({
-          kind: "فاتورة مبيعات",
-          amount: inv.total,
-          method: inv.paymentMethod === "network" ? "شبكة" : "كاش",
-          note: `فاتورة رقم ${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}`,
-          ms: inv.createdMs
-        })),
-        ...relatedSettlements.map(s => ({
-          kind: "سداد",
-          amount: s.amount,
-          method: s.paymentMethod === "network" ? "شبكة" : "كاش",
-          note: toEnglishDigits(s.note || "-"),
-          ms: s.createdMs
-        }))
-      ].sort((a, b) => b.ms - a.ms);
+      entries.sort((a, b) => b.ms - a.ms);
 
       if (!entries.length) {
         body.innerHTML = `<div class="empty-state">لا توجد معاملات مسجلة لهذا الحساب حتى الآن.</div>`;
