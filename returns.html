@@ -267,11 +267,10 @@
       font-weight: 800;
     }
 
-    .layout-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 1.32fr;
+    .layout-stack {
+      display: flex;
+      flex-direction: column;
       gap: 18px;
-      align-items: start;
     }
 
     .panel {
@@ -280,6 +279,7 @@
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      width: 100%;
     }
 
     .panel-title {
@@ -566,7 +566,6 @@
     }
 
     @media (max-width: 1150px) {
-      .layout-grid { grid-template-columns: 1fr; }
       .mini-stats { grid-template-columns: 1fr; }
     }
 
@@ -633,7 +632,7 @@
       </div>
     </section>
 
-    <div class="layout-grid">
+    <div class="layout-stack">
       <section class="panel">
         <div class="panel-title">تسجيل مرتجع شريحة إنترنت</div>
 
@@ -1023,9 +1022,6 @@
       return Number.isNaN(n) ? 0 : n;
     }
 
-    // حساب المدة المتبقية:
-    // - المورد: على سعر التكلفة (costPrice)
-    // - العميل: على سعر البيع (salePrice / suggestedPrice)
     function calculateReturnMetricsForSim(simItem, returnDateISO) {
       const costPrice = Number(toEnglishDigits(simItem?.costPrice ?? 0)) || 0;
       const salePrice = getSimSalePrice(simItem);
