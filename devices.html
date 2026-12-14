@@ -255,6 +255,13 @@
       background: #fff;
     }
 
+    .form-control:disabled,
+    .form-control[readonly] {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
     .btn {
       padding: 10px 15px;
       border: none;
@@ -263,6 +270,16 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-plus {
@@ -282,6 +299,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
 
     .alert-box {
       display: none;
@@ -349,6 +367,29 @@
 
     .icon-edit { background: #fef3c7; color: #92400e; }
     .icon-delete { background: #fee2e2; color: var(--danger); }
+
+    .pagination-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-info {
+      color: var(--primary-dark);
+      padding: 0 6px;
+    }
 
     .modal-backdrop {
       display: none;
@@ -506,7 +547,7 @@
       <div class="card">
         <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
           <h2 style="font-size:17px; font-weight:800;">سجل الروترات والمقويات بالمخزون</h2>
-          <input type="text" id="searchDevicesInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم IMEI أو السيريال أو الصنف أو النوع أو المورد..." oninput="normalizeInputDigits(this); renderDevicesTable();" />
+          <input type="text" id="searchDevicesInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم IMEI أو السيريال أو الصنف أو النوع أو المورد..." oninput="normalizeInputDigits(this); currentPage = 1; renderDevicesTable();" />
         </div>
 
         <div class="table-wrap">
@@ -527,6 +568,15 @@
             </thead>
             <tbody id="devicesTableBody"></tbody>
           </table>
+        </div>
+
+        <div class="pagination-bar">
+          <div id="paginationSummary"></div>
+          <div class="pagination-controls">
+            <button type="button" id="prevPageBtn" class="btn btn-light" onclick="goToPage(currentPage - 1)">السابق</button>
+            <span id="pageIndicator" class="page-info">صفحة 1 من 1</span>
+            <button type="button" id="nextPageBtn" class="btn btn-light" onclick="goToPage(currentPage + 1)">التالي</button>
+          </div>
         </div>
       </div>
     </main>
@@ -700,6 +750,7 @@
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const SESSION_DEV_FORM_KEY = "tajnet_devices_active_session_form";
+    const PAGE_SIZE = 10;
 
     let devicesData = [];
     let deviceCategoriesList = [];
@@ -707,6 +758,7 @@
     let suppliersList = [];
     let ledgersRecords = [];
     let editingDeviceId = null;
+    let currentPage = 1;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -779,10 +831,17 @@
       try {
         const parsed = getSessionObject();
         const role = String(parsed.role || parsed.userRole || parsed.permissions || "").trim().toLowerCase();
-        if (role.includes("sales") || role.includes("مبيعات") || role.includes("cashier") || role.includes("كاشير")) {
+        if (
+          role.includes("sales") ||
+          role.includes("مبيعات") ||
+          role.includes("cashier") ||
+          role.includes("كاشير") ||
+          role.includes("مندوب")
+        ) {
           return false;
         }
-        return true;
+        if (!role) return true;
+        return role.includes("admin") || role.includes("manager") || role.includes("مدير") || role.includes("كامل");
       } catch (_) {
         return true;
       }
@@ -790,8 +849,19 @@
 
     const currentUsername = getCurrentUsername();
     const canDeleteRecords = isManagerUser();
+    const canEditMinPrice = isManagerUser();
     document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${currentUsername}`);
     document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
+
+    function applyMinPriceEditPermission() {
+      const minPriceEl = document.getElementById("editDeviceMin");
+      if (!minPriceEl) return;
+      minPriceEl.disabled = !canEditMinPrice;
+      minPriceEl.readOnly = !canEditMinPrice;
+      minPriceEl.title = canEditMinPrice
+        ? "تعديل السعر الأدنى"
+        : "السعر الأدنى متاح للتعديل لمدير النظام فقط";
+    }
 
     function getTodayISO() {
       const now = new Date();
@@ -1161,6 +1231,7 @@
         costPrice,
         suggestedPrice,
         minPrice,
+        status: "available",
         date,
         addedBy,
         createdBy: addedBy,
@@ -1185,6 +1256,7 @@
 
       document.getElementById("imeiInput").value = "";
       persistDeviceSessionInputs();
+      currentPage = 1;
       renderDevicesTable();
 
       saveBtn.disabled = false;
@@ -1224,6 +1296,7 @@
       document.getElementById("editDeviceMin").value = formatEnglishNumber(item.minPrice ?? 0);
       document.getElementById("editDeviceDate").value = toEnglishDigits(item.date || getTodayISO());
 
+      applyMinPriceEditPermission();
       document.getElementById("editDeviceModal").style.display = "flex";
     };
 
@@ -1245,7 +1318,10 @@
       const newSupplier = toEnglishDigits(document.getElementById("editDeviceSupplier").value).trim();
       const newCost = Number(toEnglishDigits(document.getElementById("editDeviceCost").value).trim());
       const newSuggested = Number(toEnglishDigits(document.getElementById("editDeviceSuggested").value).trim());
-      const newMin = Number(toEnglishDigits(document.getElementById("editDeviceMin").value).trim());
+      const minRaw = canEditMinPrice
+        ? toEnglishDigits(document.getElementById("editDeviceMin").value).trim()
+        : toEnglishDigits(oldItem.minPrice ?? "");
+      const newMin = Number(minRaw);
       const newDate = toEnglishDigits(document.getElementById("editDeviceDate").value || getTodayISO()).trim();
 
       if (!newCategory || !newType || !newSupplier || !newDate) {
@@ -1286,6 +1362,7 @@
         costPrice: newCost,
         suggestedPrice: newSuggested,
         minPrice: newMin,
+        status: oldItem.status || "available",
         date: newDate,
         updatedBy: getCurrentUsername(),
         updatedAt: Date.now()
@@ -1333,10 +1410,22 @@
       }
     };
 
+    window.goToPage = function(targetPage) {
+      const p = Number(targetPage);
+      if (Number.isNaN(p) || p < 1) return;
+      currentPage = p;
+      renderDevicesTable();
+    };
+
     window.renderDevicesTable = function() {
       const q = toEnglishDigits(document.getElementById("searchDevicesInput").value).trim().toLowerCase();
       const tbody = document.getElementById("devicesTableBody");
-      const rows = devicesData.filter(item => {
+      const summaryEl = document.getElementById("paginationSummary");
+      const indicatorEl = document.getElementById("pageIndicator");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+
+      const filteredRows = devicesData.filter(item => {
         if (!q) return true;
         return (
           toEnglishDigits(item.imei || "").toLowerCase().includes(q) ||
@@ -1347,32 +1436,50 @@
         );
       });
 
-      if (!rows.length) {
+      const totalCount = filteredRows.length;
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = filteredRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+      if (!pageRows.length) {
         tbody.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
-        return;
+      } else {
+        tbody.innerHTML = pageRows.map(item => {
+          const imeiDisp = toEnglishDigits(item.imei);
+          const editBtn = `<button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${imeiDisp}')" title="تعديل">✏️</button>`;
+          const delBtn = canDeleteRecords
+            ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${imeiDisp}')" title="حذف">🗑️</button>`
+            : "";
+          return `
+            <tr>
+              <td>${imeiDisp}</td>
+              <td>${toEnglishDigits(item.category || "-")}</td>
+              <td>${toEnglishDigits(item.deviceType || "-")}</td>
+              <td>${toEnglishDigits(item.supplierName || "-")}</td>
+              <td>${formatPriceWithSAR(item.costPrice ?? "-")}</td>
+              <td>${formatPriceWithSAR(item.suggestedPrice ?? "-")}</td>
+              <td>${formatPriceWithSAR(item.minPrice ?? "-")}</td>
+              <td>${toEnglishDigits(item.date || "-")}</td>
+              <td>${toEnglishDigits(item.addedBy || item.createdBy || "-")}</td>
+              <td><div class="actions-cell">${editBtn}${delBtn}</div></td>
+            </tr>
+          `;
+        }).join("");
       }
 
-      tbody.innerHTML = rows.map(item => {
-        const imeiDisp = toEnglishDigits(item.imei);
-        const editBtn = `<button type="button" class="icon-btn icon-edit" onclick="openEditDeviceModal('${imeiDisp}')" title="تعديل">✏️</button>`;
-        const delBtn = canDeleteRecords
-          ? `<button type="button" class="icon-btn icon-delete" onclick="deleteDeviceItem('${imeiDisp}')" title="حذف">🗑️</button>`
-          : "";
-        return `
-          <tr>
-            <td>${imeiDisp}</td>
-            <td>${toEnglishDigits(item.category || "-")}</td>
-            <td>${toEnglishDigits(item.deviceType || "-")}</td>
-            <td>${toEnglishDigits(item.supplierName || "-")}</td>
-            <td>${formatPriceWithSAR(item.costPrice ?? "-")}</td>
-            <td>${formatPriceWithSAR(item.suggestedPrice ?? "-")}</td>
-            <td>${formatPriceWithSAR(item.minPrice ?? "-")}</td>
-            <td>${toEnglishDigits(item.date || "-")}</td>
-            <td>${toEnglishDigits(item.addedBy || item.createdBy || "-")}</td>
-            <td><div class="actions-cell">${editBtn}${delBtn}</div></td>
-          </tr>
-        `;
-      }).join("");
+      const shownStart = totalCount === 0 ? 0 : startIndex + 1;
+      const shownEnd = Math.min(startIndex + pageRows.length, totalCount);
+      summaryEl.textContent = toEnglishDigits(
+        totalCount === 0
+          ? "إجمالي النتائج: 0"
+          : `عرض ${shownStart} - ${shownEnd} من أصل ${totalCount} نتيجة`
+      );
+      indicatorEl.textContent = toEnglishDigits(`صفحة ${currentPage} من ${totalPages}`);
+      prevBtn.disabled = currentPage <= 1 || totalCount === 0;
+      nextBtn.disabled = currentPage >= totalPages || totalCount === 0;
     };
 
     async function loadInitialData() {
