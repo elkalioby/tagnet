@@ -822,7 +822,7 @@
 
             <div id="partialRefundBlock" style="display: none;">
               <div class="form-group">
-                <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (حسب سعر البيع)</label>
+                <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (حسب سعر الفاتورة)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -1068,13 +1068,13 @@
     const LOCAL_SIMS_KEY = "tajnet_sims_list";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_RETURNS_KEY = "tajnet_returns_list";
-    const LOCAL_SALES_KEY = "tajnet_sales_list";
+    const LOCAL_INVOICES_KEY = "tajnet_invoices_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
 
     let simsData = [];
     let ledgersRecords = [];
     let returnsData = [];
-    let salesRecords = [];
+    let invoicesRecords = [];
     let matchedSim = null;
     let selectedReplacementSerial = "";
     let currentCalc = null;
@@ -1284,95 +1284,75 @@
       return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    function findSaleRecordForSim(serial) {
+    function getInvoiceTimeMs(inv) {
+      if (inv?.createdAt?.seconds) return inv.createdAt.seconds * 1000;
+      if (typeof inv?.createdAtMs === "number") return inv.createdAtMs;
+      return Number(inv?.createdAt || 0) || 0;
+    }
+
+    function findInvoiceForSim(serial) {
       const targetSerial = cleanSerial(serial);
-      if (!targetSerial || !Array.isArray(salesRecords)) return null;
-      const sorted = [...salesRecords].sort((a, b) => (b.createdAt || b.createdAtMs || 0) - (a.createdAt || a.createdAtMs || 0));
-      return sorted.find(sale => {
-        const directSerial = cleanSerial(sale?.serial || sale?.simSerial || sale?.itemSerial || "");
-        if (directSerial && directSerial === targetSerial) return true;
-        const items = Array.isArray(sale?.items) ? sale.items : [];
-        return items.some(it => cleanSerial(it?.serial || it?.simSerial || it?.id || "") === targetSerial);
+      if (!targetSerial || !Array.isArray(invoicesRecords)) return null;
+      const sorted = [...invoicesRecords].sort((a, b) => getInvoiceTimeMs(b) - getInvoiceTimeMs(a));
+      return sorted.find(inv => {
+        const items = Array.isArray(inv?.items) ? inv.items : [];
+        return items.some(it => {
+          const itemId = cleanSerial(
+            it?.identifier || it?.serial || it?.simSerial || it?.id || ""
+          );
+          return itemId && itemId === targetSerial;
+        });
       }) || null;
     }
 
-    function getSimSalePrice(simItem) {
+    function getSimInvoiceSalePrice(simItem) {
       const targetSerial = cleanSerial(simItem?.serial || "");
-      const sale = findSaleRecordForSim(targetSerial);
+      const inv = findInvoiceForSim(targetSerial);
+      if (!inv) {
+        return { hasInvoice: false, invoiceNumber: "", salePrice: 0 };
+      }
 
-      if (sale) {
-        const items = Array.isArray(sale.items) ? sale.items : [];
-        const matchedLine = items.find(it => cleanSerial(it?.serial || it?.simSerial || it?.id || "") === targetSerial);
+      const invNumber = toEnglishDigits(inv.invoiceNumber || inv.id || "");
+      const items = Array.isArray(inv.items) ? inv.items : [];
+      const matchedLine = items.find(it => {
+        const itemId = cleanSerial(
+          it?.identifier || it?.serial || it?.simSerial || it?.id || ""
+        );
+        return itemId && itemId === targetSerial;
+      });
 
-        if (matchedLine) {
-          const lineCandidates = [
-            matchedLine.finalPrice,
-            matchedLine.netPrice,
-            matchedLine.unitPrice,
-            matchedLine.soldPrice,
-            matchedLine.salePrice,
-            matchedLine.price,
-            matchedLine.total
-          ];
-          for (const val of lineCandidates) {
-            if (val !== undefined && val !== null && String(val).trim() !== "") {
-              const num = Number(toEnglishDigits(val));
-              if (!Number.isNaN(num) && num >= 0) {
-                const qty = Number(toEnglishDigits(matchedLine.qty ?? matchedLine.quantity ?? 1)) || 1;
-                if (val === matchedLine.total && qty > 1) {
-                  return Number((num / qty).toFixed(2));
-                }
-                return num;
-              }
+      if (matchedLine) {
+        const lineCandidates = [
+          matchedLine.finalPrice,
+          matchedLine.discountedPrice,
+          matchedLine.sellPrice
+        ];
+        for (const val of lineCandidates) {
+          if (val !== undefined && val !== null && String(val).trim() !== "") {
+            const num = Number(toEnglishDigits(val));
+            if (!Number.isNaN(num) && num >= 0) {
+              return { hasInvoice: true, invoiceNumber: invNumber, salePrice: num };
             }
           }
         }
-
-        const saleCandidates = [
-          sale.finalPrice,
-          sale.netPrice,
-          sale.soldPrice,
-          sale.salePrice,
-          sale.price,
-          items.length <= 1 ? sale.finalTotal : undefined,
-          items.length <= 1 ? sale.grandTotal : undefined,
-          items.length <= 1 ? sale.totalAmount : undefined,
-          items.length <= 1 ? sale.total : undefined
-        ];
-        for (const val of saleCandidates) {
-          if (val !== undefined && val !== null && String(val).trim() !== "") {
-            const num = Number(toEnglishDigits(val));
-            if (!Number.isNaN(num) && num >= 0) return num;
-          }
-        }
       }
 
-      const simCandidates = [
-        simItem?.soldPrice,
-        simItem?.finalPrice,
-        simItem?.salePrice,
-        simItem?.price,
-        simItem?.suggestedPrice
-      ];
-      for (const val of simCandidates) {
-        if (val !== undefined && val !== null && String(val).trim() !== "") {
-          const num = Number(toEnglishDigits(val));
-          if (!Number.isNaN(num) && num >= 0) return num;
-        }
-      }
-      return 0;
+      const fallbackInvTotal = Number(toEnglishDigits(inv.total ?? 0)) || 0;
+      return {
+        hasInvoice: true,
+        invoiceNumber: invNumber,
+        salePrice: items.length <= 1 ? fallbackInvTotal : 0
+      };
     }
 
     function lookupPhoneFromAccountOrInvoice(customerName, simSerial = "") {
       const targetNorm = normalizeArabicName(customerName);
 
       if (simSerial) {
-        const sale = findSaleRecordForSim(simSerial);
-        if (sale) {
-          const salePhone = cleanPhone(
-            sale.customerPhone || sale.phone || sale.mobile || sale.buyerPhone || sale.clientPhone || ""
-          );
-          if (salePhone) return salePhone;
+        const inv = findInvoiceForSim(simSerial);
+        if (inv) {
+          const invPhone = cleanPhone(inv.customerPhone || inv.phone || "");
+          if (invPhone) return invPhone;
         }
       }
 
@@ -1391,17 +1371,13 @@
           if (accPhone) return accPhone;
         }
 
-        const matchedSaleByName = salesRecords.find(sale => {
-          const sName = normalizeArabicName(
-            sale.customerName || sale.clientName || sale.buyerName || sale.name || ""
-          );
+        const matchedInvByName = invoicesRecords.find(inv => {
+          const sName = normalizeArabicName(inv.customerName || "");
           return sName && sName === targetNorm;
         });
-        if (matchedSaleByName) {
-          const sPhone = cleanPhone(
-            matchedSaleByName.customerPhone || matchedSaleByName.phone || matchedSaleByName.mobile || ""
-          );
-          if (sPhone) return sPhone;
+        if (matchedInvByName) {
+          const iPhone = cleanPhone(matchedInvByName.customerPhone || "");
+          if (iPhone) return iPhone;
         }
       }
 
@@ -1409,24 +1385,18 @@
     }
 
     function extractSimCustomerInfo(simItem) {
-      const sale = findSaleRecordForSim(simItem?.serial || "");
+      const inv = findInvoiceForSim(simItem?.serial || "");
       const name = toEnglishDigits(
+        inv?.customerName ||
         simItem?.soldTo ||
         simItem?.customerName ||
-        simItem?.buyerName ||
-        simItem?.clientName ||
-        sale?.customerName ||
-        sale?.clientName ||
-        sale?.buyerName ||
         ""
       ).trim();
 
       const directPhone = cleanPhone(
+        inv?.customerPhone ||
         simItem?.soldPhone ||
         simItem?.customerPhone ||
-        simItem?.buyerPhone ||
-        simItem?.phone ||
-        simItem?.mobile ||
         ""
       );
 
@@ -1435,8 +1405,12 @@
     }
 
     function calculateReturnMetricsForSim(simItem, returnDateISO) {
-      const costPrice = Number(toEnglishDigits(simItem?.costPrice ?? 0)) || 0;
-      const salePrice = getSimSalePrice(simItem);
+      const costPrice = Number(toEnglishDigits(simItem?.costPrice ?? simItem?.cost ?? 0)) || 0;
+      const invoiceInfo = getSimInvoiceSalePrice(simItem);
+      const hasInvoice = invoiceInfo.hasInvoice;
+      const invoiceNumber = invoiceInfo.invoiceNumber;
+      const salePrice = hasInvoice ? invoiceInfo.salePrice : 0;
+
       const totalDays = parseDurationDays(simItem?.duration);
       const warehouseDate = toEnglishDigits(simItem?.date || getTodayISO());
       const elapsedDays = parseDaysBetweenISO(warehouseDate, returnDateISO);
@@ -1445,10 +1419,14 @@
       const supplierDailyCost = totalDays > 0 ? costPrice / totalDays : 0;
       const supplierDeductionAmount = Number((supplierDailyCost * remainingDays).toFixed(2));
 
-      const customerDailyPrice = totalDays > 0 ? salePrice / totalDays : 0;
-      const customerCalculatedRefund = Number((customerDailyPrice * remainingDays).toFixed(2));
+      const customerDailyPrice = hasInvoice && totalDays > 0 ? salePrice / totalDays : 0;
+      const customerCalculatedRefund = hasInvoice
+        ? Number((customerDailyPrice * remainingDays).toFixed(2))
+        : 0;
 
       return {
+        hasInvoice,
+        invoiceNumber,
         costPrice,
         salePrice,
         totalDays,
@@ -1574,8 +1552,12 @@
 
       matchedSim = { ...found, serial: cleanSerial(found.serial) };
       customCustomerRefundOverride = null;
-      const salePrice = getSimSalePrice(matchedSim);
+      const invoiceInfo = getSimInvoiceSalePrice(matchedSim);
       const custInfo = extractSimCustomerInfo(matchedSim);
+
+      const salePriceDisplay = invoiceInfo.hasInvoice
+        ? `${formatPriceWithSAR(invoiceInfo.salePrice)} <small style="color:#075985;">(${toEnglishDigits(invoiceInfo.invoiceNumber)})</small>`
+        : `<span style="color:#64748b;">لا توجد فاتورة (مرتجع مورد)</span>`;
 
       box.style.display = "block";
       box.className = "found-box";
@@ -1586,8 +1568,8 @@
           <div><strong>المدة المسجلة:</strong> ${toEnglishDigits(matchedSim.duration || "-")}</div>
           <div><strong>تاريخ دخول المخزن:</strong> ${toEnglishDigits(matchedSim.date || "-")}</div>
           <div><strong>المورد:</strong> ${toEnglishDigits(matchedSim.supplierName || "-")}</div>
-          <div><strong>سعر التكلفة (للمورد):</strong> ${formatPriceWithSAR(matchedSim.costPrice ?? 0)}</div>
-          <div><strong>سعر البيع (للعميل):</strong> ${formatPriceWithSAR(salePrice)}</div>
+          <div><strong>سعر التوريد (للمورد):</strong> ${formatPriceWithSAR(matchedSim.costPrice ?? 0)}</div>
+          <div><strong>سعر البيع في الفاتورة:</strong> ${salePriceDisplay}</div>
         </div>
       `;
 
@@ -1725,9 +1707,13 @@
         customerRefund
       };
 
+      const modeNote = baseCalc.hasInvoice
+        ? `فاتورة (${toEnglishDigits(baseCalc.invoiceNumber)}) — سعر البيع: ${formatEnglishNumber(baseCalc.salePrice)}`
+        : `لا توجد فاتورة (مرتجع مورد بسعر التوريد: ${formatEnglishNumber(baseCalc.costPrice)})`;
+
       calcBox.style.display = "block";
       calcBox.innerHTML = `
-        <div class="calc-title">حسبة المدة المتبقية (بناءً على تاريخ دخول المخزن والمدة المسجلة)</div>
+        <div class="calc-title">حسبة المدة المتبقية — ${modeNote}</div>
         <div class="calc-row">
           <span>تاريخ دخول المخزن ← تاريخ المرتجع:</span>
           <span>${toEnglishDigits(baseCalc.warehouseDate)} ← ${toEnglishDigits(returnDateISO)}</span>
@@ -1741,17 +1727,17 @@
           <strong>${formatEnglishNumber(baseCalc.remainingDays)} يوم</strong>
         </div>
         <div class="calc-row">
-          <span>حسبة خصم المورد (سعر التكلفة):</span>
-          <span>(${formatEnglishNumber(baseCalc.costPrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
+          <span>حسبة المدة على سعر التوريد:</span>
+          <span>(${formatEnglishNumber(baseCalc.costPrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)} = ${formatPriceWithSAR(baseCalc.supplierDeductionAmount)}</span>
         </div>
         <div class="calc-row calc-highlight">
           <span>خصم مدة متبقية على المورد:</span>
           <span>${supplierDeductionLabel}</span>
         </div>
         ${
-          choice === "partial_refund"
+          (choice === "partial_refund" && baseCalc.hasInvoice)
             ? `<div class="calc-row" style="margin-top:4px; color:#475569;">
-                 <span>حسبة العميل (سعر البيع):</span>
+                 <span>حسبة العميل (سعر الفاتورة):</span>
                  <span>(${formatEnglishNumber(baseCalc.salePrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
                </div>
                <div class="calc-row" style="margin-top:4px; font-weight:800; color:#075985;">
@@ -2077,11 +2063,13 @@
       }
 
       const supplierCompSerial = cleanSerial(document.getElementById("supplierCompSimSerial").value);
-      const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() || "عميل";
+      const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() ||
+        (currentCalc.hasInvoice ? "عميل" : (matchedSim.supplierName || "مورد"));
       const customerPhone = cleanPhone(document.getElementById("customerPhone").value) ||
         lookupPhoneFromAccountOrInvoice(customerName, matchedSim.serial);
       const reason = toEnglishDigits(document.getElementById("reason").value).trim();
-      const customerRefund = choice === "partial_refund"
+
+      const customerRefund = (choice === "partial_refund" && currentCalc.hasInvoice)
         ? Number((Number(toEnglishDigits(document.getElementById("customerRefundAmount").value ?? currentCalc.customerCalculatedRefund)) || 0).toFixed(2))
         : 0;
 
@@ -2125,6 +2113,8 @@
         carrier: matchedSim.carrier || "",
         duration: matchedSim.duration || "",
         supplierName: matchedSim.supplierName || "",
+        hasInvoice: currentCalc.hasInvoice,
+        invoiceNumber: currentCalc.invoiceNumber,
         warehouseDate: currentCalc.warehouseDate,
         returnDate: returnDateISO,
         totalDays: currentCalc.totalDays,
@@ -2211,7 +2201,7 @@
 
       updateStats();
       renderReturnsTable();
-      showAlert("تم تسجيل المرتجع وتحديث المخزون وحساب العميل والمورد بنجاح.", "success");
+      showAlert("تم تسجيل المرتجع وتحديث المخزون والحسابات بنجاح.", "success");
     });
 
     window.resolveSupplierAsCompensated = async function(returnId) {
@@ -2306,11 +2296,11 @@
           <strong>${formatEnglishNumber(calc.remainingDays)} / ${formatEnglishNumber(calc.totalDays)} يوم</strong>
         </div>
         <div class="calc-row">
-          <span>مبلغ خصم المورد (سعر التكلفة):</span>
+          <span>مبلغ المدة على سعر التوريد:</span>
           <span>${formatPriceWithSAR(calc.supplierDeductionAmount)}</span>
         </div>
         <div class="calc-row">
-          <span>مبلغ رد العميل (سعر البيع):</span>
+          <span>مبلغ رد العميل (حسب الفاتورة):</span>
           <span>${formatPriceWithSAR(calc.customerCalculatedRefund)}</span>
         </div>
       `;
@@ -2545,8 +2535,8 @@
       const localReturns = JSON.parse(localStorage.getItem(LOCAL_RETURNS_KEY) || "[]");
       if (Array.isArray(localReturns)) returnsData = localReturns;
 
-      const localSales = JSON.parse(localStorage.getItem(LOCAL_SALES_KEY) || "[]");
-      if (Array.isArray(localSales)) salesRecords = localSales;
+      const localInvoices = JSON.parse(localStorage.getItem(LOCAL_INVOICES_KEY) || "[]");
+      if (Array.isArray(localInvoices)) invoicesRecords = localInvoices;
 
       updateStats();
       renderReturnsTable();
@@ -2554,11 +2544,11 @@
       if (navigator.onLine) {
         await flushSyncQueue();
         try {
-          const [sSnap, lSnap, rSnap, slSnap] = await Promise.all([
+          const [sSnap, lSnap, rSnap, invSnap] = await Promise.all([
             getDocs(collection(db, "sims")),
             getDocs(collection(db, "ledgers")),
             getDocs(collection(db, "returns")),
-            getDocs(collection(db, "sales")).catch(() => null)
+            getDocs(collection(db, "invoices")).catch(() => null)
           ]);
 
           const simMap = new Map();
@@ -2586,14 +2576,14 @@
             localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
           }
 
-          if (slSnap && !slSnap.empty) {
-            const fetchedSales = [];
-            slSnap.forEach(d => {
+          if (invSnap && !invSnap.empty) {
+            const fetchedInvoices = [];
+            invSnap.forEach(d => {
               const data = d.data();
-              fetchedSales.push({ ...data, id: String(data.id || d.id) });
+              fetchedInvoices.push({ ...data, id: String(data.id || d.id) });
             });
-            salesRecords = fetchedSales;
-            localStorage.setItem(LOCAL_SALES_KEY, JSON.stringify(salesRecords));
+            invoicesRecords = fetchedInvoices;
+            localStorage.setItem(LOCAL_INVOICES_KEY, JSON.stringify(invoicesRecords));
           }
 
           const retMap = new Map();
