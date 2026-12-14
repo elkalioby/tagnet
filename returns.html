@@ -77,7 +77,6 @@
       white-space: nowrap;
     }
 
-    /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
@@ -186,7 +185,6 @@
       border-color: var(--danger);
     }
 
-    /* المحتوى الرئيسي */
     .main-content {
       margin-right: var(--sidebar-width);
       flex: 1;
@@ -582,7 +580,6 @@
 </head>
 <body>
 
-  <!-- القائمة الجانبية -->
   <aside class="sidebar">
     <div>
       <div class="brand-box">
@@ -611,7 +608,6 @@
     </div>
   </aside>
 
-  <!-- المحتوى الرئيسي -->
   <main class="main-content">
     <div class="page-header">
       <h1>المرتجعات والضمان (شرائح الإنترنت)</h1>
@@ -622,7 +618,6 @@
       </div>
     </div>
 
-    <!-- ملخص سريع -->
     <section class="mini-stats">
       <div class="mini-card">
         <span>إجمالي عمليات المرتجع</span>
@@ -639,7 +634,6 @@
     </section>
 
     <div class="layout-grid">
-      <!-- نموذج تسجيل مرتجع شريحة -->
       <section class="panel">
         <div class="panel-title">تسجيل مرتجع شريحة إنترنت</div>
 
@@ -678,11 +672,10 @@
             <select id="compensationChoice" class="form-control" required onchange="onCompensationChoiceChange()">
               <option value="replace_from_stock">1. صرف شريحة بديلة من المخزون (خصم مدة متبقية من المورد / متابعة المورد)</option>
               <option value="supplier_direct_replace">2. تعويض المورد بشريحة بديلة وتسليمها للعميل (بدون خصم)</option>
-              <option value="partial_refund">3. رد جزء من المبلغ المالي للعميل (مع خصم مدة متبقية من المورد)</option>
+              <option value="partial_refund">3. رد جزء من المبلغ المالي للعميل (حسب سعر البيع + خصم مدة متبقية من المورد)</option>
             </select>
           </div>
 
-          <!-- خيار 1: شريحة بديلة من المخزون -->
           <div id="stockReplacementBlock" style="display: none;">
             <div class="form-group">
               <label for="replacementSimSelect">اختر الشريحة البديلة المتاحة من المخزون *</label>
@@ -700,7 +693,6 @@
             </div>
           </div>
 
-          <!-- خيار 2: تعويض مباشر من المورد بشريحة بديلة -->
           <div id="directSupplierReplaceBlock" style="display: none;">
             <div class="form-group">
               <label for="supplierCompSimSerial">رقم شريحة التعويض المستلمة من المورد (اختياري)</label>
@@ -715,22 +707,20 @@
             </div>
           </div>
 
-          <!-- خيار 3: رد جزء من المبلغ المالي -->
           <div id="partialRefundBlock" style="display: none;">
             <div class="form-group">
-              <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (جزء من المبلغ) *</label>
+              <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (محسوب على سعر البيع)</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 id="customerRefundAmount"
                 class="form-control"
-                oninput="normalizeInputDigits(this); recalculateReturnMetrics();"
+                oninput="normalizeInputDigits(this); updateCustomerRefundFromInput();"
               />
             </div>
           </div>
 
-          <!-- صندوق توضيح الحسبة بناءً على دخول المخزن والمدة المسجلة بالأيام -->
           <div id="calcSummaryBox" class="calc-box"></div>
 
           <div class="form-group">
@@ -762,7 +752,6 @@
         </form>
       </section>
 
-      <!-- جدول سجل المرتجعات -->
       <section class="panel">
         <div class="panel-title">سجل مرتجعات الشرائح</div>
         <div class="table-wrap" id="returnsTableWrap">
@@ -853,6 +842,7 @@
     let returnsData = [];
     let matchedSim = null;
     let currentCalc = null;
+    let customCustomerRefundOverride = null;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -1027,23 +1017,40 @@
       return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    function calculateRemainingPeriodDeduction(simItem, returnDateISO) {
+    function getSimSalePrice(simItem) {
+      const rawSale = simItem?.soldPrice ?? simItem?.salePrice ?? simItem?.price ?? simItem?.suggestedPrice ?? 0;
+      const n = Number(toEnglishDigits(rawSale));
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    // حساب المدة المتبقية:
+    // - المورد: على سعر التكلفة (costPrice)
+    // - العميل: على سعر البيع (salePrice / suggestedPrice)
+    function calculateReturnMetricsForSim(simItem, returnDateISO) {
       const costPrice = Number(toEnglishDigits(simItem?.costPrice ?? 0)) || 0;
+      const salePrice = getSimSalePrice(simItem);
       const totalDays = parseDurationDays(simItem?.duration);
       const warehouseDate = toEnglishDigits(simItem?.date || getTodayISO());
       const elapsedDays = parseDaysBetweenISO(warehouseDate, returnDateISO);
       const remainingDays = Math.max(0, totalDays - elapsedDays);
-      const dailyCost = totalDays > 0 ? costPrice / totalDays : 0;
-      const deductionAmount = Number((dailyCost * remainingDays).toFixed(2));
+
+      const supplierDailyCost = totalDays > 0 ? costPrice / totalDays : 0;
+      const supplierDeductionAmount = Number((supplierDailyCost * remainingDays).toFixed(2));
+
+      const customerDailyPrice = totalDays > 0 ? salePrice / totalDays : 0;
+      const customerCalculatedRefund = Number((customerDailyPrice * remainingDays).toFixed(2));
 
       return {
         costPrice,
+        salePrice,
         totalDays,
         warehouseDate,
         elapsedDays,
         remainingDays,
-        dailyCost: Number(dailyCost.toFixed(4)),
-        deductionAmount
+        supplierDailyCost: Number(supplierDailyCost.toFixed(4)),
+        supplierDeductionAmount,
+        customerDailyPrice: Number(customerDailyPrice.toFixed(4)),
+        customerCalculatedRefund
       };
     }
 
@@ -1057,10 +1064,19 @@
         choice === "partial_refund" ? "block" : "none";
 
       if (choice === "partial_refund" && matchedSim && currentCalc) {
-        const refundInput = document.getElementById("customerRefundAmount");
-        if (!refundInput.value) {
-          refundInput.value = formatEnglishNumber(currentCalc.deductionAmount);
-        }
+        customCustomerRefundOverride = null;
+        document.getElementById("customerRefundAmount").value = formatEnglishNumber(currentCalc.customerCalculatedRefund);
+      }
+      recalculateReturnMetrics();
+    };
+
+    window.updateCustomerRefundFromInput = function() {
+      const raw = toEnglishDigits(document.getElementById("customerRefundAmount").value).trim();
+      if (raw === "") {
+        customCustomerRefundOverride = null;
+      } else {
+        const num = Number(raw);
+        customCustomerRefundOverride = Number.isNaN(num) ? null : num;
       }
       recalculateReturnMetrics();
     };
@@ -1098,6 +1114,7 @@
       if (!found) {
         matchedSim = null;
         currentCalc = null;
+        customCustomerRefundOverride = null;
         saveBtn.disabled = true;
         document.getElementById("calcSummaryBox").style.display = "none";
         box.style.display = "block";
@@ -1107,6 +1124,9 @@
       }
 
       matchedSim = { ...found, serial: cleanSerial(found.serial) };
+      customCustomerRefundOverride = null;
+      const salePrice = getSimSalePrice(matchedSim);
+
       box.style.display = "block";
       box.className = "found-box";
       box.innerHTML = `
@@ -1116,13 +1136,21 @@
           <div><strong>المدة المسجلة:</strong> ${toEnglishDigits(matchedSim.duration || "-")}</div>
           <div><strong>تاريخ دخول المخزن:</strong> ${toEnglishDigits(matchedSim.date || "-")}</div>
           <div><strong>المورد:</strong> ${toEnglishDigits(matchedSim.supplierName || "-")}</div>
-          <div><strong>سعر التكلفة:</strong> ${formatPriceWithSAR(matchedSim.costPrice ?? 0)}</div>
-          <div><strong>الحالة:</strong> ${toEnglishDigits(matchedSim.status || "available")}</div>
+          <div><strong>سعر التكلفة (للمورد):</strong> ${formatPriceWithSAR(matchedSim.costPrice ?? 0)}</div>
+          <div><strong>سعر البيع (للعميل):</strong> ${formatPriceWithSAR(salePrice)}</div>
         </div>
       `;
 
       if (matchedSim.soldTo && !document.getElementById("customerName").value.trim()) {
         document.getElementById("customerName").value = toEnglishDigits(matchedSim.soldTo);
+      }
+
+      if (document.getElementById("compensationChoice").value === "partial_refund") {
+        const initCalc = calculateReturnMetricsForSim(
+          matchedSim,
+          toEnglishDigits(document.getElementById("returnDate").value || getTodayISO())
+        );
+        document.getElementById("customerRefundAmount").value = formatEnglishNumber(initCalc.customerCalculatedRefund);
       }
 
       populateAvailableReplacementSims();
@@ -1153,17 +1181,14 @@
         calcBox.style.display = "none";
         matchedSim = null;
         currentCalc = null;
+        customCustomerRefundOverride = null;
         saveBtn.disabled = true;
         return;
       }
 
-      // مطابقة كاملة أولاً، ثم البحث بآخر 4 أرقام أو نهاية السيريال
       let matches = simsData.filter(s => cleanSerial(s.serial) === q);
       if (!matches.length) {
-        matches = simsData.filter(s => {
-          const ser = cleanSerial(s.serial);
-          return ser.endsWith(q);
-        });
+        matches = simsData.filter(s => cleanSerial(s.serial).endsWith(q));
       }
 
       if (!matches.length) {
@@ -1171,6 +1196,7 @@
         matchesBox.innerHTML = "";
         matchedSim = null;
         currentCalc = null;
+        customCustomerRefundOverride = null;
         calcBox.style.display = "none";
         saveBtn.disabled = true;
         box.style.display = "block";
@@ -1187,7 +1213,7 @@
         matchesBox.style.display = "block";
         matchesBox.innerHTML = `
           <div class="matches-title">تم العثور على (${formatEnglishNumber(matches.length)}) شرائح مطابقة — اختر الشريحة المطلوبة:</div>
-          ${matches.map((m, idx) => {
+          ${matches.map(m => {
             const ser = cleanSerial(m.serial);
             const isSel = matchedSim && cleanSerial(matchedSim.serial) === ser ? "selected" : "";
             return `
@@ -1216,7 +1242,7 @@
       const returnDateISO = toEnglishDigits(document.getElementById("returnDate").value || getTodayISO());
       const choice = document.getElementById("compensationChoice").value;
       const settlementMode = document.getElementById("supplierSettlementMode").value;
-      const baseCalc = calculateRemainingPeriodDeduction(matchedSim, returnDateISO);
+      const baseCalc = calculateReturnMetricsForSim(matchedSim, returnDateISO);
 
       let supplierDeduction = 0;
       let supplierDeductionLabel = "بدون خصم على المورد";
@@ -1228,15 +1254,17 @@
       } else if (choice === "replace_from_stock") {
         if (settlementMode === "pending_supplier") {
           supplierDeduction = 0;
-          supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المحسوب: ${formatEnglishNumber(baseCalc.deductionAmount)})`;
+          supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المحسوب: ${formatEnglishNumber(baseCalc.supplierDeductionAmount)})`;
         } else {
-          supplierDeduction = baseCalc.deductionAmount;
+          supplierDeduction = baseCalc.supplierDeductionAmount;
           supplierDeductionLabel = formatPriceWithSAR(supplierDeduction);
         }
       } else if (choice === "partial_refund") {
-        supplierDeduction = baseCalc.deductionAmount;
+        supplierDeduction = baseCalc.supplierDeductionAmount;
         supplierDeductionLabel = formatPriceWithSAR(supplierDeduction);
-        customerRefund = Number(toEnglishDigits(document.getElementById("customerRefundAmount").value || 0)) || 0;
+        customerRefund = customCustomerRefundOverride !== null
+          ? customCustomerRefundOverride
+          : baseCalc.customerCalculatedRefund;
       }
 
       currentCalc = {
@@ -1264,7 +1292,7 @@
           <strong>${formatEnglishNumber(baseCalc.remainingDays)} يوم</strong>
         </div>
         <div class="calc-row">
-          <span>معادلة الخصم:</span>
+          <span>معادلة خصم المورد (سعر التكلفة):</span>
           <span>(${formatEnglishNumber(baseCalc.costPrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
         </div>
         <div class="calc-row calc-highlight">
@@ -1273,7 +1301,11 @@
         </div>
         ${
           choice === "partial_refund"
-            ? `<div class="calc-row" style="margin-top:4px; font-weight:800; color:#075985;">
+            ? `<div class="calc-row" style="margin-top:4px; color:#475569;">
+                 <span>معادلة العميل (سعر البيع):</span>
+                 <span>(${formatEnglishNumber(baseCalc.salePrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
+               </div>
+               <div class="calc-row" style="margin-top:4px; font-weight:800; color:#075985;">
                  <span>المبلغ المسترد للعميل:</span>
                  <span>${formatPriceWithSAR(customerRefund)}</span>
                </div>`
@@ -1402,7 +1434,7 @@
       const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() || "عميل";
       const reason = toEnglishDigits(document.getElementById("reason").value).trim();
       const customerRefund = choice === "partial_refund"
-        ? (Number(toEnglishDigits(document.getElementById("customerRefundAmount").value || 0)) || 0)
+        ? Number((Number(toEnglishDigits(document.getElementById("customerRefundAmount").value ?? currentCalc.customerCalculatedRefund)) || 0).toFixed(2))
         : 0;
 
       if (!reason) {
@@ -1455,7 +1487,7 @@
           appliedSupplierDeduction = 0;
         } else {
           supplierStatus = "deducted";
-          appliedSupplierDeduction = currentCalc.deductionAmount;
+          appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
           if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
             await applySupplierRemainingDeduction(
               matchedSim.supplierName,
@@ -1470,7 +1502,7 @@
         appliedSupplierDeduction = 0;
       } else if (choice === "partial_refund") {
         supplierStatus = "deducted";
-        appliedSupplierDeduction = currentCalc.deductionAmount;
+        appliedSupplierDeduction = currentCalc.supplierDeductionAmount;
         if (matchedSim.supplierName && appliedSupplierDeduction > 0) {
           await applySupplierRemainingDeduction(
             matchedSim.supplierName,
@@ -1493,13 +1525,14 @@
         elapsedDays: currentCalc.elapsedDays,
         remainingDays: currentCalc.remainingDays,
         costPrice: currentCalc.costPrice,
+        salePrice: currentCalc.salePrice,
         choice,
         replacementSerial: replacementSerial || "",
         supplierCompSerial: supplierCompSerial || "",
         customerName,
         customerRefund,
         supplierDeductionAmount: appliedSupplierDeduction,
-        calculatedRemainingDeduction: currentCalc.deductionAmount,
+        calculatedRemainingDeduction: currentCalc.supplierDeductionAmount,
         supplierStatus,
         reason,
         createdBy: currentUsername,
@@ -1519,6 +1552,7 @@
       document.getElementById("partialRefundBlock").style.display = "none";
       matchedSim = null;
       currentCalc = null;
+      customCustomerRefundOverride = null;
       saveBtn.disabled = false;
       saveBtn.textContent = "💾 حفظ العملية وتحديث الحسابات";
 
