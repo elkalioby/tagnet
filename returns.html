@@ -340,6 +340,7 @@
     .form-control[readonly] {
       background: #e2e8f0;
       color: #475569;
+      cursor: not-allowed;
     }
 
     .matches-list {
@@ -792,11 +793,17 @@
 
             <div id="stockReplacementBlock" style="display: none;">
               <div class="form-group">
-                <label for="replacementSimSelect">اختر الشريحة البديلة المتاحة من المخزون *</label>
-                <select id="replacementSimSelect" class="form-control" onchange="recalculateReturnMetrics()">
-                  <option value="">-- اختر شريحة متاحة --</option>
-                </select>
+                <label for="replacementSimInput">رقم الشريحة البديلة من المخزون (اكتب آخر 4 أرقام) *</label>
+                <input
+                  type="text"
+                  id="replacementSimInput"
+                  class="form-control"
+                  dir="rtl"
+                  placeholder="اكتب آخر 4 أرقام من الشريحة البديلة..."
+                  oninput="normalizeInputDigits(this); handleReplacementSerialInput();"
+                />
               </div>
+              <div id="replacementMatchesBox" class="matches-list"></div>
             </div>
 
             <div id="directSupplierReplaceBlock" style="display: none;">
@@ -815,7 +822,7 @@
 
             <div id="partialRefundBlock" style="display: none;">
               <div class="form-group">
-                <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (محسوب على سعر البيع)</label>
+                <label for="customerRefundAmount">المبلغ المالي المسترد للعميل (حسب سعر البيع)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -836,20 +843,18 @@
                   type="text"
                   id="customerName"
                   class="form-control"
-                  placeholder="اسم العميل"
-                  oninput="normalizeInputDigits(this); syncPhoneFromCustomerOrInvoice();"
+                  readonly
                 />
               </div>
 
               <div class="form-group">
-                <label for="customerPhone">رقم جوال العميل (تلقائي من الحساب/الفاتورة)</label>
+                <label for="customerPhone">رقم جوال العميل</label>
                 <input
                   type="tel"
                   id="customerPhone"
                   class="form-control"
                   dir="rtl"
-                  placeholder="يُضاف تلقائياً من حساب العميل أو الفاتورة"
-                  oninput="normalizeInputDigits(this)"
+                  readonly
                 />
               </div>
             </div>
@@ -951,7 +956,7 @@
               type="text"
               id="editCustomerName"
               class="form-control"
-              oninput="normalizeInputDigits(this)"
+              readonly
             />
           </div>
 
@@ -962,7 +967,7 @@
               id="editCustomerPhone"
               class="form-control"
               dir="rtl"
-              oninput="normalizeInputDigits(this)"
+              readonly
             />
           </div>
         </div>
@@ -1071,6 +1076,7 @@
     let returnsData = [];
     let salesRecords = [];
     let matchedSim = null;
+    let selectedReplacementSerial = "";
     let currentCalc = null;
     let customCustomerRefundOverride = null;
     let editingReturnRecord = null;
@@ -1278,21 +1284,83 @@
       return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    function getSimSalePrice(simItem) {
-      const rawSale = simItem?.soldPrice ?? simItem?.salePrice ?? simItem?.price ?? simItem?.suggestedPrice ?? 0;
-      const n = Number(toEnglishDigits(rawSale));
-      return Number.isNaN(n) ? 0 : n;
-    }
-
     function findSaleRecordForSim(serial) {
       const targetSerial = cleanSerial(serial);
       if (!targetSerial || !Array.isArray(salesRecords)) return null;
-      return salesRecords.find(sale => {
+      const sorted = [...salesRecords].sort((a, b) => (b.createdAt || b.createdAtMs || 0) - (a.createdAt || a.createdAtMs || 0));
+      return sorted.find(sale => {
         const directSerial = cleanSerial(sale?.serial || sale?.simSerial || sale?.itemSerial || "");
         if (directSerial && directSerial === targetSerial) return true;
         const items = Array.isArray(sale?.items) ? sale.items : [];
         return items.some(it => cleanSerial(it?.serial || it?.simSerial || it?.id || "") === targetSerial);
       }) || null;
+    }
+
+    function getSimSalePrice(simItem) {
+      const targetSerial = cleanSerial(simItem?.serial || "");
+      const sale = findSaleRecordForSim(targetSerial);
+
+      if (sale) {
+        const items = Array.isArray(sale.items) ? sale.items : [];
+        const matchedLine = items.find(it => cleanSerial(it?.serial || it?.simSerial || it?.id || "") === targetSerial);
+
+        if (matchedLine) {
+          const lineCandidates = [
+            matchedLine.finalPrice,
+            matchedLine.netPrice,
+            matchedLine.unitPrice,
+            matchedLine.soldPrice,
+            matchedLine.salePrice,
+            matchedLine.price,
+            matchedLine.total
+          ];
+          for (const val of lineCandidates) {
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              const num = Number(toEnglishDigits(val));
+              if (!Number.isNaN(num) && num >= 0) {
+                const qty = Number(toEnglishDigits(matchedLine.qty ?? matchedLine.quantity ?? 1)) || 1;
+                if (val === matchedLine.total && qty > 1) {
+                  return Number((num / qty).toFixed(2));
+                }
+                return num;
+              }
+            }
+          }
+        }
+
+        const saleCandidates = [
+          sale.finalPrice,
+          sale.netPrice,
+          sale.soldPrice,
+          sale.salePrice,
+          sale.price,
+          items.length <= 1 ? sale.finalTotal : undefined,
+          items.length <= 1 ? sale.grandTotal : undefined,
+          items.length <= 1 ? sale.totalAmount : undefined,
+          items.length <= 1 ? sale.total : undefined
+        ];
+        for (const val of saleCandidates) {
+          if (val !== undefined && val !== null && String(val).trim() !== "") {
+            const num = Number(toEnglishDigits(val));
+            if (!Number.isNaN(num) && num >= 0) return num;
+          }
+        }
+      }
+
+      const simCandidates = [
+        simItem?.soldPrice,
+        simItem?.finalPrice,
+        simItem?.salePrice,
+        simItem?.price,
+        simItem?.suggestedPrice
+      ];
+      for (const val of simCandidates) {
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          const num = Number(toEnglishDigits(val));
+          if (!Number.isNaN(num) && num >= 0) return num;
+        }
+      }
+      return 0;
     }
 
     function lookupPhoneFromAccountOrInvoice(customerName, simSerial = "") {
@@ -1339,15 +1407,6 @@
 
       return "";
     }
-
-    window.syncPhoneFromCustomerOrInvoice = function() {
-      const custName = toEnglishDigits(document.getElementById("customerName").value).trim();
-      const phoneInput = document.getElementById("customerPhone");
-      const autoPhone = lookupPhoneFromAccountOrInvoice(custName, matchedSim?.serial || "");
-      if (autoPhone && !phoneInput.value.trim()) {
-        phoneInput.value = autoPhone;
-      }
-    };
 
     function extractSimCustomerInfo(simItem) {
       const sale = findSaleRecordForSim(simItem?.serial || "");
@@ -1412,10 +1471,6 @@
       document.getElementById("partialRefundBlock").style.display =
         choice === "partial_refund" ? "block" : "none";
 
-      if (choice === "replace_from_stock") {
-        populateAvailableReplacementSims();
-      }
-
       if (choice === "partial_refund" && matchedSim && currentCalc) {
         customCustomerRefundOverride = null;
         document.getElementById("customerRefundAmount").value = formatEnglishNumber(currentCalc.customerCalculatedRefund);
@@ -1434,32 +1489,70 @@
       recalculateReturnMetrics();
     };
 
-    function populateAvailableReplacementSims() {
-      const select = document.getElementById("replacementSimSelect");
-      if (!select) return;
-      const currentVal = select.value;
+    window.pickReplacementSerial = function(serialKey) {
+      const ser = cleanSerial(serialKey);
+      selectedReplacementSerial = ser;
+      const inputEl = document.getElementById("replacementSimInput");
+      if (inputEl) inputEl.value = ser;
+      const repMatchesBox = document.getElementById("replacementMatchesBox");
+      if (repMatchesBox) {
+        repMatchesBox.style.display = "none";
+        repMatchesBox.innerHTML = "";
+      }
+      recalculateReturnMetrics();
+    };
+
+    window.handleReplacementSerialInput = function() {
+      const inputEl = document.getElementById("replacementSimInput");
+      const repMatchesBox = document.getElementById("replacementMatchesBox");
+      if (!inputEl || !repMatchesBox) return;
+
+      const q = cleanSerial(inputEl.value);
+      selectedReplacementSerial = "";
+
+      if (!q) {
+        repMatchesBox.style.display = "none";
+        repMatchesBox.innerHTML = "";
+        return;
+      }
+
       const excludeSer = matchedSim ? cleanSerial(matchedSim.serial) : "";
-
-      select.innerHTML = `<option value="">-- اختر شريحة متاحة --</option>`;
-
       const availableSims = simsData.filter(s => isSimAvailableInStock(s, excludeSer));
 
-      availableSims.forEach(s => {
-        const ser = cleanSerial(s.serial);
-        const carrier = toEnglishDigits(s.carrier || "");
-        const dur = toEnglishDigits(s.duration || "");
-        const code = toEnglishDigits(s.planCode || "");
-        const extra = code ? ` - رمز ${code}` : "";
-        const opt = document.createElement("option");
-        opt.value = ser;
-        opt.textContent = toEnglishDigits(`${ser} — ${carrier} (${dur}${extra})`);
-        select.appendChild(opt);
-      });
-
-      if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
-        select.value = currentVal;
+      const exactMatch = availableSims.find(s => cleanSerial(s.serial) === q);
+      if (exactMatch) {
+        selectedReplacementSerial = cleanSerial(exactMatch.serial);
+        inputEl.value = selectedReplacementSerial;
+        repMatchesBox.style.display = "none";
+        repMatchesBox.innerHTML = "";
+        return;
       }
-    }
+
+      const tailMatches = availableSims.filter(s => cleanSerial(s.serial).endsWith(q));
+
+      if (tailMatches.length === 1) {
+        selectedReplacementSerial = cleanSerial(tailMatches[0].serial);
+        inputEl.value = selectedReplacementSerial;
+        repMatchesBox.style.display = "none";
+        repMatchesBox.innerHTML = "";
+      } else if (tailMatches.length > 1) {
+        repMatchesBox.style.display = "block";
+        repMatchesBox.innerHTML = `
+          <div class="matches-title">اختر رقم السيريال البديل (${formatEnglishNumber(tailMatches.length)}):</div>
+          ${tailMatches.map(m => {
+            const ser = cleanSerial(m.serial);
+            return `
+              <button type="button" class="match-option-btn" onclick="pickReplacementSerial('${ser}')">
+                <span class="mono">${toEnglishDigits(ser)}</span>
+              </button>
+            `;
+          }).join("")}
+        `;
+      } else {
+        repMatchesBox.style.display = "none";
+        repMatchesBox.innerHTML = "";
+      }
+    };
 
     function selectMatchedSimRecord(found) {
       const box = document.getElementById("foundItemBox");
@@ -1469,6 +1562,8 @@
         matchedSim = null;
         currentCalc = null;
         customCustomerRefundOverride = null;
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
         saveBtn.disabled = true;
         document.getElementById("calcSummaryBox").style.display = "none";
         box.style.display = "block";
@@ -1496,17 +1591,11 @@
         </div>
       `;
 
-      if (custInfo.name) {
-        document.getElementById("customerName").value = custInfo.name;
-      }
-      if (custInfo.phone) {
-        document.getElementById("customerPhone").value = custInfo.phone;
-      } else {
-        document.getElementById("customerPhone").value = lookupPhoneFromAccountOrInvoice(
-          document.getElementById("customerName").value,
-          matchedSim.serial
-        );
-      }
+      document.getElementById("customerName").value = custInfo.name || "";
+      document.getElementById("customerPhone").value = custInfo.phone || lookupPhoneFromAccountOrInvoice(
+        custInfo.name || "",
+        matchedSim.serial
+      ) || "";
 
       if (document.getElementById("compensationChoice").value === "partial_refund") {
         const initCalc = calculateReturnMetricsForSim(
@@ -1516,7 +1605,6 @@
         document.getElementById("customerRefundAmount").value = formatEnglishNumber(initCalc.customerCalculatedRefund);
       }
 
-      populateAvailableReplacementSims();
       saveBtn.disabled = false;
       onCompensationChoiceChange();
       recalculateReturnMetrics();
@@ -1525,7 +1613,7 @@
     window.pickMatchedSimBySerial = function(serialKey) {
       const target = simsData.find(s => cleanSerial(s.serial) === cleanSerial(serialKey)) || null;
       selectMatchedSimRecord(target);
-      document.querySelectorAll(".match-option-btn").forEach(btn => {
+      document.querySelectorAll("#matchesListBox .match-option-btn").forEach(btn => {
         btn.classList.toggle("selected", btn.getAttribute("data-serial") === cleanSerial(serialKey));
       });
     };
@@ -1542,6 +1630,8 @@
         matchesBox.style.display = "none";
         matchesBox.innerHTML = "";
         calcBox.style.display = "none";
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
         matchedSim = null;
         currentCalc = null;
         customCustomerRefundOverride = null;
@@ -1557,6 +1647,8 @@
       if (!matches.length) {
         matchesBox.style.display = "none";
         matchesBox.innerHTML = "";
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
         matchedSim = null;
         currentCalc = null;
         customCustomerRefundOverride = null;
@@ -1615,7 +1707,7 @@
         supplierDeductionLabel = "0 (تعويض مورد بشريحة بديلة - بدون خصم)";
       } else if (choice === "replace_from_stock") {
         supplierDeduction = 0;
-        supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المحسوب: ${formatEnglishNumber(baseCalc.supplierDeductionAmount)})`;
+        supplierDeductionLabel = `0 حالياً (بانتظار رد المورد — المبلغ: ${formatEnglishNumber(baseCalc.supplierDeductionAmount)})`;
       } else if (choice === "partial_refund") {
         supplierDeduction = baseCalc.supplierDeductionAmount;
         supplierDeductionLabel = formatPriceWithSAR(supplierDeduction);
@@ -1649,7 +1741,7 @@
           <strong>${formatEnglishNumber(baseCalc.remainingDays)} يوم</strong>
         </div>
         <div class="calc-row">
-          <span>معادلة خصم المورد (سعر التكلفة):</span>
+          <span>حسبة خصم المورد (سعر التكلفة):</span>
           <span>(${formatEnglishNumber(baseCalc.costPrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
         </div>
         <div class="calc-row calc-highlight">
@@ -1659,7 +1751,7 @@
         ${
           choice === "partial_refund"
             ? `<div class="calc-row" style="margin-top:4px; color:#475569;">
-                 <span>معادلة العميل (سعر البيع):</span>
+                 <span>حسبة العميل (سعر البيع):</span>
                  <span>(${formatEnglishNumber(baseCalc.salePrice)} ÷ ${formatEnglishNumber(baseCalc.totalDays)}) × ${formatEnglishNumber(baseCalc.remainingDays)}</span>
                </div>
                <div class="calc-row" style="margin-top:4px; font-weight:800; color:#075985;">
@@ -1967,7 +2059,23 @@
 
       const returnDateISO = toEnglishDigits(document.getElementById("returnDate").value || getTodayISO());
       const choice = document.getElementById("compensationChoice").value;
-      const replacementSerial = cleanSerial(document.getElementById("replacementSimSelect").value);
+      const rawRepQuery = cleanSerial(document.getElementById("replacementSimInput").value);
+      let replacementSerial = selectedReplacementSerial;
+
+      if (choice === "replace_from_stock" && !replacementSerial && rawRepQuery) {
+        const excludeSer = matchedSim ? cleanSerial(matchedSim.serial) : "";
+        const availableSims = simsData.filter(s => isSimAvailableInStock(s, excludeSer));
+        const exact = availableSims.find(s => cleanSerial(s.serial) === rawRepQuery);
+        if (exact) {
+          replacementSerial = cleanSerial(exact.serial);
+        } else {
+          const tail = availableSims.filter(s => cleanSerial(s.serial).endsWith(rawRepQuery));
+          if (tail.length === 1) {
+            replacementSerial = cleanSerial(tail[0].serial);
+          }
+        }
+      }
+
       const supplierCompSerial = cleanSerial(document.getElementById("supplierCompSimSerial").value);
       const customerName = toEnglishDigits(document.getElementById("customerName").value).trim() || "عميل";
       const customerPhone = cleanPhone(document.getElementById("customerPhone").value) ||
@@ -1983,7 +2091,7 @@
       }
 
       if (choice === "replace_from_stock" && !replacementSerial) {
-        showAlert("يرجى اختيار الشريحة البديلة المتاحة من المخزون.", "error");
+        showAlert("يرجى إدخال أو اختيار رقم شريحة بديلة متاحة من المخزون.", "error");
         return;
       }
 
@@ -2089,17 +2197,18 @@
       document.getElementById("returnDate").value = getTodayISO();
       document.getElementById("foundItemBox").style.display = "none";
       document.getElementById("matchesListBox").style.display = "none";
+      document.getElementById("replacementMatchesBox").style.display = "none";
       document.getElementById("calcSummaryBox").style.display = "none";
       document.getElementById("stockReplacementBlock").style.display = "none";
       document.getElementById("directSupplierReplaceBlock").style.display = "none";
       document.getElementById("partialRefundBlock").style.display = "none";
       matchedSim = null;
+      selectedReplacementSerial = "";
       currentCalc = null;
       customCustomerRefundOverride = null;
       saveBtn.disabled = false;
       saveBtn.textContent = "💾 حفظ العملية وتحديث الحسابات";
 
-      populateAvailableReplacementSims();
       updateStats();
       renderReturnsTable();
       showAlert("تم تسجيل المرتجع وتحديث المخزون وحساب العميل والمورد بنجاح.", "success");
@@ -2197,11 +2306,11 @@
           <strong>${formatEnglishNumber(calc.remainingDays)} / ${formatEnglishNumber(calc.totalDays)} يوم</strong>
         </div>
         <div class="calc-row">
-          <span>خصم المورد المحسوب (سعر التكلفة):</span>
+          <span>مبلغ خصم المورد (سعر التكلفة):</span>
           <span>${formatPriceWithSAR(calc.supplierDeductionAmount)}</span>
         </div>
         <div class="calc-row">
-          <span>رد العميل المحسوب (سعر البيع):</span>
+          <span>مبلغ رد العميل (سعر البيع):</span>
           <span>${formatPriceWithSAR(calc.customerCalculatedRefund)}</span>
         </div>
       `;
@@ -2319,7 +2428,6 @@
       await deleteReturnRecordFromCloud(rec.id);
       updateStats();
       renderReturnsTable();
-      populateAvailableReplacementSims();
       showAlert(`تم حذف سجل المرتجع (${rec.serial || "-"}) بنجاح.`, "success");
     };
 
@@ -2442,7 +2550,6 @@
 
       updateStats();
       renderReturnsTable();
-      populateAvailableReplacementSims();
 
       if (navigator.onLine) {
         await flushSyncQueue();
@@ -2508,7 +2615,6 @@
 
       updateStats();
       renderReturnsTable();
-      populateAvailableReplacementSims();
       if (document.getElementById("searchSerial").value.trim()) {
         handleSearchSerial();
       }
