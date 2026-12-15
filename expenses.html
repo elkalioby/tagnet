@@ -267,6 +267,29 @@
       color: #ffffff;
     }
 
+    .btn-del-cat {
+      width: 42px;
+      border-radius: 10px;
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-del-cat:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
     .form-control {
       width: 100%;
       padding: 10px 12px;
@@ -452,6 +475,7 @@
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link active">💰 المصروفات والأرباح</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -517,6 +541,13 @@
                 title="إضافة تصنيف جديد"
                 aria-label="إضافة تصنيف جديد"
               >+</button>
+              <button
+                type="button"
+                id="deleteCategoryBtn"
+                class="btn-del-cat"
+                title="حذف التصنيف المحدد"
+                aria-label="حذف التصنيف المحدد"
+              >🗑️</button>
             </div>
           </div>
 
@@ -585,6 +616,7 @@
       getDocs,
       addDoc,
       deleteDoc,
+      setDoc,
       doc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -603,6 +635,8 @@
     const db = getFirestore(app);
 
     const CATEGORIES_STORAGE_KEY = "tajnet_expense_categories_v1";
+    const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_ACTIVITY_LOG_KEY = "tajnet_activity_logs";
     const PAGE_SIZE = 10;
 
     let allExpenses = [];
@@ -618,6 +652,86 @@
       document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
     }
 
+    function toEnNum(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function toEnDigits(str) {
+      return String(str ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    }
+
+    function getCurrentUsername() {
+      const u = savedUser || {};
+      return toEnDigits(String(u.name || u.username || auth.currentUser?.email || "مدير").trim() || "مدير");
+    }
+
+    function getCurrentRoleLabel() {
+      const u = savedUser || {};
+      return u.role === "admin" ? "مدير" : "مبيعات";
+    }
+
+    function queueSyncOperation(op) {
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        q.push({ ...op, queuedAt: Date.now() });
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
+      } catch (_) {}
+    }
+
+    async function flushSyncQueue() {
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        if (!q.length) return;
+        const remaining = [];
+        for (const item of q) {
+          try {
+            if (item.op === "set") {
+              await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
+            }
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (_) {}
+    }
+
+    async function logActivity(actionType, moduleName, details, targetId = "") {
+      const now = Date.now();
+      const logId = `log_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        action: toEnDigits(actionType || ""),
+        module: toEnDigits(moduleName || "المصروفات والأرباح"),
+        details: toEnDigits(details || ""),
+        targetId: toEnDigits(String(targetId || "")),
+        user: getCurrentUsername(),
+        role: getCurrentRoleLabel(),
+        createdAtMs: now,
+        timestamp: new Date(now).toISOString()
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOG_KEY) || "[]");
+        const nextList = [entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 500);
+        localStorage.setItem(LOCAL_ACTIVITY_LOG_KEY, JSON.stringify(nextList));
+      } catch (_) {}
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), {
+          ...entry,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
+      }
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (!user && !savedUser) {
         window.location.href = "index.html";
@@ -630,19 +744,11 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
       sessionStorage.removeItem("tajnet_user");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
-
-    function toEnNum(val) {
-      const num = Number(val || 0);
-      return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
-    }
-
-    function toEnDigits(str) {
-      return String(str).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
-    }
 
     function loadCategoriesFromStorage() {
       try {
@@ -686,6 +792,8 @@
 
       if (currentFilter && combined.includes(currentFilter)) {
         filterEl.value = currentFilter;
+      } else if (currentFilter && !combined.includes(currentFilter)) {
+        filterEl.value = "";
       }
     }
 
@@ -697,7 +805,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+    document.getElementById("addCategoryBtn").addEventListener("click", async () => {
       const input = prompt("أدخل مسمى تصنيف المصروف الجديد:");
       if (!input) return;
       const newCat = input.trim();
@@ -706,8 +814,38 @@
       if (!categories.includes(newCat)) {
         categories.push(newCat);
         saveCategoriesToStorage(categories);
+        await logActivity("إضافة تصنيف مصروف", "المصروفات والأرباح", `إضافة تصنيف مصروف جديد: ${newCat}`, newCat);
       }
       syncCategorySelects(newCat);
+    });
+
+    document.getElementById("deleteCategoryBtn").addEventListener("click", async () => {
+      const selectEl = document.getElementById("expCategory");
+      const selectedCat = selectEl.value.trim();
+      if (!selectedCat) {
+        alert("يرجى اختيار التصنيف المراد حذفه من القائمة أولاً.");
+        return;
+      }
+
+      const linkedCount = allExpenses.filter((e) => (e.category || "").trim() === selectedCat).length;
+      const msg = linkedCount > 0
+        ? `التصنيف "${selectedCat}" مرتبط بـ ${toEnNum(linkedCount)} بند مصروف. هل تريد حذفه من قائمة التصنيفات؟`
+        : `هل أنت متأكد من حذف تصنيف "${selectedCat}"؟`;
+
+      if (!confirm(msg)) return;
+
+      categories = categories.filter((c) => c !== selectedCat);
+      saveCategoriesToStorage(categories);
+      if (selectEl.value === selectedCat) {
+        selectEl.value = "";
+      }
+      if (document.getElementById("expCategoryFilter").value === selectedCat) {
+        document.getElementById("expCategoryFilter").value = "";
+      }
+      syncCategorySelects();
+      currentPage = 1;
+      renderExpensesTable();
+      await logActivity("حذف تصنيف مصروف", "المصروفات والأرباح", `حذف تصنيف المصروف: ${selectedCat}`, selectedCat);
     });
 
     function getItemSupplyCost(item) {
@@ -733,6 +871,9 @@
     }
 
     async function loadFinancials() {
+      if (navigator.onLine) {
+        await flushSyncQueue();
+      }
       categories = loadCategoriesFromStorage();
       syncCategorySelects();
 
@@ -842,10 +983,17 @@
       wrap.querySelectorAll("[data-del-exp]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-del-exp");
+          const expObj = allExpenses.find((x) => x.id === id);
           if (!confirm("هل أنت متأكد من حذف هذا المصروف؟")) return;
           try {
             await deleteDoc(doc(db, "expenses", id));
             allExpenses = allExpenses.filter((x) => x.id !== id);
+            await logActivity(
+              "حذف مصروف",
+              "المصروفات والأرباح",
+              `حذف مصروف (${toEnDigits(expObj?.title || "-")}) بقيمة ${toEnNum(expObj?.amount || 0)} - التصنيف: ${toEnDigits(expObj?.category || "غير محدد")}`,
+              id
+            );
             calculateStats();
             renderExpensesTable();
           } catch (err) {
@@ -905,15 +1053,26 @@
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
+      const titleVal = document.getElementById("expTitle").value.trim();
+      const amountVal = Number(toEnDigits(document.getElementById("expAmount").value || 0));
+      const methodVal = document.getElementById("expMethod").value;
+
       try {
-        await addDoc(collection(db, "expenses"), {
+        const docRef = await addDoc(collection(db, "expenses"), {
           category: categoryVal,
-          title: document.getElementById("expTitle").value.trim(),
-          amount: Number(toEnDigits(document.getElementById("expAmount").value || 0)),
-          method: document.getElementById("expMethod").value,
+          title: titleVal,
+          amount: amountVal,
+          method: methodVal,
           createdBy: savedUser?.name || "admin",
           createdAt: serverTimestamp()
         });
+
+        await logActivity(
+          "تسجيل مصروف",
+          "المصروفات والأرباح",
+          `تسجيل مصروف (${toEnDigits(titleVal)}) بقيمة ${toEnNum(amountVal)} - التصنيف: ${toEnDigits(categoryVal)} - الطريقة: ${toEnDigits(methodVal)}`,
+          docRef.id
+        );
 
         currentPage = 1;
         document.getElementById("expenseForm").reset();
