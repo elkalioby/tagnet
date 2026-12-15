@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تاج النت | التقارير المحاسبية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #082f49;
+      --primary-hover: #0a365c;
+      --accent: #00a896;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-width: 260px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* القائمة الجانبية الموحدة */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      padding: 24px 16px;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 21px; font-weight: 800; }
+    .brand span { font-size: 12px; color: #bae6fd; }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 16px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card strong { display: block; font-size: 14px; color: #ffffff; }
+    .user-card small { font-size: 12px; color: #bae6fd; }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(220, 38, 38, 0.18);
+      color: #fecaca;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      margin-right: var(--sidebar-width);
+      flex: 1;
+      padding: 28px 32px;
+      max-width: calc(100% - var(--sidebar-width));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h2 { font-size: 24px; font-weight: 800; }
+    .topbar p { font-size: 14px; color: var(--text-muted); }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-action:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-action.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-action.primary:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    /* شريط الفترات الزمنية والفلاتر */
+    .filter-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .quick-periods {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .period-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .period-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .period-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* تبويبات التقارير */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* بطاقات الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .stat-card small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* الحاويات والجداول */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 11px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    tfoot td {
+      background: #f8fafc;
+      font-weight: 800;
+      border-top: 2px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .badge.success { background: #dcfce7; color: #166534; }
+    .badge.warning { background: #fef3c7; color: #92400e; }
+    .badge.danger { background: #fee2e2; color: #991b1b; }
+    .badge.info { background: #e0f2fe; color: #075985; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    @media (max-width: 1150px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; }
+      body { flex-direction: column; }
+      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar-actions, .filter-panel, .tabs-bar {
+        display: none !important;
+      }
+      .main-content {
+        margin-right: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .print-header {
+        display: block;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #0f4c81;
+      }
+      .panel, .stat-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">📡</div>
+        <div>
+          <h1>تاج النت</h1>
+          <span>إدارة المحل والمخزون</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
+        <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+        <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
+        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
+        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="reports.html" class="nav-link active">📈 التقارير المحاسبية</a></li>
+        <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مدير النظام</small>
+      </div>
+      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-content">
+    <div class="print-header">
+      <h2 style="color:#0f4c81;">تاج النت — التقرير المحاسبي</h2>
+      <p id="printPeriodText" style="font-size:13px;color:#475569;"></p>
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h2>التقارير المحاسبية الشاملة</h2>
+        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، الذمم، وصافي الأرباح لأي فترة زمنية</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث البيانات</button>
+        <button type="button" id="printBtn" class="btn-action primary">🖨️ طباعة التقرير</button>
+      </div>
+    </div>
+
+    <!-- شريط الفترات الزمنية والفلاتر المشتركة -->
+    <section class="filter-panel">
+      <div class="quick-periods" id="quickPeriods">
+        <button type="button" class="period-btn" data-period="today">اليوم</button>
+        <button type="button" class="period-btn" data-period="week">هذا الأسبوع</button>
+        <button type="button" class="period-btn active" data-period="month">الشهر الحالي</button>
+        <button type="button" class="period-btn" data-period="3months">آخر 3 أشهر</button>
+        <button type="button" class="period-btn" data-period="6months">آخر 6 أشهر</button>
+        <button type="button" class="period-btn" data-period="year">سنة</button>
+        <button type="button" class="period-btn" data-period="all">كل الفترات</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="dateFrom">من تاريخ</label>
+          <input type="date" id="dateFrom" class="form-control" />
+        </div>
+        <div class="filter-group">
+          <label for="dateTo">إلى تاريخ</label>
+          <input type="date" id="dateTo" class="form-control" />
+        </div>
+        <div class="filter-group">
+          <label for="filterParty">المورد / العميل</label>
+          <select id="filterParty" class="form-control">
+            <option value="">الكل</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterMethod">طريقة الدفع</label>
+          <select id="filterMethod" class="form-control">
+            <option value="">الكل (نقدي وشبكة)</option>
+            <option value="نقدي">نقدي</option>
+            <option value="شبكة">شبكة / تحويل بنكي</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterSearch">بحث سريع (صنف / رقم / بيان)</label>
+          <input type="text" id="filterSearch" class="form-control" placeholder="اكتب للبحث..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويبات التقارير الستة -->
+    <div class="tabs-bar" id="reportTabs">
+      <button type="button" class="tab-btn active" data-tab="sales">1. المبيعات والفواتير</button>
+      <button type="button" class="tab-btn" data-tab="supplies">2. التوريدات والمشتريات</button>
+      <button type="button" class="tab-btn" data-tab="inventory">3. المخزون وحركته</button>
+      <button type="button" class="tab-btn" data-tab="returns">4. المرتجعات والضمان</button>
+      <button type="button" class="tab-btn" data-tab="ledgers">5. العملاء والموردين</button>
+      <button type="button" class="tab-btn" data-tab="profit">6. المصروفات وصافي الربح</button>
+    </div>
+
+    <!-- منطقة عرض التقرير النشط -->
+    <div id="reportContainer">
+      <div class="panel"><div class="empty-state">جاري تحميل بيانات التقارير من قاعدة البيانات...</div></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+      authDomain: "tagnet-1ebb0.firebaseapp.com",
+      projectId: "tagnet-1ebb0",
+      storageBucket: "tagnet-1ebb0.firebasestorage.app",
+      messagingSenderId: "402830091232",
+      appId: "1:402830091232:web:bbe5394218216de57e0185"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let state = {
+      invoices: [],
+      sims: [],
+      devices: [],
+      returns: [],
+      ledgers: [],
+      payments: [],
+      expenses: [],
+      activeTab: "sales"
+    };
+
+    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
+    if (savedUser) {
+      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
+      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user && !savedUser) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (user && !savedUser) {
+        document.getElementById("userName").textContent = user.email;
+      }
+      initDates("month");
+      loadAllData();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      sessionStorage.removeItem("tajnet_user");
+      try { await signOut(auth); } catch (_) {}
+      window.location.href = "index.html";
+    });
+
+    function toEnNum(val) {
+      return Number(val || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function toEnDigits(str) {
+      return String(str ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDateInput(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(ms) {
+      if (!ms) return "-";
+      const d = new Date(ms);
+      if (Number.isNaN(d.getTime())) return "-";
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function extractRecordMs(rec) {
+      if (!rec) return 0;
+      if (typeof rec.createdAtMs === "number" && rec.createdAtMs > 0) return rec.createdAtMs;
+      if (rec.createdAt && typeof rec.createdAt.seconds === "number") return rec.createdAt.seconds * 1000;
+      if (rec.date) {
+        const parsed = Date.parse(toEnDigits(rec.date));
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      if (rec.supplyDate) {
+        const parsed = Date.parse(toEnDigits(rec.supplyDate));
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return 0;
+    }
+
+    function getItemCost(item) {
+      if (!item) return 0;
+      for (const v of [item.costPrice, item.supplyCost, item.purchasePrice, item.cost]) {
+        if (v !== undefined && v !== null && v !== "" && !Number.isNaN(Number(v))) return Number(v);
+      }
+      return 0;
+    }
+
+    function getItemPrice(item) {
+      if (!item) return 0;
+      for (const v of [item.sellPrice, item.price, item.salePrice]) {
+        if (v !== undefined && v !== null && v !== "" && !Number.isNaN(Number(v))) return Number(v);
+      }
+      return 0;
+    }
+
+    function initDates(period) {
+      const now = new Date();
+      const toStr = formatDateInput(now);
+      let from = new Date(now);
+
+      if (period === "today") {
+        // اليوم
+      } else if (period === "week") {
+        from.setDate(now.getDate() - 7);
+      } else if (period === "month") {
+        from = new Date(now.getFullYear(), now.getMonth(), 1);
+      } else if (period === "3months") {
+        from.setMonth(now.getMonth() - 3);
+      } else if (period === "6months") {
+        from.setMonth(now.getMonth() - 6);
+      } else if (period === "year") {
+        from.setFullYear(now.getFullYear() - 1);
+      } else if (period === "all") {
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        return;
+      }
+
+      document.getElementById("dateFrom").value = formatDateInput(from);
+      document.getElementById("dateTo").value = toStr;
+    }
+
+    function inSelectedRange(rec) {
+      const fromVal = document.getElementById("dateFrom").value;
+      const toVal = document.getElementById("dateTo").value;
+      if (!fromVal && !toVal) return true;
+
+      const ms = extractRecordMs(rec);
+      if (!ms) return true;
+
+      if (fromVal) {
+        const startMs = new Date(fromVal + "T00:00:00").getTime();
+        if (ms < startMs) return false;
+      }
+      if (toVal) {
+        const endMs = new Date(toVal + "T23:59:59.999").getTime();
+        if (ms > endMs) return false;
+      }
+      return true;
+    }
+
+    function matchesPaymentMethod(methodVal) {
+      const selected = document.getElementById("filterMethod").value;
+      if (!selected) return true;
+      const m = String(methodVal || "");
+      if (selected === "نقدي") return m.includes("نقد");
+      if (selected === "شبكة") return m.includes("شبكة") || m.includes("تحويل") || m.includes("بنك");
+      return true;
+    }
+
+    async function loadAllData() {
+      try {
+        const [invSnap, simsSnap, devSnap, retSnap, ledSnap, paySnap, expSnap] = await Promise.all([
+          getDocs(collection(db, "invoices")),
+          getDocs(collection(db, "sims")),
+          getDocs(collection(db, "devices")),
+          getDocs(collection(db, "returns")),
+          getDocs(collection(db, "ledgers")),
+          getDocs(collection(db, "ledger_payments")),
+          getDocs(collection(db, "expenses"))
+        ]);
+
+        state.invoices = invSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.sims = simsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.devices = devSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.returns = retSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.ledgers = ledSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.payments = paySnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.expenses = expSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        populatePartyFilter();
+        renderActiveReport();
+      } catch (err) {
+        console.error("Load reports error:", err);
+        document.getElementById("reportContainer").innerHTML =
+          `<div class="panel"><div class="empty-state">تعذر تحميل البيانات من Firestore. يرجى التأكد من الاتصال بالإنترنت.</div></div>`;
+      }
+    }
+
+    function populatePartyFilter() {
+      const select = document.getElementById("filterParty");
+      const current = select.value;
+      const names = new Set();
+
+      state.ledgers.forEach((l) => { if (l.name) names.add(l.name.trim()); });
+      state.sims.forEach((s) => { if (s.supplierName) names.add(s.supplierName.trim()); });
+      state.devices.forEach((d) => { if (d.supplierName) names.add(d.supplierName.trim()); });
+      state.invoices.forEach((i) => { if (i.customerName) names.add(i.customerName.trim()); });
+
+      const sorted = Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
+      select.innerHTML = `<option value="">الكل</option>` +
+        sorted.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (current && sorted.includes(current)) select.value = current;
+    }
+
+    function getFilterContext() {
+      return {
+        party: document.getElementById("filterParty").value.trim(),
+        search: toEnDigits(document.getElementById("filterSearch").value.trim().toLowerCase()),
+        from: document.getElementById("dateFrom").value || "البداية",
+        to: document.getElementById("dateTo").value || "اليوم"
+      };
+    }
+
+    function renderActiveReport() {
+      const ctx = getFilterContext();
+      document.getElementById("printPeriodText").textContent =
+        `الفترة الزمنية: من ${ctx.from} إلى ${ctx.to}`;
+
+      const container = document.getElementById("reportContainer");
+      if (state.activeTab === "sales") container.innerHTML = buildSalesReport(ctx);
+      else if (state.activeTab === "supplies") container.innerHTML = buildSuppliesReport(ctx);
+      else if (state.activeTab === "inventory") container.innerHTML = buildInventoryReport(ctx);
+      else if (state.activeTab === "returns") container.innerHTML = buildReturnsReport(ctx);
+      else if (state.activeTab === "ledgers") container.innerHTML = buildLedgersReport(ctx);
+      else if (state.activeTab === "profit") container.innerHTML = buildProfitReport(ctx);
+    }
+
+    /* 1. تقرير المبيعات والفواتير */
+    function buildSalesReport(ctx) {
+      const filtered = state.invoices.filter((inv) => {
+        if (!inSelectedRange(inv)) return false;
+        if (!matchesPaymentMethod(inv.paymentMethod)) return false;
+        if (ctx.party && (inv.customerName || "").trim() !== ctx.party) return false;
+        if (ctx.search) {
+          const blob = toEnDigits(`${inv.invoiceNumber || ""} ${inv.customerName || ""} ${inv.customerPhone || ""} ${inv.createdBy || ""}`).toLowerCase();
+          if (!blob.includes(ctx.search)) return false;
+        }
+        return true;
+      }).sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+
+      let totalSales = 0, totalCost = 0, cashSales = 0, cardSales = 0;
+      let simsRev = 0, devRev = 0;
+
+      filtered.forEach((inv) => {
+        const tot = Number(inv.total || 0);
+        const prof = inv.profit !== undefined ? Number(inv.profit) : null;
+        let invCost = 0;
+
+        (inv.items || []).forEach((it) => {
+          const lineTotal = Number(it.price || it.sellPrice || 0) * Number(it.qty || 1);
+          const lineCost = getItemCost(it) * Number(it.qty || 1);
+          invCost += lineCost;
+          if ((it.type || "").includes("sim") || it.operator) simsRev += lineTotal;
+          else devRev += lineTotal;
+        });
+
+        if (prof !== null && invCost === 0) invCost = Math.max(0, tot - prof);
+
+        totalSales += tot;
+        totalCost += invCost;
+        if (String(inv.paymentMethod || "").includes("نقد")) cashSales += tot;
+        else cardSales += tot;
+      });
+
+      const grossProfit = totalSales - totalCost;
+
+      const rows = filtered.map((inv) => {
+        const tot = Number(inv.total || 0);
+        const prof = Number(inv.profit || 0);
+        return `
+          <tr>
+            <td><strong>#${escapeHtml(inv.invoiceNumber || inv.id.slice(0, 6))}</strong></td>
+            <td>${formatDisplayDate(extractRecordMs(inv))}</td>
+            <td>${escapeHtml(inv.customerName || "عميل نقدي")}</td>
+            <td>${toEnNum((inv.items || []).length)}</td>
+            <td><span class="badge info">${escapeHtml(inv.paymentMethod || "نقدي")}</span></td>
+            <td><strong>${toEnNum(tot)}</strong></td>
+            <td style="color:var(--success);font-weight:700;">${toEnNum(prof)}</td>
+            <td>${escapeHtml(inv.createdBy || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>إجمالي المبيعات (${toEnNum(filtered.length)} فاتورة)</span><strong style="color:var(--primary);">${toEnNum(totalSales)}</strong><small>نقدي: ${toEnNum(cashSales)} | شبكة: ${toEnNum(cardSales)}</small></div>
+          <div class="stat-card"><span>تكلفة الأصناف المباعة</span><strong style="color:var(--accent);">${toEnNum(totalCost)}</strong><small>التكلفة الفعلية للبضاعة المباعة</small></div>
+          <div class="stat-card"><span>إجمالي ربح المبيعات</span><strong style="color:var(--success);">${toEnNum(grossProfit)}</strong><small>قبل خصم المصروفات التشغيلية</small></div>
+          <div class="stat-card"><span>توزيع المبيعات حسب النوع</span><strong style="font-size:16px;">شرائح: ${toEnNum(simsRev)}</strong><small>روترات ومقويات: ${toEnNum(devRev)}</small></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>تفاصيل الفواتير خلال الفترة</span><small style="color:var(--text-muted);">${toEnNum(filtered.length)} فاتورة</small></div>
+          <div class="table-wrap">
+            ${filtered.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>التاريخ</th>
+                    <th>العميل</th>
+                    <th>عدد الأصناف</th>
+                    <th>طريقة الدفع</th>
+                    <th>الإجمالي</th>
+                    <th>الربح</th>
+                    <th>الموظف</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد فواتير مطابقة للفترة والفلاتر المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 2. تقرير التوريدات والمشتريات */
+    function buildSuppliesReport(ctx) {
+      const filterItem = (item, kind) => {
+        if (!inSelectedRange(item)) return false;
+        if (ctx.party && (item.supplierName || "").trim() !== ctx.party) return false;
+        if (ctx.search) {
+          const blob = toEnDigits(`${item.operator || ""} ${item.duration || ""} ${item.code || ""} ${item.serial || ""} ${item.model || ""} ${item.category || ""} ${item.imei || ""} ${item.supplierName || ""}`).toLowerCase();
+          if (!blob.includes(ctx.search)) return false;
+        }
+        return true;
+      };
+
+      const simsSupplied = state.sims.filter((s) => filterItem(s, "sim"));
+      const devSupplied = state.devices.filter((d) => filterItem(d, "device"));
+
+      const simsCost = simsSupplied.reduce((s, x) => s + getItemCost(x), 0);
+      const devCost = devSupplied.reduce((s, x) => s + getItemCost(x), 0);
+      const totalSupplyCost = simsCost + devCost;
+
+      const bySupplier = {};
+      const addSup = (supplier, type, cost, status) => {
+        const key = (supplier || "غير محدد").trim();
+        if (!bySupplier[key]) bySupplier[key] = { name: key, simsQty: 0, devQty: 0, totalCost: 0, availableQty: 0 };
+        if (type === "sim") bySupplier[key].simsQty += 1;
+        else bySupplier[key].devQty += 1;
+        bySupplier[key].totalCost += cost;
+        if (!status || status === "available" || status === "متاح") bySupplier[key].availableQty += 1;
+      };
+
+      simsSupplied.forEach((s) => addSup(s.supplierName, "sim", getItemCost(s), s.status));
+      devSupplied.forEach((d) => addSup(d.supplierName, "device", getItemCost(d), d.status));
+
+      const supRows = Object.values(bySupplier)
+        .sort((a, b) => b.totalCost - a.totalCost)
+        .map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${toEnNum(r.simsQty)}</td>
+            <td>${toEnNum(r.devQty)}</td>
+            <td>${toEnNum(r.simsQty + r.devQty)}</td>
+            <td>${toEnNum(r.availableQty)}</td>
+            <td><strong>${toEnNum(r.totalCost)}</strong></td>
+          </tr>
+        `).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>إجمالي تكلفة التوريدات</span><strong style="color:var(--primary);">${toEnNum(totalSupplyCost)}</strong><small>إجمالي المشتريات المدخلة في الفترة</small></div>
+          <div class="stat-card"><span>توريدات الشرائح</span><strong style="color:var(--accent);">${toEnNum(simsCost)}</strong><small>عدد ${toEnNum(simsSupplied.length)} شريحة</small></div>
+          <div class="stat-card"><span>توريدات الروترات والمقويات</span><strong style="color:var(--warning);">${toEnNum(devCost)}</strong><small>عدد ${toEnNum(devSupplied.length)} جهاز</small></div>
+          <div class="stat-card"><span>إجمالي الوحدات الموردة</span><strong>${toEnNum(simsSupplied.length + devSupplied.length)}</strong><small>شرائح وأجهزة</small></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>ملخص التوريدات حسب المورد</span></div>
+          <div class="table-wrap">
+            ${supRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>المورد</th>
+                    <th>عدد الشرائح</th>
+                    <th>عدد الأجهزة</th>
+                    <th>إجمالي الوحدات</th>
+                    <th>المتبقي بالمخزن</th>
+                    <th>إجمالي التكلفة</th>
+                  </tr>
+                </thead>
+                <tbody>${supRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد توريدات مسجلة في الفترة المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 3. تقرير المخزون الحالي وحركته */
+    function buildInventoryReport(ctx) {
+      const isAvail = (st) => !st || st === "available" || st === "متاح";
+      const matchItem = (x) => {
+        if (ctx.party && (x.supplierName || "").trim() !== ctx.party) return false;
+        if (ctx.search) {
+          const blob = toEnDigits(`${x.operator || ""} ${x.duration || ""} ${x.code || ""} ${x.serial || ""} ${x.model || ""} ${x.category || ""} ${x.imei || ""}`).toLowerCase();
+          if (!blob.includes(ctx.search)) return false;
+        }
+        return true;
+      };
+
+      const availSims = state.sims.filter((s) => isAvail(s.status) && matchItem(s));
+      const availDevs = state.devices.filter((d) => isAvail(d.status) && matchItem(d));
+
+      const simsCostVal = availSims.reduce((s, x) => s + getItemCost(x), 0);
+      const simsSellVal = availSims.reduce((s, x) => s + getItemPrice(x), 0);
+      const devsCostVal = availDevs.reduce((s, x) => s + getItemCost(x), 0);
+      const devsSellVal = availDevs.reduce((s, x) => s + getItemPrice(x), 0);
+
+      const totalCostVal = simsCostVal + devsCostVal;
+      const totalSellVal = simsSellVal + devsSellVal;
+
+      const simGroups = {};
+      availSims.forEach((s) => {
+        const key = `${s.operator || "غير محدد"} | ${s.duration || s.package || "-"}`;
+        if (!simGroups[key]) simGroups[key] = { op: s.operator || "غير محدد", dur: s.duration || s.package || "-", qty: 0, cost: 0, sell: 0 };
+        simGroups[key].qty += 1;
+        simGroups[key].cost += getItemCost(s);
+        simGroups[key].sell += getItemPrice(s);
+      });
+
+      const devGroups = {};
+      availDevs.forEach((d) => {
+        const key = `${d.category || "جهاز"} | ${d.model || d.name || "-"}`;
+        if (!devGroups[key]) devGroups[key] = { cat: d.category || "جهاز", model: d.model || d.name || "-", qty: 0, cost: 0, sell: 0 };
+        devGroups[key].qty += 1;
+        devGroups[key].cost += getItemCost(d);
+        devGroups[key].sell += getItemPrice(d);
+      });
+
+      const simRows = Object.values(simGroups).map((g) => `
+        <tr>
+          <td><strong>${escapeHtml(g.op)}</strong></td>
+          <td>${escapeHtml(g.dur)}</td>
+          <td>${toEnNum(g.qty)}</td>
+          <td>${toEnNum(g.cost)}</td>
+          <td>${toEnNum(g.sell)}</td>
+        </tr>
+      `).join("");
+
+      const devRows = Object.values(devGroups).map((g) => `
+        <tr>
+          <td><strong>${escapeHtml(g.cat)}</strong></td>
+          <td>${escapeHtml(g.model)}</td>
+          <td>${toEnNum(g.qty)}</td>
+          <td>${toEnNum(g.cost)}</td>
+          <td>${toEnNum(g.sell)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>رأس مال المخزون (بالتكلفة)</span><strong style="color:var(--primary);">${toEnNum(totalCostVal)}</strong><small>شرائح: ${toEnNum(simsCostVal)} | أجهزة: ${toEnNum(devsCostVal)}</small></div>
+          <div class="stat-card"><span>القيمة البيعية المتوقعة</span><strong style="color:var(--accent);">${toEnNum(totalSellVal)}</strong><small>الربح المتوقع: ${toEnNum(totalSellVal - totalCostVal)}</small></div>
+          <div class="stat-card"><span>الشرائح المتاحة حالياً</span><strong>${toEnNum(availSims.length)}</strong><small>جاهزة للبيع أو التعويض</small></div>
+          <div class="stat-card"><span>الأجهزة المتاحة حالياً</span><strong>${toEnNum(availDevs.length)}</strong><small>روترات ومقويات شبكة</small></div>
+        </section>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-title"><span>رصيد الشرائح المتاحة حسب المشغل والباقة</span></div>
+            <div class="table-wrap">
+              ${simRows ? `
+                <table>
+                  <thead><tr><th>المشغل</th><th>المدة / الباقة</th><th>الكمية</th><th>التكلفة</th><th>سعر البيع</th></tr></thead>
+                  <tbody>${simRows}</tbody>
+                </table>
+              ` : `<div class="empty-state">لا توجد شرائح متاحة بالمخزن.</div>`}
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>رصيد الروترات والمقويات المتاحة</span></div>
+            <div class="table-wrap">
+              ${devRows ? `
+                <table>
+                  <thead><tr><th>الصنف</th><th>الموديل</th><th>الكمية</th><th>التكلفة</th><th>سعر البيع</th></tr></thead>
+                  <tbody>${devRows}</tbody>
+                </table>
+              ` : `<div class="empty-state">لا توجد أجهزة متاحة بالمخزن.</div>`}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* 4. تقرير المرتجعات والضمان */
+    function buildReturnsReport(ctx) {
+      const filtered = state.returns.filter((r) => {
+        if (!inSelectedRange(r)) return false;
+        if (ctx.party && (r.supplierName || "").trim() !== ctx.party && (r.customerName || "").trim() !== ctx.party) return false;
+        if (ctx.search) {
+          const blob = toEnDigits(`${r.serial || ""} ${r.code || ""} ${r.operator || ""} ${r.customerName || ""} ${r.supplierName || ""}`).toLowerCase();
+          if (!blob.includes(ctx.search)) return false;
+        }
+        return true;
+      }).sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+
+      let replacedCount = 0, refundedCount = 0, totalRefunded = 0, totalSupplierDeduction = 0;
+
+      filtered.forEach((r) => {
+        const comp = String(r.compensationType || r.actionType || "");
+        if (comp.includes("بديل") || comp.includes("replace")) replacedCount += 1;
+        else refundedCount += 1;
+        totalRefunded += Number(r.refundAmount || r.customerRefund || 0);
+        totalSupplierDeduction += Number(r.supplierDeduction || r.deductionAmount || 0);
+      });
+
+      const rows = filtered.map((r) => `
+        <tr>
+          <td>${formatDisplayDate(extractRecordMs(r))}</td>
+          <td><strong>${escapeHtml(r.serial || r.code || "-")}</strong></td>
+          <td>${escapeHtml(r.operator || "-")}</td>
+          <td>${escapeHtml(r.customerName || "-")}</td>
+          <td>${escapeHtml(r.supplierName || "-")}</td>
+          <td><span class="badge info">${escapeHtml(r.compensationType || r.actionType || "-")}</span></td>
+          <td style="color:var(--danger);">${toEnNum(r.refundAmount || r.customerRefund || 0)}</td>
+          <td style="color:var(--success);">${toEnNum(r.supplierDeduction || r.deductionAmount || 0)}</td>
+          <td><span class="badge warning">${escapeHtml(r.supplierStatus || "بانتظار رد المورد")}</span></td>
+        </tr>
+      `).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>إجمالي المرتجعات</span><strong style="color:var(--primary);">${toEnNum(filtered.length)}</strong><small>بديل: ${toEnNum(replacedCount)} | رد مالي: ${toEnNum(refundedCount)}</small></div>
+          <div class="stat-card"><span>المبالغ المستردة للعملاء</span><strong style="color:var(--danger);">${toEnNum(totalRefunded)}</strong><small>إجمالي الرد المالي خلال الفترة</small></div>
+          <div class="stat-card"><span>خصم المدة على الموردين</span><strong style="color:var(--success);">${toEnNum(totalSupplierDeduction)}</strong><small>مستحقات خصم الضمان</small></div>
+          <div class="stat-card"><span>صافي أثر المرتجعات</span><strong>${toEnNum(totalSupplierDeduction - totalRefunded)}</strong><small>الفرق بين خصم المورد والرد للعميل</small></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>سجل المرتجعات والتسويات</span></div>
+          <div class="table-wrap">
+            ${rows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>السيريال / الكود</th>
+                    <th>المشغل</th>
+                    <th>العميل</th>
+                    <th>المورد</th>
+                    <th>نوع التعويض</th>
+                    <th>رد للعميل</th>
+                    <th>خصم على المورد</th>
+                    <th>موقف المورد</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مرتجعات مسجلة في الفترة المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 5. تقرير العملاء والموردين (الذمم والمدفوعات) */
+    function buildLedgersReport(ctx) {
+      const suppliers = state.ledgers.filter((l) => l.type === "supplier" && (!ctx.party || l.name === ctx.party));
+      const customers = state.ledgers.filter((l) => l.type === "customer" && (!ctx.party || l.name === ctx.party));
+
+      const periodPayments = state.payments.filter((p) => inSelectedRange(p) && matchesPaymentMethod(p.paymentMethod));
+      const totalPaidInPeriod = periodPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const totalSupplierDebt = suppliers.reduce((s, sup) => s + Number(sup.balance || 0), 0);
+
+      const supRows = suppliers.map((sup) => {
+        const supPays = periodPayments.filter((p) => p.accountId === sup.id || p.accountName === sup.name);
+        const cashPaid = supPays.filter((p) => String(p.paymentMethod || "").includes("نقد")).reduce((s, p) => s + Number(p.amount || 0), 0);
+        const cardPaid = supPays.filter((p) => !String(p.paymentMethod || "").includes("نقد")).reduce((s, p) => s + Number(p.amount || 0), 0);
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(sup.name)}</strong></td>
+            <td>${escapeHtml(sup.phone || "-")}</td>
+            <td>${toEnNum(cashPaid)}</td>
+            <td>${toEnNum(cardPaid)}</td>
+            <td><strong>${toEnNum(cashPaid + cardPaid)}</strong></td>
+            <td style="color:${Number(sup.balance || 0) > 0 ? 'var(--danger)' : 'var(--success)'};font-weight:800;">${toEnNum(sup.balance || 0)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const periodInvoices = state.invoices.filter((inv) => inSelectedRange(inv));
+      const custRows = customers.map((cust) => {
+        const custInvs = periodInvoices.filter((i) => (i.customerName || "").trim() === (cust.name || "").trim());
+        const totalBought = custInvs.reduce((s, i) => s + Number(i.total || 0), 0);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cust.name)}</strong></td>
+            <td>${escapeHtml(cust.phone || "-")}</td>
+            <td>${toEnNum(custInvs.length)}</td>
+            <td><strong>${toEnNum(totalBought)}</strong></td>
+            <td>${toEnNum(cust.balance || 0)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>إجمالي مديونية الموردين الحالية</span><strong style="color:var(--danger);">${toEnNum(totalSupplierDebt)}</strong><small>الرصيد المتبقي المستحق للموردين</small></div>
+          <div class="stat-card"><span>المسدد للموردين في الفترة</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
+          <div class="stat-card"><span>عدد الموردين المسجلين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
+          <div class="stat-card"><span>عدد العملاء المسجلين</span><strong>${toEnNum(customers.length)}</strong><small>حسابات العملاء</small></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات</span></div>
+          <div class="table-wrap">
+            ${supRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم المورد</th>
+                    <th>الجوال</th>
+                    <th>مسدد نقدي (بالفترة)</th>
+                    <th>مسدد شبكة/بنك (بالفترة)</th>
+                    <th>إجمالي المسدد (بالفترة)</th>
+                    <th>الرصيد المتبقي حالياً</th>
+                  </tr>
+                </thead>
+                <tbody>${supRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد حسابات موردين مطابقة.</div>`}
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>ملخص مشتريات العملاء خلال الفترة</span></div>
+          <div class="table-wrap">
+            ${custRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم العميل</th>
+                    <th>الجوال</th>
+                    <th>عدد الفواتير (بالفترة)</th>
+                    <th>إجمالي المشتريات (بالفترة)</th>
+                    <th>الرصيد المسجل</th>
+                  </tr>
+                </thead>
+                <tbody>${custRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد حسابات عملاء مطابقة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 6. تقرير المصروفات وصافي الربح */
+    function buildProfitReport(ctx) {
+      const periodInvoices = state.invoices.filter((i) => inSelectedRange(i));
+      const periodExpenses = state.expenses.filter((e) => {
+        if (!inSelectedRange(e)) return false;
+        if (!matchesPaymentMethod(e.method)) return false;
+        if (ctx.search && !toEnDigits(`${e.title || ""} ${e.category || ""}`).toLowerCase().includes(ctx.search)) return false;
+        return true;
+      }).sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+
+      const periodSims = state.sims.filter((s) => inSelectedRange(s));
+      const periodDevices = state.devices.filter((d) => inSelectedRange(d));
+
+      const totalSales = periodInvoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const soldItemsProfit = periodInvoices.reduce((s, i) => s + Number(i.profit || 0), 0);
+      const totalSupplies = periodSims.reduce((s, x) => s + getItemCost(x), 0) + periodDevices.reduce((s, x) => s + getItemCost(x), 0);
+      const totalExpenses = periodExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      // صافي الربح على أساس التوريدات المشتراة في الفترة (مطابق لصفحة المصروفات)
+      const netProfitSupplyBasis = totalSales - totalSupplies - totalExpenses;
+      // صافي الربح الفعلي على أساس تكلفة الأصناف المباعة في الفترة
+      const netProfitSalesBasis = soldItemsProfit - totalExpenses;
+
+      const byCat = {};
+      periodExpenses.forEach((e) => {
+        const c = (e.category || "غير محدد").trim();
+        byCat[c] = (byCat[c] || 0) + Number(e.amount || 0);
+      });
+
+      const catRows = Object.entries(byCat)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, amt]) => `
+          <tr>
+            <td><span class="badge">${escapeHtml(cat)}</span></td>
+            <td><strong>${toEnNum(amt)}</strong></td>
+            <td>${totalExpenses > 0 ? toEnNum((amt / totalExpenses) * 100) + "%" : "0%"}</td>
+          </tr>
+        `).join("");
+
+      const expRows = periodExpenses.map((e) => `
+        <tr>
+          <td>${formatDisplayDate(extractRecordMs(e))}</td>
+          <td><span class="badge">${escapeHtml(e.category || "غير محدد")}</span></td>
+          <td><strong>${escapeHtml(e.title || "-")}</strong></td>
+          <td>${escapeHtml(e.method || "نقدي")}</td>
+          <td style="color:var(--danger);font-weight:700;">${toEnNum(e.amount || 0)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card"><span>إجمالي المبيعات (بالفترة)</span><strong style="color:var(--primary);">${toEnNum(totalSales)}</strong><small>إجمالي الفواتير</small></div>
+          <div class="stat-card"><span>إجمالي التوريدات (بالفترة)</span><strong style="color:var(--accent);">${toEnNum(totalSupplies)}</strong><small>مشتريات المخزون في الفترة</small></div>
+          <div class="stat-card"><span>إجمالي المصروفات (بالفترة)</span><strong style="color:var(--danger);">${toEnNum(totalExpenses)}</strong><small>${toEnNum(periodExpenses.length)} مصروف تشغيلي</small></div>
+          <div class="stat-card">
+            <span>صافي الربح (أساس التوريدات)</span>
+            <strong style="color:${netProfitSupplyBasis >= 0 ? 'var(--success)' : 'var(--danger)'};">${toEnNum(netProfitSupplyBasis)}</strong>
+            <small>صافي ربح المبيعات الفعلية: ${toEnNum(netProfitSalesBasis)}</small>
+          </div>
+        </section>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-title"><span>المصروفات حسب التصنيف</span></div>
+            <div class="table-wrap">
+              ${catRows ? `
+                <table>
+                  <thead><tr><th>التصنيف</th><th>الإجمالي</th><th>النسبة</th></tr></thead>
+                  <tbody>${catRows}</tbody>
+                </table>
+              ` : `<div class="empty-state">لا توجد مصروفات في هذه الفترة.</div>`}
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>ملخص المعادلة المحاسبية للفترة</span></div>
+            <table>
+              <tbody>
+                <tr><td>إجمالي المبيعات</td><td><strong>${toEnNum(totalSales)}</strong></td></tr>
+                <tr><td>(-) تكلفة التوريدات المشتراة بالفترة</td><td>${toEnNum(totalSupplies)}</td></tr>
+                <tr><td>(-) المصروفات التشغيلية بالفترة</td><td>${toEnNum(totalExpenses)}</td></tr>
+                <tr><td><strong>= صافي الربح (أساس التوريدات)</strong></td><td style="color:${netProfitSupplyBasis >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:800;">${toEnNum(netProfitSupplyBasis)}</td></tr>
+                <tr><td><strong>= صافي الربح الحقيقي (بعد تكلفة المباع فقط)</strong></td><td style="color:${netProfitSalesBasis >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:800;">${toEnNum(netProfitSalesBasis)}</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-title"><span>تفاصيل المصروفات خلال الفترة</span></div>
+          <div class="table-wrap">
+            ${expRows ? `
+              <table>
+                <thead><tr><th>التاريخ</th><th>التصنيف</th><th>البيان</th><th>طريقة السداد</th><th>المبلغ</th></tr></thead>
+                <tbody>${expRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مصروفات مسجلة في الفترة المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* الأحداث والتفاعل */
+    document.getElementById("quickPeriods").addEventListener("click", (e) => {
+      const btn = e.target.closest(".period-btn");
+      if (!btn) return;
+      document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      initDates(btn.getAttribute("data-period"));
+      renderActiveReport();
+    });
+
+    document.getElementById("reportTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.activeTab = btn.getAttribute("data-tab");
+      renderActiveReport();
+    });
+
+    ["dateFrom", "dateTo", "filterParty", "filterMethod"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        if (id === "dateFrom" || id === "dateTo") {
+          document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+        }
+        renderActiveReport();
+      });
+    });
+
+    document.getElementById("filterSearch").addEventListener("input", renderActiveReport);
+    document.getElementById("refreshBtn").addEventListener("click", loadAllData);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>
