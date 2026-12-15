@@ -253,7 +253,7 @@
 
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
       gap: 14px;
       align-items: end;
     }
@@ -320,6 +320,10 @@
       margin-bottom: 20px;
     }
 
+    .stats-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .stat-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -361,6 +365,21 @@
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
+    }
+
+    .section-divider {
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-divider h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
     }
 
     .panel-title {
@@ -422,16 +441,18 @@
     }
 
     @media (max-width: 1150px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid,
+      .stats-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
       .two-col { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
       .sidebar { position: static; width: 100%; }
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
-      .stats-grid { grid-template-columns: 1fr; }
-      .filter-grid { grid-template-columns: 1fr; }
+      .stats-grid,
+      .stats-grid.cols-3 { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -499,7 +520,7 @@
     <div class="topbar">
       <div>
         <h2>التقارير المحاسبية الشاملة</h2>
-        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، الذمم، وصافي الأرباح حسب الفترة الزمنية</p>
+        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، العملاء والموردين، وصافي الأرباح حسب الفترة الزمنية</p>
       </div>
       <div class="topbar-actions">
         <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث البيانات</button>
@@ -520,16 +541,22 @@
 
       <div class="filter-grid">
         <div class="filter-group">
-          <label for="filterParty">المورد / العميل</label>
-          <select id="filterParty" class="form-control">
-            <option value="">الكل</option>
+          <label for="filterSupplier">المورد</label>
+          <select id="filterSupplier" class="form-control">
+            <option value="">كل الموردين</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterCustomer">العميل</label>
+          <select id="filterCustomer" class="form-control">
+            <option value="">كل العملاء</option>
           </select>
         </div>
         <div class="filter-group">
           <label for="filterMethod">طريقة الدفع</label>
           <select id="filterMethod" class="form-control">
-            <option value="">الكل (نقدي وشبكة)</option>
-            <option value="نقدي">نقدي</option>
+            <option value="">الكل (كاش / نقدي وشبكة)</option>
+            <option value="نقدي">كاش / نقدي</option>
             <option value="شبكة">شبكة / تحويل بنكي</option>
           </select>
         </div>
@@ -634,26 +661,51 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatDisplayDate(ms) {
-      if (!ms) return "-";
-      const d = new Date(ms);
-      if (Number.isNaN(d.getTime())) return "-";
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function parseFlexibleDateMs(rawVal) {
+      if (!rawVal) return 0;
+      if (typeof rawVal === "number" && rawVal > 0) return rawVal;
+      if (rawVal && typeof rawVal.seconds === "number") return rawVal.seconds * 1000;
+      const clean = toEnDigits(String(rawVal)).trim();
+      if (!clean) return 0;
+
+      // دعم صيغة DD/MM/YYYY أو DD-MM-YYYY
+      const dmyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmyMatch) {
+        const day = Number(dmyMatch[1]);
+        const month = Number(dmyMatch[2]) - 1;
+        const year = Number(dmyMatch[3]);
+        const d = new Date(year, month, day, 12, 0, 0, 0);
+        if (!Number.isNaN(d.getTime())) return d.getTime();
+      }
+
+      const parsed = Date.parse(clean);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function formatDisplayDate(ms, fallbackRaw = "") {
+      if (ms) {
+        const d = new Date(ms);
+        if (!Number.isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+      }
+      return fallbackRaw ? toEnDigits(fallbackRaw) : "-";
     }
 
     function extractRecordMs(rec) {
       if (!rec) return 0;
       if (typeof rec.createdAtMs === "number" && rec.createdAtMs > 0) return rec.createdAtMs;
       if (rec.createdAt && typeof rec.createdAt.seconds === "number") return rec.createdAt.seconds * 1000;
-      if (rec.date) {
-        const parsed = Date.parse(toEnDigits(rec.date));
-        if (!Number.isNaN(parsed)) return parsed;
-      }
-      if (rec.supplyDate) {
-        const parsed = Date.parse(toEnDigits(rec.supplyDate));
-        if (!Number.isNaN(parsed)) return parsed;
+      for (const field of [rec.date, rec.supplyDate, rec.paymentDate, rec.createdAt]) {
+        const ms = parseFlexibleDateMs(field);
+        if (ms > 0) return ms;
       }
       return 0;
+    }
+
+    function isCashMethod(methodVal) {
+      const m = String(methodVal || "").trim().toLowerCase();
+      return m.includes("نقد") || m.includes("كاش") || m.includes("cash");
     }
 
     function getItemCost(item) {
@@ -676,12 +728,10 @@
       return 0;
     }
 
-    // السعر الفعلي للوحدة بعد الخصم (دون الرجوع إلى السعر المقترح إذا وُجد خصم أو سعر نهائي)
     function getItemAfterDiscountUnitPrice(item) {
       if (!item) return 0;
       const qty = Math.max(1, Number(toEnDigits(item.qty ?? 1)) || 1);
 
-      // إذا كان هناك إجمالي سطر بعد الخصم محفوظ مباشرة
       for (const totalField of [item.lineTotal, item.finalTotal, item.totalAfterDiscount]) {
         if (totalField !== undefined && totalField !== null && String(totalField).trim() !== "") {
           const parsedTotal = Number(toEnDigits(totalField));
@@ -691,7 +741,6 @@
         }
       }
 
-      // السعر النهائي أو السعر بعد الخصم للوحدة
       for (const unitField of [item.finalPrice, item.discountedPrice, item.netPrice, item.afterDiscount]) {
         if (unitField !== undefined && unitField !== null && String(unitField).trim() !== "") {
           const parsedUnit = Number(toEnDigits(unitField));
@@ -704,7 +753,6 @@
       const rawBase = item.sellPrice ?? item.price ?? item.salePrice ?? item.suggestedPrice ?? 0;
       const baseUnit = Number(toEnDigits(rawBase)) || 0;
 
-      // خصم مبلغ ثابت أو نسبة على البند إن وُجد
       if (item.discountAmount !== undefined && item.discountAmount !== null && String(item.discountAmount).trim() !== "") {
         const discAmt = Number(toEnDigits(item.discountAmount)) || 0;
         return Math.max(0, baseUnit - discAmt);
@@ -773,8 +821,8 @@
       const selected = document.getElementById("filterMethod").value;
       if (!selected) return true;
       const m = String(methodVal || "");
-      if (selected === "نقدي") return m.includes("نقد");
-      if (selected === "شبكة") return m.includes("شبكة") || m.includes("تحويل") || m.includes("بنك");
+      if (selected === "نقدي") return isCashMethod(m);
+      if (selected === "شبكة") return m.includes("شبكة") || m.includes("تحويل") || m.includes("بنك") || m.includes("مدى");
       return true;
     }
 
@@ -798,7 +846,7 @@
         state.payments = paySnap.docs.map((d) => ({ id: d.id, ...d.data() }));
         state.expenses = expSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-        populatePartyFilter();
+        populatePartyFilters();
         renderActiveReport();
       } catch (err) {
         console.error("Load reports error:", err);
@@ -807,25 +855,42 @@
       }
     }
 
-    function populatePartyFilter() {
-      const select = document.getElementById("filterParty");
-      const current = select.value;
-      const names = new Set();
+    function populatePartyFilters() {
+      const supSelect = document.getElementById("filterSupplier");
+      const custSelect = document.getElementById("filterCustomer");
+      const prevSup = supSelect.value;
+      const prevCust = custSelect.value;
 
-      state.ledgers.forEach((l) => { if (l.name) names.add(l.name.trim()); });
-      state.sims.forEach((s) => { if (s.supplierName) names.add(s.supplierName.trim()); });
-      state.devices.forEach((d) => { if (d.supplierName) names.add(d.supplierName.trim()); });
-      state.invoices.forEach((i) => { if (i.customerName) names.add(i.customerName.trim()); });
+      const supplierNames = new Set();
+      const customerNames = new Set();
 
-      const sorted = Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
-      select.innerHTML = `<option value="">الكل</option>` +
-        sorted.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-      if (current && sorted.includes(current)) select.value = current;
+      state.ledgers.forEach((l) => {
+        const name = (l.name || "").trim();
+        if (!name) return;
+        if (l.type === "customer") customerNames.add(name);
+        else supplierNames.add(name);
+      });
+
+      state.sims.forEach((s) => { if (s.supplierName) supplierNames.add(s.supplierName.trim()); });
+      state.devices.forEach((d) => { if (d.supplierName) supplierNames.add(d.supplierName.trim()); });
+      state.invoices.forEach((i) => { if (i.customerName) customerNames.add(i.customerName.trim()); });
+
+      const sortedSuppliers = Array.from(supplierNames).filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
+      const sortedCustomers = Array.from(customerNames).filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
+
+      supSelect.innerHTML = `<option value="">كل الموردين</option>` +
+        sortedSuppliers.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      custSelect.innerHTML = `<option value="">كل العملاء</option>` +
+        sortedCustomers.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
+      if (prevSup && sortedSuppliers.includes(prevSup)) supSelect.value = prevSup;
+      if (prevCust && sortedCustomers.includes(prevCust)) custSelect.value = prevCust;
     }
 
     function getFilterContext() {
       return {
-        party: document.getElementById("filterParty").value.trim(),
+        supplier: document.getElementById("filterSupplier").value.trim(),
+        customer: document.getElementById("filterCustomer").value.trim(),
         periodLabel: PERIOD_LABELS[state.activePeriod] || "الشهر الحالي"
       };
     }
@@ -848,7 +913,7 @@
       const filtered = state.invoices.filter((inv) => {
         if (!inSelectedPeriod(inv)) return false;
         if (!matchesPaymentMethod(inv.paymentMethod)) return false;
-        if (ctx.party && (inv.customerName || "").trim() !== ctx.party) return false;
+        if (ctx.customer && (inv.customerName || "").trim() !== ctx.customer) return false;
         return true;
       }).sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
 
@@ -871,7 +936,6 @@
         });
 
         const rawItemsSum = rawLines.reduce((s, x) => s + x.lineNet, 0);
-        // إذا كان إجمالي الفاتورة أقل من مجموع بنودها بعد الخصم (مثلاً خصم إضافي على الفاتورة)، نوزعه نسبياً على الشرائح والروترات
         const invoiceFactor = (invTotal > 0 && rawItemsSum > 0 && invTotal < rawItemsSum)
           ? (invTotal / rawItemsSum)
           : 1;
@@ -888,7 +952,7 @@
 
         totalSales += effectiveInvTotal;
         totalCost += invCost;
-        if (String(inv.paymentMethod || "").includes("نقد")) cashSales += effectiveInvTotal;
+        if (isCashMethod(inv.paymentMethod)) cashSales += effectiveInvTotal;
         else cardSales += effectiveInvTotal;
       });
 
@@ -900,10 +964,10 @@
         return `
           <tr>
             <td><strong>#${escapeHtml(toEnDigits(inv.invoiceNumber || inv.id.slice(0, 6)))}</strong></td>
-            <td>${formatDisplayDate(extractRecordMs(inv))}</td>
+            <td>${formatDisplayDate(extractRecordMs(inv), inv.date)}</td>
             <td>${escapeHtml(toEnDigits(inv.customerName || "عميل نقدي"))}</td>
             <td>${toEnNum((inv.items || []).length)}</td>
-            <td><span class="badge info">${escapeHtml(inv.paymentMethod || "نقدي")}</span></td>
+            <td><span class="badge info">${escapeHtml(inv.paymentMethod || "كاش")}</span></td>
             <td><strong>${toEnNum(tot)}</strong></td>
             <td style="color:var(--success);font-weight:700;">${toEnNum(prof)}</td>
             <td>${escapeHtml(toEnDigits(inv.createdBy || "-"))}</td>
@@ -916,7 +980,7 @@
           <div class="stat-card"><span>إجمالي المبيعات (${toEnNum(filtered.length)} فاتورة)</span><strong style="color:var(--primary);">${toEnNum(totalSales)}</strong><small>نقدي: ${toEnNum(cashSales)} | شبكة: ${toEnNum(cardSales)}</small></div>
           <div class="stat-card"><span>تكلفة الأصناف المباعة</span><strong style="color:var(--accent);">${toEnNum(totalCost)}</strong><small>التكلفة الفعلية للبضاعة المباعة</small></div>
           <div class="stat-card"><span>إجمالي ربح المبيعات</span><strong style="color:var(--success);">${toEnNum(grossProfit)}</strong><small>قبل خصم المصروفات التشغيلية</small></div>
-          <div class="stat-card"><span>توزيع المبيعات حسب النوع (بعد الخصم)</span><strong style="font-size:16px;color:var(--primary-dark);">شرائح: ${toEnNum(simsRev)}</strong><small>روترات ومقويات (بعد الخصم): ${toEnNum(devRev)}</small></div>
+          <div class="stat-card"><span>توزيع المبيعات</span><strong style="font-size:16px;color:var(--primary-dark);">شرائح: ${toEnNum(simsRev)}</strong><small>روترات ومقويات: ${toEnNum(devRev)}</small></div>
         </section>
 
         <section class="panel">
@@ -948,7 +1012,7 @@
     function buildSuppliesReport(ctx) {
       const filterItem = (item) => {
         if (!inSelectedPeriod(item)) return false;
-        if (ctx.party && (item.supplierName || "").trim() !== ctx.party) return false;
+        if (ctx.supplier && (item.supplierName || "").trim() !== ctx.supplier) return false;
         return true;
       };
 
@@ -986,11 +1050,10 @@
         `).join("");
 
       return `
-        <section class="stats-grid">
-          <div class="stat-card"><span>إجمالي تكلفة التوريدات</span><strong style="color:var(--primary);">${toEnNum(totalSupplyCost)}</strong><small>إجمالي المشتريات المدخلة في الفترة</small></div>
+        <section class="stats-grid cols-3">
           <div class="stat-card"><span>توريدات الشرائح</span><strong style="color:var(--accent);">${toEnNum(simsCost)}</strong><small>عدد ${toEnNum(simsSupplied.length)} شريحة</small></div>
           <div class="stat-card"><span>توريدات الروترات والمقويات</span><strong style="color:var(--warning);">${toEnNum(devCost)}</strong><small>عدد ${toEnNum(devSupplied.length)} جهاز</small></div>
-          <div class="stat-card"><span>إجمالي الوحدات الموردة</span><strong>${toEnNum(simsSupplied.length + devSupplied.length)}</strong><small>شرائح وأجهزة</small></div>
+          <div class="stat-card"><span>إجمالي تكلفة التوريدات</span><strong style="color:var(--primary);">${toEnNum(totalSupplyCost)}</strong><small>إجمالي المشتريات المدخلة في الفترة</small></div>
         </section>
 
         <section class="panel">
@@ -1020,7 +1083,7 @@
     function buildInventoryReport(ctx) {
       const isAvail = (st) => !st || st === "available" || st === "متاح";
       const matchItem = (x) => {
-        if (ctx.party && (x.supplierName || "").trim() !== ctx.party) return false;
+        if (ctx.supplier && (x.supplierName || "").trim() !== ctx.supplier) return false;
         return true;
       };
 
@@ -1115,7 +1178,8 @@
     function buildReturnsReport(ctx) {
       const filtered = state.returns.filter((r) => {
         if (!inSelectedPeriod(r)) return false;
-        if (ctx.party && (r.supplierName || "").trim() !== ctx.party && (r.customerName || "").trim() !== ctx.party) return false;
+        if (ctx.supplier && (r.supplierName || "").trim() !== ctx.supplier) return false;
+        if (ctx.customer && (r.customerName || "").trim() !== ctx.customer) return false;
         return true;
       }).sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
 
@@ -1131,7 +1195,7 @@
 
       const rows = filtered.map((r) => `
         <tr>
-          <td>${formatDisplayDate(extractRecordMs(r))}</td>
+          <td>${formatDisplayDate(extractRecordMs(r), r.date)}</td>
           <td><strong>${escapeHtml(toEnDigits(r.serial || r.code || "-"))}</strong></td>
           <td>${escapeHtml(toEnDigits(r.carrier || r.operator || "-"))}</td>
           <td>${escapeHtml(toEnDigits(r.customerName || "-"))}</td>
@@ -1144,11 +1208,10 @@
       `).join("");
 
       return `
-        <section class="stats-grid">
+        <section class="stats-grid cols-3">
           <div class="stat-card"><span>إجمالي المرتجعات</span><strong style="color:var(--primary);">${toEnNum(filtered.length)}</strong><small>بديل: ${toEnNum(replacedCount)} | رد مالي: ${toEnNum(refundedCount)}</small></div>
           <div class="stat-card"><span>المبالغ المستردة للعملاء</span><strong style="color:var(--danger);">${toEnNum(totalRefunded)}</strong><small>إجمالي الرد المالي خلال الفترة</small></div>
           <div class="stat-card"><span>خصم المدة على الموردين</span><strong style="color:var(--success);">${toEnNum(totalSupplierDeduction)}</strong><small>مستحقات خصم الضمان</small></div>
-          <div class="stat-card"><span>صافي أثر المرتجعات</span><strong>${toEnNum(totalSupplierDeduction - totalRefunded)}</strong><small>الفرق بين خصم المورد والرد للعميل</small></div>
         </section>
 
         <section class="panel">
@@ -1177,19 +1240,43 @@
       `;
     }
 
-    /* 5. تقرير العملاء والموردين (الذمم والمدفوعات) */
-    function buildLedgersReport(ctx) {
-      const suppliers = state.ledgers.filter((l) => l.type === "supplier" && (!ctx.party || (l.name || "").trim() === ctx.party));
-      const customers = state.ledgers.filter((l) => l.type === "customer" && (!ctx.party || (l.name || "").trim() === ctx.party));
+    function paymentMatchesSupplier(payment, supplier) {
+      const pName = (payment.accountName || payment.supplierName || payment.partyName || payment.ledgerName || "").trim();
+      const sName = (supplier.name || "").trim();
+      const pId = (payment.accountId || payment.supplierId || payment.ledgerId || "").trim();
+      return (pId && supplier.id && pId === supplier.id) || (pName && sName && pName === sName);
+    }
 
-      const periodPayments = state.payments.filter((p) => inSelectedPeriod(p) && matchesPaymentMethod(p.paymentMethod));
+    /* 5. تقرير العملاء والموردين (مقسمين: الموردين لوحدهم والعملاء لوحدهم) */
+    function buildLedgersReport(ctx) {
+      const suppliers = state.ledgers.filter((l) =>
+        l.type !== "customer" && (!ctx.supplier || (l.name || "").trim() === ctx.supplier)
+      );
+      const customers = state.ledgers.filter((l) =>
+        l.type === "customer" && (!ctx.customer || (l.name || "").trim() === ctx.customer)
+      );
+
+      const periodPayments = state.payments.filter((p) => {
+        if (!inSelectedPeriod(p)) return false;
+        if (!matchesPaymentMethod(p.paymentMethod || p.method)) return false;
+        if (ctx.supplier) {
+          const pName = (p.accountName || p.supplierName || p.partyName || p.ledgerName || "").trim();
+          if (pName !== ctx.supplier) return false;
+        }
+        return true;
+      });
+
       const totalPaidInPeriod = periodPayments.reduce((s, p) => s + (Number(toEnDigits(p.amount ?? 0)) || 0), 0);
       const totalSupplierDebt = suppliers.reduce((s, sup) => s + (Number(toEnDigits(sup.balance ?? 0)) || 0), 0);
 
       const supRows = suppliers.map((sup) => {
-        const supPays = periodPayments.filter((p) => p.accountId === sup.id || p.accountName === sup.name);
-        const cashPaid = supPays.filter((p) => String(p.paymentMethod || "").includes("نقد")).reduce((s, p) => s + (Number(toEnDigits(p.amount ?? 0)) || 0), 0);
-        const cardPaid = supPays.filter((p) => !String(p.paymentMethod || "").includes("نقد")).reduce((s, p) => s + (Number(toEnDigits(p.amount ?? 0)) || 0), 0);
+        const supPays = periodPayments.filter((p) => paymentMatchesSupplier(p, sup));
+        const cashPaid = supPays
+          .filter((p) => isCashMethod(p.paymentMethod || p.method))
+          .reduce((s, p) => s + (Number(toEnDigits(p.amount ?? 0)) || 0), 0);
+        const cardPaid = supPays
+          .filter((p) => !isCashMethod(p.paymentMethod || p.method))
+          .reduce((s, p) => s + (Number(toEnDigits(p.amount ?? 0)) || 0), 0);
         const bal = Number(toEnDigits(sup.balance ?? 0)) || 0;
 
         return `
@@ -1204,7 +1291,12 @@
         `;
       }).join("");
 
-      const periodInvoices = state.invoices.filter((inv) => inSelectedPeriod(inv));
+      const periodInvoices = state.invoices.filter((inv) => {
+        if (!inSelectedPeriod(inv)) return false;
+        if (!matchesPaymentMethod(inv.paymentMethod)) return false;
+        return true;
+      });
+
       const custRows = customers.map((cust) => {
         const custInvs = periodInvoices.filter((i) => (i.customerName || "").trim() === (cust.name || "").trim());
         const totalBought = custInvs.reduce((s, i) => s + (Number(toEnDigits(i.total ?? 0)) || 0), 0);
@@ -1219,12 +1311,22 @@
         `;
       }).join("");
 
+      const filteredCustInvoices = ctx.customer
+        ? periodInvoices.filter((i) => (i.customerName || "").trim() === ctx.customer)
+        : periodInvoices;
+      const totalCustPurchases = filteredCustInvoices.reduce((s, i) => s + (Number(toEnDigits(i.total ?? 0)) || 0), 0);
+      const totalCustBalance = customers.reduce((s, c) => s + (Number(toEnDigits(c.balance ?? 0)) || 0), 0);
+
       return `
+        <div class="section-divider">
+          <h3>الموردون</h3>
+        </div>
+
         <section class="stats-grid">
           <div class="stat-card"><span>إجمالي مديونية الموردين الحالية</span><strong style="color:var(--danger);">${toEnNum(totalSupplierDebt)}</strong><small>الرصيد المتبقي المستحق للموردين</small></div>
           <div class="stat-card"><span>المسدد للموردين في الفترة</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
-          <div class="stat-card"><span>عدد الموردين المسجلين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
-          <div class="stat-card"><span>عدد العملاء المسجلين</span><strong>${toEnNum(customers.length)}</strong><small>حسابات العملاء</small></div>
+          <div class="stat-card"><span>عدد الموردين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
+          <div class="stat-card"><span>إجمالي المسدد نقداً / شبكة</span><strong>${toEnNum(totalPaidInPeriod)}</strong><small>حسب طريقة الدفع المختارة</small></div>
         </section>
 
         <section class="panel">
@@ -1236,7 +1338,7 @@
                   <tr>
                     <th>اسم المورد</th>
                     <th>الجوال</th>
-                    <th>مسدد نقدي (بالفترة)</th>
+                    <th>مسدد نقدي / كاش (بالفترة)</th>
                     <th>مسدد شبكة/بنك (بالفترة)</th>
                     <th>إجمالي المسدد (بالفترة)</th>
                     <th>الرصيد المتبقي حالياً</th>
@@ -1246,6 +1348,16 @@
               </table>
             ` : `<div class="empty-state">لا توجد حسابات موردين مطابقة.</div>`}
           </div>
+        </section>
+
+        <div class="section-divider">
+          <h3>العملاء</h3>
+        </div>
+
+        <section class="stats-grid cols-3">
+          <div class="stat-card"><span>عدد العملاء</span><strong>${toEnNum(customers.length)}</strong><small>حسابات العملاء المسجلين</small></div>
+          <div class="stat-card"><span>مشتريات العملاء في الفترة</span><strong style="color:var(--primary);">${toEnNum(totalCustPurchases)}</strong><small>عدد ${toEnNum(filteredCustInvoices.length)} فاتورة</small></div>
+          <div class="stat-card"><span>أرصدة العملاء المسجلة</span><strong style="color:var(--accent);">${toEnNum(totalCustBalance)}</strong><small>إجمالي أرصدة حسابات العملاء</small></div>
         </section>
 
         <section class="panel">
@@ -1308,10 +1420,10 @@
 
       const expRows = periodExpenses.map((e) => `
         <tr>
-          <td>${formatDisplayDate(extractRecordMs(e))}</td>
+          <td>${formatDisplayDate(extractRecordMs(e), e.date)}</td>
           <td><span class="badge">${escapeHtml(e.category || "غير محدد")}</span></td>
           <td><strong>${escapeHtml(toEnDigits(e.title || "-"))}</strong></td>
-          <td>${escapeHtml(e.method || "نقدي")}</td>
+          <td>${escapeHtml(e.method || "كاش")}</td>
           <td style="color:var(--danger);font-weight:700;">${toEnNum(e.amount ?? 0)}</td>
         </tr>
       `).join("");
@@ -1387,7 +1499,7 @@
       renderActiveReport();
     });
 
-    ["filterParty", "filterMethod"].forEach((id) => {
+    ["filterSupplier", "filterCustomer", "filterMethod"].forEach((id) => {
       document.getElementById(id).addEventListener("change", renderActiveReport);
     });
 
