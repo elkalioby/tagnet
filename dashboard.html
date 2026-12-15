@@ -145,11 +145,6 @@
       color: #ffffff;
     }
 
-    .user-card small {
-      font-size: 12px;
-      color: #bae6fd;
-    }
-
     .logout-btn {
       width: 100%;
       padding: 10px;
@@ -540,11 +535,12 @@
       font-weight: 800;
     }
 
-    /* الشبكة السفلية للجداول */
+    /* الشبكة السفلية للجداول (نفس عرض وتنسيق الصفحة) */
     .panels-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
+      align-items: stretch;
     }
 
     .panel {
@@ -552,21 +548,26 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
     }
 
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .panel-header h3 {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
+      color: var(--text-main);
     }
 
     .panel-link {
@@ -574,25 +575,45 @@
       font-weight: 700;
       color: var(--primary);
       text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .panel-body-wrap {
+      overflow-x: auto;
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex: 1;
     }
 
     .panel table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 360px;
+      min-width: 340px;
     }
 
     .panel th, .panel td {
       text-align: right;
-      padding: 11px 10px;
+      padding: 10px 12px;
       font-size: 13px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .panel tr:last-child td {
+      border-bottom: none;
     }
 
     .panel th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
       color: var(--text-muted);
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 12.5px;
       background: #f8fafc;
+      border-bottom: 1px solid var(--border);
     }
 
     .amount-cell {
@@ -624,11 +645,8 @@
     }
 
     @media (max-width: 1100px) {
-      .stats-grid, .quick-actions, .stock-breakdown-grid {
+      .stats-grid, .quick-actions, .stock-breakdown-grid, .panels-grid {
         grid-template-columns: repeat(2, 1fr);
-      }
-      .panels-grid {
-        grid-template-columns: 1fr;
       }
     }
 
@@ -653,7 +671,7 @@
         padding: 18px 14px;
       }
 
-      .stats-grid, .quick-actions, .stock-breakdown-grid {
+      .stats-grid, .quick-actions, .stock-breakdown-grid, .panels-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -688,8 +706,7 @@
 
     <div class="sidebar-footer">
       <div class="user-card">
-        <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مستخدم النظام</small>
+        <strong id="userName">مدير النظام</strong>
       </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
@@ -775,13 +792,13 @@
       </div>
 
       <div class="stock-breakdown-grid">
-        <!-- جدول إحصائيات الشرائح المتاحة حسب المشغل في المخزن -->
+        <!-- جدول إحصائيات الشرائح المتاحة فى المخزن -->
         <div class="breakdown-card sims-card">
           <div class="breakdown-header">
             <div class="breakdown-title-wrap">
               <span class="breakdown-icon">📱</span>
               <div>
-                <h4>الشرائح المتاحة حسب المشغل فى المخزن</h4>
+                <h4>الشرائح المتاحة فى المخزن</h4>
               </div>
             </div>
             <span class="total-chip" id="simsAvailableChip">المتاح: 0</span>
@@ -805,7 +822,7 @@
           </div>
         </div>
 
-        <!-- جدول إحصائيات الروترات المتاحة حسب الصنف والموديل -->
+        <!-- جدول إحصائيات الروترات والمقويات المتاحة فى المخزن -->
         <div class="breakdown-card devices-card">
           <div class="breakdown-header">
             <div class="breakdown-title-wrap">
@@ -837,14 +854,14 @@
       </div>
     </section>
 
-    <!-- الجداول التفصيلية -->
+    <!-- الجداول التفصيلية (آخر فواتير المبيعات وملخص المخزون والتنبيهات) -->
     <section class="panels-grid">
       <div class="panel">
         <div class="panel-header">
           <h3>آخر فواتير المبيعات</h3>
           <a href="pos.html" class="panel-link">عرض الكل ←</a>
         </div>
-        <div id="recentInvoicesWrap">
+        <div id="recentInvoicesWrap" class="panel-body-wrap">
           <div class="empty-state">جاري تحميل الفواتير من قاعدة البيانات...</div>
         </div>
       </div>
@@ -854,7 +871,7 @@
           <h3>ملخص المخزون والتنبيهات</h3>
           <a href="devices.html" class="panel-link">إدارة المخزون ←</a>
         </div>
-        <div id="alertsWrap">
+        <div id="alertsWrap" class="panel-body-wrap">
           <div class="empty-state">جاري فحص حالة المخزون...</div>
         </div>
       </div>
@@ -1006,6 +1023,26 @@
       return { rows, totalAvailable };
     }
 
+    function buildSimCarrierDurationAlerts(simsList, returnsList = [], threshold = 5) {
+      const map = new Map();
+
+      (simsList || []).forEach((item) => {
+        if (!isSimAvailableRecord(item, returnsList)) return;
+        const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
+        const duration = toEnglishDigits(item?.duration ?? "").trim() || "غير محدد";
+        const key = `${carrier}|||${duration}`;
+
+        if (!map.has(key)) {
+          map.set(key, { carrier, duration, count: 0 });
+        }
+        map.get(key).count++;
+      });
+
+      return Array.from(map.values())
+        .filter((g) => g.count < threshold)
+        .sort((a, b) => a.count - b.count || a.carrier.localeCompare(b.carrier, "ar"));
+    }
+
     function buildDevicesBreakdown(devicesList) {
       const map = new Map();
       let totalAvailable = 0;
@@ -1141,8 +1178,9 @@
       window.location.href = "index.html";
     } else {
       sessionStorage.setItem(USER_KEY, JSON.stringify(activeUser));
-      document.getElementById("userName").textContent = toEnglishDigits(activeUser.name || activeUser.username || "مستخدم النظام");
-      document.getElementById("userRole").textContent = activeUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+      document.getElementById("userName").textContent = toEnglishDigits(
+        (activeUser.role === "admin" ? "مدير النظام" : (activeUser.name || activeUser.username || "مدير النظام"))
+      );
       loadDashboardData();
     }
 
@@ -1220,27 +1258,24 @@
         availableSimsBreakdownRows = simsBreakdown.rows;
         renderSimsBreakdown();
 
+        const lowSimGroups = buildSimCarrierDurationAlerts(allSims, returnsList, 5);
+
         // 2. الروترات ومقويات الشبكة
         const devicesSnap = await getDocs(collection(db, "devices"));
         const allDevices = [];
         let availableDevices = 0;
         let routersCount = 0;
         let repeatersCount = 0;
-        let warrantyDevices = 0;
 
         devicesSnap.forEach((docSnap) => {
           const dev = { id: docSnap.id, ...docSnap.data() };
           allDevices.push(dev);
-          const st = String(dev.status || "available").toLowerCase();
           const catText = `${dev.category || ""} ${dev.deviceType || ""}`.toLowerCase();
 
           if (isDeviceAvailableRecord(dev)) {
             availableDevices++;
             if (catText.includes("repeater") || catText.includes("مقوي")) repeatersCount++;
             else routersCount++;
-          }
-          if (st === "warranty" || st === "ضمان") {
-            warrantyDevices++;
           }
         });
 
@@ -1252,6 +1287,10 @@
         const devicesBreakdown = buildDevicesBreakdown(allDevices);
         availableDevicesBreakdownRows = devicesBreakdown.rows;
         renderDevicesBreakdown();
+
+        const lowDeviceGroups = devicesBreakdown.rows
+          .filter((d) => d.count < 5)
+          .sort((a, b) => a.count - b.count || a.category.localeCompare(b.category, "ar"));
 
         // 3. الفواتير والمبيعات
         const invoicesSnap = await getDocs(collection(db, "invoices"));
@@ -1297,7 +1336,7 @@
           toEnglishDigits(`عدد الموردين المسجلين: ${fmtNum(suppliersCount)}`);
 
         renderRecentInvoices(allInvoices.slice(0, 6));
-        renderInventoryAlerts(availableSims, availableDevices, warrantyDevices);
+        renderInventoryAlerts(lowSimGroups, lowDeviceGroups);
       } catch (error) {
         console.error("Dashboard load error:", error);
         document.getElementById("recentInvoicesWrap").innerHTML =
@@ -1348,34 +1387,28 @@
       `;
     }
 
-    function renderInventoryAlerts(simsCount, devicesCount, warrantyCount) {
+    function renderInventoryAlerts(lowSimGroups, lowDeviceGroups) {
       const wrap = document.getElementById("alertsWrap");
       const alerts = [];
 
-      if (simsCount < 10) {
+      (lowSimGroups || []).forEach((g) => {
         alerts.push({
-          title: "رصيد الشرائح منخفض",
-          detail: toEnglishDigits(`المتبقي بالمخزن ${fmtNum(simsCount)} شريحة فقط`),
-          type: "warn"
+          label: "شرائح منخفضة",
+          title: toEnglishDigits(`${g.carrier} - ${g.duration}`),
+          count: g.count
         });
-      }
-      if (devicesCount < 5) {
+      });
+
+      (lowDeviceGroups || []).forEach((d) => {
         alerts.push({
-          title: "مخزون الروترات والمقويات منخفض",
-          detail: toEnglishDigits(`المتاح حالياً ${fmtNum(devicesCount)} جهاز`),
-          type: "warn"
+          label: "أجهزة منخفضة",
+          title: toEnglishDigits(`${d.category} - ${d.model}`),
+          count: d.count
         });
-      }
-      if (warrantyCount > 0) {
-        alerts.push({
-          title: "أجهزة قيد الضمان / الصيانة",
-          detail: toEnglishDigits(`يوجد ${fmtNum(warrantyCount)} جهاز مسجل بحالة ضمان`),
-          type: "partial"
-        });
-      }
+      });
 
       if (!alerts.length) {
-        wrap.innerHTML = `<div class="empty-state">✅ حالة المخزون ممتازة ولا توجد نواقص حالياً.</div>`;
+        wrap.innerHTML = `<div class="empty-state">✅ لا توجد مجموعات أقل من 5 قطع في الشرائح أو الروترات.</div>`;
         return;
       }
 
@@ -1384,14 +1417,16 @@
           <thead>
             <tr>
               <th>التنبيه</th>
-              <th>التفاصيل</th>
+              <th>البيان</th>
+              <th>المتبقي</th>
             </tr>
           </thead>
           <tbody>
             ${alerts.map((a) => `
               <tr>
-                <td><span class="badge ${a.type === "warn" ? "badge-warn" : "badge-partial"}">${a.title}</span></td>
-                <td>${a.detail}</td>
+                <td><span class="badge badge-warn">${a.label}</span></td>
+                <td><strong>${a.title}</strong></td>
+                <td><span class="badge badge-warn">${fmtNum(a.count)} قطعة</span></td>
               </tr>
             `).join("")}
           </tbody>
