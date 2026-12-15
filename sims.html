@@ -13,8 +13,6 @@
 
   <style>
     :root {
-      --sidebar-bg: #07090d;
-      --sidebar-dark: #000000;
       --sidebar-active: #f8fafc;
       --sidebar-active-text: #0f172a;
       --primary: #0f4c81;
@@ -71,18 +69,18 @@
     .sidebar {
       width: 265px;
       flex-shrink: 0;
-      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
-      color: #e2e8f0;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 18px;
-      box-shadow: -4px 0 18px rgba(0, 0, 0, 0.28);
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.14);
     }
 
     .brand-box {
       padding: 8px 10px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .brand-title {
@@ -94,7 +92,7 @@
 
     .brand-sub {
       font-size: 12.5px;
-      color: #94a3b8;
+      color: #bae6fd;
       margin-top: 2px;
     }
 
@@ -110,7 +108,7 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: 10px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       text-decoration: none;
       font-size: 14px;
       font-weight: 700;
@@ -118,14 +116,14 @@
     }
 
     .side-link:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
 
     .side-link.active {
       background: var(--sidebar-active);
       color: var(--sidebar-active-text);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
     .side-icon {
