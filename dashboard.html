@@ -903,6 +903,7 @@
 
     const SESSION_KEY = "tajnet_session";
     const USER_KEY = "tajnet_user";
+    const LOW_STOCK_THRESHOLD = 5;
 
     let availableSimsBreakdownRows = [];
     let availableDevicesBreakdownRows = [];
@@ -948,23 +949,16 @@
         .trim();
     }
 
-    function extractSimDuration(item) {
-      const raw =
-        item?.duration ??
-        item?.validity ??
-        item?.packageDuration ??
-        item?.planDuration ??
-        item?.period ??
-        item?.days ??
-        item?.plan ??
-        "";
-      const cleaned = toEnglishDigits(raw).trim();
-      return cleaned || "غير محدد";
+    function cleanImei(raw) {
+      return toEnglishDigits(raw || "")
+        .replace(/[^0-9A-Za-z]/g, "")
+        .trim();
     }
 
-    function isSimAvailableRecord(item, returnsList = []) {
+    // مطابق لدالة getSimStateKind في sims.html
+    function getSimStateKind(item, returnsList = []) {
       const ser = cleanSerial(item?.serial ?? item?.id ?? "");
-      const rawStatus = String(item?.status ?? "available").trim().toLowerCase();
+      const rawStatus = String(item?.status || "").trim().toLowerCase();
 
       if (
         rawStatus === "returned" ||
@@ -972,7 +966,7 @@
         rawStatus === "مرتجع" ||
         rawStatus === "مرتجعة"
       ) {
-        return false;
+        return "returned";
       }
 
       const isIssuedAsCompensation =
@@ -987,7 +981,7 @@
         ));
 
       if (isIssuedAsCompensation) {
-        return false;
+        return "replaced";
       }
 
       if (
@@ -996,12 +990,17 @@
         rawStatus === "مباعة" ||
         rawStatus === "تم بيعها"
       ) {
-        return false;
+        return "sold";
       }
 
-      return rawStatus === "" || rawStatus === "available" || rawStatus === "متاح" || rawStatus === "متاحة";
+      return "available";
     }
 
+    function isSimAvailableRecord(item, returnsList = []) {
+      return getSimStateKind(item, returnsList) === "available";
+    }
+
+    // مطابق لحالة status في devices.html
     function isDeviceAvailableRecord(dev) {
       const rawStatus = String(dev?.status ?? "available").trim().toLowerCase();
       if (
@@ -1040,13 +1039,14 @@
       return { rows, totalAvailable };
     }
 
-    function buildSimCarrierDurationAlerts(simsList, returnsList = [], threshold = 5) {
+    // تجميع الشرائح المتاحة حسب (المشغل + المدة) كما في sims.html وإرجاع المجموعات الأقل من 5
+    function buildSimCarrierDurationAlerts(simsList, returnsList = [], threshold = LOW_STOCK_THRESHOLD) {
       const map = new Map();
 
       (simsList || []).forEach((item) => {
         if (!isSimAvailableRecord(item, returnsList)) return;
         const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
-        const duration = extractSimDuration(item);
+        const duration = toEnglishDigits(item?.duration ?? "").trim() || "غير محدد";
         const key = `${carrier}|||${duration}`;
 
         if (!map.has(key)) {
@@ -1057,9 +1057,14 @@
 
       return Array.from(map.values())
         .filter((g) => g.count < threshold)
-        .sort((a, b) => a.count - b.count || a.carrier.localeCompare(b.carrier, "ar"));
+        .sort((a, b) =>
+          a.count - b.count ||
+          a.carrier.localeCompare(b.carrier, "ar") ||
+          a.duration.localeCompare(b.duration, "ar", { numeric: true })
+        );
     }
 
+    // تجميع الأجهزة المتاحة حسب (الصنف + النوع/الموديل) كما في devices.html
     function buildDevicesBreakdown(devicesList) {
       const map = new Map();
       let totalAvailable = 0;
@@ -1068,12 +1073,12 @@
         if (!isDeviceAvailableRecord(dev)) return;
         totalAvailable++;
 
-        const category = toEnglishDigits(dev?.category ?? dev?.deviceType ?? "").trim() || "غير محدد";
-        const model = toEnglishDigits(dev?.deviceType ?? dev?.model ?? "").trim() || "غير محدد";
-        const key = `${category}|||${model}`;
+        const category = toEnglishDigits(dev?.category ?? "").trim() || "غير محدد";
+        const deviceType = toEnglishDigits(dev?.deviceType ?? dev?.model ?? "").trim() || "غير محدد";
+        const key = `${category}|||${deviceType}`;
 
         if (!map.has(key)) {
-          map.set(key, { category, model, count: 0 });
+          map.set(key, { category, model: deviceType, count: 0 });
         }
         map.get(key).count++;
       });
@@ -1231,59 +1236,116 @@
       window.location.href = "index.html";
     });
 
+    function mergeCloudAndLocalSims(cloudSnap, localSims) {
+      const map = new Map();
+      (Array.isArray(localSims) ? localSims : []).forEach((s) => {
+        const key = cleanSerial(s?.serial ?? s?.id);
+        if (key) map.set(key, { ...s, serial: key });
+      });
+      if (cloudSnap) {
+        cloudSnap.forEach((docSnap) => {
+          const sData = docSnap.data() || {};
+          const key = cleanSerial(sData.serial ?? docSnap.id);
+          if (!key) return;
+          const existing = map.get(key);
+          if (!existing || (sData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+            map.set(key, { ...sData, serial: key });
+          }
+        });
+      }
+      return Array.from(map.values());
+    }
+
+    function mergeCloudAndLocalDevices(cloudSnap, localDevices) {
+      const map = new Map();
+      (Array.isArray(localDevices) ? localDevices : []).forEach((d) => {
+        const key = cleanImei(d?.imei ?? d?.id);
+        if (key) map.set(key, { ...d, imei: key });
+      });
+      if (cloudSnap) {
+        cloudSnap.forEach((docSnap) => {
+          const dData = docSnap.data() || {};
+          const key = cleanImei(dData.imei ?? docSnap.id);
+          if (!key) return;
+          const existing = map.get(key);
+          if (!existing || (dData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+            map.set(key, { ...dData, imei: key });
+          }
+        });
+      }
+      return Array.from(map.values());
+    }
+
     async function loadDashboardData() {
+      let returnsList = [];
+      let localSims = [];
+      let localDevices = [];
+
       try {
-        let returnsList = [];
+        returnsList = JSON.parse(localStorage.getItem("tajnet_returns_list") || "[]");
+        if (!Array.isArray(returnsList)) returnsList = [];
+      } catch (_) { returnsList = []; }
+
+      try {
+        localSims = JSON.parse(localStorage.getItem("tajnet_sims_list") || "[]");
+        if (!Array.isArray(localSims)) localSims = [];
+      } catch (_) { localSims = []; }
+
+      try {
+        localDevices = JSON.parse(localStorage.getItem("tajnet_devices_list") || "[]");
+        if (!Array.isArray(localDevices)) localDevices = [];
+      } catch (_) { localDevices = []; }
+
+      try {
         try {
           const retSnap = await getDocs(collection(db, "returns"));
-          retSnap.forEach((d) => returnsList.push({ id: d.id, ...d.data() }));
-        } catch (_) {
-          try {
-            const localRet = JSON.parse(localStorage.getItem("tajnet_returns_list") || "[]");
-            if (Array.isArray(localRet)) returnsList = localRet;
-          } catch (_) {}
-        }
+          if (!retSnap.empty) {
+            const fetchedRet = [];
+            retSnap.forEach((d) => fetchedRet.push({ id: d.id, ...d.data() }));
+            returnsList = fetchedRet;
+          }
+        } catch (_) {}
 
-        // 1. الشرائح
-        const simsSnap = await getDocs(collection(db, "sims"));
-        const allSims = [];
+        // 1. الشرائح (مطابق لـ sims.html)
+        let simsSnap = null;
+        try {
+          simsSnap = await getDocs(collection(db, "sims"));
+        } catch (_) {}
+
+        const allSims = mergeCloudAndLocalSims(simsSnap, localSims);
         let availableSims = 0;
         let soldSims = 0;
 
-        simsSnap.forEach((docSnap) => {
-          const item = { id: docSnap.id, ...docSnap.data() };
-          allSims.push(item);
-          if (isSimAvailableRecord(item, returnsList)) {
-            availableSims++;
-          } else {
-            const st = String(item.status || "").toLowerCase();
-            if (st === "sold" || st === "مباع" || st === "مباعة") soldSims++;
-          }
+        allSims.forEach((item) => {
+          const kind = getSimStateKind(item, returnsList);
+          if (kind === "available") availableSims++;
+          else if (kind === "sold") soldSims++;
         });
 
         document.getElementById("availableSimsCount").textContent = fmtNum(availableSims);
         document.getElementById("simsSubText").textContent =
-          toEnglishDigits(`مباع: ${fmtNum(soldSims)} | إجمالي المسجل: ${fmtNum(simsSnap.size)}`);
+          toEnglishDigits(`مباع: ${fmtNum(soldSims)} | إجمالي المسجل: ${fmtNum(allSims.length)}`);
         document.getElementById("simsAvailableChip").textContent = toEnglishDigits(`المتاح: ${fmtNum(availableSims)}`);
 
         const simsBreakdown = buildSimsBreakdown(allSims, returnsList);
         availableSimsBreakdownRows = simsBreakdown.rows;
         renderSimsBreakdown();
 
-        const lowSimGroups = buildSimCarrierDurationAlerts(allSims, returnsList, 5);
+        const lowSimGroups = buildSimCarrierDurationAlerts(allSims, returnsList, LOW_STOCK_THRESHOLD);
 
-        // 2. الروترات ومقويات الشبكة
-        const devicesSnap = await getDocs(collection(db, "devices"));
-        const allDevices = [];
+        // 2. الروترات ومقويات الشبكة (مطابق لـ devices.html)
+        let devicesSnap = null;
+        try {
+          devicesSnap = await getDocs(collection(db, "devices"));
+        } catch (_) {}
+
+        const allDevices = mergeCloudAndLocalDevices(devicesSnap, localDevices);
         let availableDevices = 0;
         let routersCount = 0;
         let repeatersCount = 0;
 
-        devicesSnap.forEach((docSnap) => {
-          const dev = { id: docSnap.id, ...docSnap.data() };
-          allDevices.push(dev);
+        allDevices.forEach((dev) => {
           const catText = `${dev.category || ""} ${dev.deviceType || ""}`.toLowerCase();
-
           if (isDeviceAvailableRecord(dev)) {
             availableDevices++;
             if (catText.includes("repeater") || catText.includes("مقوي")) repeatersCount++;
@@ -1301,7 +1363,7 @@
         renderDevicesBreakdown();
 
         const lowDeviceGroups = devicesBreakdown.rows
-          .filter((d) => d.count < 5)
+          .filter((d) => d.count < LOW_STOCK_THRESHOLD)
           .sort((a, b) => a.count - b.count || a.category.localeCompare(b.category, "ar"));
 
         // 3. الفواتير والمبيعات
@@ -1354,11 +1416,7 @@
         document.getElementById("recentInvoicesWrap").innerHTML =
           `<div class="empty-state">تعذر تحميل الفواتير حالياً، تحقق من البيانات أو قواعد Firestore.</div>`;
         document.getElementById("alertsWrap").innerHTML =
-          `<div class="empty-state">ابدأ بإضافة الشرائح والروترات لتظهر التنبيهات هنا تلقائياً.</div>`;
-        document.getElementById("simsBreakdownWrap").innerHTML =
-          `<div class="empty-state">تعذر تحميل إحصائيات الشرائح المتاحة حالياً.</div>`;
-        document.getElementById("devicesBreakdownWrap").innerHTML =
-          `<div class="empty-state">تعذر تحميل إحصائيات الروترات المتاحة حالياً.</div>`;
+          `<div class="empty-state">تعذر فحص حالة المخزون حالياً.</div>`;
       }
     }
 
@@ -1412,6 +1470,7 @@
       const wrap = document.getElementById("alertsWrap");
       const alerts = [];
 
+      // تنبيه الأجهزة: إذا كان المتاح صفر يظهر تنبيه نفاذ الأجهزة، وإلا تظهر كل مجموعة (الصنف - الموديل) أقل من 5 قطع
       if ((availableDevicesTotal ?? 0) === 0 && !(lowDeviceGroups || []).length) {
         alerts.push({
           label: "نفاذ الأجهزة",
@@ -1420,19 +1479,20 @@
         });
       }
 
-      (lowSimGroups || []).forEach((g) => {
-        alerts.push({
-          label: "شرائح منخفضة",
-          title: toEnglishDigits(`${g.carrier} - ${g.duration}`),
-          count: g.count
-        });
-      });
-
       (lowDeviceGroups || []).forEach((d) => {
         alerts.push({
           label: "أجهزة منخفضة",
           title: toEnglishDigits(`${d.category} - ${d.model}`),
           count: d.count
+        });
+      });
+
+      // تنبيه الشرائح: كل مجموعة (المشغل - المدة) أقل من 5 قطع
+      (lowSimGroups || []).forEach((g) => {
+        alerts.push({
+          label: "شرائح منخفضة",
+          title: toEnglishDigits(`${g.carrier} - ${g.duration}`),
+          count: g.count
         });
       });
 
