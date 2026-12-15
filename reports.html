@@ -505,7 +505,7 @@
     <div class="topbar">
       <div>
         <h2>التقارير المحاسبية الشاملة</h2>
-        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، الموردين والعملاء، وصافي الأرباح حسب الفترة الزمنية</p>
+        <p id="topbarSubtitle">تحليل المبيعات، التوريدات، المخزون، المرتجعات، الموردين والعملاء، وصافي الأرباح حسب الشهر الحالي</p>
       </div>
       <div class="topbar-actions">
         <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث البيانات</button>
@@ -873,16 +873,27 @@
     }
 
     function getFilterContext() {
+      const periodLabel = PERIOD_LABELS[state.activePeriod] || "الشهر الحالي";
       return {
         supplier: document.getElementById("filterSupplier").value.trim(),
         customer: document.getElementById("filterCustomer").value.trim(),
-        periodLabel: PERIOD_LABELS[state.activePeriod] || "الشهر الحالي"
+        periodLabel
       };
+    }
+
+    function periodPhrase(periodLabel) {
+      if (periodLabel === "اليوم") return "اليوم";
+      if (periodLabel === "كل الفترات") return "كل الفترات";
+      if (periodLabel === "سنة") return "السنة";
+      return periodLabel;
     }
 
     function renderActiveReport() {
       const ctx = getFilterContext();
-      document.getElementById("printPeriodText").textContent = `الفترة الزمنية: ${ctx.periodLabel}`;
+      const pText = periodPhrase(ctx.periodLabel);
+      document.getElementById("printPeriodText").textContent = `الفترة: ${ctx.periodLabel}`;
+      document.getElementById("topbarSubtitle").textContent =
+        `تحليل المبيعات، التوريدات، المخزون، المرتجعات، الموردين والعملاء، وصافي الأرباح حسب ${pText}`;
 
       const container = document.getElementById("reportContainer");
       if (state.activeTab === "sales") container.innerHTML = buildSalesReport(ctx);
@@ -896,6 +907,7 @@
 
     /* 1. تقرير المبيعات والفواتير */
     function buildSalesReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const filtered = state.invoices.filter((inv) => {
         if (!inSelectedPeriod(inv)) return false;
         if (!matchesPaymentMethod(inv.paymentMethod)) return false;
@@ -970,7 +982,7 @@
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span>تفاصيل الفواتير خلال الفترة</span><small style="color:var(--text-muted);">${toEnNum(filtered.length)} فاتورة</small></div>
+          <div class="panel-title"><span>تفاصيل الفواتير (${escapeHtml(pText)})</span><small style="color:var(--text-muted);">${toEnNum(filtered.length)} فاتورة</small></div>
           <div class="table-wrap">
             ${filtered.length ? `
               <table>
@@ -988,7 +1000,7 @@
                 </thead>
                 <tbody>${rows}</tbody>
               </table>
-            ` : `<div class="empty-state">لا توجد فواتير مطابقة للفترة والفلاتر المحددة.</div>`}
+            ` : `<div class="empty-state">لا توجد فواتير مطابقة لـ ${escapeHtml(pText)} والفلاتر المحددة.</div>`}
           </div>
         </section>
       `;
@@ -996,6 +1008,7 @@
 
     /* 2. تقرير التوريدات والمشتريات */
     function buildSuppliesReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const filterItem = (item) => {
         if (!inSelectedPeriod(item)) return false;
         if (ctx.supplier && (item.supplierName || "").trim() !== ctx.supplier) return false;
@@ -1039,11 +1052,11 @@
         <section class="stats-grid cols-3">
           <div class="stat-card"><span>توريدات الشرائح</span><strong style="color:var(--accent);">${toEnNum(simsCost)}</strong><small>عدد ${toEnNum(simsSupplied.length)} شريحة</small></div>
           <div class="stat-card"><span>توريدات الروترات والمقويات</span><strong style="color:var(--warning);">${toEnNum(devCost)}</strong><small>عدد ${toEnNum(devSupplied.length)} جهاز</small></div>
-          <div class="stat-card"><span>إجمالي تكلفة التوريدات</span><strong style="color:var(--primary);">${toEnNum(totalSupplyCost)}</strong><small>إجمالي المشتريات المدخلة في الفترة</small></div>
+          <div class="stat-card"><span>إجمالي تكلفة التوريدات</span><strong style="color:var(--primary);">${toEnNum(totalSupplyCost)}</strong><small>إجمالي المشتريات المدخلة (${escapeHtml(pText)})</small></div>
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span>ملخص التوريدات حسب المورد</span></div>
+          <div class="panel-title"><span>ملخص التوريدات حسب المورد (${escapeHtml(pText)})</span></div>
           <div class="table-wrap">
             ${supRows ? `
               <table>
@@ -1059,7 +1072,7 @@
                 </thead>
                 <tbody>${supRows}</tbody>
               </table>
-            ` : `<div class="empty-state">لا توجد توريدات مسجلة في الفترة المحددة.</div>`}
+            ` : `<div class="empty-state">لا توجد توريدات مسجلة لـ ${escapeHtml(pText)}.</div>`}
           </div>
         </section>
       `;
@@ -1162,6 +1175,7 @@
 
     /* 4. تقرير المرتجعات والضمان */
     function buildReturnsReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const filtered = state.returns.filter((r) => {
         if (!inSelectedPeriod(r)) return false;
         if (ctx.supplier && (r.supplierName || "").trim() !== ctx.supplier) return false;
@@ -1196,12 +1210,12 @@
       return `
         <section class="stats-grid cols-3">
           <div class="stat-card"><span>إجمالي المرتجعات</span><strong style="color:var(--primary);">${toEnNum(filtered.length)}</strong><small>بديل: ${toEnNum(replacedCount)} | رد مالي: ${toEnNum(refundedCount)}</small></div>
-          <div class="stat-card"><span>المبالغ المستردة للعملاء</span><strong style="color:var(--danger);">${toEnNum(totalRefunded)}</strong><small>إجمالي الرد المالي خلال الفترة</small></div>
+          <div class="stat-card"><span>المبالغ المستردة للعملاء</span><strong style="color:var(--danger);">${toEnNum(totalRefunded)}</strong><small>إجمالي الرد المالي (${escapeHtml(pText)})</small></div>
           <div class="stat-card"><span>خصم المدة على الموردين</span><strong style="color:var(--success);">${toEnNum(totalSupplierDeduction)}</strong><small>مستحقات خصم الضمان</small></div>
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span>سجل المرتجعات والتسويات</span></div>
+          <div class="panel-title"><span>سجل المرتجعات والتسويات (${escapeHtml(pText)})</span></div>
           <div class="table-wrap">
             ${rows ? `
               <table>
@@ -1220,7 +1234,7 @@
                 </thead>
                 <tbody>${rows}</tbody>
               </table>
-            ` : `<div class="empty-state">لا توجد مرتجعات مسجلة في الفترة المحددة.</div>`}
+            ` : `<div class="empty-state">لا توجد مرتجعات مسجلة لـ ${escapeHtml(pText)}.</div>`}
           </div>
         </section>
       `;
@@ -1235,6 +1249,7 @@
 
     /* 5. تقرير الموردين (تبويب مستقل) */
     function buildSuppliersReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const suppliers = state.ledgers.filter((l) =>
         l.type !== "customer" && (!ctx.supplier || (l.name || "").trim() === ctx.supplier)
       );
@@ -1277,12 +1292,12 @@
       return `
         <section class="stats-grid cols-3">
           <div class="stat-card"><span>إجمالي مديونية الموردين الحالية</span><strong style="color:var(--danger);">${toEnNum(totalSupplierDebt)}</strong><small>الرصيد المتبقي المستحق للموردين</small></div>
-          <div class="stat-card"><span>المسدد للموردين في الفترة</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
+          <div class="stat-card"><span>المسدد للموردين (${escapeHtml(pText)})</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
           <div class="stat-card"><span>عدد الموردين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات</span></div>
+          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات (${escapeHtml(pText)})</span></div>
           <div class="table-wrap">
             ${supRows ? `
               <table>
@@ -1290,9 +1305,9 @@
                   <tr>
                     <th>اسم المورد</th>
                     <th>الجوال</th>
-                    <th>مسدد نقدي / كاش (بالفترة)</th>
-                    <th>مسدد شبكة/بنك (بالفترة)</th>
-                    <th>إجمالي المسدد (بالفترة)</th>
+                    <th>مسدد نقدي / كاش (${escapeHtml(pText)})</th>
+                    <th>مسدد شبكة/بنك (${escapeHtml(pText)})</th>
+                    <th>إجمالي المسدد (${escapeHtml(pText)})</th>
                     <th>الرصيد المتبقي حالياً</th>
                   </tr>
                 </thead>
@@ -1306,6 +1321,7 @@
 
     /* 6. تقرير العملاء (تبويب مستقل) */
     function buildCustomersReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const customers = state.ledgers.filter((l) =>
         l.type === "customer" && (!ctx.customer || (l.name || "").trim() === ctx.customer)
       );
@@ -1339,12 +1355,12 @@
       return `
         <section class="stats-grid cols-3">
           <div class="stat-card"><span>عدد العملاء</span><strong>${toEnNum(customers.length)}</strong><small>حسابات العملاء المسجلين</small></div>
-          <div class="stat-card"><span>مشتريات العملاء في الفترة</span><strong style="color:var(--primary);">${toEnNum(totalCustPurchases)}</strong><small>عدد ${toEnNum(filteredCustInvoices.length)} فاتورة</small></div>
+          <div class="stat-card"><span>مشتريات العملاء (${escapeHtml(pText)})</span><strong style="color:var(--primary);">${toEnNum(totalCustPurchases)}</strong><small>عدد ${toEnNum(filteredCustInvoices.length)} فاتورة</small></div>
           <div class="stat-card"><span>أرصدة العملاء المسجلة</span><strong style="color:var(--accent);">${toEnNum(totalCustBalance)}</strong><small>إجمالي أرصدة حسابات العملاء</small></div>
         </section>
 
         <section class="panel">
-          <div class="panel-title"><span>ملخص مشتريات العملاء خلال الفترة</span></div>
+          <div class="panel-title"><span>ملخص مشتريات العملاء (${escapeHtml(pText)})</span></div>
           <div class="table-wrap">
             ${custRows ? `
               <table>
@@ -1352,8 +1368,8 @@
                   <tr>
                     <th>اسم العميل</th>
                     <th>الجوال</th>
-                    <th>عدد الفواتير (بالفترة)</th>
-                    <th>إجمالي المشتريات (بالفترة)</th>
+                    <th>عدد الفواتير (${escapeHtml(pText)})</th>
+                    <th>إجمالي المشتريات (${escapeHtml(pText)})</th>
                     <th>الرصيد المسجل</th>
                   </tr>
                 </thead>
@@ -1367,6 +1383,7 @@
 
     /* 7. تقرير المصروفات وصافي الربح */
     function buildProfitReport(ctx) {
+      const pText = periodPhrase(ctx.periodLabel);
       const periodInvoices = state.invoices.filter((i) => inSelectedPeriod(i));
       const periodExpenses = state.expenses.filter((e) => {
         if (!inSelectedPeriod(e)) return false;
@@ -1413,9 +1430,9 @@
 
       return `
         <section class="stats-grid">
-          <div class="stat-card"><span>إجمالي المبيعات (بالفترة)</span><strong style="color:var(--primary);">${toEnNum(totalSales)}</strong><small>إجمالي الفواتير</small></div>
-          <div class="stat-card"><span>إجمالي التوريدات (بالفترة)</span><strong style="color:var(--accent);">${toEnNum(totalSupplies)}</strong><small>مشتريات المخزون في الفترة</small></div>
-          <div class="stat-card"><span>إجمالي المصروفات (بالفترة)</span><strong style="color:var(--danger);">${toEnNum(totalExpenses)}</strong><small>${toEnNum(periodExpenses.length)} مصروف تشغيلي</small></div>
+          <div class="stat-card"><span>إجمالي المبيعات (${escapeHtml(pText)})</span><strong style="color:var(--primary);">${toEnNum(totalSales)}</strong><small>إجمالي الفواتير</small></div>
+          <div class="stat-card"><span>إجمالي التوريدات (${escapeHtml(pText)})</span><strong style="color:var(--accent);">${toEnNum(totalSupplies)}</strong><small>مشتريات المخزون (${escapeHtml(pText)})</small></div>
+          <div class="stat-card"><span>إجمالي المصروفات (${escapeHtml(pText)})</span><strong style="color:var(--danger);">${toEnNum(totalExpenses)}</strong><small>${toEnNum(periodExpenses.length)} مصروف تشغيلي</small></div>
           <div class="stat-card">
             <span>صافي الربح (أساس التوريدات)</span>
             <strong style="color:${netProfitSupplyBasis >= 0 ? 'var(--success)' : 'var(--danger)'};">${toEnNum(netProfitSupplyBasis)}</strong>
@@ -1423,42 +1440,27 @@
           </div>
         </section>
 
-        <div class="two-col">
-          <section class="panel">
-            <div class="panel-title"><span>المصروفات حسب التصنيف</span></div>
-            <div class="table-wrap">
-              ${catRows ? `
-                <table>
-                  <thead><tr><th>التصنيف</th><th>الإجمالي</th><th>النسبة</th></tr></thead>
-                  <tbody>${catRows}</tbody>
-                </table>
-              ` : `<div class="empty-state">لا توجد مصروفات في هذه الفترة.</div>`}
-            </div>
-          </section>
-
-          <section class="panel">
-            <div class="panel-title"><span>ملخص المعادلة المحاسبية للفترة</span></div>
-            <table>
-              <tbody>
-                <tr><td>إجمالي المبيعات</td><td><strong>${toEnNum(totalSales)}</strong></td></tr>
-                <tr><td>(-) تكلفة التوريدات المشتراة بالفترة</td><td>${toEnNum(totalSupplies)}</td></tr>
-                <tr><td>(-) المصروفات التشغيلية بالفترة</td><td>${toEnNum(totalExpenses)}</td></tr>
-                <tr><td><strong>= صافي الربح (أساس التوريدات)</strong></td><td style="color:${netProfitSupplyBasis >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:800;">${toEnNum(netProfitSupplyBasis)}</td></tr>
-                <tr><td><strong>= صافي الربح الحقيقي (بعد تكلفة المباع فقط)</strong></td><td style="color:${netProfitSalesBasis >= 0 ? 'var(--success)' : 'var(--danger)'};font-weight:800;">${toEnNum(netProfitSalesBasis)}</td></tr>
-              </tbody>
-            </table>
-          </section>
-        </div>
+        <section class="panel">
+          <div class="panel-title"><span>المصروفات حسب التصنيف (${escapeHtml(pText)})</span></div>
+          <div class="table-wrap">
+            ${catRows ? `
+              <table>
+                <thead><tr><th>التصنيف</th><th>الإجمالي</th><th>النسبة</th></tr></thead>
+                <tbody>${catRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مصروفات في ${escapeHtml(pText)}.</div>`}
+          </div>
+        </section>
 
         <section class="panel">
-          <div class="panel-title"><span>تفاصيل المصروفات خلال الفترة</span></div>
+          <div class="panel-title"><span>تفاصيل المصروفات (${escapeHtml(pText)})</span></div>
           <div class="table-wrap">
             ${expRows ? `
               <table>
                 <thead><tr><th>التاريخ</th><th>التصنيف</th><th>البيان</th><th>طريقة السداد</th><th>المبلغ</th></tr></thead>
                 <tbody>${expRows}</tbody>
               </table>
-            ` : `<div class="empty-state">لا توجد مصروفات مسجلة في الفترة المحددة.</div>`}
+            ` : `<div class="empty-state">لا توجد مصروفات مسجلة لـ ${escapeHtml(pText)}.</div>`}
           </div>
         </section>
       `;
