@@ -39,19 +39,6 @@
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-
-    input,
-    textarea,
-    select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
     }
 
     .sidebar {
@@ -400,12 +387,79 @@
       margin-bottom: 14px;
     }
 
+    .field {
+      position: relative;
+    }
+
     .field label {
       display: block;
       font-size: 12.5px;
       font-weight: 700;
       margin-bottom: 4px;
       color: var(--text-muted);
+    }
+
+    .customer-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      left: 0;
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 250;
+    }
+
+    .customer-dropdown.open {
+      display: block;
+    }
+
+    .customer-option {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .customer-option:last-child {
+      border-bottom: none;
+    }
+
+    .customer-option:hover {
+      background: #f0f9ff;
+    }
+
+    .customer-option-name {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .customer-option-phone {
+      font-family: monospace;
+      direction: ltr;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .customer-dropdown-empty {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     .cart-table-wrap {
@@ -643,7 +697,15 @@
         <div class="customer-grid">
           <div class="field">
             <label for="customerName">اسم العميل *</label>
-            <input type="text" id="customerName" class="form-control" placeholder="أدخل اسم العميل" required />
+            <input
+              type="text"
+              id="customerName"
+              class="form-control"
+              placeholder="أدخل اسم العميل"
+              autocomplete="off"
+              required
+            />
+            <div id="customerDropdown" class="customer-dropdown"></div>
           </div>
           <div class="field">
             <label for="customerPhone">رقم جوال العميل *</label>
@@ -730,48 +792,6 @@
     </section>
   </main>
 
-  <script>
-    (function setupPageProtection() {
-      function isEditableElement(el) {
-        if (!el) return false;
-        const tag = (el.tagName || "").toLowerCase();
-        return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
-      }
-
-      document.addEventListener("contextmenu", function(e) {
-        if (!isEditableElement(e.target)) e.preventDefault();
-      });
-
-      ["copy", "cut", "paste", "dragstart"].forEach(function(evtName) {
-        document.addEventListener(evtName, function(e) {
-          if (!isEditableElement(e.target)) e.preventDefault();
-        });
-      });
-
-      document.addEventListener("keydown", function(e) {
-        const key = String(e.key || "").toLowerCase();
-        const isEditable = isEditableElement(e.target);
-
-        if (key === "f12") {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["c", "x", "v"].includes(key) && !isEditable) {
-          e.preventDefault();
-          return false;
-        }
-      });
-    })();
-  </script>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -803,6 +823,7 @@
 
     const USED_INV_NUMBERS_KEY = "tajnet_used_invoice_numbers";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const EDIT_WINDOW_MS = 10 * 60 * 1000;
     const STOCK_PER_PAGE = 4;
     const INVOICES_PER_PAGE = 10;
@@ -810,6 +831,7 @@
     let availableStock = [];
     let cart = [];
     let allInvoices = [];
+    let customersDirectory = [];
     let activeTab = "all";
     let stockPage = 1;
     let invoicesPage = 1;
@@ -846,6 +868,106 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function isCustomerLedgerRecord(data) {
+      const rawType = String(data?.type || data?.accountType || "").trim().toLowerCase();
+      if (rawType.includes("supplier") || rawType.includes("مورد")) {
+        return false;
+      }
+      return !rawType || rawType.includes("customer") || rawType.includes("عميل");
+    }
+
+    function extractPhoneFromRecord(rec) {
+      const raw =
+        rec?.phone ||
+        rec?.mobile ||
+        rec?.customerPhone ||
+        rec?.tel ||
+        rec?.phoneNumber ||
+        "";
+      return toEnglishDigits(String(raw)).replace(/\s+/g, "").trim();
+    }
+
+    function rebuildCustomersDirectory(ledgersList = [], invoicesList = []) {
+      const map = new Map();
+
+      const addEntry = (nameRaw, phoneRaw, idRaw = "") => {
+        const name = toEnglishDigits(String(nameRaw || "")).trim();
+        const phone = toEnglishDigits(String(phoneRaw || "")).replace(/\s+/g, "").trim();
+        if (!name && !phone) return;
+        const key = `${name.toLowerCase()}__${phone}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: String(idRaw || key),
+            name: name || "-",
+            phone: phone || "-"
+          });
+        } else if (phone && map.get(key).phone === "-") {
+          map.get(key).phone = phone;
+        }
+      };
+
+      (ledgersList || []).forEach((rec) => {
+        if (!isCustomerLedgerRecord(rec)) return;
+        const name = rec?.name || rec?.customerName || rec?.title || "";
+        const phone = extractPhoneFromRecord(rec);
+        addEntry(name, phone, rec?.id || "");
+      });
+
+      (invoicesList || []).forEach((inv) => {
+        addEntry(inv?.customerName || "", inv?.customerPhone || "", inv?.id || "");
+      });
+
+      customersDirectory = Array.from(map.values()).sort((a, b) =>
+        a.name.localeCompare(b.name, "ar", { sensitivity: "base" })
+      );
+    }
+
+    function renderCustomerDropdown(queryText = "") {
+      const dropdown = document.getElementById("customerDropdown");
+      if (!dropdown) return;
+
+      const q = toEnglishDigits(String(queryText || "")).trim().toLowerCase();
+      const matches = customersDirectory.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q)
+        );
+      });
+
+      if (!matches.length) {
+        dropdown.innerHTML = `<div class="customer-dropdown-empty">عميل جديد (سيتم حفظه تلقائياً مع الفاتورة)</div>`;
+        dropdown.classList.add("open");
+        return;
+      }
+
+      dropdown.innerHTML = matches.slice(0, 15).map((c) => `
+        <div
+          class="customer-option"
+          data-cust-name="${escapeHtml(c.name)}"
+          data-cust-phone="${escapeHtml(c.phone === "-" ? "" : c.phone)}"
+        >
+          <span class="customer-option-name">${escapeHtml(c.name)}</span>
+          <span class="customer-option-phone">${escapeHtml(c.phone)}</span>
+        </div>
+      `).join("");
+
+      dropdown.querySelectorAll(".customer-option").forEach((opt) => {
+        opt.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const chosenName = opt.getAttribute("data-cust-name") || "";
+          const chosenPhone = opt.getAttribute("data-cust-phone") || "";
+          document.getElementById("customerName").value = chosenName;
+          if (chosenPhone) {
+            document.getElementById("customerPhone").value = chosenPhone;
+          }
+          dropdown.classList.remove("open");
+        });
+      });
+
+      dropdown.classList.add("open");
     }
 
     function extractMinPrice(rawObj) {
@@ -1053,6 +1175,7 @@
       document.getElementById("customerPhone").value = "";
       document.getElementById("paymentMethod").value = "نقدي";
       document.getElementById("paidAmount").value = "";
+      document.getElementById("customerDropdown").classList.remove("open");
       currentInvoiceNo = getNextSequentialInvoiceNumber();
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
       renderCart();
@@ -1076,9 +1199,32 @@
       window.location.href = "index.html";
     });
 
+    async function loadCustomersDirectory() {
+      let localLedgers = [];
+      try {
+        const raw = localStorage.getItem(LOCAL_LEDGERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) localLedgers = parsed;
+        }
+      } catch (_) {}
+
+      let cloudLedgers = [];
+      try {
+        const snap = await getDocs(collection(db, "ledgers"));
+        snap.forEach((d) => {
+          cloudLedgers.push({ id: d.id, ...d.data() });
+        });
+      } catch (_) {}
+
+      const mergedLedgers = cloudLedgers.length ? cloudLedgers : localLedgers;
+      rebuildCustomersDirectory(mergedLedgers, allInvoices);
+    }
+
     async function loadAllData() {
       renderHeaderMeta();
       await Promise.all([loadAvailableStock(), loadInvoicesHistory()]);
+      await loadCustomersDirectory();
       await syncInvoiceSequenceFromCloud(allInvoices);
       currentInvoiceNo = getNextSequentialInvoiceNumber();
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
@@ -1350,14 +1496,33 @@
       document.getElementById("grandTotal").textContent = formatEnNumber(total);
     }
 
+    const customerNameEl = document.getElementById("customerName");
+    const customerPhoneEl = document.getElementById("customerPhone");
+    const customerDropdownEl = document.getElementById("customerDropdown");
+
+    customerNameEl.addEventListener("focus", () => {
+      normalizeInput(customerNameEl);
+      renderCustomerDropdown(customerNameEl.value);
+    });
+
+    customerNameEl.addEventListener("input", () => {
+      normalizeInput(customerNameEl);
+      renderCustomerDropdown(customerNameEl.value);
+    });
+
+    customerNameEl.addEventListener("blur", () => {
+      setTimeout(() => {
+        customerDropdownEl.classList.remove("open");
+      }, 150);
+    });
+
+    customerPhoneEl.addEventListener("input", () => normalizeInput(customerPhoneEl));
+
     document.getElementById("paidAmount").addEventListener("input", (e) => {
       normalizeInput(e.target);
       paidManuallyEdited = true;
       updateTotals();
     });
-
-    document.getElementById("customerName").addEventListener("input", (e) => normalizeInput(e.target));
-    document.getElementById("customerPhone").addEventListener("input", (e) => normalizeInput(e.target));
 
     document.getElementById("paymentMethod").addEventListener("change", () => {
       paidManuallyEdited = false;
@@ -1365,12 +1530,9 @@
     });
 
     document.getElementById("saveInvoiceBtn").addEventListener("click", async () => {
-      const customerNameEl = document.getElementById("customerName");
-      const customerPhoneEl = document.getElementById("customerPhone");
-      const paidAmountEl = document.getElementById("paidAmount");
-
       normalizeInput(customerNameEl);
       normalizeInput(customerPhoneEl);
+      const paidAmountEl = document.getElementById("paidAmount");
       normalizeInput(paidAmountEl);
 
       const customerName = customerNameEl.value.trim();
@@ -1538,6 +1700,7 @@
         });
         alert("تم تحديث الفاتورة بنجاح.");
         await loadInvoicesHistory();
+        await loadCustomersDirectory();
       } catch (err) {
         console.error("Edit invoice error:", err);
         alert("تعذر تعديل الفاتورة.");
