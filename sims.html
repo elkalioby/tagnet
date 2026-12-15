@@ -43,19 +43,6 @@
       direction: rtl;
       text-align: right;
       min-height: 100vh;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-
-    input,
-    textarea,
-    select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
     }
 
     .sar-symbol {
@@ -552,6 +539,35 @@
       font-size: 15.5px;
     }
 
+    .table-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .table-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .available-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -576,8 +592,8 @@
     }
 
     .col-status {
-      min-width: 72px;
-      width: 80px;
+      min-width: 82px;
+      width: 92px;
     }
 
     .status-symbol {
@@ -605,6 +621,20 @@
     .status-replaced-mark {
       color: #0369a1;
       background: #e0f2fe;
+    }
+
+    .status-available-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f4c81;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      line-height: 1.3;
     }
 
     .col-serial {
@@ -966,9 +996,19 @@
       </div>
 
       <div class="card">
-        <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
-          <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
-          <input type="text" id="searchSimsInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم الشريحة أو المشغل أو المدة أو الرمز أو المورد..." oninput="normalizeInputDigits(this); renderSimsTable();" />
+        <div class="table-header-bar">
+          <div class="table-title-group">
+            <h2 style="font-size:17px; font-weight:800;">سجل الشرائح بالمخزون</h2>
+            <span id="availableStockSummary" class="available-summary-pill">إجمالى المتاح فى المخزن (0)</span>
+          </div>
+          <input
+            type="text"
+            id="searchSimsInput"
+            class="form-control"
+            style="max-width:340px;"
+            inputmode="numeric"
+            oninput="normalizeInputDigits(this); renderSimsTable();"
+          />
         </div>
 
         <div class="table-wrap">
@@ -1083,52 +1123,6 @@
     </div>
   </div>
 
-  <script>
-    (function setupPageProtection() {
-      function isEditableElement(el) {
-        if (!el) return false;
-        const tag = (el.tagName || "").toLowerCase();
-        return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
-      }
-
-      document.addEventListener("contextmenu", function(e) {
-        if (!isEditableElement(e.target)) {
-          e.preventDefault();
-        }
-      });
-
-      ["copy", "cut", "dragstart"].forEach(function(evtName) {
-        document.addEventListener(evtName, function(e) {
-          if (!isEditableElement(e.target)) {
-            e.preventDefault();
-          }
-        });
-      });
-
-      document.addEventListener("keydown", function(e) {
-        const key = String(e.key || "").toLowerCase();
-        const isEditable = isEditableElement(e.target);
-
-        if (key === "f12") {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["c", "x"].includes(key) && !isEditable) {
-          e.preventDefault();
-          return false;
-        }
-      });
-    })();
-  </script>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1226,7 +1220,7 @@
         .trim();
     }
 
-    function getSimStatusBadgeHtml(item) {
+    function getSimStateKind(item) {
       const ser = cleanSerial(item?.serial ?? item?.id ?? "");
       const rawStatus = String(item?.status || "").trim().toLowerCase();
 
@@ -1236,7 +1230,7 @@
         rawStatus === "مرتجع" ||
         rawStatus === "مرتجعة"
       ) {
-        return `<span class="status-symbol status-returned-mark" title="مرتجع" aria-label="مرتجع">✕</span>`;
+        return "returned";
       }
 
       const isIssuedAsCompensation =
@@ -1251,7 +1245,7 @@
         ));
 
       if (isIssuedAsCompensation) {
-        return `<span class="status-symbol status-replaced-mark" title="مصروفة كتعويض" aria-label="مصروفة كتعويض">⇄</span>`;
+        return "replaced";
       }
 
       if (
@@ -1260,10 +1254,31 @@
         rawStatus === "مباعة" ||
         rawStatus === "تم بيعها"
       ) {
-        return `<span class="status-symbol status-sold-mark" title="تم بيعها" aria-label="تم بيعها">✓</span>`;
+        return "sold";
       }
 
-      return "";
+      return "available";
+    }
+
+    function getSimStatusBadgeHtml(item) {
+      const kind = getSimStateKind(item);
+      if (kind === "returned") {
+        return `<span class="status-symbol status-returned-mark" title="مرتجع" aria-label="مرتجع">✕</span>`;
+      }
+      if (kind === "replaced") {
+        return `<span class="status-symbol status-replaced-mark" title="مصروفة كتعويض" aria-label="مصروفة كتعويض">⇄</span>`;
+      }
+      if (kind === "sold") {
+        return `<span class="status-symbol status-sold-mark" title="تم بيعها" aria-label="تم بيعها">✓</span>`;
+      }
+      return `<span class="status-available-label" title="متاح" aria-label="متاح">متاح</span>`;
+    }
+
+    function updateAvailableStockCounter() {
+      const el = document.getElementById("availableStockSummary");
+      if (!el) return;
+      const availableCount = simsData.filter(item => getSimStateKind(item) === "available").length;
+      el.textContent = toEnglishDigits(`إجمالى المتاح فى المخزن (${availableCount})`);
     }
 
     function sortDurationsSequential(list) {
@@ -2080,6 +2095,7 @@
       batchSerials = [];
       renderBatchChips();
       persistSessionInputs();
+      updateAvailableStockCounter();
       renderSimsTable();
 
       saveBtn.disabled = false;
@@ -2189,6 +2205,7 @@
         }
       }
 
+      updateAvailableStockCounter();
       renderSimsTable();
       closeEditSimModal();
       showAlert(`تم تحديث بيانات الشريحة (${serial}) وحساب المورد.`, "success");
@@ -2215,6 +2232,7 @@
         );
       }
 
+      updateAvailableStockCounter();
       renderSimsTable();
       try {
         if (!navigator.onLine) throw new Error("offline");
@@ -2226,19 +2244,17 @@
     };
 
     window.renderSimsTable = function() {
-      const q = toEnglishDigits(document.getElementById("searchSimsInput").value).trim().toLowerCase();
+      updateAvailableStockCounter();
+      const q = cleanSerial(document.getElementById("searchSimsInput").value).toLowerCase();
       const tbody = document.getElementById("simsTableBody");
 
       const rows = simsData.filter(item => {
         if (!q) return true;
-        return (
-          toEnglishDigits(item.serial || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.carrier || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.duration || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.planCode || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
-        );
+        const serialClean = cleanSerial(item.serial || "").toLowerCase();
+        if (q.length === 4 && /^[0-9a-z]+$/.test(q)) {
+          return serialClean.endsWith(q);
+        }
+        return serialClean.includes(q);
       });
 
       if (!rows.length) {
@@ -2323,6 +2339,7 @@
       renderDurationsDropdown();
       renderSuppliersDropdown();
       restoreSessionInputs();
+      updateAvailableStockCounter();
       renderSimsTable();
 
       if (navigator.onLine) {
@@ -2400,6 +2417,7 @@
       renderDurationsDropdown();
       renderSuppliersDropdown();
       restoreSessionInputs();
+      updateAvailableStockCounter();
       renderSimsTable();
       updateSyncBadge();
     }
