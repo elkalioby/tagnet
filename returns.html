@@ -285,6 +285,22 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .history-panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .history-search-left {
+      width: 220px;
+      flex: 0 0 220px;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
     .form-group {
       margin-bottom: 14px;
     }
@@ -641,6 +657,8 @@
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 18px 14px; }
       .found-grid, .form-row-2, .modal-grid-2 { grid-template-columns: 1fr; }
+      .history-panel-title { flex-wrap: wrap; }
+      .history-search-left { width: 100%; flex: 1 1 100%; }
     }
   </style>
 </head>
@@ -828,7 +846,17 @@
       </div>
 
       <section class="panel">
-        <div class="panel-title">سجل مرتجعات الشرائح</div>
+        <div class="panel-title history-panel-title">
+          <span>سجل مرتجعات الشرائح</span>
+          <input
+            type="text"
+            id="searchReturnsInput"
+            class="form-control history-search-left"
+            dir="rtl"
+            autocomplete="off"
+            oninput="normalizeInputDigits(this); renderReturnsTable();"
+          />
+        </div>
         <div class="table-wrap" id="returnsTableWrap">
           <div class="empty-state">جاري تحميل السجل...</div>
         </div>
@@ -2303,14 +2331,59 @@
       document.getElementById("statTotalDeduction").innerHTML = formatPriceWithSAR(Number(totalDeduction.toFixed(2)));
     }
 
-    function renderReturnsTable() {
+    function matchesReturnHistoryQuery(rec, rawQuery) {
+      const q = toEnglishDigits(rawQuery || "").trim().toLowerCase();
+      if (!q) return true;
+
+      const serialStr = cleanSerial(rec.serial || "").toLowerCase();
+      const repSerialStr = cleanSerial(rec.replacementSerial || "").toLowerCase();
+      const compSerialStr = cleanSerial(rec.supplierCompSerial || "").toLowerCase();
+      const last4Serial = serialStr.slice(-4);
+      const last4Rep = repSerialStr.slice(-4);
+      const last4Comp = compSerialStr.slice(-4);
+
+      const isFourDigits = /^[0-9a-z]{4}$/.test(q);
+      if (isFourDigits) {
+        return (
+          last4Serial === q ||
+          last4Rep === q ||
+          last4Comp === q ||
+          serialStr.endsWith(q) ||
+          repSerialStr.endsWith(q) ||
+          compSerialStr.endsWith(q)
+        );
+      }
+
+      const custName = toEnglishDigits(rec.customerName || "").toLowerCase();
+      const custPhone = cleanPhone(rec.customerPhone || "").toLowerCase();
+      const supName = toEnglishDigits(rec.supplierName || "").toLowerCase();
+      const reasonStr = toEnglishDigits(rec.reason || "").toLowerCase();
+
+      return (
+        serialStr.includes(q) ||
+        repSerialStr.includes(q) ||
+        compSerialStr.includes(q) ||
+        last4Serial.includes(q) ||
+        last4Rep.includes(q) ||
+        custName.includes(q) ||
+        custPhone.includes(q) ||
+        supName.includes(q) ||
+        reasonStr.includes(q)
+      );
+    }
+
+    window.renderReturnsTable = function() {
+      const searchEl = document.getElementById("searchReturnsInput");
+      const rawQ = searchEl ? toEnglishDigits(searchEl.value).trim() : "";
+      const filtered = returnsData.filter(r => matchesReturnHistoryQuery(r, rawQ));
+
       const wrap = document.getElementById("returnsTableWrap");
-      if (!returnsData.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد عمليات مرتجع مسجلة حتى الآن.</div>`;
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">${rawQ ? "لا توجد نتائج مطابقة للبحث." : "لا توجد عمليات مرتجع مسجلة حتى الآن."}</div>`;
         return;
       }
 
-      const rows = returnsData.map(r => {
+      const rows = filtered.map(r => {
         const serialDisp = toEnglishDigits(r.serial || "-");
         const repDisp = r.replacementSerial
           ? `<br><small style="color:#075985;">بديل: <span class="mono">${toEnglishDigits(r.replacementSerial)}</span></small>`
@@ -2377,7 +2450,7 @@
           <tbody>${rows}</tbody>
         </table>
       `;
-    }
+    };
 
     async function loadInitialData() {
       updateSyncBadge();
