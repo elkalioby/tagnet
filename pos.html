@@ -221,16 +221,11 @@
       flex-wrap: wrap;
     }
 
-    .history-search-wrap {
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .history-search-wrap .form-control {
-      max-width: 420px;
+    .history-search-inline {
+      width: 340px;
+      max-width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
     }
 
     .tabs {
@@ -741,6 +736,7 @@
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
       .customer-grid { grid-template-columns: 1fr; }
+      .history-search-inline { width: 100%; }
     }
   </style>
 </head>
@@ -886,13 +882,10 @@
           <span>سجل الفواتير السابقة</span>
           <small id="invoicesTotalBadge" style="color: var(--text-muted);">0 فاتورة</small>
         </div>
-      </div>
-
-      <div class="history-search-wrap">
         <input
           type="text"
           id="invoiceHistorySearch"
-          class="form-control"
+          class="form-control history-search-inline"
           placeholder="ابحث باسم العميل أو رقم الجوال أو رقم الفاتورة..."
           autocomplete="off"
         />
