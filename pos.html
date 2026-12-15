@@ -214,6 +214,13 @@
       flex-wrap: wrap;
     }
 
+    .history-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .history-search-wrap {
       margin-bottom: 14px;
       display: flex;
@@ -875,8 +882,10 @@
 
     <section class="panel">
       <div class="panel-title">
-        <span>سجل الفواتير السابقة</span>
-        <small id="invoicesTotalBadge" style="color: var(--text-muted);">0 فاتورة</small>
+        <div class="history-heading-group">
+          <span>سجل الفواتير السابقة</span>
+          <small id="invoicesTotalBadge" style="color: var(--text-muted);">0 فاتورة</small>
+        </div>
       </div>
 
       <div class="history-search-wrap">
