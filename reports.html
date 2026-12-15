@@ -367,21 +367,6 @@
       margin-bottom: 20px;
     }
 
-    .section-divider {
-      margin: 24px 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-divider h3 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
     .panel-title {
       font-size: 16.5px;
       font-weight: 800;
@@ -520,7 +505,7 @@
     <div class="topbar">
       <div>
         <h2>التقارير المحاسبية الشاملة</h2>
-        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، العملاء والموردين، وصافي الأرباح حسب الفترة الزمنية</p>
+        <p>تحليل المبيعات، التوريدات، المخزون، المرتجعات، الموردين والعملاء، وصافي الأرباح حسب الفترة الزمنية</p>
       </div>
       <div class="topbar-actions">
         <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث البيانات</button>
@@ -568,8 +553,9 @@
       <button type="button" class="tab-btn" data-tab="supplies">2. التوريدات والمشتريات</button>
       <button type="button" class="tab-btn" data-tab="inventory">3. المخزون وحركته</button>
       <button type="button" class="tab-btn" data-tab="returns">4. المرتجعات والضمان</button>
-      <button type="button" class="tab-btn" data-tab="ledgers">5. العملاء والموردين</button>
-      <button type="button" class="tab-btn" data-tab="profit">6. المصروفات وصافي الربح</button>
+      <button type="button" class="tab-btn" data-tab="suppliers">5. الموردين</button>
+      <button type="button" class="tab-btn" data-tab="customers">6. العملاء</button>
+      <button type="button" class="tab-btn" data-tab="profit">7. المصروفات وصافي الربح</button>
     </div>
 
     <div id="reportContainer">
@@ -668,7 +654,6 @@
       const clean = toEnDigits(String(rawVal)).trim();
       if (!clean) return 0;
 
-      // دعم صيغة DD/MM/YYYY أو DD-MM-YYYY
       const dmyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (dmyMatch) {
         const day = Number(dmyMatch[1]);
@@ -904,7 +889,8 @@
       else if (state.activeTab === "supplies") container.innerHTML = buildSuppliesReport(ctx);
       else if (state.activeTab === "inventory") container.innerHTML = buildInventoryReport(ctx);
       else if (state.activeTab === "returns") container.innerHTML = buildReturnsReport(ctx);
-      else if (state.activeTab === "ledgers") container.innerHTML = buildLedgersReport(ctx);
+      else if (state.activeTab === "suppliers") container.innerHTML = buildSuppliersReport(ctx);
+      else if (state.activeTab === "customers") container.innerHTML = buildCustomersReport(ctx);
       else if (state.activeTab === "profit") container.innerHTML = buildProfitReport(ctx);
     }
 
@@ -1247,13 +1233,10 @@
       return (pId && supplier.id && pId === supplier.id) || (pName && sName && pName === sName);
     }
 
-    /* 5. تقرير العملاء والموردين (مقسمين: الموردين لوحدهم والعملاء لوحدهم) */
-    function buildLedgersReport(ctx) {
+    /* 5. تقرير الموردين (تبويب مستقل) */
+    function buildSuppliersReport(ctx) {
       const suppliers = state.ledgers.filter((l) =>
         l.type !== "customer" && (!ctx.supplier || (l.name || "").trim() === ctx.supplier)
-      );
-      const customers = state.ledgers.filter((l) =>
-        l.type === "customer" && (!ctx.customer || (l.name || "").trim() === ctx.customer)
       );
 
       const periodPayments = state.payments.filter((p) => {
@@ -1291,6 +1274,42 @@
         `;
       }).join("");
 
+      return `
+        <section class="stats-grid cols-3">
+          <div class="stat-card"><span>إجمالي مديونية الموردين الحالية</span><strong style="color:var(--danger);">${toEnNum(totalSupplierDebt)}</strong><small>الرصيد المتبقي المستحق للموردين</small></div>
+          <div class="stat-card"><span>المسدد للموردين في الفترة</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
+          <div class="stat-card"><span>عدد الموردين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات</span></div>
+          <div class="table-wrap">
+            ${supRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم المورد</th>
+                    <th>الجوال</th>
+                    <th>مسدد نقدي / كاش (بالفترة)</th>
+                    <th>مسدد شبكة/بنك (بالفترة)</th>
+                    <th>إجمالي المسدد (بالفترة)</th>
+                    <th>الرصيد المتبقي حالياً</th>
+                  </tr>
+                </thead>
+                <tbody>${supRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد حسابات موردين مطابقة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 6. تقرير العملاء (تبويب مستقل) */
+    function buildCustomersReport(ctx) {
+      const customers = state.ledgers.filter((l) =>
+        l.type === "customer" && (!ctx.customer || (l.name || "").trim() === ctx.customer)
+      );
+
       const periodInvoices = state.invoices.filter((inv) => {
         if (!inSelectedPeriod(inv)) return false;
         if (!matchesPaymentMethod(inv.paymentMethod)) return false;
@@ -1318,42 +1337,6 @@
       const totalCustBalance = customers.reduce((s, c) => s + (Number(toEnDigits(c.balance ?? 0)) || 0), 0);
 
       return `
-        <div class="section-divider">
-          <h3>الموردون</h3>
-        </div>
-
-        <section class="stats-grid">
-          <div class="stat-card"><span>إجمالي مديونية الموردين الحالية</span><strong style="color:var(--danger);">${toEnNum(totalSupplierDebt)}</strong><small>الرصيد المتبقي المستحق للموردين</small></div>
-          <div class="stat-card"><span>المسدد للموردين في الفترة</span><strong style="color:var(--success);">${toEnNum(totalPaidInPeriod)}</strong><small>عدد ${toEnNum(periodPayments.length)} دفعة سداد</small></div>
-          <div class="stat-card"><span>عدد الموردين</span><strong>${toEnNum(suppliers.length)}</strong><small>حسابات الموردين النشطة</small></div>
-          <div class="stat-card"><span>إجمالي المسدد نقداً / شبكة</span><strong>${toEnNum(totalPaidInPeriod)}</strong><small>حسب طريقة الدفع المختارة</small></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات</span></div>
-          <div class="table-wrap">
-            ${supRows ? `
-              <table>
-                <thead>
-                  <tr>
-                    <th>اسم المورد</th>
-                    <th>الجوال</th>
-                    <th>مسدد نقدي / كاش (بالفترة)</th>
-                    <th>مسدد شبكة/بنك (بالفترة)</th>
-                    <th>إجمالي المسدد (بالفترة)</th>
-                    <th>الرصيد المتبقي حالياً</th>
-                  </tr>
-                </thead>
-                <tbody>${supRows}</tbody>
-              </table>
-            ` : `<div class="empty-state">لا توجد حسابات موردين مطابقة.</div>`}
-          </div>
-        </section>
-
-        <div class="section-divider">
-          <h3>العملاء</h3>
-        </div>
-
         <section class="stats-grid cols-3">
           <div class="stat-card"><span>عدد العملاء</span><strong>${toEnNum(customers.length)}</strong><small>حسابات العملاء المسجلين</small></div>
           <div class="stat-card"><span>مشتريات العملاء في الفترة</span><strong style="color:var(--primary);">${toEnNum(totalCustPurchases)}</strong><small>عدد ${toEnNum(filteredCustInvoices.length)} فاتورة</small></div>
@@ -1382,7 +1365,7 @@
       `;
     }
 
-    /* 6. تقرير المصروفات وصافي الربح */
+    /* 7. تقرير المصروفات وصافي الربح */
     function buildProfitReport(ctx) {
       const periodInvoices = state.invoices.filter((i) => inSelectedPeriod(i));
       const periodExpenses = state.expenses.filter((e) => {
