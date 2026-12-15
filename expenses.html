@@ -538,7 +538,7 @@
           </div>
 
           <button type="submit" id="saveExpenseBtn" class="btn-primary">
-            + حفظ المصروف
+            حفظ
           </button>
         </form>
       </section>
@@ -633,6 +633,15 @@
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
+
+    function toEnNum(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function toEnDigits(str) {
+      return String(str).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    }
 
     function loadCategoriesFromStorage() {
       try {
@@ -764,26 +773,26 @@
       const totalExpenses = allExpenses.reduce((sum, exp) => sum + Number(exp.amount || 0), 0);
       const netProfit = totalSales - totalSupplyCost - totalExpenses;
 
-      document.getElementById("statSales").textContent = totalSales.toLocaleString("ar-EG");
-      document.getElementById("statSupplyCost").textContent = totalSupplyCost.toLocaleString("ar-EG");
-      document.getElementById("statExpenses").textContent = totalExpenses.toLocaleString("ar-EG");
+      document.getElementById("statSales").textContent = toEnNum(totalSales);
+      document.getElementById("statSupplyCost").textContent = toEnNum(totalSupplyCost);
+      document.getElementById("statExpenses").textContent = toEnNum(totalExpenses);
 
       const netEl = document.getElementById("statNetProfit");
-      netEl.textContent = netProfit.toLocaleString("ar-EG");
+      netEl.textContent = toEnNum(netProfit);
       netEl.style.color = netProfit >= 0 ? "var(--success)" : "var(--danger)";
     }
 
     function renderExpensesTable() {
-      const q = document.getElementById("expSearchInput").value.trim().toLowerCase();
+      const q = toEnDigits(document.getElementById("expSearchInput").value.trim().toLowerCase());
       const cat = document.getElementById("expCategoryFilter").value;
 
       const filtered = allExpenses.filter((exp) => {
         const matchCat = !cat || exp.category === cat;
-        const matchQ = !q || (exp.title || "").toLowerCase().includes(q);
+        const matchQ = !q || toEnDigits(exp.title || "").toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
-      document.getElementById("expensesCountBadge").textContent = `${filtered.length} بند`;
+      document.getElementById("expensesCountBadge").textContent = `${toEnNum(filtered.length)} بند`;
       const wrap = document.getElementById("expensesTableWrap");
       const paginationEl = document.getElementById("expensesPagination");
 
@@ -806,7 +815,7 @@
         <tr>
           <td><span class="badge">${escapeHtml(exp.category || "غير محدد")}</span></td>
           <td><strong>${escapeHtml(exp.title || "-")}</strong></td>
-          <td><strong style="color:var(--danger);">${Number(exp.amount || 0).toLocaleString("ar-EG")}</strong></td>
+          <td><strong style="color:var(--danger);">${toEnNum(exp.amount || 0)}</strong></td>
           <td>${escapeHtml(exp.method || "نقدي")}</td>
           <td>
             <button type="button" class="btn-del" data-del-exp="${exp.id}">حذف</button>
@@ -899,7 +908,7 @@
         await addDoc(collection(db, "expenses"), {
           category: categoryVal,
           title: document.getElementById("expTitle").value.trim(),
-          amount: Number(document.getElementById("expAmount").value || 0),
+          amount: Number(toEnDigits(document.getElementById("expAmount").value || 0)),
           method: document.getElementById("expMethod").value,
           createdBy: savedUser?.name || "admin",
           createdAt: serverTimestamp()
@@ -914,7 +923,7 @@
         alert("حدث خطأ أثناء حفظ المصروف.");
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = "+ حفظ المصروف";
+        saveBtn.textContent = "حفظ";
       }
     });
 
