@@ -623,6 +623,14 @@
       font-weight: 700;
     }
 
+    .phone-cell {
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: isolate;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -758,7 +766,7 @@
 
       <div class="stat-card teal">
         <div class="stat-top">
-          <span class="stat-title">الروترات والمقويات المتاحة المتاحة فى المخزن</span>
+          <span class="stat-title">الروترات والمقويات المتاحة فى المخزن</span>
           <span class="stat-emoji">📶</span>
         </div>
         <div class="stat-value" id="availableDevicesCount">0</div>
@@ -815,11 +823,6 @@
           <div class="breakdown-table-wrap" id="simsBreakdownWrap">
             <div class="empty-state">جاري تحميل إحصائيات الشرائح المتاحة...</div>
           </div>
-
-          <div class="breakdown-footer">
-            <span id="simsBreakdownGroupsInfo">عدد المشغلين: 0</span>
-            <span id="simsBreakdownTotalInfo">إجمالي المتاح: <strong id="simsBreakdownTotalNum">0</strong></span>
-          </div>
         </div>
 
         <!-- جدول إحصائيات الروترات والمقويات المتاحة فى المخزن -->
@@ -828,7 +831,7 @@
             <div class="breakdown-title-wrap">
               <span class="breakdown-icon">📶</span>
               <div>
-                <h4>الروترات والمقويات المتاحة المتاحة فى المخزن</h4>
+                <h4>الروترات والمقويات المتاحة فى المخزن</h4>
               </div>
             </div>
             <span class="total-chip" id="devicesAvailableChip">المتاح: 0</span>
@@ -1078,11 +1081,6 @@
         if (!query) return true;
         return row.carrier.toLowerCase().includes(query);
       });
-
-      const filteredTotal = filtered.reduce((acc, r) => acc + r.count, 0);
-      document.getElementById("simsBreakdownGroupsInfo").textContent =
-        toEnglishDigits(`عدد المشغلين: ${fmtNum(filtered.length)}`);
-      document.getElementById("simsBreakdownTotalNum").textContent = fmtNum(filteredTotal);
 
       if (!filtered.length) {
         wrap.innerHTML = `<div class="empty-state">لا توجد شرائح متاحة مطابقة في المخزن حالياً.</div>`;
@@ -1350,6 +1348,18 @@
       }
     }
 
+    function extractCustomerPhone(inv) {
+      const rawPhone =
+        inv?.customerPhone ??
+        inv?.phone ??
+        inv?.mobile ??
+        inv?.customerMobile ??
+        inv?.clientPhone ??
+        "";
+      const cleaned = toEnglishDigits(rawPhone).trim();
+      return cleaned || "—";
+    }
+
     function renderRecentInvoices(invoices) {
       const wrap = document.getElementById("recentInvoicesWrap");
       if (!invoices.length) {
@@ -1358,16 +1368,13 @@
       }
 
       const rows = invoices.map((inv) => {
-        const statusBadge = inv.remaining === 0
-          ? `<span class="badge badge-paid">خالص</span>`
-          : `<span class="badge badge-partial">متبقي ${fmtAmountSAR(inv.remaining)}</span>`;
-
+        const phone = extractCustomerPhone(inv);
         return `
           <tr>
             <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}</strong></td>
             <td>${toEnglishDigits(inv.customerName || "عميل نقدي")}</td>
+            <td><span class="phone-cell">${phone}</span></td>
             <td><span class="amount-cell">${fmtAmountSAR(inv.total)}</span></td>
-            <td>${statusBadge}</td>
           </tr>
         `;
       }).join("");
@@ -1378,8 +1385,8 @@
             <tr>
               <th>رقم الفاتورة</th>
               <th>العميل</th>
+              <th>رقم الجوال</th>
               <th>الإجمالي</th>
-              <th>الحالة</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
