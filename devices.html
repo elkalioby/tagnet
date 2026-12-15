@@ -696,6 +696,7 @@
     const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_ACTIVITY_LOGS_KEY = "tajnet_activity_logs";
     const SESSION_DEV_FORM_KEY = "tajnet_devices_active_session_form";
     const PAGE_SIZE = 10;
 
@@ -944,6 +945,43 @@
       updateSyncBadge();
     }
 
+    async function logActivity({ category = "devices", action = "", details = "", target = "" } = {}) {
+      const now = Date.now();
+      const logId = `act_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        category: toEnglishDigits(category),
+        action: toEnglishDigits(action),
+        details: toEnglishDigits(details),
+        target: toEnglishDigits(target),
+        user: getCurrentUsername(),
+        page: "devices.html",
+        date: getTodayISO(),
+        createdAt: now,
+        timestamp: new Date(now).toISOString()
+      };
+
+      try {
+        const existingLogs = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOGS_KEY) || "[]");
+        const logsArr = Array.isArray(existingLogs) ? existingLogs : [];
+        if (!logsArr.some(l => String(l.id) === String(logId))) {
+          logsArr.unshift(entry);
+          if (logsArr.length > 500) logsArr.length = 500;
+          localStorage.setItem(LOCAL_ACTIVITY_LOGS_KEY, JSON.stringify(logsArr));
+        }
+      } catch (_) {}
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), entry, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
+      }
+
+      return entry;
+    }
+
     async function flushSyncQueue() {
       updateSyncBadge();
       if (!navigator.onLine) return;
@@ -1105,6 +1143,12 @@
       closeCategoryModal();
       persistDeviceSessionInputs();
       await persistDevicesConfig();
+      await logActivity({
+        category: "devices",
+        action: "إضافة صنف",
+        details: `تمت إضافة صنف أجهزة جديد (${val})`,
+        target: val
+      });
       showAlert(`تمت إضافة الصنف (${val}).`, "success");
     };
 
@@ -1129,6 +1173,12 @@
       closeDeviceTypeModal();
       persistDeviceSessionInputs();
       await persistDevicesConfig();
+      await logActivity({
+        category: "devices",
+        action: "إضافة نوع جهاز",
+        details: `تمت إضافة نوع أو موديل جهاز جديد (${val})`,
+        target: val
+      });
       showAlert(`تمت إضافة (${val}).`, "success");
     };
 
@@ -1244,6 +1294,13 @@
       }
 
       await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز (${category} - ${deviceType}) IMEI/سيريال: ${imei}`);
+
+      await logActivity({
+        category: "devices",
+        action: "إضافة جهاز",
+        details: `تمت إضافة جهاز (${imei}) — الصنف: ${category}، النوع: ${deviceType}، المورد: ${supplier}، التكلفة: ${formatEnglishNumber(costPrice)}`,
+        target: imei
+      });
 
       document.getElementById("imeiInput").value = "";
       persistDeviceSessionInputs();
@@ -1372,6 +1429,13 @@
         queueSyncOperation({ op: "set", col: "devices", id: String(editingDeviceId), data: updatedRecord });
       }
 
+      await logActivity({
+        category: "devices",
+        action: "تعديل جهاز",
+        details: `تم تعديل بيانات الجهاز (${editingDeviceId}) — الصنف: ${newCategory}، النوع: ${newType}، المورد: ${newSupplier}، التكلفة: ${formatEnglishNumber(newCost)}`,
+        target: editingDeviceId
+      });
+
       showAlert(`تم تحديث بيانات الجهاز (${editingDeviceId}) بنجاح.`, "success");
     };
 
@@ -1390,6 +1454,13 @@
       if (target && target.supplierName && Number(toEnglishDigits(target.costPrice)) > 0) {
         await syncSupplierBalanceDelta(target.supplierName, -Number(toEnglishDigits(target.costPrice)), cleanId, `حذف جهاز ${cleanId}`);
       }
+
+      await logActivity({
+        category: "devices",
+        action: "حذف جهاز",
+        details: `تم حذف الجهاز (${cleanId})${target?.category ? ` — الصنف: ${target.category}` : ""}${target?.deviceType ? `، النوع: ${target.deviceType}` : ""}${target?.supplierName ? `، المورد: ${target.supplierName}` : ""}`,
+        target: cleanId
+      });
 
       renderDevicesTable();
       try {
