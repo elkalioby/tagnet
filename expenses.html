@@ -235,6 +235,38 @@
       margin-bottom: 6px;
     }
 
+    .category-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .category-row .form-control {
+      flex: 1;
+    }
+
+    .btn-add-cat {
+      width: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-add-cat:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
     .form-control {
       width: 100%;
       padding: 10px 12px;
@@ -331,6 +363,60 @@
       font-size: 13.5px;
     }
 
+    /* الترقيم (10 نتائج في الصفحة) */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .pagination-info {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     @media (max-width: 1150px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .layout-grid { grid-template-columns: 1fr; }
@@ -383,7 +469,7 @@
     <div class="topbar">
       <div>
         <h2>المصروفات وصافي الأرباح</h2>
-        <p>متابعة مجمل الربح من الفواتير، تسجيل المصروفات التشغيلية، واحتساب صافي الربح</p>
+        <p>متابعة المبيعات وتكلفة التوريدات، تسجيل المصروفات التشغيلية، واحتساب صافي الربح</p>
       </div>
     </div>
 
@@ -395,9 +481,9 @@
         <small>من الفواتير المسجلة</small>
       </div>
       <div class="stat-card">
-        <span>مجمل الربح (قبل المصروفات)</span>
-        <strong id="statGrossProfit" style="color: var(--accent);">0</strong>
-        <small>سعر البيع ناقص تكلفة الأصناف</small>
+        <span>إجمالي تكلفة التوريدات</span>
+        <strong id="statSupplyCost" style="color: var(--accent);">0</strong>
+        <small>إجمالي تكلفة التوريدات بدون خصم الدفعات المسددة</small>
       </div>
       <div class="stat-card">
         <span>إجمالي المصروفات</span>
@@ -407,7 +493,7 @@
       <div class="stat-card">
         <span>صافي الربح</span>
         <strong id="statNetProfit" style="color: var(--success);">0</strong>
-        <small>مجمل الربح - المصروفات - الاسترداد</small>
+        <small>إجمالي المبيعات - إجمالي التوريدات - إجمالي المصروفات</small>
       </div>
     </section>
 
@@ -419,13 +505,18 @@
         <form id="expenseForm">
           <div class="form-group">
             <label for="expCategory">تصنيف المصروف *</label>
-            <select id="expCategory" class="form-control" required>
-              <option value="إيجار وفواتير">إيجار / كهرباء / إنترنت</option>
-              <option value="شحن وتوصيل">شحن وتوصيل</option>
-              <option value="رواتب وعمولات">رواتب وعمولات</option>
-              <option value="صيانة ومستلزمات">صيانة ومستلزمات</option>
-              <option value="متنوع">مصروفات متنوعة</option>
-            </select>
+            <div class="category-row">
+              <select id="expCategory" class="form-control" required>
+                <option value="">اختر أو أضف تصنيفاً...</option>
+              </select>
+              <button
+                type="button"
+                id="addCategoryBtn"
+                class="btn-add-cat"
+                title="إضافة تصنيف جديد"
+                aria-label="إضافة تصنيف جديد"
+              >+</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -439,7 +530,7 @@
           </div>
 
           <div class="form-group">
-            <label for="expMethod">طريقة الدفع</label>
+            <label for="expMethod">طريقة السداد</label>
             <select id="expMethod" class="form-control">
               <option value="نقدي">نقدي</option>
               <option value="تحويل بنكي / شبكة">تحويل بنكي / شبكة</option>
@@ -468,16 +559,16 @@
           />
           <select id="expCategoryFilter" class="form-control">
             <option value="">كل التصنيفات</option>
-            <option value="إيجار وفواتير">إيجار وفواتير</option>
-            <option value="شحن وتوصيل">شحن وتوصيل</option>
-            <option value="رواتب وعمولات">رواتب وعمولات</option>
-            <option value="صيانة ومستلزمات">صيانة ومستلزمات</option>
-            <option value="متنوع">متنوع</option>
           </select>
         </div>
 
         <div class="table-wrap" id="expensesTableWrap">
           <div class="empty-state">جاري تحميل المصروفات والبيانات المالية...</div>
+        </div>
+
+        <div class="pagination-bar" id="expensesPagination" style="display: none;">
+          <span class="pagination-info" id="paginationInfo"></span>
+          <div class="pagination-controls" id="paginationControls"></div>
         </div>
       </section>
     </div>
@@ -510,9 +601,15 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const CATEGORIES_STORAGE_KEY = "tajnet_expense_categories_v1";
+    const PAGE_SIZE = 10;
+
     let allExpenses = [];
     let allInvoices = [];
-    let allReturns = [];
+    let allSims = [];
+    let allDevices = [];
+    let categories = [];
+    let currentPage = 1;
 
     const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
     if (savedUser) {
@@ -537,12 +634,104 @@
       window.location.href = "index.html";
     });
 
-    async function loadFinancials() {
+    function loadCategoriesFromStorage() {
       try {
-        const [expSnap, invSnap, retSnap] = await Promise.all([
+        const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((c) => typeof c === "string" && c.trim()) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCategoriesToStorage(list) {
+      try {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function syncCategorySelects(selectedFormValue = "") {
+      const selectEl = document.getElementById("expCategory");
+      const filterEl = document.getElementById("expCategoryFilter");
+      const currentFilter = filterEl.value;
+
+      const combined = Array.from(
+        new Set([
+          ...categories,
+          ...allExpenses.map((e) => (e.category || "").trim()).filter(Boolean)
+        ])
+      );
+
+      selectEl.innerHTML = `<option value="">اختر أو أضف تصنيفاً...</option>` +
+        combined.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
+
+      if (selectedFormValue && combined.includes(selectedFormValue)) {
+        selectEl.value = selectedFormValue;
+      } else if (selectEl.value && !combined.includes(selectEl.value)) {
+        selectEl.value = "";
+      }
+
+      filterEl.innerHTML = `<option value="">كل التصنيفات</option>` +
+        combined.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
+
+      if (currentFilter && combined.includes(currentFilter)) {
+        filterEl.value = currentFilter;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const input = prompt("أدخل مسمى تصنيف المصروف الجديد:");
+      if (!input) return;
+      const newCat = input.trim();
+      if (!newCat) return;
+
+      if (!categories.includes(newCat)) {
+        categories.push(newCat);
+        saveCategoriesToStorage(categories);
+      }
+      syncCategorySelects(newCat);
+    });
+
+    function getItemSupplyCost(item) {
+      if (!item || typeof item !== "object") return 0;
+      const directCostFields = [
+        item.costPrice,
+        item.supplyCost,
+        item.purchasePrice,
+        item.cost
+      ];
+      for (const val of directCostFields) {
+        if (val !== undefined && val !== null && val !== "" && !Number.isNaN(Number(val))) {
+          return Number(val);
+        }
+      }
+      return 0;
+    }
+
+    function calculateTotalSupplyCost() {
+      const simsCost = allSims.reduce((sum, item) => sum + getItemSupplyCost(item), 0);
+      const devicesCost = allDevices.reduce((sum, item) => sum + getItemSupplyCost(item), 0);
+      return simsCost + devicesCost;
+    }
+
+    async function loadFinancials() {
+      categories = loadCategoriesFromStorage();
+      syncCategorySelects();
+
+      try {
+        const [expSnap, invSnap, simsSnap, devSnap] = await Promise.all([
           getDocs(collection(db, "expenses")),
           getDocs(collection(db, "invoices")),
-          getDocs(collection(db, "returns"))
+          getDocs(collection(db, "sims")),
+          getDocs(collection(db, "devices"))
         ]);
 
         allExpenses = [];
@@ -552,34 +741,31 @@
         allInvoices = [];
         invSnap.forEach((d) => allInvoices.push({ id: d.id, ...d.data() }));
 
-        allReturns = [];
-        retSnap.forEach((d) => allReturns.push({ id: d.id, ...d.data() }));
+        allSims = [];
+        simsSnap.forEach((d) => allSims.push({ id: d.id, ...d.data() }));
 
+        allDevices = [];
+        devSnap.forEach((d) => allDevices.push({ id: d.id, ...d.data() }));
+
+        syncCategorySelects(document.getElementById("expCategory").value);
         calculateStats();
         renderExpensesTable();
       } catch (err) {
         console.error("Financials error:", err);
         document.getElementById("expensesTableWrap").innerHTML =
           `<div class="empty-state">تعذر تحميل البيانات المالية. تأكد من الاتصال وصلاحيات Firestore.</div>`;
+        document.getElementById("expensesPagination").style.display = "none";
       }
     }
 
     function calculateStats() {
       const totalSales = allInvoices.reduce((sum, inv) => sum + Number(inv.total || 0), 0);
-
-      const grossProfit = allInvoices.reduce((sum, inv) => {
-        if (typeof inv.profit === "number") return sum + inv.profit;
-        const total = Number(inv.total || 0);
-        const cost = Number(inv.totalCost || 0);
-        return sum + (total - cost);
-      }, 0);
-
+      const totalSupplyCost = calculateTotalSupplyCost();
       const totalExpenses = allExpenses.reduce((sum, exp) => sum + Number(exp.amount || 0), 0);
-      const totalRefunds = allReturns.reduce((sum, r) => sum + Number(r.refundAmount || 0), 0);
-      const netProfit = grossProfit - totalExpenses - totalRefunds;
+      const netProfit = totalSales - totalSupplyCost - totalExpenses;
 
       document.getElementById("statSales").textContent = totalSales.toLocaleString("ar-EG");
-      document.getElementById("statGrossProfit").textContent = grossProfit.toLocaleString("ar-EG");
+      document.getElementById("statSupplyCost").textContent = totalSupplyCost.toLocaleString("ar-EG");
       document.getElementById("statExpenses").textContent = totalExpenses.toLocaleString("ar-EG");
 
       const netEl = document.getElementById("statNetProfit");
@@ -599,18 +785,29 @@
 
       document.getElementById("expensesCountBadge").textContent = `${filtered.length} بند`;
       const wrap = document.getElementById("expensesTableWrap");
+      const paginationEl = document.getElementById("expensesPagination");
 
       if (!filtered.length) {
         wrap.innerHTML = `<div class="empty-state">لا توجد مصروفات مسجلة مطابقة للبحث.</div>`;
+        paginationEl.style.display = "none";
         return;
       }
 
-      const rows = filtered.map((exp) => `
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const endIndex = Math.min(startIndex + PAGE_SIZE, filtered.length);
+      const pageItems = filtered.slice(startIndex, endIndex);
+
+      const rows = pageItems.map((exp) => `
         <tr>
-          <td><span class="badge">${exp.category || "متنوع"}</span></td>
-          <td><strong>${exp.title || "-"}</strong></td>
+          <td><span class="badge">${escapeHtml(exp.category || "غير محدد")}</span></td>
+          <td><strong>${escapeHtml(exp.title || "-")}</strong></td>
           <td><strong style="color:var(--danger);">${Number(exp.amount || 0).toLocaleString("ar-EG")}</strong></td>
-          <td>${exp.method || "نقدي"}</td>
+          <td>${escapeHtml(exp.method || "نقدي")}</td>
           <td>
             <button type="button" class="btn-del" data-del-exp="${exp.id}">حذف</button>
           </td>
@@ -624,7 +821,7 @@
               <th>التصنيف</th>
               <th>البيان</th>
               <th>المبلغ</th>
-              <th>الدفع</th>
+              <th>طريقة السداد</th>
               <th>حذف</th>
             </tr>
           </thead>
@@ -646,17 +843,61 @@
           }
         });
       });
+
+      renderPagination(filtered.length, startIndex, endIndex, totalPages);
+    }
+
+    function renderPagination(totalCount, startIndex, endIndex, totalPages) {
+      const paginationEl = document.getElementById("expensesPagination");
+      const infoEl = document.getElementById("paginationInfo");
+      const controlsEl = document.getElementById("paginationControls");
+
+      paginationEl.style.display = "flex";
+      infoEl.textContent = `عرض ${startIndex + 1} – ${endIndex} من أصل ${totalCount} بند (صفحة ${currentPage} من ${totalPages})`;
+
+      let buttonsHtml = `
+        <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>السابق</button>
+      `;
+
+      for (let p = 1; p <= totalPages; p++) {
+        buttonsHtml += `
+          <button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>
+        `;
+      }
+
+      buttonsHtml += `
+        <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>التالي</button>
+      `;
+
+      controlsEl.innerHTML = buttonsHtml;
+
+      controlsEl.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetPage = Number(btn.getAttribute("data-page"));
+          if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+            currentPage = targetPage;
+            renderExpensesTable();
+          }
+        });
+      });
     }
 
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const saveBtn = document.getElementById("saveExpenseBtn");
+      const categoryVal = document.getElementById("expCategory").value.trim();
+
+      if (!categoryVal) {
+        alert("يرجى اختيار أو إضافة تصنيف للمصروف أولاً.");
+        return;
+      }
+
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
       try {
         await addDoc(collection(db, "expenses"), {
-          category: document.getElementById("expCategory").value,
+          category: categoryVal,
           title: document.getElementById("expTitle").value.trim(),
           amount: Number(document.getElementById("expAmount").value || 0),
           method: document.getElementById("expMethod").value,
@@ -664,7 +905,9 @@
           createdAt: serverTimestamp()
         });
 
+        currentPage = 1;
         document.getElementById("expenseForm").reset();
+        syncCategorySelects();
         await loadFinancials();
       } catch (err) {
         console.error("Save expense error:", err);
@@ -675,8 +918,15 @@
       }
     });
 
-    document.getElementById("expSearchInput").addEventListener("input", renderExpensesTable);
-    document.getElementById("expCategoryFilter").addEventListener("change", renderExpensesTable);
+    document.getElementById("expSearchInput").addEventListener("input", () => {
+      currentPage = 1;
+      renderExpensesTable();
+    });
+
+    document.getElementById("expCategoryFilter").addEventListener("change", () => {
+      currentPage = 1;
+      renderExpensesTable();
+    });
   </script>
 </body>
 </html>
