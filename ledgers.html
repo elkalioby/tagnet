@@ -530,9 +530,6 @@
       white-space: nowrap;
     }
 
-    .badge-source { background: #e0f2fe; color: #0369a1; }
-    .badge-cash { background: #dcfce7; color: #166534; }
-    .badge-network { background: #ede9fe; color: #5b21b6; }
     .badge-clear { background: #f1f5f9; color: #475569; }
     .badge-due { background: #fee2e2; color: #991b1b; }
 
@@ -775,13 +772,13 @@
         </div>
       </div>
 
-      <!-- نموذج وسجل سداد دفعات الموردين فقط -->
+      <!-- نموذج سداد دفعات الموردين -->
       <div class="panel">
         <div class="panel-header">
           <h3>سداد دفعات الموردين</h3>
         </div>
 
-        <form id="supplierSettlementForm" style="margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+        <form id="supplierSettlementForm">
           <div class="form-group">
             <label for="supplierSelect">اختر المورد</label>
             <select id="supplierSelect" class="form-control" required>
@@ -813,14 +810,6 @@
             💾 تسجيل سداد المورد
           </button>
         </form>
-
-        <div class="panel-header" style="border-bottom: none; padding-bottom: 4px; margin-bottom: 10px;">
-          <h3 style="font-size: 15px;">سجل دفعات الموردين</h3>
-        </div>
-
-        <div id="settlementsTableWrap" class="table-wrap">
-          <div class="empty-state">لا توجد دفعات مسجلة للموردين بعد.</div>
-        </div>
       </div>
     </section>
   </main>
@@ -864,52 +853,9 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل دفعة مورد -->
-  <div id="editSettlementModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>تعديل دفعة مورد</h3>
-        <button class="close-modal" id="closeEditSettlementModal">&times;</button>
-      </div>
-      <form id="editSettlementForm">
-        <input type="hidden" id="editSettlementId" />
-
-        <div class="form-group">
-          <label for="editSettlementSupplier">المورد</label>
-          <input type="text" id="editSettlementSupplier" class="form-control" disabled />
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div class="form-group">
-            <label for="editSettlementAmount">المبلغ</label>
-            <input type="text" inputmode="decimal" id="editSettlementAmount" class="form-control" required />
-          </div>
-
-          <div class="form-group">
-            <label for="editSettlementMethod">طريقة السداد</label>
-            <select id="editSettlementMethod" class="form-control" required>
-              <option value="cash">كاش</option>
-              <option value="network">شبكة</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="editSettlementNote">ملاحظة / بيان</label>
-          <input type="text" id="editSettlementNote" class="form-control" placeholder="ملاحظة أو بيان الدفعة" />
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" id="cancelEditSettlementModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ التعديل</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- نافذة سجل حركات الحساب -->
   <div id="historyModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width: 620px;">
+    <div class="modal-card" style="max-width: 680px;">
       <div class="modal-header">
         <h3 id="historyModalTitle">سجل المعاملات</h3>
         <button class="close-modal" id="closeHistoryModal">&times;</button>
@@ -974,13 +920,6 @@
       return `${fmtNum(n)}${SAR_SVG}`;
     }
 
-    function fmtInvoicesCount(count) {
-      const n = Number(count) || 0;
-      if (n === 1) return "1 فاتورة";
-      if (n === 2) return "2 فاتورة";
-      return `${fmtNum(n)} فواتير`;
-    }
-
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = toEnglishDigits(msg);
@@ -1009,6 +948,7 @@
     }
 
     let currentTab = "customers";
+    let currentHistoryTargetId = null;
     let manualAccounts = [];
     let mergedCustomers = [];
     let supplierAccounts = [];
@@ -1046,7 +986,7 @@
     });
 
     // تحويل الإدخال لأرقام إنجليزية
-    ["settlementAmount", "editSettlementAmount", "accPhoneInput", "accOpeningBalance"].forEach((id) => {
+    ["settlementAmount", "accPhoneInput", "accOpeningBalance"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener("input", () => {
@@ -1203,7 +1143,9 @@
     function renderAll() {
       updateStatsCards();
       renderAccountsTable();
-      renderSupplierSettlementsTable();
+      if (currentHistoryTargetId && document.getElementById("historyModal").classList.contains("show")) {
+        renderHistoryModalContent(currentHistoryTargetId);
+      }
     }
 
     function updateStatsCards() {
@@ -1219,17 +1161,6 @@
       document.getElementById("suppliersCountSub").textContent = toEnglishDigits(`عدد الموردين: ${fmtNum(supplierAccounts.length)}`);
       document.getElementById("totalSuppliersPaid").innerHTML = fmtAmountSAR(paidSuppliers);
       document.getElementById("totalSuppliersRemaining").innerHTML = fmtAmountSAR(remainingSuppliers);
-    }
-
-    function formatCustomerBadge(cust) {
-      const countText = fmtInvoicesCount(cust.invoicesCount);
-      if (cust.fromLedger && cust.fromInvoices) {
-        return `دليل + فواتير · ${countText}`;
-      }
-      if (cust.fromInvoices) {
-        return `من الفواتير · ${countText}`;
-      }
-      return cust.invoicesCount > 0 ? `مسجل · ${countText}` : "مسجل";
     }
 
     function renderAccountsTable() {
@@ -1248,7 +1179,6 @@
         }
 
         const rows = filtered.map((cust) => {
-          const badgeText = formatCustomerBadge(cust);
           const actionBtns = cust.ledgerId
             ? `
               <button class="btn btn-outline btn-sm" onclick="window.viewHistory('${cust.id}')">السجل</button>
@@ -1261,10 +1191,7 @@
 
           return `
             <tr>
-              <td>
-                <strong>${cust.name}</strong>
-                <div style="margin-top:2px;"><span class="badge badge-source">${badgeText}</span></div>
-              </td>
+              <td><strong>${cust.name}</strong></td>
               <td>${cust.phone || "-"}</td>
               <td><span class="amount-cell">${fmtAmountSAR(cust.purchasesTotal)}</span></td>
               <td>
@@ -1356,128 +1283,6 @@
           return `<option value="${sup.id}">${sup.name} (المتبقي: ${rem} ريال)</option>`;
         }).join("");
     }
-
-    function renderSupplierSettlementsTable() {
-      const wrap = document.getElementById("settlementsTableWrap");
-      if (!supplierSettlements.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد دفعات مسجلة للموردين بعد.</div>`;
-        return;
-      }
-
-      const rows = supplierSettlements.slice(0, 15).map((item) => {
-        const methodBadge = item.paymentMethod === "network"
-          ? `<span class="badge badge-network">شبكة</span>`
-          : `<span class="badge badge-cash">كاش</span>`;
-
-        const dateStr = item.createdMs
-          ? toEnglishDigits(new Date(item.createdMs).toLocaleDateString("en-GB"))
-          : "-";
-
-        return `
-          <tr>
-            <td>
-              <strong>${toEnglishDigits(item.accountName || "-")}</strong>
-              <div style="margin-top:3px;">${methodBadge}</div>
-            </td>
-            <td><span class="amount-cell">${fmtAmountSAR(item.amount)}</span></td>
-            <td>
-              <div style="font-size:12px;">${dateStr}</div>
-              ${item.note ? `<div style="font-size:11px;color:var(--text-muted);">${toEnglishDigits(item.note)}</div>` : ""}
-            </td>
-            <td>
-              <div class="actions-cell">
-                <button type="button" class="icon-btn" title="تعديل" aria-label="تعديل" onclick="window.editSettlement('${item.id}')">✏️</button>
-                <button type="button" class="icon-btn delete" title="حذف" aria-label="حذف" onclick="window.deleteSettlement('${item.id}')">🗑️</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      wrap.innerHTML = `
-        <table style="min-width: 100%;">
-          <thead>
-            <tr>
-              <th>المورد والطريقة</th>
-              <th>المبلغ</th>
-              <th>التاريخ والبيان</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
-    }
-
-    // تعديل وحذف دفعات الموردين
-    const editSettlementModal = document.getElementById("editSettlementModal");
-
-    function closeEditSettlementModal() {
-      editSettlementModal.classList.remove("show");
-      document.getElementById("editSettlementForm").reset();
-    }
-
-    document.getElementById("closeEditSettlementModal").addEventListener("click", closeEditSettlementModal);
-    document.getElementById("cancelEditSettlementModal").addEventListener("click", closeEditSettlementModal);
-
-    window.editSettlement = (settlementId) => {
-      const item = supplierSettlements.find(s => s.id === settlementId);
-      if (!item) return;
-
-      document.getElementById("editSettlementId").value = item.id;
-      document.getElementById("editSettlementSupplier").value = toEnglishDigits(item.accountName || "-");
-      document.getElementById("editSettlementAmount").value = String(item.amount ?? 0);
-      document.getElementById("editSettlementMethod").value = item.paymentMethod === "network" ? "network" : "cash";
-      document.getElementById("editSettlementNote").value = toEnglishDigits(item.note || "");
-
-      editSettlementModal.classList.add("show");
-    };
-
-    document.getElementById("editSettlementForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const settlementId = document.getElementById("editSettlementId").value;
-      const newAmount = Number(toEnglishDigits(document.getElementById("editSettlementAmount").value)) || 0;
-      const newMethod = document.getElementById("editSettlementMethod").value;
-      const newNote = toEnglishDigits(document.getElementById("editSettlementNote").value || "").trim();
-
-      const item = supplierSettlements.find(s => s.id === settlementId);
-      if (!item) return;
-
-      if (newAmount <= 0) {
-        showToast("يرجى إدخال مبلغ صحيح");
-        return;
-      }
-
-      try {
-        const oldAmount = Number(item.amount) || 0;
-        const diff = oldAmount - newAmount;
-
-        await updateDoc(doc(db, "ledger_payments", settlementId), {
-          amount: newAmount,
-          paymentMethod: newMethod,
-          note: newNote,
-          updatedAt: serverTimestamp()
-        });
-
-        const targetSup = supplierAccounts.find(s => s.id === item.accountId);
-        if (targetSup && diff !== 0) {
-          const updatedBalance = Math.max(0, (Number(targetSup.balance) || 0) + diff);
-          await updateDoc(doc(db, "ledgers", targetSup.id), {
-            balance: updatedBalance,
-            updatedAt: serverTimestamp()
-          });
-        }
-
-        closeEditSettlementModal();
-        showToast("تم تعديل الدفعة بنجاح");
-        await loadAllData();
-        populateSuppliersDropdown();
-        renderAll();
-      } catch (err) {
-        console.error("Update settlement error:", err);
-        showToast("تعذر تعديل الدفعة");
-      }
-    });
 
     window.deleteSettlement = async (settlementId) => {
       const item = supplierSettlements.find(s => s.id === settlementId);
@@ -1674,10 +1479,14 @@
     };
 
     const historyModal = document.getElementById("historyModal");
-    document.getElementById("closeHistoryModal").addEventListener("click", () => historyModal.classList.remove("show"));
-    document.getElementById("closeHistoryBtn").addEventListener("click", () => historyModal.classList.remove("show"));
+    function closeHistoryModal() {
+      currentHistoryTargetId = null;
+      historyModal.classList.remove("show");
+    }
+    document.getElementById("closeHistoryModal").addEventListener("click", closeHistoryModal);
+    document.getElementById("closeHistoryBtn").addEventListener("click", closeHistoryModal);
 
-    window.viewHistory = (id) => {
+    function renderHistoryModalContent(id) {
       const cust = mergedCustomers.find(c => c.id === id || c.ledgerId === id);
       const sup = supplierAccounts.find(s => s.id === id);
       const target = cust || sup;
@@ -1686,21 +1495,50 @@
       document.getElementById("historyModalTitle").textContent = `سجل معاملات: ${target.name}`;
       const body = document.getElementById("historyModalBody");
 
-      let entries = [];
       if (sup) {
-        entries = supplierSettlements
+        const entries = supplierSettlements
           .filter(s => s.accountId === sup.id)
-          .map(s => ({
-            kind: "سداد مورد",
-            amount: s.amount,
-            method: s.paymentMethod === "network" ? "شبكة" : "كاش",
-            note: toEnglishDigits(s.note || "-"),
-            ms: s.createdMs
-          }));
+          .sort((a, b) => b.createdMs - a.createdMs);
+
+        if (!entries.length) {
+          body.innerHTML = `<div class="empty-state">لا توجد دفعات مسجلة لهذا المورد حتى الآن.</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الطريقة</th>
+                <th>التفاصيل</th>
+                <th>التاريخ</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map(s => `
+                <tr>
+                  <td><strong>سداد مورد</strong></td>
+                  <td><span class="amount-cell">${fmtAmountSAR(s.amount)}</span></td>
+                  <td>${s.paymentMethod === "network" ? "شبكة" : "كاش"}</td>
+                  <td>${toEnglishDigits(s.note || "-")}</td>
+                  <td>${s.createdMs ? toEnglishDigits(new Date(s.createdMs).toLocaleDateString("en-GB")) : "-"}</td>
+                  <td>
+                    <div class="actions-cell">
+                      <button type="button" class="icon-btn delete" title="حذف الدفعة" aria-label="حذف الدفعة" onclick="window.deleteSettlement('${s.id}')">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
       } else {
         const cName = normalizeNameKey(cust.name);
         const cPhone = (cust.phone || "").replace(/\D+/g, "");
-        entries = allInvoices
+        const entries = allInvoices
           .filter(inv => {
             const invName = normalizeNameKey(inv.customerName || inv.customer || inv.clientName || "");
             const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || inv.clientPhone || "").replace(/\D+/g, "");
@@ -1713,14 +1551,14 @@
             method: inv.paymentMethod === "network" ? "شبكة" : "كاش",
             note: `فاتورة رقم ${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}`,
             ms: inv.createdMs
-          }));
-      }
+          }))
+          .sort((a, b) => b.ms - a.ms);
 
-      entries.sort((a, b) => b.ms - a.ms);
+        if (!entries.length) {
+          body.innerHTML = `<div class="empty-state">لا توجد معاملات مسجلة لهذا الحساب حتى الآن.</div>`;
+          return;
+        }
 
-      if (!entries.length) {
-        body.innerHTML = `<div class="empty-state">لا توجد معاملات مسجلة لهذا الحساب حتى الآن.</div>`;
-      } else {
         body.innerHTML = `
           <table>
             <thead>
@@ -1746,7 +1584,11 @@
           </table>
         `;
       }
+    }
 
+    window.viewHistory = (id) => {
+      currentHistoryTargetId = id;
+      renderHistoryModalContent(id);
       historyModal.classList.add("show");
     };
   </script>
