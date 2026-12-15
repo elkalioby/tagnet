@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | سجل الحركات والعمليات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-dark: #0f172a;
+      --sidebar-active: #f8fafc;
+      --sidebar-active-text: #0f172a;
+      --primary: #0f4c81;
+      --primary-dark: #082f49;
+      --primary-hover: #0a365c;
+      --accent: #00a896;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-width: 265px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      padding: 20px 14px;
+      z-index: 100;
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 20px; font-weight: 800; color: #ffffff; }
+    .brand span { font-size: 12px; color: #94a3b8; }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card strong { display: block; font-size: 13.5px; color: #ffffff; }
+    .user-card small { font-size: 12px; color: #94a3b8; }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(220, 38, 38, 0.2);
+      color: #fecaca;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .main-content {
+      margin-right: var(--sidebar-width);
+      flex: 1;
+      padding: 24px 28px;
+      max-width: calc(100% - var(--sidebar-width));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar h2 { font-size: 21px; font-weight: 800; color: var(--primary-dark); }
+    .topbar p { font-size: 13.5px; color: var(--text-muted); }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-action {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-action:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-action.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-action.primary:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-action.danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-action.danger:hover:not(:disabled) {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .retention-banner {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .retention-info strong {
+      display: block;
+      font-size: 14px;
+      color: var(--primary-dark);
+    }
+
+    .retention-info small {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-wrap input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .filter-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #f8fafc;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-card small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 11px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    td.nowrap {
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .badge.auth { background: #e0f2fe; color: #075985; }
+    .badge.sales { background: #dcfce7; color: #166534; }
+    .badge.inventory { background: #fef3c7; color: #92400e; }
+    .badge.returns { background: #fae8ff; color: #86198f; }
+    .badge.ledgers { background: #e2e8f0; color: #1e293b; }
+    .badge.expenses { background: #fee2e2; color: #991b1b; }
+    .badge.system { background: #ffedd5; color: #9a3412; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .status-toast {
+      margin-bottom: 16px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-toast.info {
+      display: block;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .status-toast.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    @media (max-width: 1150px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; }
+      body { flex-direction: column; }
+      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">📡</div>
+        <div>
+          <h1>تاج النت</h1>
+          <span>إدارة المحل والمخزون</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
+        <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
+        <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
+        <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
+        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link active">🕒 السجل</a></li>
+        <li><a href="users.html" class="nav-link">👥 المستخدمين والصلاحيات</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مدير النظام</small>
+      </div>
+      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <h2>سجل الحركات والعمليات</h2>
+        <p>متابعة تسجيل الدخول، الفواتير، المخزون، المرتجعات، الحسابات، والمصروفات بالتاريخ والساعة</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث السجل</button>
+        <button type="button" id="clearAllBtn" class="btn-action danger">🗑️ حذف السجل</button>
+      </div>
+    </div>
+
+    <div id="statusToast" class="status-toast"></div>
+
+    <section class="retention-banner">
+      <div class="retention-info">
+        <strong id="retentionStatusText">الحذف التلقائي مفعّل: يتم حذف أي حركة مر عليها أكثر من 30 يوماً</strong>
+        <small id="lastCleanupText">يتم الفحص تلقائياً عند فتح السجل للاحتفاظ بآخر 30 يوماً فقط.</small>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="autoPurgeToggle" checked />
+        <span>حذف تلقائي كل ما زاد عن 30 يوماً</span>
+      </label>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>إجمالي الحركات المسجلة</span>
+        <strong id="statTotalLogs">0</strong>
+        <small>ضمن آخر 30 يوماً</small>
+      </div>
+      <div class="stat-card">
+        <span>حركات اليوم</span>
+        <strong id="statTodayLogs">0</strong>
+        <small>من بداية اليوم حتى الآن</small>
+      </div>
+      <div class="stat-card">
+        <span>عمليات الدخول والفواتير</span>
+        <strong id="statCoreLogs">0</strong>
+        <small>دخول ومبيعات</small>
+      </div>
+      <div class="stat-card">
+        <span>حركات المخزون والحسابات</span>
+        <strong id="statOpsLogs">0</strong>
+        <small>شرائح، أجهزة، مرتجعات، حسابات، مصروفات</small>
+      </div>
+    </section>
+
+    <section class="filter-panel">
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="filterCategory">نوع الحركة</label>
+          <select id="filterCategory" class="form-control">
+            <option value="">كل الحركات</option>
+            <option value="auth">تسجيل الدخول والخروج</option>
+            <option value="sales">الفواتير والمبيعات</option>
+            <option value="inventory">الشرائح والأجهزة</option>
+            <option value="returns">المرتجعات والضمان</option>
+            <option value="ledgers">العملاء والموردين والمدفوعات</option>
+            <option value="expenses">المصروفات</option>
+            <option value="system">إدارة السجل</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterActor">المستخدم</label>
+          <select id="filterActor" class="form-control">
+            <option value="">كل المستخدمين</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="searchInput">بحث سريع</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="ابحث بالتفاصيل أو اسم المستخدم أو الرقم..." />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>تفاصيل السجل (من الأحدث إلى الأقدم)</span>
+        <small id="visibleCountLabel" style="color:var(--text-muted);font-weight:700;">0 حركة</small>
+      </div>
+      <div class="table-wrap" id="logTableWrap">
+        <div class="empty-state">جاري تحميل السجل...</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      deleteDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { logActivity, getCurrentActor } from "./activity-logger.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+      authDomain: "tagnet-1ebb0.firebaseapp.com",
+      projectId: "tagnet-1ebb0",
+      storageBucket: "tagnet-1ebb0.firebasestorage.app",
+      messagingSenderId: "402830091232",
+      appId: "1:402830091232:web:bbe5394218216de57e0185"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const RETENTION_DAYS = 30;
+    const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const AUTO_PURGE_KEY = "tajnet_log_auto_purge_30d";
+
+    const CATEGORY_META = {
+      auth: { label: "دخول وخروج", cls: "auth" },
+      sales: { label: "الفواتير", cls: "sales" },
+      inventory: { label: "المخزون", cls: "inventory" },
+      returns: { label: "المرتجعات", cls: "returns" },
+      ledgers: { label: "الحسابات", cls: "ledgers" },
+      expenses: { label: "المصروفات", cls: "expenses" },
+      system: { label: "السجل", cls: "system" }
+    };
+
+    let logs = [];
+    let isAdmin = false;
+
+    const actor = getCurrentActor();
+    document.getElementById("userName").textContent = actor.name;
+    isAdmin = actor.role === "admin";
+    document.getElementById("userRole").textContent = isAdmin ? "مدير النظام" : "موظف مبيعات";
+
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    if (!isAdmin) {
+      clearAllBtn.disabled = true;
+      clearAllBtn.title = "حذف السجل متاح لمدير النظام فقط";
+    }
+
+    const autoPurgeToggle = document.getElementById("autoPurgeToggle");
+    const savedPurge = localStorage.getItem(AUTO_PURGE_KEY);
+    if (savedPurge !== null) {
+      autoPurgeToggle.checked = savedPurge === "true";
+    }
+    updateRetentionBannerText();
+
+    onAuthStateChanged(auth, (user) => {
+      const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null");
+      if (!user && !savedUser) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (user && !savedUser) {
+        document.getElementById("userName").textContent = user.email;
+      }
+      loadAndMaintainLogs();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logActivity({
+        category: "auth",
+        action: "تسجيل خروج",
+        details: `قام ${document.getElementById("userName").textContent} بتسجيل الخروج من النظام`
+      });
+      sessionStorage.removeItem("tajnet_user");
+      localStorage.removeItem("tajnet_session");
+      try { await signOut(auth); } catch (_) {}
+      window.location.href = "index.html";
+    });
+
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.className = `status-toast ${type}`;
+    }
+
+    function updateRetentionBannerText() {
+      const statusText = document.getElementById("retentionStatusText");
+      if (autoPurgeToggle.checked) {
+        statusText.textContent = "الحذف التلقائي مفعّل: يتم حذف أي حركة مر عليها أكثر من 30 يوماً";
+      } else {
+        statusText.textContent = "الحذف التلقائي متوقف حالياً (يمكنك تفعيله لحذف ما زاد عن 30 يوماً)";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getEntryMs(entry) {
+      if (typeof entry.timestampMs === "number" && entry.timestampMs > 0) return entry.timestampMs;
+      if (entry.createdAt && typeof entry.createdAt.seconds === "number") return entry.createdAt.seconds * 1000;
+      const parsed = Date.parse(entry.date || entry.createdAt || "");
+      return Number.isNaN(parsed) ? Date.now() : parsed;
+    }
+
+    function formatDateAndTime(ms) {
+      const d = new Date(ms);
+      if (Number.isNaN(d.getTime())) return { dateStr: "-", timeStr: "-" };
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+      const timeStr = d.toLocaleTimeString("ar-EG", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      return { dateStr, timeStr };
+    }
+
+    async function purgeExpiredLogs(allDocs) {
+      if (!autoPurgeToggle.checked) return { kept: allDocs, deletedCount: 0 };
+      const cutoffMs = Date.now() - RETENTION_MS;
+      const expired = allDocs.filter((item) => getEntryMs(item) < cutoffMs);
+      const kept = allDocs.filter((item) => getEntryMs(item) >= cutoffMs);
+
+      if (expired.length > 0) {
+        await Promise.all(
+          expired.map((item) => deleteDoc(doc(db, "activity_logs", item.id)).catch((e) => console.warn(e)))
+        );
+      }
+
+      const nowTime = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("lastCleanupText").textContent =
+        `آخر فحص تلقائي (حد 30 يوماً): اليوم ${nowTime}` + (expired.length ? ` — تم حذف ${expired.length} حركة قديمة` : "");
+
+      return { kept, deletedCount: expired.length };
+    }
+
+    async function loadAndMaintainLogs() {
+      try {
+        const snap = await getDocs(collection(db, "activity_logs"));
+        const rawDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const { kept, deletedCount } = await purgeExpiredLogs(rawDocs);
+
+        logs = kept.sort((a, b) => getEntryMs(b) - getEntryMs(a));
+        populateActorFilter();
+        updateStats();
+        renderLogsTable();
+
+        if (deletedCount > 0) {
+          showToast(`تم حذف ${deletedCount} حركة تلقائياً لأنها تجاوزت 30 يوماً.`, "info");
+        }
+      } catch (err) {
+        console.error("Failed to load activity_logs:", err);
+        document.getElementById("logTableWrap").innerHTML =
+          `<div class="empty-state">تعذر تحميل السجل من قاعدة البيانات. تأكد من الاتصال وصلاحيات الوصول.</div>`;
+      }
+    }
+
+    function populateActorFilter() {
+      const select = document.getElementById("filterActor");
+      const prev = select.value;
+      const names = Array.from(
+        new Set(logs.map((l) => (l.actorName || l.userName || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "ar"));
+
+      select.innerHTML = `<option value="">كل المستخدمين</option>` +
+        names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
+      if (prev && names.includes(prev)) {
+        select.value = prev;
+      }
+    }
+
+    function updateStats() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+
+      const todayCount = logs.filter((l) => getEntryMs(l) >= startOfToday).length;
+      const coreCount = logs.filter((l) => l.category === "auth" || l.category === "sales").length;
+      const opsCount = logs.filter((l) =>
+        ["inventory", "returns", "ledgers", "expenses"].includes(l.category)
+      ).length;
+
+      document.getElementById("statTotalLogs").textContent = logs.length.toLocaleString("en-US");
+      document.getElementById("statTodayLogs").textContent = todayCount.toLocaleString("en-US");
+      document.getElementById("statCoreLogs").textContent = coreCount.toLocaleString("en-US");
+      document.getElementById("statOpsLogs").textContent = opsCount.toLocaleString("en-US");
+    }
+
+    function renderLogsTable() {
+      const catFilter = document.getElementById("filterCategory").value;
+      const actorFilter = document.getElementById("filterActor").value;
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = logs.filter((entry) => {
+        if (catFilter && entry.category !== catFilter) return false;
+        const entryActor = (entry.actorName || entry.userName || "").trim();
+        if (actorFilter && entryActor !== actorFilter) return false;
+        if (query) {
+          const hay = [
+            entry.action || "",
+            entry.details || "",
+            entryActor,
+            entry.target || ""
+          ].join(" ").toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("visibleCountLabel").textContent =
+        `${filtered.length.toLocaleString("en-US")} حركة`;
+
+      if (!filtered.length) {
+        document.getElementById("logTableWrap").innerHTML =
+          `<div class="empty-state">لا توجد حركات مطابقة للفلاتر الحالية.</div>`;
+        return;
+      }
+
+      const rows = filtered.map((entry) => {
+        const { dateStr, timeStr } = formatDateAndTime(getEntryMs(entry));
+        const meta = CATEGORY_META[entry.category] || { label: entry.category || "حركة", cls: "system" };
+        const actorLabel = entry.actorName || entry.userName || "مستخدم النظام";
+
+        return `
+          <tr>
+            <td class="nowrap"><strong>${escapeHtml(dateStr)}</strong></td>
+            <td class="nowrap">${escapeHtml(timeStr)}</td>
+            <td class="nowrap"><span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span></td>
+            <td class="nowrap"><strong>${escapeHtml(actorLabel)}</strong></td>
+            <td class="nowrap">${escapeHtml(entry.action || "-")}</td>
+            <td>${escapeHtml(entry.details || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("logTableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>الساعة</th>
+              <th>القسم</th>
+              <th>المستخدم</th>
+              <th>الإجراء</th>
+              <th>التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    clearAllBtn.addEventListener("click", async () => {
+      if (!isAdmin) {
+        showToast("حذف السجل متاح لمدير النظام فقط.", "info");
+        return;
+      }
+      if (!logs.length) {
+        showToast("السجل فارغ بالفعل.", "info");
+        return;
+      }
+      const firstConfirm = confirm("هل أنت متأكد من حذف جميع الحركات المسجلة في السجل؟");
+      if (!firstConfirm) return;
+      const secondConfirm = confirm("تأكيد نهائي: سيتم مسح السجل بالكامل ولن يمكن استرجاعه. المتابعة؟");
+      if (!secondConfirm) return;
+
+      try {
+        await Promise.all(logs.map((item) => deleteDoc(doc(db, "activity_logs", item.id))));
+        await logActivity({
+          category: "system",
+          action: "حذف السجل يدوياً",
+          details: `قام مدير النظام (${document.getElementById("userName").textContent}) بتفريغ السجل بالكامل`
+        });
+        await loadAndMaintainLogs();
+        showToast("تم حذف السجل بنجاح وتسجيل عملية الحذف.", "success");
+      } catch (err) {
+        console.error("Clear logs failed:", err);
+        showToast("حدث خطأ أثناء حذف السجل.", "info");
+      }
+    });
+
+    autoPurgeToggle.addEventListener("change", async () => {
+      localStorage.setItem(AUTO_PURGE_KEY, String(autoPurgeToggle.checked));
+      updateRetentionBannerText();
+      if (autoPurgeToggle.checked) {
+        await loadAndMaintainLogs();
+      }
+    });
+
+    document.getElementById("filterCategory").addEventListener("change", renderLogsTable);
+    document.getElementById("filterActor").addEventListener("change", renderLogsTable);
+    document.getElementById("searchInput").addEventListener("input", renderLogsTable);
+    document.getElementById("refreshBtn").addEventListener("click", loadAndMaintainLogs);
+  </script>
+</body>
+</html>
