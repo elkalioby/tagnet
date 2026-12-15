@@ -12,10 +12,6 @@
 
   <style>
     :root {
-      --sidebar-bg: #1e293b;
-      --sidebar-dark: #0f172a;
-      --sidebar-active: #f8fafc;
-      --sidebar-active-text: #0f172a;
       --primary: #0f4c81;
       --primary-dark: #082f49;
       --primary-hover: #0a365c;
@@ -67,8 +63,8 @@
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
-      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
-      color: #e2e8f0;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -78,12 +74,12 @@
       bottom: 0;
       padding: 20px 14px;
       z-index: 100;
-      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
+      box-shadow: -4px 0 18px rgba(8, 47, 73, 0.16);
     }
 
     .brand-box {
       padding: 8px 10px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       margin-bottom: 14px;
     }
 
@@ -96,7 +92,7 @@
 
     .brand-sub {
       font-size: 12.5px;
-      color: #94a3b8;
+      color: #bae6fd;
       margin-top: 2px;
     }
 
@@ -113,31 +109,31 @@
       gap: 10px;
       padding: 11px 14px;
       border-radius: 10px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       text-decoration: none;
       font-size: 14px;
       font-weight: 700;
-      transition: all 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .nav-link:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
 
     .nav-link.active {
-      background: var(--sidebar-active);
-      color: var(--sidebar-active-text);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
     }
 
     .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 14px;
     }
 
     .user-card {
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.1);
       padding: 10px 12px;
       border-radius: 10px;
       margin-bottom: 10px;
@@ -151,13 +147,13 @@
 
     .user-card small {
       font-size: 12px;
-      color: #cbd5e1;
+      color: #e0f2fe;
     }
 
     .logout-btn {
       width: 100%;
       padding: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border-radius: 10px;
@@ -680,6 +676,7 @@
         <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">👥 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -978,7 +975,8 @@
       getDocs,
       doc,
       setDoc,
-      deleteDoc
+      deleteDoc,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1005,6 +1003,7 @@
     const LOCAL_RETURNS_KEY = "tajnet_returns_list";
     const LOCAL_INVOICES_KEY = "tajnet_invoices_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_ACTIVITY_LOG_KEY = "tajnet_activity_logs";
 
     let simsData = [];
     let ledgersRecords = [];
@@ -1126,36 +1125,6 @@
     document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
     document.getElementById("roleBadge").textContent = isAdmin ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("tajnet_user");
-      sessionStorage.removeItem("tajnet_session");
-      localStorage.removeItem("tajnet_session");
-      window.location.href = "index.html";
-    });
-
-    function getTodayISO() {
-      const now = new Date();
-      const y = String(now.getFullYear()).padStart(4, "0");
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return toEnglishDigits(`${y}-${m}-${d}`);
-    }
-
-    document.getElementById("returnDate").value = getTodayISO();
-
-    function showAlert(message, type = "success") {
-      const box = document.getElementById("alertBox");
-      box.textContent = toEnglishDigits(message);
-      box.className = `alert-box alert-${type}`;
-      box.style.display = "block";
-    }
-
-    function hideAlert() {
-      const box = document.getElementById("alertBox");
-      box.style.display = "none";
-      box.textContent = "";
-    }
-
     function updateSyncBadge() {
       const badge = document.getElementById("syncStatus");
       const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
@@ -1204,6 +1173,70 @@
         localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
       } catch (_) {}
       updateSyncBadge();
+    }
+
+    async function logActivity(actionType, moduleName, details, targetId = "") {
+      const now = Date.now();
+      const logId = `log_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        action: toEnglishDigits(actionType || ""),
+        module: toEnglishDigits(moduleName || "المرتجعات والضمان"),
+        details: toEnglishDigits(details || ""),
+        targetId: toEnglishDigits(String(targetId || "")),
+        user: getCurrentUsername(),
+        role: isManagerUser() ? "مدير" : "مبيعات",
+        createdAtMs: now,
+        timestamp: new Date(now).toISOString()
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOG_KEY) || "[]");
+        const nextList = [entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 500);
+        localStorage.setItem(LOCAL_ACTIVITY_LOG_KEY, JSON.stringify(nextList));
+      } catch (_) {}
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), {
+          ...entry,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
+      }
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
+      sessionStorage.removeItem("tajnet_user");
+      sessionStorage.removeItem("tajnet_session");
+      localStorage.removeItem("tajnet_session");
+      window.location.href = "index.html";
+    });
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = String(now.getFullYear()).padStart(4, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return toEnglishDigits(`${y}-${m}-${d}`);
+    }
+
+    document.getElementById("returnDate").value = getTodayISO();
+
+    function showAlert(message, type = "success") {
+      const box = document.getElementById("alertBox");
+      box.textContent = toEnglishDigits(message);
+      box.className = `alert-box alert-${type}`;
+      box.style.display = "block";
+    }
+
+    function hideAlert() {
+      const box = document.getElementById("alertBox");
+      box.style.display = "none";
+      box.textContent = "";
     }
 
     function parseDurationDays(durationVal) {
@@ -2089,6 +2122,20 @@
 
       await saveReturnRecordToCloud(returnRecord);
 
+      const actionLabel = choice === "replace_from_stock"
+        ? "تسجيل مرتجع واستبدال"
+        : "تسجيل مرتجع واسترداد";
+      const extraDetails = replacementSerial
+        ? ` - الشريحة البديلة: ${replacementSerial}`
+        : (customerRefund > 0 ? ` - مبلغ الاسترداد: ${formatEnglishNumber(customerRefund)}` : "");
+
+      await logActivity(
+        actionLabel,
+        "المرتجعات والضمان",
+        `تسجيل مرتجع الشريحة ${matchedSim.serial} للعميل (${customerName})${extraDetails} - السبب: ${reason}`,
+        matchedSim.serial
+      );
+
       document.getElementById("returnForm").reset();
       repInputEl.dataset.fullSerial = "";
       document.getElementById("returnDate").value = getTodayISO();
@@ -2126,6 +2173,14 @@
         await adjustSupplierDeductionForReturn(rec.supplierName, prevDed, 0, updated);
       }
       await saveReturnRecordToCloud(updated);
+
+      await logActivity(
+        "تعويض مورد بدون خصم",
+        "المرتجعات والضمان",
+        `توثيق تعويض المورد (${toEnglishDigits(rec.supplierName || "-")}) للشريحة ${toEnglishDigits(rec.serial)} بدون خصم`,
+        toEnglishDigits(rec.serial || returnId)
+      );
+
       updateStats();
       renderReturnsTable();
       showAlert(`تم توثيق تعويض المورد للشريحة (${rec.serial}) بدون خصم.`, "success");
@@ -2150,6 +2205,14 @@
       }
 
       await saveReturnRecordToCloud(updated);
+
+      await logActivity(
+        "خصم مدة متبقية على مورد",
+        "المرتجعات والضمان",
+        `تطبيق خصم مدة متبقية بقيمة ${formatEnglishNumber(deduction)} على المورد (${toEnglishDigits(rec.supplierName || "-")}) للشريحة ${toEnglishDigits(rec.serial)}`,
+        toEnglishDigits(rec.serial || returnId)
+      );
+
       updateStats();
       renderReturnsTable();
       showAlert(`تم تطبيق خصم المدة المتبقية (${deduction}) على المورد (${rec.supplierName || "-"}).`, "success");
@@ -2263,6 +2326,14 @@
       );
 
       await saveReturnRecordToCloud(updatedRecord);
+
+      await logActivity(
+        "تعديل مرتجع",
+        "المرتجعات والضمان",
+        `تعديل سجل مرتجع الشريحة ${toEnglishDigits(originalRec.serial)} (العميل: ${newCustomerName}، خصم المورد: ${formatEnglishNumber(newDeduction)}، الاسترداد: ${formatEnglishNumber(newRefund)})`,
+        toEnglishDigits(originalRec.serial || returnId)
+      );
+
       closeEditReturnModal();
       updateStats();
       renderReturnsTable();
@@ -2302,6 +2373,14 @@
       }
 
       await deleteReturnRecordFromCloud(rec.id);
+
+      await logActivity(
+        "حذف مرتجع",
+        "المرتجعات والضمان",
+        `حذف سجل مرتجع الشريحة ${toEnglishDigits(rec.serial || "-")} للعميل (${toEnglishDigits(rec.customerName || "-")})`,
+        toEnglishDigits(rec.serial || returnId)
+      );
+
       updateStats();
       renderReturnsTable();
       showAlert(`تم حذف سجل المرتجع (${rec.serial || "-"}) بنجاح.`, "success");
