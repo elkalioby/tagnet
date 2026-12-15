@@ -276,6 +276,13 @@
       background: #ffffff;
     }
 
+    .form-control[readonly] {
+      background: #eef2f6;
+      color: var(--primary-dark);
+      font-weight: 800;
+      cursor: default;
+    }
+
     .stock-search-box {
       position: relative;
     }
@@ -821,7 +828,7 @@
           </div>
           <div class="field">
             <label for="paidAmount">المبلغ المدفوع الآن</label>
-            <input type="text" inputmode="decimal" id="paidAmount" class="form-control" />
+            <input type="text" id="paidAmount" class="form-control" readonly tabindex="-1" aria-readonly="true" />
           </div>
         </div>
 
@@ -950,7 +957,6 @@
     let activeTab = "all";
     let stockPage = 1;
     let invoicesPage = 1;
-    let paidManuallyEdited = false;
     let usedInvoiceNumbers = new Set();
 
     function toEnglishDigits(value) {
@@ -983,6 +989,23 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function isItemSoldRecord(rec) {
+      if (!rec) return false;
+      const statusNorm = String(rec.status ?? "available").trim().toLowerCase();
+      if (
+        statusNorm === "sold" ||
+        statusNorm === "مباع" ||
+        statusNorm === "مباعة" ||
+        statusNorm === "تم البيع"
+      ) {
+        return true;
+      }
+      if (rec.soldInvoice || rec.soldTo || rec.soldPhone) {
+        return true;
+      }
+      return false;
     }
 
     function isCustomerLedgerRecord(data) {
@@ -1285,11 +1308,10 @@
 
     function clearCurrentInvoiceFields() {
       cart = [];
-      paidManuallyEdited = false;
       document.getElementById("customerName").value = "";
       document.getElementById("customerPhone").value = "";
       document.getElementById("paymentMethod").value = "نقدي";
-      document.getElementById("paidAmount").value = "";
+      document.getElementById("paidAmount").value = "0";
       document.getElementById("customerDropdown").classList.remove("open");
       document.getElementById("serialMatchDropdown").classList.remove("open");
       currentInvoiceNo = getNextSequentialInvoiceNumber();
@@ -1353,37 +1375,44 @@
           getDocs(collection(db, "devices"))
         ]);
 
-        availableStock = [];
-
-        simsSnap.forEach((d) => {
-          const item = d.data();
-          if ((item.status || "available") === "available") {
-            availableStock.push({
-              id: d.id,
-              type: "sim",
-              title: toEnglishDigits(`شريحة ${item.carrier || ""} - ${item.duration || item.package || ""}`),
-              identifier: toEnglishDigits(item.serial || item.phone || "-"),
-              cost: Number(toEnglishDigits(item.costPrice ?? item.cost ?? 0)) || 0,
-              price: Number(toEnglishDigits(item.suggestedPrice ?? item.price ?? 0)) || 0,
-              minPrice: extractMinPrice(item)
+        const soldIdsByType = new Set();
+        (allInvoices || []).forEach((inv) => {
+          if (Array.isArray(inv.items)) {
+            inv.items.forEach((it) => {
+              if (it?.id) soldIdsByType.add(`${it.type || ""}__${String(it.id)}`);
             });
           }
         });
 
+        availableStock = [];
+
+        simsSnap.forEach((d) => {
+          const item = d.data();
+          if (isItemSoldRecord(item) || soldIdsByType.has(`sim__${d.id}`)) return;
+          availableStock.push({
+            id: d.id,
+            type: "sim",
+            title: toEnglishDigits(`شريحة ${item.carrier || ""} - ${item.duration || item.package || ""}`),
+            identifier: toEnglishDigits(item.serial || item.phone || "-"),
+            cost: Number(toEnglishDigits(item.costPrice ?? item.cost ?? 0)) || 0,
+            price: Number(toEnglishDigits(item.suggestedPrice ?? item.price ?? 0)) || 0,
+            minPrice: extractMinPrice(item)
+          });
+        });
+
         devSnap.forEach((d) => {
           const dev = d.data();
-          if ((dev.status || "available") === "available") {
-            const label = dev.category === "repeater" ? "مقوي شبكة" : (dev.category || "راوتر");
-            availableStock.push({
-              id: d.id,
-              type: "device",
-              title: toEnglishDigits(`${label}: ${dev.deviceType || dev.model || ""}`),
-              identifier: toEnglishDigits(dev.imei || dev.serial || "-"),
-              cost: Number(toEnglishDigits(dev.costPrice ?? dev.cost ?? 0)) || 0,
-              price: Number(toEnglishDigits(dev.suggestedPrice ?? dev.price ?? 0)) || 0,
-              minPrice: extractMinPrice(dev)
-            });
-          }
+          if (isItemSoldRecord(dev) || soldIdsByType.has(`device__${d.id}`)) return;
+          const label = dev.category === "repeater" ? "مقوي شبكة" : (dev.category || "راوتر");
+          availableStock.push({
+            id: d.id,
+            type: "device",
+            title: toEnglishDigits(`${label}: ${dev.deviceType || dev.model || ""}`),
+            identifier: toEnglishDigits(dev.imei || dev.serial || "-"),
+            cost: Number(toEnglishDigits(dev.costPrice ?? dev.cost ?? 0)) || 0,
+            price: Number(toEnglishDigits(dev.suggestedPrice ?? dev.price ?? 0)) || 0,
+            minPrice: extractMinPrice(dev)
+          });
         });
 
         renderStockList();
@@ -1393,6 +1422,12 @@
           `<div class="empty-state">تعذر تحميل المخزون. تأكد من الاتصال وصلاحيات Firestore.</div>`;
         document.getElementById("stockPagination").innerHTML = "";
       }
+    }
+
+    function getVisibleStockPool() {
+      return availableStock.filter(
+        (item) => !cart.some((c) => c.id === item.id && c.type === item.type)
+      );
     }
 
     function addStockItemToCart(item) {
@@ -1432,13 +1467,13 @@
         return;
       }
 
-      const tabFiltered = availableStock.filter((item) => activeTab === "all" || item.type === activeTab);
-      const last4Matches = tabFiltered.filter((item) => {
+      const poolBase = getVisibleStockPool().filter((item) => activeTab === "all" || item.type === activeTab);
+      const last4Matches = poolBase.filter((item) => {
         const idStr = toEnglishDigits(item.identifier || "").toLowerCase();
         return idStr.slice(-4) === q;
       });
 
-      const pool = last4Matches.length > 0 ? last4Matches : tabFiltered.filter((item) => matchesStockQuery(item, q));
+      const pool = last4Matches.length > 0 ? last4Matches : poolBase.filter((item) => matchesStockQuery(item, q));
 
       if (pool.length > 1 || (last4Matches.length >= 1 && /^[0-9a-z]{4}$/.test(q))) {
         const headingText = last4Matches.length > 0
@@ -1447,22 +1482,19 @@
 
         dropdown.innerHTML = `
           <div class="serial-match-header">${escapeHtml(headingText)}</div>
-          ${pool.map((item) => {
-            const inCart = cart.some((c) => c.id === item.id && c.type === item.type);
-            return `
-              <div
-                class="serial-match-option"
-                data-pick-id="${escapeHtml(item.id)}"
-                data-pick-type="${escapeHtml(item.type)}"
-              >
-                <div>
-                  <span class="serial-match-title">${escapeHtml(item.title)}</span>
-                  <span class="serial-match-code">${escapeHtml(item.identifier)}</span>
-                </div>
-                <span class="serial-match-price">${inCart ? "مضاف" : formatEnNumber(item.price)}</span>
+          ${pool.map((item) => `
+            <div
+              class="serial-match-option"
+              data-pick-id="${escapeHtml(item.id)}"
+              data-pick-type="${escapeHtml(item.type)}"
+            >
+              <div>
+                <span class="serial-match-title">${escapeHtml(item.title)}</span>
+                <span class="serial-match-code">${escapeHtml(item.identifier)}</span>
               </div>
-            `;
-          }).join("")}
+              <span class="serial-match-price">${formatEnNumber(item.price)}</span>
+            </div>
+          `).join("")}
         `;
 
         dropdown.querySelectorAll(".serial-match-option").forEach((opt) => {
@@ -1470,7 +1502,7 @@
             e.preventDefault();
             const id = opt.getAttribute("data-pick-id");
             const type = opt.getAttribute("data-pick-type");
-            const found = availableStock.find((x) => x.id === id && x.type === type);
+            const found = getVisibleStockPool().find((x) => x.id === id && x.type === type);
             if (found) {
               addStockItemToCart(found);
               stockSearchEl.value = toEnglishDigits(found.identifier);
@@ -1530,7 +1562,7 @@
       normalizeInput(stockSearchEl);
       const q = stockSearchEl.value.trim().toLowerCase();
 
-      const filtered = availableStock.filter((item) => {
+      const filtered = getVisibleStockPool().filter((item) => {
         const matchTab = activeTab === "all" || item.type === activeTab;
         return matchTab && matchesStockQuery(item, q);
       });
@@ -1549,38 +1581,34 @@
       const start = (stockPage - 1) * STOCK_PER_PAGE;
       const pageItems = filtered.slice(start, start + STOCK_PER_PAGE);
 
-      listEl.innerHTML = pageItems.map((item) => {
-        const inCart = cart.some((c) => c.id === item.id && c.type === item.type);
-        return `
-          <div class="stock-item">
-            <div class="stock-info">
-              <strong>${escapeHtml(toEnglishDigits(item.title))}</strong>
-              <small>${item.type === "sim" ? "Serial" : "IMEI"}: ${escapeHtml(toEnglishDigits(item.identifier))}</small>
-            </div>
-            <div class="stock-right">
-              <div class="price-box">
-                <span class="price-caption">السعر</span>
-                <span class="price-tag">${formatEnNumber(item.price)}</span>
-              </div>
-              <button
-                type="button"
-                class="btn-add-item"
-                data-add-id="${escapeHtml(item.id)}"
-                data-add-type="${escapeHtml(item.type)}"
-                ${inCart ? "disabled" : ""}
-              >
-                ${inCart ? "مضاف" : "+ إضافة"}
-              </button>
-            </div>
+      listEl.innerHTML = pageItems.map((item) => `
+        <div class="stock-item">
+          <div class="stock-info">
+            <strong>${escapeHtml(toEnglishDigits(item.title))}</strong>
+            <small>${item.type === "sim" ? "Serial" : "IMEI"}: ${escapeHtml(toEnglishDigits(item.identifier))}</small>
           </div>
-        `;
-      }).join("");
+          <div class="stock-right">
+            <div class="price-box">
+              <span class="price-caption">السعر</span>
+              <span class="price-tag">${formatEnNumber(item.price)}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-add-item"
+              data-add-id="${escapeHtml(item.id)}"
+              data-add-type="${escapeHtml(item.type)}"
+            >
+              + إضافة
+            </button>
+          </div>
+        </div>
+      `).join("");
 
       listEl.querySelectorAll("[data-add-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-add-id");
           const type = btn.getAttribute("data-add-type");
-          const found = availableStock.find((x) => x.id === id && x.type === type);
+          const found = getVisibleStockPool().find((x) => x.id === id && x.type === type);
           if (!found) return;
           addStockItemToCart(found);
         });
@@ -1647,15 +1675,8 @@
           const rawVal = e.target.value.trim();
           cart[idx].discountedPrice = rawVal;
 
-          const minP = Number(toEnglishDigits(cart[idx].minPrice) || 0);
-          if (rawVal !== "" && minP > 0) {
-            const parsed = Number(toEnglishDigits(rawVal));
-            if (!Number.isNaN(parsed) && parsed < minP) {
-              e.target.classList.add("below-min");
-              alert(toEnglishDigits(`تنبيه: السعر بعد الخصم أقل من الحد الأدنى المحدد لهذا الصنف (${formatEnNumber(minP)} ريال).`));
-            } else {
-              e.target.classList.remove("below-min");
-            }
+          if (isItemBelowMinPrice(cart[idx])) {
+            e.target.classList.add("below-min");
           } else {
             e.target.classList.remove("below-min");
           }
@@ -1680,15 +1701,17 @@
       return cart.reduce((sum, item) => sum + getEffectiveItemPrice(item), 0);
     }
 
+    function syncPaidAmountWithTotal(total) {
+      const paidInput = document.getElementById("paidAmount");
+      if (!paidInput) return;
+      paidInput.readOnly = true;
+      paidInput.setAttribute("readonly", "readonly");
+      paidInput.value = formatEnNumber(total);
+    }
+
     function updateTotals() {
       const total = calculateCartTotal();
-      const paidInput = document.getElementById("paidAmount");
-      normalizeInput(paidInput);
-
-      if (!paidManuallyEdited) {
-        paidInput.value = total > 0 ? formatEnNumber(total) : "";
-      }
-
+      syncPaidAmountWithTotal(total);
       document.getElementById("grandTotal").textContent = formatEnNumber(total);
     }
 
@@ -1714,22 +1737,14 @@
 
     customerPhoneEl.addEventListener("input", () => normalizeInput(customerPhoneEl));
 
-    document.getElementById("paidAmount").addEventListener("input", (e) => {
-      normalizeInput(e.target);
-      paidManuallyEdited = true;
-      updateTotals();
-    });
-
-    document.getElementById("paymentMethod").addEventListener("change", () => {
-      paidManuallyEdited = false;
-      updateTotals();
+    const paidAmountEl = document.getElementById("paidAmount");
+    paidAmountEl.addEventListener("keydown", (e) => {
+      e.preventDefault();
     });
 
     document.getElementById("saveInvoiceBtn").addEventListener("click", async () => {
       normalizeInput(customerNameEl);
       normalizeInput(customerPhoneEl);
-      const paidAmountEl = document.getElementById("paidAmount");
-      normalizeInput(paidAmountEl);
 
       const customerName = customerNameEl.value.trim();
       const customerPhone = formatSaudiMobile(customerPhoneEl.value);
@@ -1764,8 +1779,9 @@
 
       const paymentMethod = document.getElementById("paymentMethod").value;
       const total = calculateCartTotal();
+      syncPaidAmountWithTotal(total);
       const totalCost = cart.reduce((sum, item) => sum + Number(toEnglishDigits(item.cost) || 0), 0);
-      const paid = paidAmountEl.value.trim() === "" ? total : (Number(toEnglishDigits(paidAmountEl.value)) || 0);
+      const paid = total;
       const profit = total - totalCost;
       const createdBy = getCurrentUsername();
 
@@ -2404,3 +2420,9 @@
   </script>
 </body>
 </html>
+```[cite: 6]
+
+<ElicitationsGroup message="لو حابب تضيف تحسينات إضافية على نقطة البيع:">
+  <Elicitation label="إرجاع الصنف للمخزون عند الحذف" query="عند حذف فاتورة من السجل أعد حالة أصنافها إلى متاحة في المخزن."/>
+  <Elicitation label="تحديث خانة بعد الخصم" query="اجعل خانة بعد الخصم تعبأ تلقائياً بسعر البيع عند إضافة الصنف."/>
+</ElicitationsGroup>
