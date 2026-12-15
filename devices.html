@@ -735,7 +735,6 @@
       }
     };
 
-    // دالة الربط المستخرجة من ledgers_2.html لفرز الموردين فقط واستبعاد العملاء
     function isSupplierLedgerRecord(data) {
       const rawType = String(data?.type || data?.accountType || "").trim().toLowerCase();
       if (rawType.includes("customer") || rawType.includes("عميل")) {
@@ -1136,6 +1135,28 @@
       return devicesData.some(d => cleanImei(d.imei) === normalized);
     }
 
+    function matchesSerialOrSearchQuery(item, rawQuery) {
+      const q = toEnglishDigits(rawQuery || "").trim().toLowerCase();
+      if (!q) return true;
+
+      const imeiStr = cleanImei(item.imei || "").toLowerCase();
+      const last4 = imeiStr.slice(-4);
+      const isLast4Query = /^[0-9a-z]{4}$/.test(q);
+
+      if (isLast4Query) {
+        return last4 === q || imeiStr.endsWith(q);
+      }
+
+      return (
+        imeiStr.includes(q) ||
+        last4.includes(q) ||
+        toEnglishDigits(item.category || "").toLowerCase().includes(q) ||
+        toEnglishDigits(item.deviceType || "").toLowerCase().includes(q) ||
+        toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
+        toEnglishDigits(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
+      );
+    }
+
     window.handleImeiKeydown = function(event) {
       if (event.key === "Enter") {
         event.preventDefault();
@@ -1382,23 +1403,14 @@
     };
 
     window.renderDevicesTable = function() {
-      const q = toEnglishDigits(document.getElementById("searchDevicesInput").value).trim().toLowerCase();
+      const q = toEnglishDigits(document.getElementById("searchDevicesInput").value).trim();
       const tbody = document.getElementById("devicesTableBody");
       const summaryEl = document.getElementById("paginationSummary");
       const indicatorEl = document.getElementById("pageIndicator");
       const prevBtn = document.getElementById("prevPageBtn");
       const nextBtn = document.getElementById("nextPageBtn");
 
-      const filteredRows = devicesData.filter(item => {
-        if (!q) return true;
-        return (
-          toEnglishDigits(item.imei || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.category || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.deviceType || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
-          toEnglishDigits(item.addedBy || item.createdBy || "").toLowerCase().includes(q)
-        );
-      });
+      const filteredRows = devicesData.filter(item => matchesSerialOrSearchQuery(item, q));
 
       const totalCount = filteredRows.length;
       const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
