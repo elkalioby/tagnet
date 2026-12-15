@@ -776,7 +776,8 @@
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-      <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -947,6 +948,7 @@
     const USED_INV_NUMBERS_KEY = "tajnet_used_invoice_numbers";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
+    const LOCAL_ACTIVITY_LOG_KEY = "tajnet_activity_logs";
     const EDIT_WINDOW_MS = 10 * 60 * 1000;
     const STOCK_PER_PAGE = 4;
     const INVOICES_PER_PAGE = 10;
@@ -990,6 +992,70 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function queueSyncOperation(op) {
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        q.push({ ...op, queuedAt: Date.now() });
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
+      } catch (_) {}
+      renderHeaderMeta();
+    }
+
+    async function flushSyncQueue() {
+      renderHeaderMeta();
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        if (!q.length) return;
+        const remaining = [];
+        for (const item of q) {
+          try {
+            if (item.op === "set") {
+              await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
+            }
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (_) {}
+      renderHeaderMeta();
+    }
+
+    async function logActivity(actionType, moduleName, details, targetId = "") {
+      const now = Date.now();
+      const logId = `log_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        action: toEnglishDigits(actionType || ""),
+        module: toEnglishDigits(moduleName || "نقطة البيع"),
+        details: toEnglishDigits(details || ""),
+        targetId: toEnglishDigits(String(targetId || "")),
+        user: getCurrentUsername(),
+        role: isManagerUser() ? "مدير" : "مبيعات",
+        createdAtMs: now,
+        timestamp: new Date(now).toISOString()
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOG_KEY) || "[]");
+        const nextList = [entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 500);
+        localStorage.setItem(LOCAL_ACTIVITY_LOG_KEY, JSON.stringify(nextList));
+      } catch (_) {}
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), {
+          ...entry,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
+      }
     }
 
     function isItemSoldRecord(rec) {
@@ -1332,6 +1398,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
       sessionStorage.removeItem("tajnet_user");
       sessionStorage.removeItem("tajnet_session");
       try { await signOut(auth); } catch (_) {}
@@ -1362,6 +1429,7 @@
 
     async function loadAllData() {
       renderHeaderMeta();
+      await flushSyncQueue();
       await Promise.all([loadAvailableStock(), loadInvoicesHistory()]);
       await loadCustomersDirectory();
       await syncInvoiceSequenceFromCloud(allInvoices);
@@ -1785,6 +1853,7 @@
       const paid = total;
       const profit = total - totalCost;
       const createdBy = getCurrentUsername();
+      const itemsSnapshot = cart.map((c) => c.title).join("، ");
 
       const saveBtn = document.getElementById("saveInvoiceBtn");
       saveBtn.disabled = true;
@@ -1832,6 +1901,13 @@
             soldPhone: customerPhone
           });
         }
+
+        await logActivity(
+          "إصدار فاتورة",
+          "نقطة البيع",
+          `إصدار الفاتورة ${invoiceNoToSave} للعميل (${customerName}) بإجمالي ${formatEnNumber(total)} (${paymentMethod}) - الأصناف: ${itemsSnapshot}`,
+          invoiceNoToSave
+        );
 
         alert(toEnglishDigits(`تم حفظ الفاتورة (${invoiceNoToSave}) بنجاح.`));
 
@@ -1901,6 +1977,7 @@
       }
 
       const totalCost = Number(toEnglishDigits(inv.totalCost) || 0);
+      const invCode = toEnglishDigits(inv.invoiceNumber || inv.id);
       try {
         await updateDoc(doc(db, "invoices", inv.id), {
           customerName: cleanName,
@@ -1911,6 +1988,14 @@
           updatedBy: getCurrentUsername(),
           updatedAt: serverTimestamp()
         });
+
+        await logActivity(
+          "تعديل فاتورة",
+          "نقطة البيع",
+          `تعديل الفاتورة ${invCode} للعميل (${cleanName}) إلى إجمالي ${formatEnNumber(newTotal)}`,
+          invCode
+        );
+
         alert("تم تحديث الفاتورة بنجاح.");
         await loadInvoicesHistory();
         await loadCustomersDirectory();
@@ -1926,11 +2011,18 @@
         return;
       }
 
-      const confirmed = confirm(toEnglishDigits(`هل أنت متأكد من حذف الفاتورة (${inv.invoiceNumber || inv.id})؟`));
+      const invCode = toEnglishDigits(inv.invoiceNumber || inv.id);
+      const confirmed = confirm(toEnglishDigits(`هل أنت متأكد من حذف الفاتورة (${invCode})؟`));
       if (!confirmed) return;
 
       try {
         await deleteDoc(doc(db, "invoices", inv.id));
+        await logActivity(
+          "حذف فاتورة",
+          "نقطة البيع",
+          `حذف الفاتورة ${invCode} الخاصة بالعميل (${toEnglishDigits(inv.customerName || "-")}) بقيمة ${formatEnNumber(inv.total || 0)}`,
+          invCode
+        );
         alert("تم حذف الفاتورة بنجاح.");
         await loadInvoicesHistory();
       } catch (err) {
