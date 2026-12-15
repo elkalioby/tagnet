@@ -429,13 +429,6 @@
       color: var(--text-main);
     }
 
-    .breakdown-header small {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
     .total-chip {
       display: inline-flex;
       align-items: center;
@@ -482,7 +475,7 @@
     .breakdown-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 300px;
+      min-width: 260px;
     }
 
     .breakdown-table th {
@@ -739,7 +732,7 @@
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-top">
-          <span class="stat-title">الشرائح المتاحة بالمخزن</span>
+          <span class="stat-title">إجمالى الشرائح المتاحة فى المخزن</span>
           <span class="stat-emoji">📱</span>
         </div>
         <div class="stat-value" id="availableSimsCount">0</div>
@@ -748,7 +741,7 @@
 
       <div class="stat-card teal">
         <div class="stat-top">
-          <span class="stat-title">الروترات ومقويات الشبكة</span>
+          <span class="stat-title">الروترات والمقويات المتاحة المتاحة فى المخزن</span>
           <span class="stat-emoji">📶</span>
         </div>
         <div class="stat-value" id="availableDevicesCount">0</div>
@@ -782,14 +775,13 @@
       </div>
 
       <div class="stock-breakdown-grid">
-        <!-- جدول إحصائيات الشرائح المتاحة: المشغل + المدة + الإجمالي -->
+        <!-- جدول إحصائيات الشرائح المتاحة حسب المشغل في المخزن -->
         <div class="breakdown-card sims-card">
           <div class="breakdown-header">
             <div class="breakdown-title-wrap">
               <span class="breakdown-icon">📱</span>
               <div>
-                <h4>الشرائح المتاحة حسب المشغل والمدة</h4>
-                <small>إجمالي العدد المتاح لكل مشغل ومدة</small>
+                <h4>الشرائح المتاحة حسب المشغل فى المخزن</h4>
               </div>
             </div>
             <span class="total-chip" id="simsAvailableChip">المتاح: 0</span>
@@ -799,7 +791,7 @@
             type="text"
             id="searchSimsBreakdown"
             class="filter-input"
-            placeholder="تصفية بالمشغل أو المدة..."
+            placeholder="تصفية بالمشغل..."
             oninput="normalizeInputDigits(this); renderSimsBreakdown();"
           />
 
@@ -808,19 +800,18 @@
           </div>
 
           <div class="breakdown-footer">
-            <span id="simsBreakdownGroupsInfo">عدد المجموعات: 0</span>
+            <span id="simsBreakdownGroupsInfo">عدد المشغلين: 0</span>
             <span id="simsBreakdownTotalInfo">إجمالي المتاح: <strong id="simsBreakdownTotalNum">0</strong></span>
           </div>
         </div>
 
-        <!-- جدول إحصائيات الروترات المتاحة: الصنف + الموديل + الإجمالي -->
+        <!-- جدول إحصائيات الروترات المتاحة حسب الصنف والموديل -->
         <div class="breakdown-card devices-card">
           <div class="breakdown-header">
             <div class="breakdown-title-wrap">
               <span class="breakdown-icon">📶</span>
               <div>
-                <h4>الروترات والمقويات المتاحة حسب الصنف والموديل</h4>
-                <small>إجمالي العدد المتاح لكل صنف وموديل</small>
+                <h4>الروترات والمقويات المتاحة المتاحة فى المخزن</h4>
               </div>
             </div>
             <span class="total-chip" id="devicesAvailableChip">المتاح: 0</span>
@@ -1002,25 +993,15 @@
         totalAvailable++;
 
         const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
-        const duration = toEnglishDigits(item?.duration ?? "").trim() || "غير محدد";
-        const key = `${carrier}|||${duration}`;
-
-        if (!map.has(key)) {
-          map.set(key, { carrier, duration, count: 0 });
+        if (!map.has(carrier)) {
+          map.set(carrier, { carrier, count: 0 });
         }
-        map.get(key).count++;
+        map.get(carrier).count++;
       });
 
-      const rows = Array.from(map.values()).sort((a, b) => {
-        const byCarrier = a.carrier.localeCompare(b.carrier, "ar", { sensitivity: "base" });
-        if (byCarrier !== 0) return byCarrier;
-        const numA = parseFloat(a.duration.match(/-?\d+(\.\d+)?/)?.[0] ?? "NaN");
-        const numB = parseFloat(b.duration.match(/-?\d+(\.\d+)?/)?.[0] ?? "NaN");
-        if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
-          return numA - numB;
-        }
-        return a.duration.localeCompare(b.duration, "ar", { numeric: true });
-      });
+      const rows = Array.from(map.values()).sort((a, b) =>
+        a.carrier.localeCompare(b.carrier, "ar", { sensitivity: "base" })
+      );
 
       return { rows, totalAvailable };
     }
@@ -1058,15 +1039,12 @@
 
       const filtered = availableSimsBreakdownRows.filter((row) => {
         if (!query) return true;
-        return (
-          row.carrier.toLowerCase().includes(query) ||
-          row.duration.toLowerCase().includes(query)
-        );
+        return row.carrier.toLowerCase().includes(query);
       });
 
       const filteredTotal = filtered.reduce((acc, r) => acc + r.count, 0);
       document.getElementById("simsBreakdownGroupsInfo").textContent =
-        toEnglishDigits(`عدد المجموعات: ${fmtNum(filtered.length)}`);
+        toEnglishDigits(`عدد المشغلين: ${fmtNum(filtered.length)}`);
       document.getElementById("simsBreakdownTotalNum").textContent = fmtNum(filteredTotal);
 
       if (!filtered.length) {
@@ -1079,7 +1057,6 @@
           <thead>
             <tr>
               <th>المشغل</th>
-              <th>المدة</th>
               <th>الإجمالي</th>
             </tr>
           </thead>
@@ -1087,7 +1064,6 @@
             ${filtered.map((row) => `
               <tr>
                 <td><strong>${toEnglishDigits(row.carrier)}</strong></td>
-                <td>${toEnglishDigits(row.duration)}</td>
                 <td><span class="count-badge">${fmtNum(row.count)}</span></td>
               </tr>
             `).join("")}
@@ -1207,7 +1183,6 @@
 
     async function loadDashboardData() {
       try {
-        // المرتجعات للمساعدة في استبعاد الشرائح المصروفة كتعويض بدقة
         let returnsList = [];
         try {
           const retSnap = await getDocs(collection(db, "returns"));
