@@ -42,19 +42,6 @@
       direction: rtl;
       text-align: right;
       min-height: 100vh;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-
-    input,
-    textarea,
-    select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
     }
 
     .sar-symbol {
@@ -667,52 +654,6 @@
     </div>
   </div>
 
-  <script>
-    (function setupPageProtection() {
-      function isEditableElement(el) {
-        if (!el) return false;
-        const tag = (el.tagName || "").toLowerCase();
-        return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
-      }
-
-      document.addEventListener("contextmenu", function(e) {
-        if (!isEditableElement(e.target)) {
-          e.preventDefault();
-        }
-      });
-
-      ["copy", "cut", "dragstart"].forEach(function(evtName) {
-        document.addEventListener(evtName, function(e) {
-          if (!isEditableElement(e.target)) {
-            e.preventDefault();
-          }
-        });
-      });
-
-      document.addEventListener("keydown", function(e) {
-        const key = String(e.key || "").toLowerCase();
-        const isEditable = isEditableElement(e.target);
-
-        if (key === "f12") {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(key)) {
-          e.preventDefault();
-          return false;
-        }
-        if ((e.ctrlKey || e.metaKey) && ["c", "x"].includes(key) && !isEditable) {
-          e.preventDefault();
-          return false;
-        }
-      });
-    })();
-  </script>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -793,6 +734,25 @@
         }
       }
     };
+
+    // دالة الربط المستخرجة من ledgers_2.html لفرز الموردين فقط واستبعاد العملاء
+    function isSupplierLedgerRecord(data) {
+      const rawType = String(data?.type || data?.accountType || "").trim().toLowerCase();
+      if (rawType.includes("customer") || rawType.includes("عميل")) {
+        return false;
+      }
+      return rawType.includes("supplier") || rawType.includes("مورد");
+    }
+
+    function extractSuppliersFromLedgers(records) {
+      const supSet = new Set();
+      (records || []).forEach(r => {
+        if (!isSupplierLedgerRecord(r)) return;
+        const name = toEnglishDigits(r.name || r.supplierName || r.title || "").trim();
+        if (name) supSet.add(name);
+      });
+      return sortSuppliersAlphabetically(Array.from(supSet));
+    }
 
     function sortSuppliersAlphabetically(list) {
       const unique = Array.from(new Set((list || []).map(s => toEnglishDigits(s).trim()).filter(Boolean)));
@@ -1011,7 +971,9 @@
       const amountDelta = Number(toEnglishDigits(deltaCost)) || 0;
       if (!cleanName || amountDelta === 0) return;
 
-      const ledgerDoc = ledgersRecords.find(r => String(r.name || r.supplierName || r.title || "").trim() === cleanName) || null;
+      const ledgerDoc = ledgersRecords.find(
+        r => isSupplierLedgerRecord(r) && String(r.name || r.supplierName || r.title || "").trim() === cleanName
+      ) || null;
       const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
       const prevBalance = Number(toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0));
       const newBalance = Number((prevBalance + amountDelta).toFixed(2));
@@ -1032,8 +994,8 @@
         id: docId,
         name: cleanName,
         supplierName: cleanName,
-        type: (ledgerDoc && ledgerDoc.type) || "supplier",
-        accountType: (ledgerDoc && ledgerDoc.accountType) || "مورد",
+        type: "supplier",
+        accountType: "مورد",
         balance: newBalance,
         dueAmount: newBalance,
         entries,
@@ -1112,6 +1074,8 @@
       select.innerHTML = html;
       if (current && suppliersList.includes(current)) {
         select.value = current;
+      } else {
+        select.value = "";
       }
     }
 
@@ -1488,11 +1452,15 @@
       deviceCategoriesList = sanitizeManualCategories(localCfg.deviceCategoriesList);
       if (Array.isArray(localCfg.deviceTypesList)) deviceTypesList = localCfg.deviceTypesList.map(t => toEnglishDigits(t));
 
-      const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
-      if (Array.isArray(localSuppliers)) suppliersList = sortSuppliersAlphabetically(localSuppliers);
-
       const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
-      if (Array.isArray(localLedgers)) ledgersRecords = localLedgers;
+      if (Array.isArray(localLedgers)) {
+        ledgersRecords = localLedgers;
+        suppliersList = extractSuppliersFromLedgers(ledgersRecords);
+        localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+      } else {
+        const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
+        if (Array.isArray(localSuppliers)) suppliersList = sortSuppliersAlphabetically(localSuppliers);
+      }
 
       const localDevices = JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY) || "[]");
       if (Array.isArray(localDevices)) devicesData = localDevices;
@@ -1519,19 +1487,16 @@
           }
 
           const ledgerSnap = await getDocs(collection(db, "ledgers"));
-          const supSet = new Set(suppliersList);
           const fLedgers = [];
           ledgerSnap.forEach(d => {
             const data = d.data();
             fLedgers.push({ ...data, id: String(data.id || d.id) });
-            const name = toEnglishDigits(data.name || data.supplierName || data.title || "").trim();
-            if (name) supSet.add(name);
           });
           if (fLedgers.length) {
             ledgersRecords = fLedgers;
             localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
           }
-          suppliersList = sortSuppliersAlphabetically(Array.from(supSet));
+          suppliersList = extractSuppliersFromLedgers(ledgersRecords);
           localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
 
           const devSnap = await getDocs(collection(db, "devices"));
