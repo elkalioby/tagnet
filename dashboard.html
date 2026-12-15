@@ -535,7 +535,7 @@
       font-weight: 800;
     }
 
-    /* الشبكة السفلية للجداول (نفس عرض وتنسيق الصفحة) */
+    /* الشبكة السفلية للجداول */
     .panels-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -948,6 +948,20 @@
         .trim();
     }
 
+    function extractSimDuration(item) {
+      const raw =
+        item?.duration ??
+        item?.validity ??
+        item?.packageDuration ??
+        item?.planDuration ??
+        item?.period ??
+        item?.days ??
+        item?.plan ??
+        "";
+      const cleaned = toEnglishDigits(raw).trim();
+      return cleaned || "غير محدد";
+    }
+
     function isSimAvailableRecord(item, returnsList = []) {
       const ser = cleanSerial(item?.serial ?? item?.id ?? "");
       const rawStatus = String(item?.status ?? "available").trim().toLowerCase();
@@ -1032,7 +1046,7 @@
       (simsList || []).forEach((item) => {
         if (!isSimAvailableRecord(item, returnsList)) return;
         const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
-        const duration = toEnglishDigits(item?.duration ?? "").trim() || "غير محدد";
+        const duration = extractSimDuration(item);
         const key = `${carrier}|||${duration}`;
 
         if (!map.has(key)) {
@@ -1334,7 +1348,7 @@
           toEnglishDigits(`عدد الموردين المسجلين: ${fmtNum(suppliersCount)}`);
 
         renderRecentInvoices(allInvoices.slice(0, 6));
-        renderInventoryAlerts(lowSimGroups, lowDeviceGroups);
+        renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevices);
       } catch (error) {
         console.error("Dashboard load error:", error);
         document.getElementById("recentInvoicesWrap").innerHTML =
@@ -1394,9 +1408,17 @@
       `;
     }
 
-    function renderInventoryAlerts(lowSimGroups, lowDeviceGroups) {
+    function renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevicesTotal) {
       const wrap = document.getElementById("alertsWrap");
       const alerts = [];
+
+      if ((availableDevicesTotal ?? 0) === 0 && !(lowDeviceGroups || []).length) {
+        alerts.push({
+          label: "نفاذ الأجهزة",
+          title: "روترات ومقويات الشبكة",
+          count: 0
+        });
+      }
 
       (lowSimGroups || []).forEach((g) => {
         alerts.push({
