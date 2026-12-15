@@ -597,6 +597,10 @@
       color: var(--text-muted);
     }
 
+    .history-search-box {
+      margin-bottom: 14px;
+    }
+
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -685,7 +689,8 @@
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link active">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-       <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -861,6 +866,14 @@
         <h3 id="historyModalTitle">سجل المعاملات</h3>
         <button class="close-modal" id="closeHistoryModal">&times;</button>
       </div>
+      <div class="history-search-box">
+        <input
+          type="text"
+          id="historySearchInput"
+          class="form-control"
+          placeholder="ابحث في سجل المعاملات (النوع، المبلغ، الطريقة، التفاصيل، التاريخ)..."
+        />
+      </div>
       <div id="historyModalBody" class="table-wrap"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" id="closeHistoryBtn">إغلاق</button>
@@ -879,6 +892,7 @@
       addDoc,
       updateDoc,
       deleteDoc,
+      setDoc,
       doc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -897,6 +911,8 @@
 
     const SESSION_KEY = "tajnet_session";
     const USER_KEY = "tajnet_user";
+    const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_ACTIVITY_LOG_KEY = "tajnet_activity_logs";
 
     const SAR_SVG = `
       <svg class="sar-symbol" viewBox="0 0 1124.14 1256.39" fill="currentColor" aria-label="ريال سعودي" role="img">
@@ -948,6 +964,35 @@
       }
     }
 
+    function queueSyncOperation(op) {
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        q.push({ ...op, queuedAt: Date.now() });
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
+      } catch (_) {}
+    }
+
+    async function flushSyncQueue() {
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        if (!q.length) return;
+        const remaining = [];
+        for (const item of q) {
+          try {
+            if (item.op === "set") {
+              await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
+            }
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (_) {}
+    }
+
     let currentTab = "customers";
     let currentHistoryTargetId = null;
     let manualAccounts = [];
@@ -966,6 +1011,48 @@
       initPage();
     }
 
+    function getCurrentUsername() {
+      const u = activeUser || getActiveSessionUser() || {};
+      return toEnglishDigits(String(u.name || u.username || u.user || "مستخدم النظام").trim() || "مستخدم النظام");
+    }
+
+    function getCurrentRoleLabel() {
+      const u = activeUser || getActiveSessionUser() || {};
+      return u.role === "admin" ? "مدير" : "مبيعات";
+    }
+
+    async function logActivity(actionType, moduleName, details, targetId = "") {
+      const now = Date.now();
+      const logId = `log_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        action: toEnglishDigits(actionType || ""),
+        module: toEnglishDigits(moduleName || "العملاء والموردين"),
+        details: toEnglishDigits(details || ""),
+        targetId: toEnglishDigits(String(targetId || "")),
+        user: getCurrentUsername(),
+        role: getCurrentRoleLabel(),
+        createdAtMs: now,
+        timestamp: new Date(now).toISOString()
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOG_KEY) || "[]");
+        const nextList = [entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 500);
+        localStorage.setItem(LOCAL_ACTIVITY_LOG_KEY, JSON.stringify(nextList));
+      } catch (_) {}
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), {
+          ...entry,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
+      }
+    }
+
     // قائمة الموبايل
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
@@ -979,7 +1066,8 @@
     });
 
     // تسجيل الخروج
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(USER_KEY);
@@ -997,6 +1085,9 @@
     });
 
     async function initPage() {
+      if (navigator.onLine) {
+        await flushSyncQueue();
+      }
       await loadAllData();
       populateSuppliersDropdown();
       renderAll();
@@ -1053,7 +1144,7 @@
           });
         });
 
-        // دمج العملاء اليدويين مع العملاء المستخرجين من الفواتير مع فصل الأسماء المختلفة
+        // فصل العملاء حسب الاسم وعدم دمج الأسماء المختلفة
         const customerMap = new Map();
 
         rawCustomers.forEach((c) => {
@@ -1076,7 +1167,7 @@
           const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || inv.clientPhone || "").trim();
           if (!invName && !invPhone) return;
 
-          const lookupKey = normalizeNameKey(invName) || `phone_${invPhone.replace(/\D+/g, "")}`;
+          const lookupKey = normalizeNameKey(invName) || `phone_only_${invPhone.replace(/\D+/g, "")}`;
           if (customerMap.has(lookupKey)) {
             const existing = customerMap.get(lookupKey);
             if (!existing.phone && invPhone) existing.phone = invPhone;
@@ -1102,10 +1193,12 @@
           const cName = normalizeNameKey(cust.name);
           const matchedInvoices = allInvoices.filter((inv) => {
             const invName = normalizeNameKey(inv.customerName || inv.customer || inv.clientName || "");
+            if (invName) {
+              return Boolean(cName) && invName === cName;
+            }
             const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || inv.clientPhone || "").replace(/\D+/g, "");
-            const cPhone = cust.phone.replace(/\D+/g, "");
-            if (invName) return cName && invName === cName;
-            return !cust.name && cPhone && invPhone && cPhone === invPhone;
+            const cPhone = (cust.phone || "").replace(/\D+/g, "");
+            return !cName && Boolean(cPhone) && Boolean(invPhone) && invPhone === cPhone;
           });
 
           return {
@@ -1305,6 +1398,13 @@
           });
         }
 
+        await logActivity(
+          "حذف دفعة سداد مورد",
+          "العملاء والموردين",
+          `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${toEnglishDigits(item.accountName || item.accountId || "-")})`,
+          settlementId
+        );
+
         showToast("تم حذف الدفعة بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
@@ -1347,7 +1447,7 @@
       }
 
       try {
-        await addDoc(collection(db, "ledger_payments"), {
+        const payRef = await addDoc(collection(db, "ledger_payments"), {
           partyType: "supplier",
           accountId: supplierId,
           accountName: targetSup.name,
@@ -1364,6 +1464,13 @@
           balance: newBalance,
           updatedAt: serverTimestamp()
         });
+
+        await logActivity(
+          "تسجيل سداد مورد",
+          "العملاء والموردين",
+          `سداد بقيمة ${fmtNum(amount)} (${paymentMethod === "network" ? "شبكة" : "كاش"}) للمورد (${targetSup.name})${note ? ` - ${note}` : ""}`,
+          payRef.id || supplierId
+        );
 
         document.getElementById("settlementAmount").value = "";
         document.getElementById("settlementNote").value = "";
@@ -1429,14 +1536,24 @@
         }
       }
 
+      const typeLabel = type === "supplier" ? "مورد" : "عميل";
+
       try {
         if (editId) {
           const payload = { name, phone, notes, updatedAt: serverTimestamp() };
           if (type === "supplier") payload.balance = openingBalance;
           await updateDoc(doc(db, "ledgers", editId), payload);
+
+          await logActivity(
+            `تعديل بيانات ${typeLabel}`,
+            "العملاء والموردين",
+            `تعديل بيانات ${typeLabel}: ${name}${phone ? ` (${phone})` : ""}${type === "supplier" ? ` - الرصيد: ${fmtNum(openingBalance)}` : ""}`,
+            editId
+          );
+
           showToast("تم تحديث البيانات بنجاح");
         } else {
-          await addDoc(collection(db, "ledgers"), {
+          const createdRef = await addDoc(collection(db, "ledgers"), {
             type,
             name,
             phone,
@@ -1445,6 +1562,14 @@
             createdAtMs: Date.now(),
             createdAt: serverTimestamp()
           });
+
+          await logActivity(
+            `إضافة ${typeLabel}`,
+            "العملاء والموردين",
+            `إضافة ${typeLabel} جديد: ${name}${phone ? ` (${phone})` : ""}${type === "supplier" ? ` - مديونية افتتاحية: ${fmtNum(openingBalance)}` : ""}`,
+            createdRef.id
+          );
+
           showToast("تمت الإضافة بنجاح");
         }
 
@@ -1467,8 +1592,15 @@
       const acc = manualAccounts.find(a => a.id === id);
       if (!acc) return;
       if (!confirm(`هل أنت متأكد من حذف "${acc.name}"؟`)) return;
+      const typeLabel = acc.normType === "supplier" ? "مورد" : "عميل";
       try {
         await deleteDoc(doc(db, "ledgers", id));
+        await logActivity(
+          `حذف ${typeLabel}`,
+          "العملاء والموردين",
+          `حذف ${typeLabel}: ${acc.name}`,
+          id
+        );
         showToast("تم الحذف بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
@@ -1480,12 +1612,22 @@
     };
 
     const historyModal = document.getElementById("historyModal");
+    const historySearchInput = document.getElementById("historySearchInput");
+
     function closeHistoryModal() {
       currentHistoryTargetId = null;
+      historySearchInput.value = "";
       historyModal.classList.remove("show");
     }
+
     document.getElementById("closeHistoryModal").addEventListener("click", closeHistoryModal);
     document.getElementById("closeHistoryBtn").addEventListener("click", closeHistoryModal);
+    historySearchInput.addEventListener("input", () => {
+      historySearchInput.value = toEnglishDigits(historySearchInput.value);
+      if (currentHistoryTargetId) {
+        renderHistoryModalContent(currentHistoryTargetId);
+      }
+    });
 
     function renderHistoryModalContent(id) {
       const cust = mergedCustomers.find(c => c.id === id || c.ledgerId === id);
@@ -1493,16 +1635,26 @@
       const target = cust || sup;
       if (!target) return;
 
+      const filterQ = toEnglishDigits(historySearchInput.value || "").trim().toLowerCase();
       document.getElementById("historyModalTitle").textContent = `سجل معاملات: ${target.name}`;
       const body = document.getElementById("historyModalBody");
 
       if (sup) {
-        const entries = supplierSettlements
+        const allEntries = supplierSettlements
           .filter(s => s.accountId === sup.id)
           .sort((a, b) => b.createdMs - a.createdMs);
 
+        const entries = filterQ
+          ? allEntries.filter(s => {
+              const methodTxt = s.paymentMethod === "network" ? "شبكة" : "كاش";
+              const dateTxt = s.createdMs ? toEnglishDigits(new Date(s.createdMs).toLocaleDateString("en-GB")) : "";
+              const hay = `سداد مورد ${fmtNum(s.amount)} ${methodTxt} ${toEnglishDigits(s.note || "")} ${dateTxt}`.toLowerCase();
+              return hay.includes(filterQ);
+            })
+          : allEntries;
+
         if (!entries.length) {
-          body.innerHTML = `<div class="empty-state">لا توجد دفعات مسجلة لهذا المورد حتى الآن.</div>`;
+          body.innerHTML = `<div class="empty-state">${filterQ ? "لا توجد معاملات مطابقة للبحث." : "لا توجد دفعات مسجلة لهذا المورد حتى الآن."}</div>`;
           return;
         }
 
@@ -1539,24 +1691,39 @@
       } else {
         const cName = normalizeNameKey(cust.name);
         const cPhone = (cust.phone || "").replace(/\D+/g, "");
-        const entries = allInvoices
+        const allEntries = allInvoices
           .filter(inv => {
             const invName = normalizeNameKey(inv.customerName || inv.customer || inv.clientName || "");
+            if (invName) {
+              return Boolean(cName) && invName === cName;
+            }
             const invPhone = toEnglishDigits(inv.customerPhone || inv.phone || inv.clientPhone || "").replace(/\D+/g, "");
-            if (invName) return cName && invName === cName;
-            return !cust.name && cPhone && invPhone && cPhone === invPhone;
+            return !cName && Boolean(cPhone) && Boolean(invPhone) && invPhone === cPhone;
           })
-          .map(inv => ({
-            kind: "فاتورة مبيعات",
-            amount: inv.total,
-            method: inv.paymentMethod === "network" ? "شبكة" : "كاش",
-            note: `فاتورة رقم ${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}`,
-            ms: inv.createdMs
-          }))
+          .map(inv => {
+            const methodTxt = inv.paymentMethod === "network" ? "شبكة" : "كاش";
+            const noteTxt = `فاتورة رقم ${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}`;
+            const dateTxt = inv.createdMs ? toEnglishDigits(new Date(inv.createdMs).toLocaleDateString("en-GB")) : "-";
+            return {
+              kind: "فاتورة مبيعات",
+              amount: inv.total,
+              method: methodTxt,
+              note: noteTxt,
+              dateStr: dateTxt,
+              ms: inv.createdMs
+            };
+          })
           .sort((a, b) => b.ms - a.ms);
 
+        const entries = filterQ
+          ? allEntries.filter(e => {
+              const hay = `${e.kind} ${fmtNum(e.amount)} ${e.method} ${e.note} ${e.dateStr}`.toLowerCase();
+              return hay.includes(filterQ);
+            })
+          : allEntries;
+
         if (!entries.length) {
-          body.innerHTML = `<div class="empty-state">لا توجد معاملات مسجلة لهذا الحساب حتى الآن.</div>`;
+          body.innerHTML = `<div class="empty-state">${filterQ ? "لا توجد معاملات مطابقة للبحث." : "لا توجد معاملات مسجلة لهذا الحساب حتى الآن."}</div>`;
           return;
         }
 
@@ -1578,7 +1745,7 @@
                   <td><span class="amount-cell">${fmtAmountSAR(e.amount)}</span></td>
                   <td>${e.method}</td>
                   <td>${e.note}</td>
-                  <td>${e.ms ? toEnglishDigits(new Date(e.ms).toLocaleDateString("en-GB")) : "-"}</td>
+                  <td>${e.dateStr}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -1589,6 +1756,7 @@
 
     window.viewHistory = (id) => {
       currentHistoryTargetId = id;
+      historySearchInput.value = "";
       renderHistoryModalContent(id);
       historyModal.classList.add("show");
     };
