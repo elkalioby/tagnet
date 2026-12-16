@@ -567,6 +567,7 @@
         <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link active">👥 المستخدمين والصلاحيات</a></li>
@@ -665,6 +666,7 @@
               <label class="perm-item"><input type="checkbox" name="perm" value="returns" checked /> المرتجعات والضمان</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="ledgers" /> العملاء والموردين</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="expenses" /> المصروفات والأرباح</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="treasury" /> الخزينة والشبكة</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="reports" /> التقارير المحاسبية</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="activity-log" /> السجل</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="users" /> المستخدمين والصلاحيات</label>
@@ -720,6 +722,7 @@
       returns: "المرتجعات",
       ledgers: "العملاء والموردين",
       expenses: "الأرباح والمصروفات",
+      treasury: "الخزينة والشبكة",
       reports: "التقارير المحاسبية",
       "activity-log": "السجل",
       users: "المستخدمين والصلاحيات",
@@ -729,8 +732,8 @@
 
     const rolePresets = {
       staff: ["sims", "devices", "pos", "returns"],
-      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "can_edit"],
-      admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "users", "can_edit", "can_delete"]
+      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "treasury", "reports", "activity-log", "can_edit"],
+      admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "treasury", "reports", "activity-log", "users", "can_edit", "can_delete"]
     };
 
     const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
@@ -1094,4 +1097,3 @@
   </script>
 </body>
 </html>
-
