@@ -22,7 +22,7 @@
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
-      --sidebar-width: 260px;
+      --sidebar-width: 265px;
     }
 
     * {
@@ -37,11 +37,14 @@
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
+      direction: rtl;
+      text-align: right;
     }
 
     /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
+      flex-shrink: 0;
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
       display: flex;
@@ -51,9 +54,13 @@
       top: 0;
       right: 0;
       bottom: 0;
-      padding: 20px 14px;
+      height: 100vh;
+      padding: 16px 14px;
       z-index: 100;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+      box-shadow: -4px 0 18px rgba(8, 47, 73, 0.16);
     }
 
     .sidebar::-webkit-scrollbar {
@@ -68,26 +75,27 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 0 8px 16px;
+      gap: 10px;
+      padding: 6px 8px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
     }
 
     .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
+      font-size: 20px;
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 20px; font-weight: 800; }
-    .brand span { font-size: 12px; color: #bae6fd; }
+    .brand h1 { font-size: 19px; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .brand span { font-size: 11.5px; color: #bae6fd; display: block; }
 
     .nav-list {
       list-style: none;
@@ -106,7 +114,8 @@
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 700;
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.2s ease, color 0.2s ease;
+      line-height: 1.3;
     }
 
     .nav-link:hover {
@@ -117,32 +126,34 @@
     .nav-link.active {
       background: #ffffff;
       color: var(--primary);
+      box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
     }
 
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 14px;
-      margin-top: 16px;
+      padding-top: 12px;
+      margin-top: 12px;
+      flex-shrink: 0;
     }
 
     .user-card {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 11px;
       border-radius: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    .user-card strong { display: block; font-size: 14px; color: #ffffff; }
-    .user-card small { font-size: 12px; color: #bae6fd; }
+    .user-card strong { display: block; font-size: 13px; color: #ffffff; }
+    .user-card small { font-size: 11.5px; color: #e0f2fe; }
 
     .logout-btn {
       width: 100%;
-      padding: 9px;
+      padding: 8px 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -528,7 +539,7 @@
     }
 
     @media (max-width: 768px) {
-      .sidebar { position: static; width: 100%; }
+      .sidebar { position: static; width: 100%; height: auto; }
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
       .form-grid, .perms-grid { grid-template-columns: 1fr; }
@@ -550,22 +561,22 @@
 
       <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
-        <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
-        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+        <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
         <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
-        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
-        <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
+        <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
-        <li><a href="activity-log.html" class="nav-link">📋 السجل</a></li>
-        <li><a href="users.html" class="nav-link active">🔐 المستخدمين والصلاحيات</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
+        <li><a href="users.html" class="nav-link active">👥 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
 
     <div class="sidebar-footer">
       <div class="user-card">
         <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مدير</small>
+        <small id="userRole">مدير النظام</small>
       </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
@@ -1083,3 +1094,4 @@
   </script>
 </body>
 </html>
+```[cite: 9]
