@@ -557,7 +557,7 @@
       border: 1.5px solid var(--primary);
       border-radius: 10px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-      max-height: 230px;
+      max-height: 220px;
       overflow-y: auto;
       z-index: 250;
     }
@@ -1194,8 +1194,13 @@
       if (!dropdown) return;
 
       const q = toEnglishDigits(String(queryText || "")).trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.remove("open");
+        dropdown.innerHTML = "";
+        return;
+      }
+
       const matches = customersDirectory.filter((c) => {
-        if (!q) return true;
         return (
           c.name.toLowerCase().includes(q) ||
           c.phone.toLowerCase().includes(q)
@@ -1208,7 +1213,7 @@
         return;
       }
 
-      dropdown.innerHTML = matches.slice(0, 15).map((c) => `
+      dropdown.innerHTML = matches.slice(0, 8).map((c) => `
         <div
           class="customer-option"
           data-cust-name="${escapeHtml(c.name)}"
@@ -1883,7 +1888,11 @@
 
     customerNameEl.addEventListener("focus", () => {
       normalizeInput(customerNameEl);
-      renderCustomerDropdown(customerNameEl.value);
+      if (customerNameEl.value.trim()) {
+        renderCustomerDropdown(customerNameEl.value);
+      } else {
+        customerDropdownEl.classList.remove("open");
+      }
     });
 
     customerNameEl.addEventListener("input", () => {
