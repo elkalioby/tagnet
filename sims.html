@@ -75,7 +75,21 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow-y: auto;
       box-shadow: -4px 0 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
     }
 
     .brand-box {
@@ -105,7 +119,6 @@
     .side-link {
       display: flex;
       align-items: center;
-      gap: 10px;
       padding: 11px 14px;
       border-radius: 10px;
       color: #e2e8f0;
@@ -126,18 +139,13 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
-    .side-icon {
-      font-size: 16px;
-      width: 20px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
     /* المحتوى الرئيسي */
     .main-content {
+      margin-right: 265px;
       flex: 1;
       padding: 22px;
       min-width: 0;
+      max-width: calc(100% - 265px);
     }
 
     .page-header {
@@ -366,8 +374,13 @@
       transition: opacity 0.2s, background 0.2s;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-plus {
@@ -676,32 +689,54 @@
       gap: 6px;
     }
 
-    .icon-btn {
-      width: 32px;
-      height: 32px;
+    .action-btn {
+      padding: 5px 10px;
       border: none;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: opacity 0.15s;
     }
 
-    .icon-btn:hover {
-      transform: scale(1.05);
-      opacity: 0.92;
+    .action-btn:hover {
+      opacity: 0.9;
     }
 
-    .icon-edit {
+    .action-edit {
       background: #e0f2fe;
       color: var(--primary-dark);
     }
 
-    .icon-delete {
+    .action-delete {
       background: #fee2e2;
       color: var(--danger);
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .pagination-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .modal-backdrop {
@@ -773,6 +808,25 @@
       justify-content: flex-end;
       flex-shrink: 0;
     }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+      }
+      .app-shell {
+        flex-direction: column;
+      }
+      .main-content {
+        margin-right: 0;
+        max-width: 100%;
+      }
+      .top-row-grid,
+      .pricing-row-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -785,46 +839,16 @@
       </div>
 
       <nav class="side-nav">
-        <a href="dashboard.html" class="side-link">
-          <span class="side-icon">📊</span>
-          <span>لوحة التحكم</span>
-        </a>
-        <a href="sims.html" class="side-link active">
-          <span class="side-icon">📶</span>
-          <span>شرائح الإنترنت</span>
-        </a>
-        <a href="devices.html" class="side-link">
-          <span class="side-icon">📡</span>
-          <span>الروتر ومقويات الشبكة</span>
-        </a>
-        <a href="pos.html" class="side-link">
-          <span class="side-icon">🧾</span>
-          <span>نقطة البيع والفواتير</span>
-        </a>
-        <a href="returns.html" class="side-link">
-          <span class="side-icon">↩️</span>
-          <span>المرتجعات والضمان</span>
-        </a>
-        <a href="ledgers.html" class="side-link">
-          <span class="side-icon">📒</span>
-          <span>العملاء والموردين</span>
-        </a>
-        <a href="expenses.html" class="side-link">
-          <span class="side-icon">💰</span>
-          <span>المصروفات والأرباح</span>
-        </a>
-        <a href="reports.html" class="side-link">
-          <span class="side-icon">📈</span>
-          <span>التقارير المحاسبية</span>
-        </a>
-        <a href="activity-log.html" class="side-link">
-          <span class="side-icon">🕒</span>
-          <span>السجل</span>
-        </a>
-        <a href="users.html" class="side-link">
-          <span class="side-icon">👥</span>
-          <span>المستخدمين والصلاحيات</span>
-        </a>
+        <a href="dashboard.html" class="side-link">لوحة التحكم</a>
+        <a href="sims.html" class="side-link active">شرائح الإنترنت</a>
+        <a href="devices.html" class="side-link">الروتر ومقويات الشبكة</a>
+        <a href="pos.html" class="side-link">نقطة البيع والفواتير</a>
+        <a href="returns.html" class="side-link">المرتجعات والضمان</a>
+        <a href="ledgers.html" class="side-link">العملاء والموردين</a>
+        <a href="expenses.html" class="side-link">المصروفات والأرباح</a>
+        <a href="reports.html" class="side-link">التقارير المحاسبية</a>
+        <a href="activity-log.html" class="side-link">السجل</a>
+        <a href="users.html" class="side-link">المستخدمين والصلاحيات</a>
       </nav>
     </aside>
 
@@ -1002,7 +1026,7 @@
             class="form-control"
             style="max-width:390px;"
             placeholder="البحث برقم الشريحة أو الرمز بأدخال اخر 4 ارقام من السيريال"
-            oninput="normalizeInputDigits(this); renderSimsTable();"
+            oninput="normalizeInputDigits(this); currentPage = 1; renderSimsTable();"
           />
         </div>
 
@@ -1026,6 +1050,14 @@
             </thead>
             <tbody id="simsTableBody"></tbody>
           </table>
+        </div>
+
+        <div id="paginationBar" class="pagination-bar" style="display:none;">
+          <div id="paginationInfo" class="pagination-info"></div>
+          <div class="pagination-controls">
+            <button type="button" id="prevPageBtn" class="btn btn-primary" onclick="goToPrevPage()">السابق</button>
+            <button type="button" id="nextPageBtn" class="btn btn-primary" onclick="goToNextPage()">التالي</button>
+          </div>
         </div>
       </div>
     </main>
@@ -1157,6 +1189,7 @@
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const SESSION_FORM_KEY = "tajnet_sims_active_session_form";
+    const PAGE_SIZE = 10;
 
     localStorage.removeItem("tajnet_sims_sticky_fields");
 
@@ -1169,6 +1202,7 @@
     let suppliersList = [];
     let ledgersRecords = [];
     let pricingRules = {};
+    let currentPage = 1;
 
     const html5QrCode = new Html5Qrcode("reader", { verbose: false });
     let isCameraRunning = false;
@@ -1265,15 +1299,15 @@
     function getSimStatusBadgeHtml(item) {
       const kind = getSimStateKind(item);
       if (kind === "returned") {
-        return `<span class="status-pill status-returned-label" title="مرتجع" aria-label="مرتجع">مرتجع</span>`;
+        return `<span class="status-pill status-returned-label">مرتجع</span>`;
       }
       if (kind === "replaced") {
-        return `<span class="status-pill status-replaced-label" title="استبدال" aria-label="استبدال">استبدال</span>`;
+        return `<span class="status-pill status-replaced-label">استبدال</span>`;
       }
       if (kind === "sold") {
-        return `<span class="status-pill status-sold-label" title="مباع" aria-label="مباع">مباع</span>`;
+        return `<span class="status-pill status-sold-label">مباع</span>`;
       }
-      return `<span class="status-pill status-available-label" title="متاح" aria-label="متاح">متاح</span>`;
+      return `<span class="status-pill status-available-label">متاح</span>`;
     }
 
     function updateAvailableStockCounter() {
@@ -2113,6 +2147,7 @@
       batchSerials = [];
       renderBatchChips();
       persistSessionInputs();
+      currentPage = 1;
       updateAvailableStockCounter();
       renderSimsTable();
 
@@ -2275,13 +2310,29 @@
       }
     };
 
+    window.goToPrevPage = function() {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        renderSimsTable();
+      }
+    };
+
+    window.goToNextPage = function() {
+      currentPage += 1;
+      renderSimsTable();
+    };
+
     window.renderSimsTable = function() {
       updateAvailableStockCounter();
       const qRaw = cleanSearchQuery(document.getElementById("searchSimsInput").value).toLowerCase();
       const qCode = cleanSerial(document.getElementById("searchSimsInput").value).toLowerCase();
       const tbody = document.getElementById("simsTableBody");
+      const paginationBar = document.getElementById("paginationBar");
+      const paginationInfo = document.getElementById("paginationInfo");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
 
-      const rows = simsData.filter(item => {
+      const filteredRows = simsData.filter(item => {
         if (!qRaw && !qCode) return true;
         const serialClean = cleanSerial(item.serial || "").toLowerCase();
         const planCodeText = toEnglishDigits(item.planCode || "").trim().toLowerCase();
@@ -2295,17 +2346,25 @@
         return matchesSerial || matchesCode;
       });
 
-      if (!rows.length) {
+      if (!filteredRows.length) {
         tbody.innerHTML = `<tr><td colspan="12" style="padding:16px; color:#64748b;">لا توجد شرائح مسجلة.</td></tr>`;
+        paginationBar.style.display = "none";
         return;
       }
 
-      tbody.innerHTML = rows
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = filteredRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+      tbody.innerHTML = pageRows
         .map(item => {
           const serialDisp = toEnglishDigits(item.serial);
           const statusDisp = getSimStatusBadgeHtml(item);
           const deleteBtnHtml = canDeleteRecords
-            ? `<button type="button" class="icon-btn icon-delete" onclick="deleteSimItem('${serialDisp}')" title="حذف">🗑️</button>`
+            ? `<button type="button" class="action-btn action-delete" onclick="deleteSimItem('${serialDisp}')">حذف</button>`
             : "";
 
           const costDisp = item.costPrice !== null && item.costPrice !== undefined && item.costPrice !== "" ? formatPriceWithSAR(item.costPrice) : "-";
@@ -2329,7 +2388,7 @@
               <td>${userDisplay}</td>
               <td>
                 <div class="action-cell">
-                  <button type="button" class="icon-btn icon-edit" onclick="openEditSimModal('${serialDisp}')" title="تعديل">✏️</button>
+                  <button type="button" class="action-btn action-edit" onclick="openEditSimModal('${serialDisp}')">تعديل</button>
                   ${deleteBtnHtml}
                 </div>
               </td>
@@ -2337,6 +2396,15 @@
           `;
         })
         .join("");
+
+      paginationBar.style.display = "flex";
+      const fromNum = startIndex + 1;
+      const toNum = startIndex + pageRows.length;
+      paginationInfo.textContent = toEnglishDigits(
+        `صفحة ${currentPage} من ${totalPages} — عرض ${fromNum} إلى ${toNum} من أصل ${filteredRows.length}`
+      );
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
     };
 
     async function loadInitialData() {
