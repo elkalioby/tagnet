@@ -270,8 +270,8 @@
 
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(160px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
+      gap: 14px;
       align-items: end;
     }
 
@@ -442,15 +442,11 @@
       display: none;
     }
 
-    @media (max-width: 1250px) {
-      .filter-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
-    }
-
     @media (max-width: 1150px) {
       .stats-grid,
       .stats-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
       .two-col { grid-template-columns: 1fr; }
-      .filter-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+      .filter-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
@@ -459,7 +455,6 @@
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
       .stats-grid,
       .stats-grid.cols-3 { grid-template-columns: 1fr; }
-      .filter-grid { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -545,18 +540,9 @@
         <button type="button" class="period-btn" data-period="6months">آخر 6 أشهر</button>
         <button type="button" class="period-btn" data-period="year">سنة</button>
         <button type="button" class="period-btn" data-period="all">كل الفترات</button>
-        <button type="button" class="period-btn" data-period="custom">فترة مخصصة</button>
       </div>
 
       <div class="filter-grid">
-        <div class="filter-group">
-          <label for="filterFromDate">من تاريخ</label>
-          <input type="date" id="filterFromDate" class="form-control" />
-        </div>
-        <div class="filter-group">
-          <label for="filterToDate">إلى تاريخ</label>
-          <input type="date" id="filterToDate" class="form-control" />
-        </div>
         <div class="filter-group">
           <label for="filterSupplier">المورد</label>
           <select id="filterSupplier" class="form-control">
@@ -631,8 +617,7 @@
       "3months": "آخر 3 أشهر",
       "6months": "آخر 6 أشهر",
       year: "سنة",
-      all: "كل الفترات",
-      custom: "فترة مخصصة"
+      all: "كل الفترات"
     };
 
     let state = {
@@ -767,15 +752,6 @@
       const clean = toEnDigits(String(rawVal)).trim();
       if (!clean) return 0;
 
-      const isoDayMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (isoDayMatch) {
-        const year = Number(isoDayMatch[1]);
-        const month = Number(isoDayMatch[2]) - 1;
-        const day = Number(isoDayMatch[3]);
-        const d = new Date(year, month, day, 12, 0, 0, 0);
-        if (!Number.isNaN(d.getTime())) return d.getTime();
-      }
-
       const dmyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (dmyMatch) {
         const day = Number(dmyMatch[1]);
@@ -787,20 +763,6 @@
 
       const parsed = Date.parse(clean);
       return Number.isNaN(parsed) ? 0 : parsed;
-    }
-
-    function parseDateInputStartMs(dateStr) {
-      const clean = toEnDigits(String(dateStr || "")).trim();
-      const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (!m) return null;
-      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0).getTime();
-    }
-
-    function parseDateInputEndMs(dateStr) {
-      const clean = toEnDigits(String(dateStr || "")).trim();
-      const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (!m) return null;
-      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999).getTime();
     }
 
     function formatDisplayDate(ms, fallbackRaw = "") {
@@ -930,22 +892,10 @@
     }
 
     function inSelectedPeriod(rec) {
-      const fromStr = document.getElementById("filterFromDate").value;
-      const toStr = document.getElementById("filterToDate").value;
-      const fromMs = parseDateInputStartMs(fromStr);
-      const toMs = parseDateInputEndMs(toStr);
-      const ms = extractRecordMs(rec);
-
-      if (fromMs !== null || toMs !== null) {
-        if (!ms) return true;
-        if (fromMs !== null && ms < fromMs) return false;
-        if (toMs !== null && ms > toMs) return false;
-        return true;
-      }
-
-      if (state.activePeriod === "all" || state.activePeriod === "custom") return true;
+      if (state.activePeriod === "all") return true;
       const startMs = getPeriodStartMs(state.activePeriod);
       if (!startMs) return true;
+      const ms = extractRecordMs(rec);
       if (!ms) return true;
       return ms >= startMs;
     }
@@ -1024,14 +974,7 @@
     }
 
     function getFilterContext() {
-      const fromStr = document.getElementById("filterFromDate").value;
-      const toStr = document.getElementById("filterToDate").value;
-      let periodLabel = PERIOD_LABELS[state.activePeriod] || "الشهر الحالي";
-
-      if (fromStr || toStr) {
-        periodLabel = `الفترة من ${fromStr ? toEnDigits(fromStr) : "البداية"} إلى ${toStr ? toEnDigits(toStr) : "اليوم"}`;
-      }
-
+      const periodLabel = PERIOD_LABELS[state.activePeriod] || "الشهر الحالي";
       return {
         supplier: document.getElementById("filterSupplier").value.trim(),
         customer: document.getElementById("filterCustomer").value.trim(),
@@ -1627,33 +1570,10 @@
     document.getElementById("quickPeriods").addEventListener("click", (e) => {
       const btn = e.target.closest(".period-btn");
       if (!btn) return;
-      const chosenPeriod = btn.getAttribute("data-period") || "month";
       document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.activePeriod = chosenPeriod;
-      if (chosenPeriod !== "custom") {
-        document.getElementById("filterFromDate").value = "";
-        document.getElementById("filterToDate").value = "";
-      }
+      state.activePeriod = btn.getAttribute("data-period") || "month";
       renderActiveReport();
-    });
-
-    ["filterFromDate", "filterToDate"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", () => {
-        const hasRange = Boolean(document.getElementById("filterFromDate").value || document.getElementById("filterToDate").value);
-        if (hasRange) {
-          state.activePeriod = "custom";
-          document.querySelectorAll(".period-btn").forEach((b) => {
-            b.classList.toggle("active", b.getAttribute("data-period") === "custom");
-          });
-        } else if (state.activePeriod === "custom") {
-          state.activePeriod = "month";
-          document.querySelectorAll(".period-btn").forEach((b) => {
-            b.classList.toggle("active", b.getAttribute("data-period") === "month");
-          });
-        }
-        renderActiveReport();
-      });
     });
 
     document.getElementById("reportTabs").addEventListener("click", (e) => {
