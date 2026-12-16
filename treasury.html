@@ -1199,17 +1199,18 @@
         const accBadge = e.account === "cash"
           ? `<span class="badge cash">كاش</span>`
           : `<span class="badge network">شبكة</span>`;
-        const outDisplay = e.isHandover && e.status === "rejected"
+        const inCell = e.inAmt > 0 ? `+${fmt(e.inAmt)}` : "-";
+        const outCell = e.isHandover && e.status === "rejected"
           ? `<span style="color:var(--text-muted);text-decoration:line-through;">${fmt(e.displayAmt)}</span>`
-          : (e.outAmt > 0 ? "-" + fmt(e.outAmt) : "-");
+          : (e.outAmt > 0 ? `-${fmt(e.outAmt)}` : "-");
 
         return `
           <tr>
             <td class="num">${escapeHtml(formatDt(e.date))}</td>
             <td><span class="badge kind">${escapeHtml(e.kind)}</span></td>
             <td>${accBadge}</td>
-            <td class="num pos">${e.inAmt > 0 ? "+" + fmt(e.inAmt) : "-"}</td>
-            <td class="num neg">${outDisplay}</td>
+            <td class="num pos">${inCell}</td>
+            <td class="num neg">${outCell}</td>
             <td class="note-col">${escapeHtml(e.note || "-")}</td>
             <td>${escapeHtml(e.by)}</td>
             <td class="action-col">${renderActionsCell(e)}</td>
