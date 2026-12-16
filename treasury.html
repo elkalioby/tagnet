@@ -842,11 +842,11 @@
 
     function resolveUserOnly(docObj, fallbackName) {
       const candidates = [
+        docObj?.username,
+        docObj?.userName,
+        docObj?.user,
         docObj?.createdBy,
         docObj?.createdByName,
-        docObj?.user,
-        docObj?.userName,
-        docObj?.username,
         docObj?.actorName,
         docObj?.cashierName,
         docObj?.addedBy
@@ -881,6 +881,7 @@
         category: "ledgers",
         action,
         details,
+        username: currentActor.name,
         user: currentActor.name,
         actorName: currentActor.name,
         userName: currentActor.name,
@@ -1265,9 +1266,10 @@
         type,
         amount,
         note,
+        username: currentActor.name,
+        user: currentActor.name,
         createdBy: currentActor.name,
         createdByName: currentActor.name,
-        user: currentActor.name,
         createdAt: serverTimestamp()
       };
 
@@ -1415,7 +1417,7 @@
       }
 
       const actorName = cleanStr(
-        savedUser?.name || savedUser?.username || user?.email,
+        savedUser?.username || savedUser?.name || user?.email,
         "مستخدم النظام"
       );
       const actorRole = cleanStr(savedUser?.role, "staff");
