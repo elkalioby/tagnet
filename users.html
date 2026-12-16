@@ -428,6 +428,7 @@
       font-size: 14px;
       background: #f8fafc;
       outline: none;
+      text-align: right;
     }
 
     .form-control:focus {
@@ -513,23 +514,6 @@
       cursor: pointer;
     }
 
-    .protect-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      color: #065f46;
-      cursor: pointer;
-    }
-
-    .protect-box input {
-      margin-top: 3px;
-    }
-
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -581,7 +565,7 @@
     <div class="sidebar-footer">
       <div class="user-card">
         <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مدير النظام</small>
+        <small id="userRole">مدير</small>
       </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
@@ -645,12 +629,12 @@
           </div>
           <div class="form-group">
             <label for="newUserUsername">اسم المستخدم *</label>
-            <input type="text" id="newUserUsername" class="form-control" placeholder="مثال: ahmed_sales" required dir="ltr" autocomplete="off" />
+            <input type="text" id="newUserUsername" class="form-control" placeholder="مثال: ahmed_sales" required dir="rtl" autocomplete="off" />
           </div>
           <div class="form-group">
             <label for="newUserPass">كلمة المرور *</label>
             <div class="pass-wrap">
-              <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور" required dir="ltr" autocomplete="new-password" />
+              <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور" required dir="rtl" autocomplete="new-password" />
               <button type="button" class="toggle-pass-btn" id="togglePassBtn" title="إظهار / إخفاء كلمة المرور">👁️</button>
             </div>
           </div>
@@ -678,16 +662,6 @@
               <label class="perm-item"><input type="checkbox" name="perm" value="can_edit" /> صلاحية التعديل</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="can_delete" /> صلاحية الحذف</label>
             </div>
-          </div>
-
-          <div class="form-group full" style="margin-bottom: 4px;">
-            <label class="protect-box">
-              <input type="checkbox" id="newUserProtected" />
-              <span>
-                <strong>حماية هذا الحساب من التعديل أو الحذف أو الإيقاف</strong><br />
-                يُفعّل تلقائياً لأول حساب مدير تضيفه لحماية حسابك الأساسي في النظام.
-              </span>
-            </label>
           </div>
         </div>
         <div class="modal-actions">
@@ -766,7 +740,6 @@
       return Array.isArray(savedUser.permissions) && savedUser.permissions.includes(permKey);
     }
 
-    // تسجيل العمليات في السجل المحلي وقائمة المزامنة + Firestore
     async function logActivity(actionType, details) {
       const actor = savedUser?.name || savedUser?.username || "admin";
       const entry = {
@@ -820,25 +793,14 @@
       });
     }
 
-    // فتح نافذة الإضافة
     document.getElementById("openAddUserBtn").addEventListener("click", () => {
       document.getElementById("userForm").reset();
       document.getElementById("editUserId").value = "";
       document.getElementById("modalTitle").textContent = "إضافة مستخدم جديد";
       document.getElementById("saveUserBtn").textContent = "إضافة مستخدم";
       document.getElementById("newUserPass").type = "password";
-
-      // إذا لم يكن هناك أي مستخدم مضاف بعد، نفعّل الحماية والمدير تلقائياً لأول حساب
-      if (allUsers.length === 0) {
-        document.getElementById("newUserRole").value = "admin";
-        applyRolePreset("admin");
-        document.getElementById("newUserProtected").checked = true;
-      } else {
-        document.getElementById("newUserRole").value = "staff";
-        applyRolePreset("staff");
-        document.getElementById("newUserProtected").checked = false;
-      }
-
+      document.getElementById("newUserRole").value = "staff";
+      applyRolePreset("staff");
       document.getElementById("addUserModal").classList.add("open");
     });
 
@@ -886,9 +848,9 @@
       const active = allUsers.filter((u) => (u.status || "active") === "active").length;
       const admins = allUsers.filter((u) => u.role === "admin").length;
 
-      document.getElementById("statTotalUsers").textContent = total.toLocaleString("ar-EG");
-      document.getElementById("statActiveUsers").textContent = active.toLocaleString("ar-EG");
-      document.getElementById("statAdmins").textContent = admins.toLocaleString("ar-EG");
+      document.getElementById("statTotalUsers").textContent = total.toLocaleString("en-US");
+      document.getElementById("statActiveUsers").textContent = active.toLocaleString("en-US");
+      document.getElementById("statAdmins").textContent = admins.toLocaleString("en-US");
     }
 
     function isAccountProtected(u) {
@@ -903,7 +865,7 @@
     function renderUsersTable() {
       const wrap = document.getElementById("usersTableWrap");
       if (!allUsers.length) {
-        wrap.innerHTML = `<div class="empty-state">لا يوجد مستخدمون مسجلون في قاعدة البيانات بعد. اضغط على "+ إضافة مستخدم جديد" لإضافة حسابك الأساسي وحمايته.</div>`;
+        wrap.innerHTML = `<div class="empty-state">لا يوجد مستخدمون مسجلون في قاعدة البيانات بعد. اضغط على "+ إضافة مستخدم جديد" للبدء.</div>`;
         return;
       }
 
@@ -949,7 +911,7 @@
         return `
           <tr>
             <td><strong>${u.name || "-"}</strong>${protectedBadge}</td>
-            <td style="font-family:monospace; direction:ltr;">${displayUsername}</td>
+            <td style="font-family:monospace; direction:ltr; text-align:right;">${displayUsername}</td>
             <td>${roleBadge}</td>
             <td class="perms-cell">${permsList}</td>
             <td>${statusBadge}</td>
@@ -974,7 +936,6 @@
         </table>
       `;
 
-      // زر تعديل مستخدم
       wrap.querySelectorAll("[data-edit-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-edit-id");
@@ -993,7 +954,6 @@
           document.getElementById("newUserUsername").value = target.username || target.email || "";
           document.getElementById("newUserPass").value = target.password || "";
           document.getElementById("newUserPass").type = "password";
-          document.getElementById("newUserProtected").checked = Boolean(target.protected);
 
           const userPerms = Array.isArray(target.permissions) ? target.permissions : [];
           document.querySelectorAll('input[name="perm"]').forEach((cb) => {
@@ -1004,7 +964,6 @@
         });
       });
 
-      // زر إيقاف / تفعيل
       wrap.querySelectorAll("[data-toggle-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-toggle-id");
@@ -1029,7 +988,6 @@
         });
       });
 
-      // زر حذف
       wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-del-id");
@@ -1062,7 +1020,6 @@
       const role = document.getElementById("newUserRole").value;
       const username = document.getElementById("newUserUsername").value.trim().toLowerCase().replace(/\s+/g, "");
       const password = document.getElementById("newUserPass").value;
-      const isProtected = document.getElementById("newUserProtected").checked;
       const permissions = Array.from(document.querySelectorAll('input[name="perm"]:checked')).map((cb) => cb.value);
 
       if (!username) {
@@ -1070,7 +1027,6 @@
         return;
       }
 
-      // فحص تكرار اسم المستخدم
       const duplicate = allUsers.find((u) => {
         const existingUname = (u.username || u.email || "").trim().toLowerCase();
         return existingUname === username && u.id !== editId;
@@ -1096,8 +1052,7 @@
             role,
             username,
             password,
-            permissions,
-            protected: isProtected
+            permissions
           });
           await logActivity("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`);
         } else {
@@ -1107,7 +1062,6 @@
             username,
             password,
             permissions,
-            protected: isProtected,
             status: "active",
             createdAt: serverTimestamp()
           });
