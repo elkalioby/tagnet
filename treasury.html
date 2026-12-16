@@ -211,16 +211,18 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-right: 7px solid #d97706;
       color: #78350f;
-      border-radius: 14px;
-      padding: 13px 18px;
+      border-radius: 15px;
+      padding: 14px 18px;
       margin-bottom: 18px;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.14);
     }
 
     .admin-alert-banner.show { display: flex; }
@@ -590,7 +592,7 @@
     </div>
 
     <div id="adminPendingBanner" class="admin-alert-banner">
-      <span id="adminPendingText">⚠️ يوجد طلبات تسليم عهدة بانتظار موافقتك.</span>
+      <span id="adminPendingText">⚠️ تنبيه لمدير النظام: يوجد طلبات تسليم عهدة بانتظار موافقتك.</span>
       <button type="button" id="jumpPendingBtn" class="btn-action warn">عرض المعلّقة</button>
     </div>
 
@@ -599,25 +601,25 @@
     <section class="stats-grid">
       <div class="stat-card">
         <span>💵 رصيد الخزينة (كاش)</span>
-        <strong class="pos num" id="cashBalance">0.00</strong>
+        <strong class="pos num" id="cashBalance">0</strong>
         <div class="stat-sub">
-          <span>داخل: <b class="num" id="cashIn">0.00</b></span>
-          <span>خارج: <b class="num" id="cashOut">0.00</b></span>
+          <span>داخل: <b class="num" id="cashIn">0</b></span>
+          <span>خارج: <b class="num" id="cashOut">0</b></span>
         </div>
       </div>
 
       <div class="stat-card">
         <span>💳 رصيد الشبكة (البنك)</span>
-        <strong class="info-c num" id="networkBalance">0.00</strong>
+        <strong class="info-c num" id="networkBalance">0</strong>
         <div class="stat-sub">
-          <span>داخل: <b class="num" id="networkIn">0.00</b></span>
-          <span>خارج: <b class="num" id="networkOut">0.00</b></span>
+          <span>داخل: <b class="num" id="networkIn">0</b></span>
+          <span>خارج: <b class="num" id="networkOut">0</b></span>
         </div>
       </div>
 
       <div class="stat-card">
         <span>⏳ تسليم عهد بانتظار الموافقة</span>
-        <strong class="warn-c num" id="pendingHandoverTotal">0.00</strong>
+        <strong class="warn-c num" id="pendingHandoverTotal">0</strong>
         <div class="stat-sub">
           <span>عدد الطلبات المعلّقة</span>
           <b class="num" id="pendingHandoverCount">0</b>
@@ -626,7 +628,7 @@
 
       <div class="stat-card">
         <span>💰 إجمالي السيولة</span>
-        <strong class="num" id="totalLiquidity">0.00</strong>
+        <strong class="num" id="totalLiquidity">0</strong>
         <div class="stat-sub">
           <span>حركات الدورة الحالية</span>
           <b class="num" id="cycleCount">0</b>
@@ -675,7 +677,7 @@
 
         <div class="field">
           <label for="txAmount">المبلغ</label>
-          <input id="txAmount" type="number" step="0.01" min="0.01" class="form-control num" placeholder="0.00" required />
+          <input id="txAmount" type="number" step="any" min="0.01" class="form-control num" placeholder="0" required />
         </div>
 
         <div class="field">
@@ -733,7 +735,7 @@
       </div>
       <div class="field" style="margin-bottom:12px;">
         <label for="actualAmount">المبلغ الفعلي الموجود حالياً</label>
-        <input id="actualAmount" type="number" step="0.01" class="form-control num" placeholder="0.00" />
+        <input id="actualAmount" type="number" step="any" class="form-control num" placeholder="0" />
       </div>
       <button type="button" id="calcDiffBtn" class="btn-action primary" style="width:100%; justify-content:center;">احسب المطابقة</button>
       <div class="audit-box" id="auditResult"></div>
@@ -780,10 +782,14 @@
     let currentBalances = { cash: 0, network: 0 };
     let allEntries = [];
 
-    const fmt = (n) => Number(n || 0).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    const fmt = (n) => {
+      const num = Number(n || 0);
+      if (!Number.isFinite(num)) return "0";
+      return num.toLocaleString("en-US", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 4
+      });
+    };
 
     const accLabel = (acc) => (acc === "network" ? "الشبكة" : "الكاش");
 
@@ -1003,7 +1009,6 @@
             pendingCount += 1;
             pendingSum += amt;
           }
-          // مخصوم أثناء pending و approved، ويرجع تلقائياً عند rejected
           const affectsBalance = st !== "rejected";
           entries.push({
             docId: tx.id,
