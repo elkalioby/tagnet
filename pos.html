@@ -961,6 +961,7 @@
     let stockPage = 1;
     let invoicesPage = 1;
     let usedInvoiceNumbers = new Set();
+    let appInitialized = false;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -1223,15 +1224,33 @@
     function getSessionObject() {
       try {
         const raw =
-          localStorage.getItem("tajnet_session") ||
           sessionStorage.getItem("tajnet_session") ||
+          localStorage.getItem("tajnet_session") ||
           sessionStorage.getItem("tajnet_user") ||
+          localStorage.getItem("tajnet_user") ||
+          sessionStorage.getItem("tagnet_user") ||
           localStorage.getItem("tagnet_user") ||
           "";
-        return raw ? JSON.parse(raw) : {};
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+            return {};
+          }
+          if (parsed.user && typeof parsed.user === "object") {
+            return { ...parsed.user };
+          }
+          return parsed;
+        }
+        return {};
       } catch (_) {
         return {};
       }
+    }
+
+    function hasValidLocalSession() {
+      const s = getSessionObject();
+      return Boolean(s && (s.username || s.userName || s.name || s.user || s.role || s.id));
     }
 
     function getCurrentUsername() {
@@ -1387,20 +1406,33 @@
       renderStockList();
     }
 
-    onAuthStateChanged(auth, (user) => {
-      const savedUser = getSessionObject();
-      if (!user && !savedUser.username && !savedUser.name) {
-        window.location.href = "index.html";
-        return;
-      }
+    function startPosAppOnce() {
+      if (appInitialized) return;
+      appInitialized = true;
       renderHeaderMeta();
       loadAllData();
+    }
+
+    if (hasValidLocalSession()) {
+      startPosAppOnce();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        startPosAppOnce();
+        return;
+      }
+      if (!hasValidLocalSession()) {
+        window.location.href = "index.html";
+      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
       sessionStorage.removeItem("tajnet_user");
       sessionStorage.removeItem("tajnet_session");
+      localStorage.removeItem("tajnet_session");
+      localStorage.removeItem("tajnet_user");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
