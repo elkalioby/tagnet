@@ -51,50 +51,60 @@
       top: 0;
       right: 0;
       bottom: 0;
-      padding: 24px 16px;
+      padding: 20px 14px;
       z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 0 8px 20px;
+      padding: 0 8px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .brand-badge {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 21px;
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 21px; font-weight: 800; }
+    .brand h1 { font-size: 20px; font-weight: 800; }
     .brand span { font-size: 12px; color: #bae6fd; }
 
     .nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nav-link {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
+      gap: 10px;
+      padding: 9px 12px;
       border-radius: 10px;
       color: #e2e8f0;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       transition: background 0.2s, color 0.2s;
     }
@@ -111,7 +121,8 @@
 
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 16px;
+      padding-top: 14px;
+      margin-top: 16px;
     }
 
     .user-card {
@@ -126,12 +137,12 @@
 
     .logout-btn {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -172,6 +183,12 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -186,6 +203,8 @@
       color: var(--text-main);
       border: 1px solid var(--border);
     }
+
+    .btn-outline:hover { background: #f8fafc; }
 
     .mini-stats {
       display: grid;
@@ -233,13 +252,14 @@
       padding: 13px 14px;
       font-size: 13.5px;
       border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      vertical-align: middle;
     }
 
     th {
       background: #f8fafc;
       color: var(--text-muted);
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .badge {
@@ -248,12 +268,27 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .b-admin { background: #e0f2fe; color: #075985; }
+    .b-supervisor { background: #fef3c7; color: #92400e; }
     .b-staff { background: #f3e8ff; color: #6b21a8; }
     .b-active { background: #dcfce7; color: #166534; }
     .b-disabled { background: #fee2e2; color: #991b1b; }
+    .b-protected {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      margin-right: 6px;
+      font-size: 11px;
+    }
+
+    .perms-cell {
+      min-width: 240px;
+      max-width: 380px;
+      white-space: normal;
+    }
 
     .perm-chip {
       display: inline-block;
@@ -263,7 +298,17 @@
       padding: 2px 7px;
       font-size: 11.5px;
       font-weight: 700;
-      margin: 1px;
+      margin: 2px;
+    }
+
+    .perm-chip.action-chip {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
     }
 
     .btn-small {
@@ -273,6 +318,17 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .btn-small:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
     }
 
     .btn-toggle {
@@ -283,7 +339,18 @@
     .btn-del {
       background: #fee2e2;
       color: var(--danger);
-      margin-right: 4px;
+    }
+
+    .protected-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+      background: #ecfdf5;
+      padding: 4px 10px;
+      border-radius: 8px;
     }
 
     .empty-state {
@@ -293,7 +360,7 @@
       font-size: 14px;
     }
 
-    /* نافذة إضافة مستخدم */
+    /* نافذة إضافة / تعديل مستخدم */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -311,7 +378,7 @@
       background: #ffffff;
       border-radius: 18px;
       width: 100%;
-      max-width: 540px;
+      max-width: 600px;
       padding: 24px 26px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
       max-height: 92vh;
@@ -343,7 +410,7 @@
       gap: 12px;
     }
 
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
     .form-group.full { grid-column: 1 / -1; }
 
     .form-group label {
@@ -368,6 +435,55 @@
       background: #ffffff;
     }
 
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap .form-control {
+      padding-left: 42px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      left: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .perms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .perms-quick-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-xs {
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-xs:hover {
+      background: #f1f5f9;
+    }
+
     .perms-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -378,6 +494,16 @@
       padding: 12px;
     }
 
+    .perms-divider {
+      grid-column: 1 / -1;
+      border-top: 1px dashed #cbd5e1;
+      margin: 4px 0;
+      padding-top: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
     .perm-item {
       display: flex;
       align-items: center;
@@ -385,6 +511,23 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .protect-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #065f46;
+      cursor: pointer;
+    }
+
+    .protect-box input {
+      margin-top: 3px;
     }
 
     .modal-actions {
@@ -410,7 +553,7 @@
 </head>
 <body>
 
-  <!-- القائمة الجانبية -->
+  <!-- القائمة الجانبية الموحدة -->
   <aside class="sidebar">
     <div>
       <div class="brand">
@@ -429,7 +572,8 @@
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-      <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">📋 السجل</a></li>
         <li><a href="users.html" class="nav-link active">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -448,7 +592,7 @@
     <div class="topbar">
       <div>
         <h2>المستخدمين والصلاحيات (Users & Roles)</h2>
-        <p>إدارة حسابات الموظفين والمديرين وتحديد الصلاحيات المسموحة لكل مستخدم</p>
+        <p>إدارة حسابات الموظفين والمشرفين والمديرين وتحديد الصلاحيات على مستوى أقسام الموقع</p>
       </div>
       <button class="btn btn-primary" id="openAddUserBtn">+ إضافة مستخدم جديد</button>
     </div>
@@ -477,14 +621,15 @@
     </section>
   </main>
 
-  <!-- نافذة إضافة مستخدم -->
+  <!-- نافذة إضافة / تعديل مستخدم -->
   <div class="modal-backdrop" id="addUserModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>إضافة مستخدم جديد</h3>
+        <h3 id="modalTitle">إضافة مستخدم جديد</h3>
         <button class="close-modal" data-close="addUserModal">&times;</button>
       </div>
       <form id="userForm">
+        <input type="hidden" id="editUserId" value="" />
         <div class="form-grid">
           <div class="form-group">
             <label for="newUserName">الاسم الكامل *</label>
@@ -493,20 +638,31 @@
           <div class="form-group">
             <label for="newUserRole">الدور الوظيفي *</label>
             <select id="newUserRole" class="form-control" required>
-              <option value="staff">موظف مبيعات / مخزون</option>
-              <option value="admin">مدير النظام</option>
+              <option value="staff">موظف مبيعات</option>
+              <option value="supervisor">مشرف</option>
+              <option value="admin">مدير</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="newUserEmail">البريد الإلكتروني *</label>
-            <input type="email" id="newUserEmail" class="form-control" placeholder="staff@tagnet.com" required dir="ltr" />
+            <label for="newUserUsername">اسم المستخدم *</label>
+            <input type="text" id="newUserUsername" class="form-control" placeholder="مثال: ahmed_sales" required dir="ltr" autocomplete="off" />
           </div>
           <div class="form-group">
-            <label for="newUserPass">كلمة المرور / رمز الدخول *</label>
-            <input type="text" id="newUserPass" class="form-control" placeholder="كلمة مرور للمستخدم" required dir="ltr" />
+            <label for="newUserPass">كلمة المرور *</label>
+            <div class="pass-wrap">
+              <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور" required dir="ltr" autocomplete="new-password" />
+              <button type="button" class="toggle-pass-btn" id="togglePassBtn" title="إظهار / إخفاء كلمة المرور">👁️</button>
+            </div>
           </div>
+
           <div class="form-group full">
-            <label>الصلاحيات المسموحة</label>
+            <div class="perms-header">
+              <label style="margin-bottom:0;">الصلاحيات المسموحة</label>
+              <div class="perms-quick-btns">
+                <button type="button" class="btn-xs" id="selectAllPermsBtn">تحديد الكل</button>
+                <button type="button" class="btn-xs" id="clearAllPermsBtn">إلغاء الكل</button>
+              </div>
+            </div>
             <div class="perms-grid">
               <label class="perm-item"><input type="checkbox" name="perm" value="sims" checked /> إدارة الشرائح</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="devices" checked /> إدارة الروترات والمقويات</label>
@@ -514,12 +670,29 @@
               <label class="perm-item"><input type="checkbox" name="perm" value="returns" checked /> المرتجعات والضمان</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="ledgers" /> العملاء والموردين</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="expenses" /> المصروفات والأرباح</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="reports" /> التقارير المحاسبية</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="activity-log" /> السجل</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="users" /> المستخدمين والصلاحيات</label>
+
+              <div class="perms-divider">صلاحيات عامة على كامل أرجاء الموقع</div>
+              <label class="perm-item"><input type="checkbox" name="perm" value="can_edit" /> صلاحية التعديل</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="can_delete" /> صلاحية الحذف</label>
             </div>
+          </div>
+
+          <div class="form-group full" style="margin-bottom: 4px;">
+            <label class="protect-box">
+              <input type="checkbox" id="newUserProtected" />
+              <span>
+                <strong>حماية هذا الحساب من التعديل أو الحذف أو الإيقاف</strong><br />
+                يُفعّل تلقائياً لأول حساب مدير تضيفه لحماية حسابك الأساسي في النظام.
+              </span>
+            </label>
           </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" data-close="addUserModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary" id="saveUserBtn">حفظ المستخدم</button>
+          <button type="submit" class="btn btn-primary" id="saveUserBtn">إضافة مستخدم</button>
         </div>
       </form>
     </div>
@@ -560,14 +733,67 @@
       devices: "الأجهزة",
       pos: "المبيعات",
       returns: "المرتجعات",
-      ledgers: "الحسابات",
-      expenses: "الأرباح والمصروفات"
+      ledgers: "العملاء والموردين",
+      expenses: "الأرباح والمصروفات",
+      reports: "التقارير المحاسبية",
+      "activity-log": "السجل",
+      users: "المستخدمين والصلاحيات",
+      can_edit: "صلاحية التعديل",
+      can_delete: "صلاحية الحذف"
+    };
+
+    const rolePresets = {
+      staff: ["sims", "devices", "pos", "returns"],
+      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "can_edit"],
+      admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "users", "can_edit", "can_delete"]
     };
 
     const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
+    const roleNamesMap = {
+      admin: "مدير",
+      supervisor: "مشرف",
+      staff: "موظف مبيعات"
+    };
+
     if (savedUser) {
-      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
-      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+      document.getElementById("userName").textContent = savedUser.name || savedUser.username || "مستخدم النظام";
+      document.getElementById("userRole").textContent = roleNamesMap[savedUser.role] || "مدير";
+    }
+
+    function hasGlobalPermission(permKey) {
+      if (!savedUser) return true;
+      if (savedUser.role === "admin" || savedUser.username === "admin") return true;
+      return Array.isArray(savedUser.permissions) && savedUser.permissions.includes(permKey);
+    }
+
+    // تسجيل العمليات في السجل المحلي وقائمة المزامنة + Firestore
+    async function logActivity(actionType, details) {
+      const actor = savedUser?.name || savedUser?.username || "admin";
+      const entry = {
+        id: "act_" + Date.now(),
+        section: "المستخدمين والصلاحيات",
+        action: actionType,
+        details,
+        user: actor,
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
+        logs.unshift(entry);
+        localStorage.setItem("tajnet_activity_logs", JSON.stringify(logs.slice(0, 500)));
+
+        const queue = JSON.parse(localStorage.getItem("tajnet_sync_queue") || "[]");
+        queue.push(entry);
+        localStorage.setItem("tajnet_sync_queue", JSON.stringify(queue));
+
+        await addDoc(collection(db, "activity_logs"), {
+          ...entry,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Activity log queued locally:", e);
+      }
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -587,7 +813,32 @@
       window.location.href = "index.html";
     });
 
+    function applyRolePreset(role) {
+      const allowed = rolePresets[role] || rolePresets.staff;
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => {
+        cb.checked = allowed.includes(cb.value);
+      });
+    }
+
+    // فتح نافذة الإضافة
     document.getElementById("openAddUserBtn").addEventListener("click", () => {
+      document.getElementById("userForm").reset();
+      document.getElementById("editUserId").value = "";
+      document.getElementById("modalTitle").textContent = "إضافة مستخدم جديد";
+      document.getElementById("saveUserBtn").textContent = "إضافة مستخدم";
+      document.getElementById("newUserPass").type = "password";
+
+      // إذا لم يكن هناك أي مستخدم مضاف بعد، نفعّل الحماية والمدير تلقائياً لأول حساب
+      if (allUsers.length === 0) {
+        document.getElementById("newUserRole").value = "admin";
+        applyRolePreset("admin");
+        document.getElementById("newUserProtected").checked = true;
+      } else {
+        document.getElementById("newUserRole").value = "staff";
+        applyRolePreset("staff");
+        document.getElementById("newUserProtected").checked = false;
+      }
+
       document.getElementById("addUserModal").classList.add("open");
     });
 
@@ -598,10 +849,20 @@
     });
 
     document.getElementById("newUserRole").addEventListener("change", (e) => {
-      const isAdmin = e.target.value === "admin";
-      document.querySelectorAll('input[name="perm"]').forEach((cb) => {
-        cb.checked = isAdmin ? true : ["sims", "devices", "pos", "returns"].includes(cb.value);
-      });
+      applyRolePreset(e.target.value);
+    });
+
+    document.getElementById("selectAllPermsBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => { cb.checked = true; });
+    });
+
+    document.getElementById("clearAllPermsBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => { cb.checked = false; });
+    });
+
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+      const passInput = document.getElementById("newUserPass");
+      passInput.type = passInput.type === "password" ? "text" : "password";
     });
 
     async function fetchUsers() {
@@ -630,39 +891,69 @@
       document.getElementById("statAdmins").textContent = admins.toLocaleString("ar-EG");
     }
 
+    function isAccountProtected(u) {
+      if (u.protected === true) return true;
+      const uname = (u.username || u.email || "").toLowerCase();
+      if (uname === "admin") return true;
+      const activeAdmins = allUsers.filter((x) => x.role === "admin" && (x.status || "active") === "active");
+      if (u.role === "admin" && activeAdmins.length <= 1) return true;
+      return false;
+    }
+
     function renderUsersTable() {
       const wrap = document.getElementById("usersTableWrap");
       if (!allUsers.length) {
-        wrap.innerHTML = `<div class="empty-state">لا يوجد مستخدمون مسجلون في قاعدة البيانات بعد. اضغط على "+ إضافة مستخدم جديد" للبدء.</div>`;
+        wrap.innerHTML = `<div class="empty-state">لا يوجد مستخدمون مسجلون في قاعدة البيانات بعد. اضغط على "+ إضافة مستخدم جديد" لإضافة حسابك الأساسي وحمايته.</div>`;
         return;
       }
 
+      const canEdit = hasGlobalPermission("can_edit");
+      const canDelete = hasGlobalPermission("can_delete");
+
       const rows = allUsers.map((u) => {
         const isActive = (u.status || "active") === "active";
-        const roleBadge = u.role === "admin"
-          ? `<span class="badge b-admin">مدير النظام</span>`
-          : `<span class="badge b-staff">موظف</span>`;
+        const protectedFlag = isAccountProtected(u);
+        const displayUsername = u.username || u.email || "-";
+
+        let roleBadge = `<span class="badge b-staff">موظف مبيعات</span>`;
+        if (u.role === "admin") roleBadge = `<span class="badge b-admin">مدير</span>`;
+        else if (u.role === "supervisor") roleBadge = `<span class="badge b-supervisor">مشرف</span>`;
+
+        const protectedBadge = u.protected
+          ? `<span class="badge b-protected">🛡️ حساب محمي</span>`
+          : "";
+
         const statusBadge = isActive
           ? `<span class="badge b-active">نشط</span>`
           : `<span class="badge b-disabled">موقوف</span>`;
 
         const permsList = Array.isArray(u.permissions) && u.permissions.length
-          ? u.permissions.map((p) => `<span class="perm-chip">${permLabels[p] || p}</span>`).join(" ")
+          ? u.permissions.map((p) => {
+              const isAction = p === "can_edit" || p === "can_delete";
+              return `<span class="perm-chip ${isAction ? "action-chip" : ""}">${permLabels[p] || p}</span>`;
+            }).join(" ")
           : (u.role === "admin" ? `<span class="perm-chip">كل الصلاحيات</span>` : `<span class="text-muted">-</span>`);
+
+        let actionsHtml = "";
+        if (protectedFlag) {
+          actionsHtml = `<span class="protected-note">🔒 محمي من التعديل والحذف</span>`;
+        } else {
+          actionsHtml = `
+            ${canEdit ? `<button type="button" class="btn-small btn-edit" data-edit-id="${u.id}">تعديل</button>` : ""}
+            ${canEdit ? `<button type="button" class="btn-small btn-toggle" data-toggle-id="${u.id}" data-curr="${u.status || "active"}">${isActive ? "إيقاف" : "تفعيل"}</button>` : ""}
+            ${canDelete ? `<button type="button" class="btn-small btn-del" data-del-id="${u.id}">حذف</button>` : ""}
+            ${!canEdit && !canDelete ? `<span class="text-muted">عرض فقط</span>` : ""}
+          `;
+        }
 
         return `
           <tr>
-            <td><strong>${u.name || "-"}</strong></td>
-            <td style="font-family:monospace; direction:ltr;">${u.email || "-"}</td>
+            <td><strong>${u.name || "-"}</strong>${protectedBadge}</td>
+            <td style="font-family:monospace; direction:ltr;">${displayUsername}</td>
             <td>${roleBadge}</td>
-            <td>${permsList}</td>
+            <td class="perms-cell">${permsList}</td>
             <td>${statusBadge}</td>
-            <td>
-              <button type="button" class="btn-small btn-toggle" data-toggle-id="${u.id}" data-curr="${u.status || "active"}">
-                ${isActive ? "إيقاف" : "تفعيل"}
-              </button>
-              <button type="button" class="btn-small btn-del" data-del-id="${u.id}">حذف</button>
-            </td>
+            <td class="actions-cell">${actionsHtml}</td>
           </tr>
         `;
       }).join("");
@@ -672,8 +963,8 @@
           <thead>
             <tr>
               <th>الاسم</th>
-              <th>البريد الإلكتروني</th>
-              <th>الدور</th>
+              <th>اسم المستخدم</th>
+              <th>الدور الوظيفي</th>
               <th>الصلاحيات</th>
               <th>الحالة</th>
               <th>إجراءات</th>
@@ -683,15 +974,53 @@
         </table>
       `;
 
+      // زر تعديل مستخدم
+      wrap.querySelectorAll("[data-edit-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-edit-id");
+          const target = allUsers.find((x) => x.id === id);
+          if (!target) return;
+          if (isAccountProtected(target)) {
+            alert("هذا الحساب محمي ولا يمكن تعديله.");
+            return;
+          }
+
+          document.getElementById("editUserId").value = target.id;
+          document.getElementById("modalTitle").textContent = "تعديل بيانات المستخدم";
+          document.getElementById("saveUserBtn").textContent = "حفظ التعديلات";
+          document.getElementById("newUserName").value = target.name || "";
+          document.getElementById("newUserRole").value = target.role || "staff";
+          document.getElementById("newUserUsername").value = target.username || target.email || "";
+          document.getElementById("newUserPass").value = target.password || "";
+          document.getElementById("newUserPass").type = "password";
+          document.getElementById("newUserProtected").checked = Boolean(target.protected);
+
+          const userPerms = Array.isArray(target.permissions) ? target.permissions : [];
+          document.querySelectorAll('input[name="perm"]').forEach((cb) => {
+            cb.checked = userPerms.includes(cb.value);
+          });
+
+          document.getElementById("addUserModal").classList.add("open");
+        });
+      });
+
+      // زر إيقاف / تفعيل
       wrap.querySelectorAll("[data-toggle-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-toggle-id");
+          const target = allUsers.find((x) => x.id === id);
+          if (!target) return;
+          if (isAccountProtected(target)) {
+            alert("هذا الحساب محمي ولا يمكن إيقافه.");
+            return;
+          }
+
           const curr = btn.getAttribute("data-curr");
           const nextStatus = curr === "active" ? "disabled" : "active";
           try {
             await updateDoc(doc(db, "users", id), { status: nextStatus });
-            const target = allUsers.find((x) => x.id === id);
-            if (target) target.status = nextStatus;
+            target.status = nextStatus;
+            await logActivity(nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم", `المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -700,13 +1029,22 @@
         });
       });
 
+      // زر حذف
       wrap.querySelectorAll("[data-del-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-del-id");
-          if (!confirm("هل أنت متأكد من حذف هذا المستخدم من قاعدة البيانات؟")) return;
+          const target = allUsers.find((x) => x.id === id);
+          if (!target) return;
+          if (isAccountProtected(target)) {
+            alert("هذا الحساب محمي ولا يمكن حذفه.");
+            return;
+          }
+
+          if (!confirm(`هل أنت متأكد من حذف المستخدم "${target.name}" نهائياً؟`)) return;
           try {
             await deleteDoc(doc(db, "users", id));
             allUsers = allUsers.filter((x) => x.id !== id);
+            await logActivity("حذف مستخدم", `تم حذف المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -719,31 +1057,73 @@
     document.getElementById("userForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const saveBtn = document.getElementById("saveUserBtn");
+      const editId = document.getElementById("editUserId").value.trim();
+      const name = document.getElementById("newUserName").value.trim();
+      const role = document.getElementById("newUserRole").value;
+      const username = document.getElementById("newUserUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+      const password = document.getElementById("newUserPass").value;
+      const isProtected = document.getElementById("newUserProtected").checked;
       const permissions = Array.from(document.querySelectorAll('input[name="perm"]:checked')).map((cb) => cb.value);
+
+      if (!username) {
+        alert("يرجى إدخال اسم مستخدم صحيح بدون مسافات.");
+        return;
+      }
+
+      // فحص تكرار اسم المستخدم
+      const duplicate = allUsers.find((u) => {
+        const existingUname = (u.username || u.email || "").trim().toLowerCase();
+        return existingUname === username && u.id !== editId;
+      });
+      if (duplicate) {
+        alert("اسم المستخدم مستخدم بالفعل، يرجى اختيار اسم مستخدم آخر.");
+        return;
+      }
 
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
       try {
-        await addDoc(collection(db, "users"), {
-          name: document.getElementById("newUserName").value.trim(),
-          role: document.getElementById("newUserRole").value,
-          email: document.getElementById("newUserEmail").value.trim(),
-          password: document.getElementById("newUserPass").value,
-          permissions,
-          status: "active",
-          createdAt: serverTimestamp()
-        });
+        if (editId) {
+          const target = allUsers.find((x) => x.id === editId);
+          if (target && isAccountProtected(target)) {
+            alert("هذا الحساب محمي ولا يمكن تعديله.");
+            return;
+          }
+
+          await updateDoc(doc(db, "users", editId), {
+            name,
+            role,
+            username,
+            password,
+            permissions,
+            protected: isProtected
+          });
+          await logActivity("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`);
+        } else {
+          await addDoc(collection(db, "users"), {
+            name,
+            role,
+            username,
+            password,
+            permissions,
+            protected: isProtected,
+            status: "active",
+            createdAt: serverTimestamp()
+          });
+          await logActivity("إضافة مستخدم", `تم إضافة المستخدم: ${name} (${username}) بدور ${roleNamesMap[role] || role}`);
+        }
 
         document.getElementById("userForm").reset();
+        document.getElementById("editUserId").value = "";
         document.getElementById("addUserModal").classList.remove("open");
         await fetchUsers();
       } catch (err) {
         console.error("Save user error:", err);
-        alert("حدث خطأ أثناء حفظ المستخدم.");
+        alert("حدث خطأ أثناء حفظ بيانات المستخدم.");
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = "حفظ المستخدم";
+        saveBtn.textContent = editId ? "حفظ التعديلات" : "إضافة مستخدم";
       }
     });
   </script>
