@@ -21,6 +21,7 @@
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --input-border: #cbd5e1;
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
@@ -37,10 +38,13 @@
     body {
       background: var(--bg-page);
       color: var(--text-main);
+      direction: rtl;
+      text-align: right;
       min-height: 100vh;
       display: flex;
     }
 
+    /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -54,6 +58,7 @@
       bottom: 0;
       padding: 24px 16px;
       z-index: 100;
+      overflow-y: auto;
     }
 
     .brand {
@@ -77,8 +82,18 @@
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 21px; font-weight: 800; }
-    .brand span { font-size: 12px; color: #bae6fd; }
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: #bae6fd;
+      display: block;
+    }
 
     .nav-list {
       list-style: none;
@@ -113,6 +128,25 @@
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .user-card small {
+      font-size: 12px;
+      color: #bae6fd;
     }
 
     .logout-btn {
@@ -137,6 +171,7 @@
       margin-right: var(--sidebar-width);
       flex: 1;
       padding: 24px 28px;
+      min-width: 0;
       max-width: calc(100% - var(--sidebar-width));
     }
 
@@ -174,7 +209,7 @@
       border-radius: 999px;
       background: #f1f5f9;
       color: var(--text-main);
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
     }
 
     .sync-badge {
@@ -199,6 +234,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
     .panel-title {
@@ -598,7 +634,7 @@
     .price-input {
       width: 86px;
       padding: 5px 7px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--input-border);
       border-radius: 6px;
       font-size: 13px;
       font-weight: 700;
@@ -746,10 +782,13 @@
       .pos-layout { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .sidebar { position: static; width: 100%; }
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
+    }
+
+    @media (max-width: 768px) {
       .customer-grid { grid-template-columns: 1fr; }
       .history-panel-title { flex-wrap: wrap; }
       .history-search-left { width: 100%; flex: 1 1 100%; }
@@ -783,7 +822,11 @@
     </div>
 
     <div class="sidebar-footer">
-      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+      <div class="user-card">
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مدير النظام</small>
+      </div>
+      <button type="button" id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
   </aside>
 
@@ -1264,6 +1307,8 @@
     function renderHeaderMeta() {
       const uname = getCurrentUsername();
       const isMgr = isManagerUser();
+      document.getElementById("userName").textContent = toEnglishDigits(uname);
+      document.getElementById("userRole").textContent = isMgr ? "مدير النظام" : "موظف مبيعات";
       document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${uname}`);
       document.getElementById("roleBadge").textContent = isMgr ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
       const badge = document.getElementById("syncStatus");
@@ -2513,3 +2558,10 @@
   </script>
 </body>
 </html>
+```[cite: 4, 6, 7]
+
+<ElicitationsGroup message="لو تحب نكمل بنفس النمط على صفحة تانية:">
+  <Elicitation label="المرتجعات returns.html" query="ارفع أو عدّل صفحة returns.html بنفس التعديلات الموحدة."/>
+  <Elicitation label="العملاء والموردين ledgers.html" query="ارفع أو عدّل صفحة ledgers.html بنفس التعديلات الموحدة."/>
+  <Elicitation label="التقارير المحاسبية reports.html" query="ارفع أو عدّل صفحة reports.html بنفس التعديلات الموحدة."/>
+</ElicitationsGroup>
