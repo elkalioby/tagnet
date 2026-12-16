@@ -272,6 +272,76 @@
       flex-shrink: 0;
     }
 
+    /* بطاقات أرصدة الخزينة والشبكة */
+    .treasury-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .treasury-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .treasury-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 5px;
+      height: 100%;
+    }
+
+    .treasury-card.cash::before { background: var(--success); }
+    .treasury-card.network::before { background: var(--primary); }
+
+    .treasury-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .treasury-value {
+      font-size: 25px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .treasury-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .treasury-open-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .treasury-open-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
     /* بطاقات الإحصائيات */
     .stats-grid {
       display: grid;
@@ -679,7 +749,7 @@
         padding: 18px 14px;
       }
 
-      .stats-grid, .quick-actions, .stock-breakdown-grid, .panels-grid {
+      .stats-grid, .quick-actions, .treasury-grid, .stock-breakdown-grid, .panels-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -708,6 +778,7 @@
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
@@ -728,11 +799,32 @@
         <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>لوحة التحكم الرئيسية</h2>
-          <p>ملخص فوري لحركة المخزون والمبيعات ومستحقات الموردين في تاج النت</p>
+          <p>ملخص فوري لحركة المخزون والمبيعات وأرصدة الكاش والشبكة في تاج النت</p>
         </div>
       </div>
       <div class="date-badge" id="todayDate">--</div>
     </div>
+
+    <!-- أرصدة الخزينة والشبكة -->
+    <section class="treasury-grid" aria-label="أرصدة الكاش والشبكة">
+      <div class="treasury-card cash">
+        <div>
+          <div class="treasury-title">💵 رصيد الخزينة (كاش)</div>
+          <div class="treasury-value" id="dashCashBalance" style="color: var(--success);">0</div>
+          <div class="treasury-sub" id="dashCashSub">المبيعات النقدية مخصوماً منها المصروفات النقدية</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link">الخزينة ←</a>
+      </div>
+
+      <div class="treasury-card network">
+        <div>
+          <div class="treasury-title">💳 رصيد الشبكة (البنك)</div>
+          <div class="treasury-value" id="dashNetworkBalance" style="color: var(--primary);">0</div>
+          <div class="treasury-sub" id="dashNetworkSub">مبيعات الشبكة والتحويلات مخصوماً منها المصروفات</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link">الخزينة ←</a>
+      </div>
+    </section>
 
     <!-- أزرار الوصول السريع -->
     <section class="quick-actions">
@@ -937,11 +1029,30 @@
     function fmtNum(n) {
       const num = Number(toEnglishDigits(n ?? 0));
       if (!Number.isFinite(num)) return "0";
-      return toEnglishDigits(num.toLocaleString("en-US"));
+      return toEnglishDigits(num.toLocaleString("en-US", { maximumFractionDigits: 2 }));
     }
 
     function fmtAmountSAR(n) {
       return `${fmtNum(n)}${SAR_SVG}`;
+    }
+
+    function normalizeAccount(val) {
+      const s = String(val || "").toLowerCase().trim();
+      if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
+        return "network";
+      }
+      return "cash";
+    }
+
+    async function safeGetCollection(name) {
+      try {
+        const snap = await getDocs(collection(db, name));
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        return list;
+      } catch (_) {
+        return [];
+      }
     }
 
     function cleanSerial(raw) {
@@ -1040,7 +1151,6 @@
       return { rows, totalAvailable };
     }
 
-    // تجميع الشرائح المتاحة حسب (المشغل + المدة) كما في sims.html وإرجاع المجموعات الأقل من 5
     function buildSimCarrierDurationAlerts(simsList, returnsList = [], threshold = LOW_STOCK_THRESHOLD) {
       const map = new Map();
 
@@ -1065,7 +1175,6 @@
         );
     }
 
-    // تجميع الأجهزة المتاحة حسب (الصنف + النوع/الموديل) كما في devices.html
     function buildDevicesBreakdown(devicesList) {
       const map = new Map();
       let totalAvailable = 0;
@@ -1367,23 +1476,84 @@
           .filter((d) => d.count < LOW_STOCK_THRESHOLD)
           .sort((a, b) => a.count - b.count || a.category.localeCompare(b.category, "ar"));
 
-        // 3. الفواتير والمبيعات
+        // 3. الفواتير والمبيعات + حساب رصيد الكاش والشبكة
         const invoicesSnap = await getDocs(collection(db, "invoices"));
         let totalSales = 0;
+        let cashBalance = 0;
+        let networkBalance = 0;
         const allInvoices = [];
 
         invoicesSnap.forEach((docSnap) => {
           const inv = docSnap.data();
+          if (inv.status === "cancelled" || inv.deleted) return;
           const total = Number(toEnglishDigits(inv.total ?? 0)) || 0;
-          const paid = Number(toEnglishDigits(inv.paid ?? total)) || 0;
+          const paid = Number(toEnglishDigits(inv.paid ?? inv.paidAmount ?? total)) || 0;
           const remaining = Math.max(0, total - paid);
           const createdMs = inv.createdAt?.toMillis
             ? inv.createdAt.toMillis()
             : (typeof inv.createdAtMs === "number" ? inv.createdAtMs : (inv.createdAt ? new Date(inv.createdAt).getTime() : 0));
 
           totalSales += total;
+          if (paid > 0) {
+            if (normalizeAccount(inv.paymentMethod || inv.method || inv.account) === "network") {
+              networkBalance += paid;
+            } else {
+              cashBalance += paid;
+            }
+          }
           allInvoices.push({ id: docSnap.id, ...inv, total, remaining, createdMs });
         });
+
+        // خصم المصروفات من الكاش أو الشبكة
+        const expensesList = await safeGetCollection("expenses");
+        expensesList.forEach((exp) => {
+          if (exp.deleted) return;
+          const amt = Number(toEnglishDigits(exp.amount ?? exp.total ?? 0)) || 0;
+          if (amt <= 0) return;
+          if (normalizeAccount(exp.method || exp.paymentMethod || exp.account) === "network") {
+            networkBalance -= amt;
+          } else {
+            cashBalance -= amt;
+          }
+        });
+
+        // خصم دفعات الموردين من الكاش أو الشبكة
+        const supplierPaymentsList = await safeGetCollection("supplier_payments");
+        supplierPaymentsList.forEach((pay) => {
+          if (pay.deleted) return;
+          const amt = Number(toEnglishDigits(pay.amount ?? 0)) || 0;
+          if (amt <= 0) return;
+          if (normalizeAccount(pay.paymentMethod || pay.method || pay.account) === "network") {
+            networkBalance -= amt;
+          } else {
+            cashBalance -= amt;
+          }
+        });
+
+        // تطبيق حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي)
+        const treasuryTxList = await safeGetCollection("treasury_transactions");
+        treasuryTxList.forEach((tx) => {
+          const amt = Number(toEnglishDigits(tx.amount ?? 0)) || 0;
+          if (amt <= 0) return;
+          if (tx.type === "transfer") {
+            const fromAcc = normalizeAccount(tx.fromAccount);
+            const toAcc = normalizeAccount(tx.toAccount);
+            if (fromAcc === "cash") cashBalance -= amt; else networkBalance -= amt;
+            if (toAcc === "cash") cashBalance += amt; else networkBalance += amt;
+          } else {
+            const acc = normalizeAccount(tx.account);
+            const delta = tx.type === "deposit" ? amt : -amt;
+            if (acc === "cash") cashBalance += delta; else networkBalance += delta;
+          }
+        });
+
+        const cashEl = document.getElementById("dashCashBalance");
+        cashEl.innerHTML = fmtAmountSAR(cashBalance);
+        cashEl.style.color = cashBalance >= 0 ? "var(--success)" : "var(--danger)";
+
+        const netEl = document.getElementById("dashNetworkBalance");
+        netEl.innerHTML = fmtAmountSAR(networkBalance);
+        netEl.style.color = networkBalance >= 0 ? "var(--primary)" : "var(--danger)";
 
         allInvoices.sort((a, b) => b.createdMs - a.createdMs);
 
@@ -1471,7 +1641,6 @@
       const wrap = document.getElementById("alertsWrap");
       const alerts = [];
 
-      // تنبيه الأجهزة: إذا كان المتاح صفر يظهر تنبيه نفاذ الأجهزة، وإلا تظهر كل مجموعة (الصنف - الموديل) أقل من 5 قطع
       if ((availableDevicesTotal ?? 0) === 0 && !(lowDeviceGroups || []).length) {
         alerts.push({
           label: "نفاذ الأجهزة",
@@ -1488,7 +1657,6 @@
         });
       });
 
-      // تنبيه الشرائح: كل مجموعة (المشغل - المدة) أقل من 5 قطع
       (lowSimGroups || []).forEach((g) => {
         alerts.push({
           label: "شرائح منخفضة",
