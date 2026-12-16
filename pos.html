@@ -80,8 +80,15 @@
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 21px; font-weight: 800; }
-    .brand span { font-size: 12px; color: #bae6fd; }
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: #bae6fd;
+    }
 
     .nav-list {
       list-style: none;
@@ -845,7 +852,6 @@
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
-        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
@@ -1399,6 +1405,12 @@
 
     overlay.addEventListener("click", closeSidebar);
 
+    document.querySelectorAll(".sidebar .nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        closeSidebar();
+      });
+    });
+
     function loadUsedNumbersLocal() {
       try {
         const arr = JSON.parse(localStorage.getItem(USED_INV_NUMBERS_KEY) || "[]");
@@ -1512,17 +1524,12 @@
       loadAllData();
     }
 
-    if (hasValidLocalSession()) {
-      startPosAppOnce();
-    }
+    startPosAppOnce();
 
     onAuthStateChanged(auth, (user) => {
+      renderHeaderMeta();
       if (user) {
         startPosAppOnce();
-        return;
-      }
-      if (!hasValidLocalSession()) {
-        window.location.href = "index.html";
       }
     });
 
