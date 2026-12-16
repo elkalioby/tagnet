@@ -432,6 +432,7 @@
       font-size: 13px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+      vertical-align: middle;
     }
 
     th {
@@ -703,7 +704,7 @@
           <select id="filterStatus" class="form-control">
             <option value="all">كل الحالات</option>
             <option value="pending">بانتظار الموافقة</option>
-            <option value="approved">مؤكد</option>
+            <option value="approved">معتمد / مؤكد</option>
             <option value="rejected">مرفوض (مرتجع للرصيد)</option>
           </select>
           <select id="filterPeriod" class="form-control">
@@ -793,11 +794,65 @@
 
     const accLabel = (acc) => (acc === "network" ? "الشبكة" : "الكاش");
 
+    function cleanText(val, fallback = "") {
+      if (val === null || val === undefined) return fallback;
+      if (typeof val === "string" || typeof val === "number") {
+        const str = String(val).trim();
+        if (!str || str === "[object Object]") return fallback;
+        return str;
+      }
+      if (typeof val === "object") {
+        const candidate =
+          val.name ??
+          val.userName ??
+          val.username ??
+          val.fullName ??
+          val.displayName ??
+          val.title ??
+          val.label ??
+          val.text ??
+          val.note ??
+          "";
+        if (typeof candidate === "string" || typeof candidate === "number") {
+          const str = String(candidate).trim();
+          if (str && str !== "[object Object]") return str;
+        }
+      }
+      return fallback;
+    }
+
+    function extractActorName(record, fallback = "") {
+      const candidates = [
+        record?.createdByName,
+        record?.actorName,
+        record?.cashierName,
+        record?.addedBy,
+        record?.userName,
+        record?.username,
+        record?.createdBy,
+        record?.user,
+        record?.employeeName
+      ];
+      for (const c of candidates) {
+        const cleaned = cleanText(c, "");
+        if (cleaned) return cleaned;
+      }
+      return cleanText(fallback, "مستخدم النظام");
+    }
+
+    function checkIsAdmin(roleVal) {
+      const r = cleanText(roleVal, "").toLowerCase();
+      return r === "admin" || r.includes("مدير") || r.includes("manager");
+    }
+
     function resolveActor(firebaseUser) {
       if (typeof getCurrentActorFn === "function") {
         const a = getCurrentActorFn();
-        if (a && a.name) {
-          return { name: String(a.name).trim(), role: a.role || "user" };
+        if (a) {
+          const name = cleanText(a.name ?? a.userName ?? a.username, "");
+          if (name) {
+            return { name, role: cleanText(a.role, "user") };
+          }
         }
       }
       try {
@@ -805,15 +860,16 @@
           sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null"
         );
         const u = saved?.user || saved;
-        if (u && (u.name || u.userName || u.username)) {
+        const name = cleanText(u?.name ?? u?.userName ?? u?.username ?? u?.fullName, "");
+        if (name) {
           return {
-            name: String(u.name || u.userName || u.username).trim(),
-            role: u.role || "user"
+            name,
+            role: cleanText(u?.role ?? u?.userRole, "user")
           };
         }
       } catch (_) {}
       return {
-        name: (firebaseUser && firebaseUser.email) || "مستخدم النظام",
+        name: cleanText(firebaseUser?.email, "مستخدم النظام"),
         role: "user"
       };
     }
@@ -821,8 +877,8 @@
     async function writeActivityLog(action, details) {
       const payload = {
         category: "ledgers",
-        action,
-        details,
+        action: cleanText(action, ""),
+        details: cleanText(details, ""),
         actorName: currentActor.name,
         userName: currentActor.name,
         timestampMs: Date.now(),
@@ -830,7 +886,7 @@
       };
       if (typeof logActivityFn === "function") {
         try {
-          await logActivityFn({ category: "ledgers", action, details });
+          await logActivityFn({ category: "ledgers", action: payload.action, details: payload.details });
           return;
         } catch (_) {}
       }
@@ -864,11 +920,18 @@
     }
 
     function normalizeAccount(val) {
-      const s = String(val || "").toLowerCase().trim();
+      const s = cleanText(val, "").toLowerCase();
       if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
         return "network";
       }
       return "cash";
+    }
+
+    function normalizeStatus(val) {
+      const s = cleanText(val, "pending").toLowerCase();
+      if (s === "approved" || s === "معتمد" || s === "مؤكد" || s === "confirmed") return "approved";
+      if (s === "rejected" || s === "مرفوض") return "rejected";
+      return "pending";
     }
 
     function toDate(val) {
@@ -918,8 +981,10 @@
         if (inv.status === "cancelled" || inv.deleted) return;
         const amt = Number(inv.paidAmount ?? inv.paid ?? inv.total ?? inv.amount ?? 0);
         if (amt <= 0) return;
-        const invRef = inv.invoiceNumber ? `فاتورة #${inv.invoiceNumber}` : `فاتورة #${inv.id.slice(0, 6)}`;
-        const cust = inv.customerName ? ` - ${inv.customerName}` : "";
+        const invRef = cleanText(inv.invoiceNumber, "") ? `فاتورة #${cleanText(inv.invoiceNumber, "")}` : `فاتورة #${String(inv.id || "").slice(0, 6)}`;
+        const custName = cleanText(inv.customerName ?? inv.customer, "");
+        const cust = custName ? ` - ${custName}` : "";
+        const rawNote = cleanText(inv.note, "");
         entries.push({
           deletable: false,
           date: toDate(inv.createdAt || inv.date),
@@ -928,8 +993,8 @@
           inAmt: amt,
           outAmt: 0,
           status: "approved",
-          note: inv.note || `${invRef}${cust}`,
-          by: inv.cashierName || inv.createdBy || currentActor.name
+          note: rawNote || `${invRef}${cust}`,
+          by: extractActorName(inv, currentActor.name)
         });
       });
 
@@ -937,6 +1002,7 @@
         if (exp.deleted) return;
         const amt = Number(exp.amount ?? exp.total ?? 0);
         if (amt <= 0) return;
+        const expNote = cleanText(exp.title ?? exp.note ?? exp.category, "مصروف");
         entries.push({
           deletable: false,
           date: toDate(exp.createdAt || exp.date),
@@ -945,8 +1011,8 @@
           inAmt: 0,
           outAmt: amt,
           status: "approved",
-          note: exp.title || exp.note || exp.category || "مصروف",
-          by: exp.createdBy || exp.user || currentActor.name
+          note: expNote,
+          by: extractActorName(exp, currentActor.name)
         });
       });
 
@@ -954,6 +1020,8 @@
         if (pay.deleted) return;
         const amt = Number(pay.amount ?? 0);
         if (amt <= 0) return;
+        const supName = cleanText(pay.supplierName ?? pay.supplier, "");
+        const payNote = cleanText(pay.note, "") || (supName ? `سداد مورد: ${supName}` : "سداد مورد");
         entries.push({
           deletable: false,
           date: toDate(pay.createdAt || pay.date),
@@ -962,8 +1030,8 @@
           inAmt: 0,
           outAmt: amt,
           status: "approved",
-          note: pay.note || (pay.supplierName ? `سداد مورد: ${pay.supplierName}` : "سداد مورد"),
-          by: pay.createdBy || currentActor.name
+          note: payNote,
+          by: extractActorName(pay, currentActor.name)
         });
       });
 
@@ -971,8 +1039,8 @@
         const amt = Number(tx.amount || 0);
         if (amt <= 0) return;
         const dt = toDate(tx.createdAt || tx.date);
-        const by = tx.createdByName || tx.actorName || tx.createdBy || currentActor.name;
-        const rawNote = String(tx.note || "").trim();
+        const by = extractActorName(tx, currentActor.name);
+        const rawNote = cleanText(tx.note, "");
 
         if (tx.type === "transfer") {
           const fromAcc = normalizeAccount(tx.fromAccount);
@@ -1004,7 +1072,7 @@
           });
         } else if (tx.type === "handover") {
           const acc = normalizeAccount(tx.account);
-          const st = tx.approvalStatus || "pending";
+          const st = normalizeStatus(tx.approvalStatus ?? tx.status);
           if (st === "pending") {
             pendingCount += 1;
             pendingSum += amt;
@@ -1162,7 +1230,7 @@
             <td class="num neg">${outDisplay}</td>
             <td>${renderStatusBadge(e)}</td>
             <td>${escapeHtml(e.note || "-")}</td>
-            <td>${escapeHtml(e.by)}</td>
+            <td>${escapeHtml(e.by || "مستخدم النظام")}</td>
             <td>${renderActionsCell(e)}</td>
           </tr>
         `;
@@ -1192,7 +1260,7 @@
       ev.preventDefault();
       const type = document.getElementById("txKind").value;
       const amount = Number(document.getElementById("txAmount").value);
-      const note = document.getElementById("txNote").value.trim();
+      const note = cleanText(document.getElementById("txNote").value, "");
 
       if (!(amount > 0)) {
         showToast("أدخل مبلغاً أكبر من صفر", true);
@@ -1349,7 +1417,7 @@
       }
 
       currentActor = resolveActor(user);
-      isAdminUser = currentActor.role === "admin";
+      isAdminUser = checkIsAdmin(currentActor.role);
       document.getElementById("userName").textContent = currentActor.name;
       document.getElementById("userRole").textContent = isAdminUser ? "مدير النظام" : "مستخدم النظام";
       await loadTreasury();
