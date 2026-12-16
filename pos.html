@@ -41,6 +41,7 @@
       display: flex;
     }
 
+    /* القائمة الجانبية */
     .sidebar {
       width: var(--sidebar-width);
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -53,7 +54,9 @@
       right: 0;
       bottom: 0;
       padding: 24px 16px;
-      z-index: 100;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      overflow-y: auto;
     }
 
     .brand {
@@ -113,6 +116,20 @@
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .user-card strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
     }
 
     .logout-btn {
@@ -125,12 +142,25 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s;
     }
 
     .logout-btn:hover {
       background: var(--danger);
       color: #ffffff;
       border-color: var(--danger);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 150;
+    }
+
+    .overlay.show {
+      display: block;
     }
 
     .main-content {
@@ -152,6 +182,23 @@
       flex-wrap: wrap;
       gap: 12px;
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .page-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--primary);
     }
 
     .page-header h2 {
@@ -747,9 +794,26 @@
     }
 
     @media (max-width: 768px) {
-      .sidebar { position: static; width: 100%; }
-      body { flex-direction: column; }
-      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
+      .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .sidebar {
+        transform: translateX(100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-right: 0;
+        max-width: 100%;
+        padding: 18px 14px;
+      }
+
       .customer-grid { grid-template-columns: 1fr; }
       .history-panel-title { flex-wrap: wrap; }
       .history-search-left { width: 100%; flex: 1 1 100%; }
@@ -758,7 +822,10 @@
 </head>
 <body>
 
-  <aside class="sidebar">
+  <div id="overlay" class="overlay"></div>
+
+  <!-- القائمة الجانبية -->
+  <aside id="sidebar" class="sidebar">
     <div>
       <div class="brand">
         <div class="brand-badge">📡</div>
@@ -776,6 +843,7 @@
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
@@ -783,13 +851,19 @@
     </div>
 
     <div class="sidebar-footer">
+      <div class="user-card">
+        <strong id="userName">مدير النظام</strong>
+      </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
   </aside>
 
   <main class="main-content">
     <div class="page-header">
-      <h2>نقطة البيع والفواتير</h2>
+      <div class="page-header-right">
+        <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
+        <h2>نقطة البيع والفواتير</h2>
+      </div>
       <div class="header-meta">
         <span id="currentUserBadge" class="role-badge">المستخدم: ADMIN</span>
         <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
@@ -1281,8 +1355,16 @@
     }
 
     function renderHeaderMeta() {
+      const s = getSessionObject();
       const uname = getCurrentUsername();
       const isMgr = isManagerUser();
+      const userCardEl = document.getElementById("userName");
+      if (userCardEl) {
+        const displayLabel = s.role === "admin"
+          ? "مدير النظام"
+          : (toEnglishDigits(s.name || s.username || "مدير النظام"));
+        userCardEl.textContent = displayLabel;
+      }
       document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${uname}`);
       document.getElementById("roleBadge").textContent = isMgr ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
       const badge = document.getElementById("syncStatus");
@@ -1299,6 +1381,23 @@
     }
 
     renderHeaderMeta();
+
+    // قائمة الموبايل
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuToggle = document.getElementById("menuToggle");
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("show");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      overlay.classList.toggle("show");
+    });
+
+    overlay.addEventListener("click", closeSidebar);
 
     function loadUsedNumbersLocal() {
       try {
