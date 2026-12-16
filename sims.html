@@ -739,6 +739,14 @@
       gap: 8px;
     }
 
+    .page-indicator {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1056,6 +1064,7 @@
           <div id="paginationInfo" class="pagination-info"></div>
           <div class="pagination-controls">
             <button type="button" id="prevPageBtn" class="btn btn-primary" onclick="goToPrevPage()">السابق</button>
+            <span id="pageIndicator" class="page-indicator">صفحة 1 من 1</span>
             <button type="button" id="nextPageBtn" class="btn btn-primary" onclick="goToNextPage()">التالي</button>
           </div>
         </div>
@@ -2329,6 +2338,7 @@
       const tbody = document.getElementById("simsTableBody");
       const paginationBar = document.getElementById("paginationBar");
       const paginationInfo = document.getElementById("paginationInfo");
+      const pageIndicator = document.getElementById("pageIndicator");
       const prevBtn = document.getElementById("prevPageBtn");
       const nextBtn = document.getElementById("nextPageBtn");
 
@@ -2401,8 +2411,9 @@
       const fromNum = startIndex + 1;
       const toNum = startIndex + pageRows.length;
       paginationInfo.textContent = toEnglishDigits(
-        `صفحة ${currentPage} من ${totalPages} — عرض ${fromNum} إلى ${toNum} من أصل ${filteredRows.length}`
+        `عرض ${fromNum} - ${toNum} من أصل ${filteredRows.length} نتيجة`
       );
+      pageIndicator.textContent = toEnglishDigits(`صفحة ${currentPage} من ${totalPages}`);
       prevBtn.disabled = currentPage <= 1;
       nextBtn.disabled = currentPage >= totalPages;
     };
