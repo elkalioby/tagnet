@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | الخزينة والشبكة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-dark: #0f172a;
+      --sidebar-active: #f8fafc;
+      --sidebar-active-text: #0f172a;
+      --primary: #0f4c81;
+      --primary-dark: #082f49;
+      --primary-hover: #0a365c;
+      --accent: #00a896;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --sidebar-width: 265px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      height: 100vh;
+      padding: 16px 14px;
+      z-index: 100;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 19px; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .brand span { font-size: 11.5px; color: #94a3b8; display: block; }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      line-height: 1.3;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 11px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .user-card strong { display: block; font-size: 13px; color: #ffffff; }
+    .user-card small { font-size: 11.5px; color: #94a3b8; }
+
+    .logout-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(220, 38, 38, 0.2);
+      color: #fecaca;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .main-content {
+      margin-right: var(--sidebar-width);
+      flex: 1;
+      padding: 24px 28px;
+      max-width: calc(100% - var(--sidebar-width));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar h2 { font-size: 21px; font-weight: 800; color: var(--primary-dark); }
+    .topbar p { font-size: 13px; color: var(--text-muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cycle-badge {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-action {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-action:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-action.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-action.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-action.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .btn-del {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card strong {
+      font-size: 24px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-sub {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .pos { color: var(--success); }
+    .neg { color: var(--danger); }
+    .info-c { color: var(--primary); }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #f8fafc;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters-row .form-control {
+      width: auto;
+      min-width: 160px;
+      height: 38px;
+      font-size: 13px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 11px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge.cash { background: #dcfce7; color: #166534; }
+    .badge.network { background: #e0f2fe; color: #075985; }
+    .badge.kind { background: #f1f5f9; color: #334155; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .status-toast {
+      margin-bottom: 16px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .status-toast.show { display: block; }
+    .status-toast.ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .status-toast.err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .audit-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (max-width: 1050px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      body { flex-direction: column; }
+      .main-content { margin-right: 0; max-width: 100%; padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-badge">📡</div>
+        <div>
+          <h1>تاج النت</h1>
+          <span>إدارة المحل والمخزون</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
+        <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
+        <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
+        <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
+        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+        <li><a href="treasury.html" class="nav-link active">🏦 الخزينة والشبكة</a></li>
+        <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+        <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
+        <li><a href="users.html" class="nav-link">👥 المستخدمين والصلاحيات</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مستخدم النظام</small>
+      </div>
+      <button id="logoutBtn" class="logout-btn" type="button">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <h2>الخزينة والشبكة</h2>
+        <p>متابعة أرصدة الكاش والشبكة وحركات الإيداع والسحب والتحويل الداخلي</p>
+      </div>
+      <div class="topbar-right">
+        <span class="cycle-badge num" id="cycleLabel">الدورة: 5 -> 5</span>
+        <button type="button" id="openAuditBtn" class="btn-action warn">📋 جرد الرصيد</button>
+        <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <div id="statusToast" class="status-toast"></div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>💵 رصيد الخزينة (كاش)</span>
+        <strong class="pos num" id="cashBalance">0.00</strong>
+        <div class="stat-sub">
+          <span>داخل: <b class="num" id="cashIn">0.00</b></span>
+          <span>خارج: <b class="num" id="cashOut">0.00</b></span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span>💳 رصيد الشبكة (البنك)</span>
+        <strong class="info-c num" id="networkBalance">0.00</strong>
+        <div class="stat-sub">
+          <span>داخل: <b class="num" id="networkIn">0.00</b></span>
+          <span>خارج: <b class="num" id="networkOut">0.00</b></span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span>💰 إجمالي السيولة</span>
+        <strong class="num" id="totalLiquidity">0.00</strong>
+        <div class="stat-sub">
+          <span>حركات الدورة الحالية</span>
+          <b class="num" id="cycleCount">0</b>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>➕ تسجيل حركة خزينة يدوية</span>
+      </div>
+      <form class="form-grid" id="manualTxForm">
+        <div class="field">
+          <label for="txKind">نوع الحركة</label>
+          <select id="txKind" class="form-control">
+            <option value="deposit">إيداع / تغذية (+)</option>
+            <option value="withdraw">سحب / مسحوبات (-)</option>
+            <option value="transfer">تحويل داخلي (كاش <-> شبكة)</option>
+          </select>
+        </div>
+
+        <div class="field" id="singleAccWrap">
+          <label for="txAccount">الحساب</label>
+          <select id="txAccount" class="form-control">
+            <option value="cash">كاش (الخزينة)</option>
+            <option value="network">شبكة (البنك)</option>
+          </select>
+        </div>
+
+        <div class="field" id="fromAccWrap" style="display:none;">
+          <label for="fromAccount">من حساب</label>
+          <select id="fromAccount" class="form-control">
+            <option value="cash">كاش (الخزينة)</option>
+            <option value="network">شبكة (البنك)</option>
+          </select>
+        </div>
+
+        <div class="field" id="toAccWrap" style="display:none;">
+          <label for="toAccount">إلى حساب</label>
+          <select id="toAccount" class="form-control">
+            <option value="network">شبكة (البنك)</option>
+            <option value="cash">كاش (الخزينة)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="txAmount">المبلغ</label>
+          <input id="txAmount" type="number" step="0.01" min="0.01" class="form-control num" placeholder="0.00" required />
+        </div>
+
+        <div class="field">
+          <label for="txNote">البيان</label>
+          <input id="txNote" type="text" class="form-control" placeholder="مثال: تغذية رأس مال أو تحويل للبنك" />
+        </div>
+
+        <div class="field">
+          <button type="submit" class="btn-action primary" style="width:100%; justify-content:center; height:42px;">حفظ الحركة</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>📜 كشف حركة الخزينة والشبكة</span>
+        <div class="filters-row">
+          <select id="filterAccount" class="form-control">
+            <option value="all">كل الحسابات</option>
+            <option value="cash">كاش فقط</option>
+            <option value="network">شبكة فقط</option>
+          </select>
+          <select id="filterPeriod" class="form-control">
+            <option value="cycle">الدورة الحالية (5 إلى 5)</option>
+            <option value="all">كل الفترات</option>
+          </select>
+          <input id="searchInput" type="search" class="form-control" placeholder="بحث بالبيان أو المستخدم..." />
+        </div>
+      </div>
+
+      <div class="table-wrap" id="ledgerWrap">
+        <div class="empty-state">جاري تحميل الحركات...</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="auditModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📋 جرد ومطابقة الرصيد</h3>
+        <button type="button" class="close-btn" id="closeAuditBtn">&times;</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="auditAccount">الحساب</label>
+        <select id="auditAccount" class="form-control">
+          <option value="cash">كاش (الخزينة)</option>
+          <option value="network">شبكة (البنك)</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="actualAmount">المبلغ الفعلي الموجود حالياً</label>
+        <input id="actualAmount" type="number" step="0.01" class="form-control num" placeholder="0.00" />
+      </div>
+      <button type="button" id="calcDiffBtn" class="btn-action primary" style="width:100%; justify-content:center;">احسب المطابقة</button>
+      <div class="audit-box" id="auditResult"></div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+      authDomain: "tagnet-1ebb0.firebaseapp.com",
+      projectId: "tagnet-1ebb0",
+      storageBucket: "tagnet-1ebb0.firebasestorage.app",
+      messagingSenderId: "402830091232",
+      appId: "1:402830091232:web:bbe5394218216de57e0185"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let currentActorName = "مستخدم النظام";
+    let currentBalances = { cash: 0, network: 0 };
+    let allEntries = [];
+
+    const fmt = (n) => Number(n || 0).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.className = `status-toast show ${isErr ? "err" : "ok"}`;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = "status-toast"; }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getAccountingCycle(d = new Date()) {
+      const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+      if (day >= 5) {
+        return { start: new Date(y, m, 5, 0, 0, 0, 0), end: new Date(y, m + 1, 5, 0, 0, 0, 0) };
+      }
+      return { start: new Date(y, m - 1, 5, 0, 0, 0, 0), end: new Date(y, m, 5, 0, 0, 0, 0) };
+    }
+
+    function normalizeAccount(val) {
+      const s = String(val || "").toLowerCase().trim();
+      if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
+        return "network";
+      }
+      return "cash";
+    }
+
+    function toDate(val) {
+      if (!val) return new Date(0);
+      if (typeof val.toDate === "function") return val.toDate();
+      if (typeof val.seconds === "number") return new Date(val.seconds * 1000);
+      const dt = new Date(val);
+      return isNaN(dt.getTime()) ? new Date(0) : dt;
+    }
+
+    function formatDt(dt) {
+      const p = (n) => String(n).padStart(2, "0");
+      return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())} ${p(dt.getHours())}:${p(dt.getMinutes())}`;
+    }
+
+    function readSavedSession() {
+      try {
+        return JSON.parse(sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    document.getElementById("txKind").addEventListener("change", (e) => {
+      const isTransfer = e.target.value === "transfer";
+      document.getElementById("singleAccWrap").style.display = isTransfer ? "none" : "block";
+      document.getElementById("fromAccWrap").style.display = isTransfer ? "block" : "none";
+      document.getElementById("toAccWrap").style.display = isTransfer ? "block" : "none";
+    });
+
+    async function safeCol(name) {
+      try {
+        const snap = await db.collection(name).get();
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function loadTreasury() {
+      const [invoices, expenses, supplierPayments, manualTx] = await Promise.all([
+        safeCol("invoices"),
+        safeCol("expenses"),
+        safeCol("supplier_payments"),
+        safeCol("treasury_transactions")
+      ]);
+
+      const entries = [];
+
+      invoices.forEach((inv) => {
+        if (inv.status === "cancelled" || inv.deleted) return;
+        const amt = Number(inv.paidAmount ?? inv.total ?? inv.amount ?? 0);
+        if (amt <= 0) return;
+        entries.push({
+          deletable: false,
+          date: toDate(inv.createdAt || inv.date),
+          kind: "فاتورة مبيعات",
+          account: normalizeAccount(inv.paymentMethod || inv.method || inv.account),
+          inAmt: amt,
+          outAmt: 0,
+          note: inv.invoiceNumber ? `فاتورة #${inv.invoiceNumber}` : `فاتورة #${inv.id.slice(0, 6)}`,
+          by: inv.cashierName || inv.createdBy || "-"
+        });
+      });
+
+      expenses.forEach((exp) => {
+        if (exp.deleted) return;
+        const amt = Number(exp.amount ?? exp.total ?? 0);
+        if (amt <= 0) return;
+        entries.push({
+          deletable: false,
+          date: toDate(exp.createdAt || exp.date),
+          kind: "مصروف",
+          account: normalizeAccount(exp.paymentMethod || exp.method || exp.account),
+          inAmt: 0,
+          outAmt: amt,
+          note: exp.title || exp.category || exp.notes || "مصروف",
+          by: exp.createdBy || exp.user || "-"
+        });
+      });
+
+      supplierPayments.forEach((pay) => {
+        if (pay.deleted) return;
+        const amt = Number(pay.amount ?? 0);
+        if (amt <= 0) return;
+        entries.push({
+          deletable: false,
+          date: toDate(pay.createdAt || pay.date),
+          kind: "سداد مورد",
+          account: normalizeAccount(pay.paymentMethod || pay.method || pay.account),
+          inAmt: 0,
+          outAmt: amt,
+          note: pay.supplierName ? `سداد مورد: ${pay.supplierName}` : "سداد مورد",
+          by: pay.createdBy || "-"
+        });
+      });
+
+      manualTx.forEach((tx) => {
+        const amt = Number(tx.amount || 0);
+        if (amt <= 0) return;
+        const dt = toDate(tx.createdAt || tx.date);
+        const by = tx.createdByName || tx.createdBy || "-";
+
+        if (tx.type === "transfer") {
+          const fromAcc = normalizeAccount(tx.fromAccount);
+          const toAcc = normalizeAccount(tx.toAccount);
+          entries.push({
+            docId: tx.id,
+            deletable: true,
+            date: dt,
+            kind: "تحويل صادر",
+            account: fromAcc,
+            inAmt: 0,
+            outAmt: amt,
+            note: tx.note || `تحويل إلى ${toAcc === "network" ? "الشبكة" : "الكاش"}`,
+            by
+          });
+          entries.push({
+            docId: tx.id,
+            deletable: true,
+            date: dt,
+            kind: "تحويل وارد",
+            account: toAcc,
+            inAmt: amt,
+            outAmt: 0,
+            note: tx.note || `تحويل من ${fromAcc === "network" ? "الشبكة" : "الكاش"}`,
+            by
+          });
+        } else {
+          const acc = normalizeAccount(tx.account);
+          const isDep = tx.type === "deposit";
+          entries.push({
+            docId: tx.id,
+            deletable: true,
+            date: dt,
+            kind: isDep ? "إيداع خزينة" : "سحب خزينة",
+            account: acc,
+            inAmt: isDep ? amt : 0,
+            outAmt: isDep ? 0 : amt,
+            note: tx.note || (isDep ? "تغذية رصيد" : "سحب من الخزينة"),
+            by
+          });
+        }
+      });
+
+      entries.sort((a, b) => b.date - a.date);
+      allEntries = entries;
+
+      let cashIn = 0, cashOut = 0, netIn = 0, netOut = 0;
+      allEntries.forEach((e) => {
+        if (e.account === "cash") {
+          cashIn += e.inAmt;
+          cashOut += e.outAmt;
+        } else {
+          netIn += e.inAmt;
+          netOut += e.outAmt;
+        }
+      });
+
+      const cashBal = cashIn - cashOut;
+      const netBal = netIn - netOut;
+      currentBalances = { cash: cashBal, network: netBal };
+
+      const cashEl = document.getElementById("cashBalance");
+      cashEl.textContent = fmt(cashBal);
+      cashEl.className = `num ${cashBal >= 0 ? "pos" : "neg"}`;
+
+      const netEl = document.getElementById("networkBalance");
+      netEl.textContent = fmt(netBal);
+      netEl.className = `num ${netBal >= 0 ? "info-c" : "neg"}`;
+
+      document.getElementById("cashIn").textContent = fmt(cashIn);
+      document.getElementById("cashOut").textContent = fmt(cashOut);
+      document.getElementById("networkIn").textContent = fmt(netIn);
+      document.getElementById("networkOut").textContent = fmt(netOut);
+      document.getElementById("totalLiquidity").textContent = fmt(cashBal + netBal);
+
+      const cycle = getAccountingCycle();
+      document.getElementById("cycleCount").textContent = String(
+        allEntries.filter((e) => e.date >= cycle.start && e.date < cycle.end).length
+      );
+
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const accFilter = document.getElementById("filterAccount").value;
+      const periodFilter = document.getElementById("filterPeriod").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cycle = getAccountingCycle();
+
+      const filtered = allEntries.filter((e) => {
+        if (accFilter !== "all" && e.account !== accFilter) return false;
+        if (periodFilter === "cycle" && !(e.date >= cycle.start && e.date < cycle.end)) return false;
+        if (q) {
+          const hay = `${e.kind} ${e.note} ${e.by}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        document.getElementById("ledgerWrap").innerHTML = `<div class="empty-state">لا توجد حركات مطابقة.</div>`;
+        return;
+      }
+
+      const rows = filtered.map((e) => {
+        const accBadge = e.account === "cash"
+          ? `<span class="badge cash">كاش</span>`
+          : `<span class="badge network">شبكة</span>`;
+        const delBtn = e.deletable
+          ? `<button type="button" class="btn-del" onclick="deleteTx('${escapeHtml(e.docId)}')">حذف</button>`
+          : `<span style="color:var(--text-muted);font-size:12px;">تلقائي</span>`;
+
+        return `
+          <tr>
+            <td class="num">${escapeHtml(formatDt(e.date))}</td>
+            <td><span class="badge kind">${escapeHtml(e.kind)}</span></td>
+            <td>${accBadge}</td>
+            <td class="num pos">${e.inAmt > 0 ? "+" + fmt(e.inAmt) : "-"}</td>
+            <td class="num neg">${e.outAmt > 0 ? "-" + fmt(e.outAmt) : "-"}</td>
+            <td>${escapeHtml(e.note || "-")}</td>
+            <td>${escapeHtml(e.by)}</td>
+            <td>${delBtn}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("ledgerWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>الحساب</th>
+              <th>وارد (+)</th>
+              <th>منصرف (-)</th>
+              <th>البيان</th>
+              <th>المستخدم</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById("manualTxForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const type = document.getElementById("txKind").value;
+      const amount = Number(document.getElementById("txAmount").value);
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!(amount > 0)) {
+        showToast("أدخل مبلغاً أكبر من صفر", true);
+        return;
+      }
+
+      const payload = {
+        type,
+        amount,
+        note,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdByName: currentActorName
+      };
+
+      if (type === "transfer") {
+        const fromAccount = document.getElementById("fromAccount").value;
+        const toAccount = document.getElementById("toAccount").value;
+        if (fromAccount === toAccount) {
+          showToast("اختر حساباً مختلفاً للتحويل إليه", true);
+          return;
+        }
+        payload.fromAccount = fromAccount;
+        payload.toAccount = toAccount;
+      } else {
+        payload.account = document.getElementById("txAccount").value;
+      }
+
+      try {
+        await db.collection("treasury_transactions").add(payload);
+        document.getElementById("txAmount").value = "";
+        document.getElementById("txNote").value = "";
+        showToast("تم حفظ حركة الخزينة بنجاح");
+        await loadTreasury();
+      } catch (err) {
+        showToast("تعذر حفظ الحركة: " + err.message, true);
+      }
+    });
+
+    window.deleteTx = async function (docId) {
+      if (!docId || !confirm("تأكيد حذف هذه الحركة اليدوية؟")) return;
+      try {
+        await db.collection("treasury_transactions").doc(docId).delete();
+        showToast("تم حذف الحركة");
+        await loadTreasury();
+      } catch (err) {
+        showToast("تعذر الحذف: " + err.message, true);
+      }
+    };
+
+    const auditModal = document.getElementById("auditModal");
+    document.getElementById("openAuditBtn").addEventListener("click", () => {
+      document.getElementById("auditResult").style.display = "none";
+      document.getElementById("actualAmount").value = "";
+      auditModal.classList.add("open");
+    });
+    document.getElementById("closeAuditBtn").addEventListener("click", () => auditModal.classList.remove("open"));
+    document.getElementById("calcDiffBtn").addEventListener("click", () => {
+      const acc = document.getElementById("auditAccount").value;
+      const actual = Number(document.getElementById("actualAmount").value || 0);
+      const sysBal = currentBalances[acc] || 0;
+      const diff = actual - sysBal;
+      let status = "مطابق تماماً", cls = "pos";
+      if (diff > 0.009) { status = `زيادة ${fmt(diff)}`; cls = "pos"; }
+      else if (diff < -0.009) { status = `عجز ${fmt(Math.abs(diff))}`; cls = "neg"; }
+
+      const box = document.getElementById("auditResult");
+      box.innerHTML = `
+        <div>رصيد النظام: <strong class="num">${fmt(sysBal)}</strong></div>
+        <div>المبلغ الفعلي: <strong class="num">${fmt(actual)}</strong></div>
+        <div style="margin-top:6px;">النتيجة: <strong class="${cls} num">${status}</strong></div>
+      `;
+      box.style.display = "block";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      sessionStorage.removeItem("tajnet_user");
+      localStorage.removeItem("tajnet_session");
+      try { await auth.signOut(); } catch (_) {}
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("filterAccount").addEventListener("change", renderLedger);
+    document.getElementById("filterPeriod").addEventListener("change", renderLedger);
+    document.getElementById("searchInput").addEventListener("input", renderLedger);
+    document.getElementById("refreshBtn").addEventListener("click", loadTreasury);
+
+    auth.onAuthStateChanged(async (user) => {
+      const saved = readSavedSession();
+      if (!user && !saved) {
+        window.location.href = "index.html";
+        return;
+      }
+      currentActorName = (saved && (saved.name || saved.userName)) || (user && user.email) || "مستخدم النظام";
+      document.getElementById("userName").textContent = currentActorName;
+      document.getElementById("userRole").textContent = (saved && saved.role === "admin") ? "مدير النظام" : "مستخدم النظام";
+      await loadTreasury();
+    });
+  </script>
+</body>
+</html>
