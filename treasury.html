@@ -177,7 +177,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
       gap: 12px;
       background: #ffffff;
@@ -206,6 +206,24 @@
       font-size: 12px;
       font-weight: 700;
     }
+
+    .admin-alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 13px 18px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .admin-alert-banner.show { display: flex; }
 
     .btn-action {
       padding: 9px 15px;
@@ -242,6 +260,38 @@
       color: #92400e;
     }
 
+    .btn-approve {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-approve:hover {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-reject {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reject:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
     .btn-del {
       background: #fef2f2;
       border: 1px solid #fecaca;
@@ -255,7 +305,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -277,7 +327,7 @@
     }
 
     .stat-card strong {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       display: block;
     }
@@ -296,6 +346,7 @@
     .pos { color: var(--success); }
     .neg { color: var(--danger); }
     .info-c { color: var(--primary); }
+    .warn-c { color: var(--warning); }
 
     .panel {
       background: var(--card-bg);
@@ -398,6 +449,15 @@
     .badge.cash { background: #dcfce7; color: #166534; }
     .badge.network { background: #e0f2fe; color: #075985; }
     .badge.kind { background: #f1f5f9; color: #334155; }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.approved { background: #dcfce7; color: #166534; }
+    .badge.rejected { background: #fee2e2; color: #991b1b; }
+
+    .action-btns-cell {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
 
     .empty-state {
       text-align: center;
@@ -468,14 +528,15 @@
       display: none;
     }
 
-    @media (max-width: 1050px) {
-      .stats-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 768px) {
       .sidebar { position: static; width: 100%; height: auto; }
       body { flex-direction: column; }
       .main-content { margin-right: 0; max-width: 100%; padding: 18px 14px; }
+      .stats-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -519,13 +580,18 @@
     <div class="topbar">
       <div>
         <h2>الخزينة والشبكة</h2>
-        <p>متابعة أرصدة الكاش والشبكة وحركات الإيداع والسحب والتحويل الداخلي</p>
+        <p>متابعة أرصدة الكاش والشبكة وحركات الإيداع والسحب والتحويل وتسليم العهد</p>
       </div>
       <div class="topbar-right">
         <span class="cycle-badge num" id="cycleLabel">الدورة: 5 -> 5</span>
         <button type="button" id="openAuditBtn" class="btn-action warn">📋 جرد الرصيد</button>
         <button type="button" id="refreshBtn" class="btn-action">🔄 تحديث</button>
       </div>
+    </div>
+
+    <div id="adminPendingBanner" class="admin-alert-banner">
+      <span id="adminPendingText">⚠️ يوجد طلبات تسليم عهدة بانتظار موافقتك.</span>
+      <button type="button" id="jumpPendingBtn" class="btn-action warn">عرض المعلّقة</button>
     </div>
 
     <div id="statusToast" class="status-toast"></div>
@@ -550,6 +616,15 @@
       </div>
 
       <div class="stat-card">
+        <span>⏳ تسليم عهد بانتظار الموافقة</span>
+        <strong class="warn-c num" id="pendingHandoverTotal">0.00</strong>
+        <div class="stat-sub">
+          <span>عدد الطلبات المعلّقة</span>
+          <b class="num" id="pendingHandoverCount">0</b>
+        </div>
+      </div>
+
+      <div class="stat-card">
         <span>💰 إجمالي السيولة</span>
         <strong class="num" id="totalLiquidity">0.00</strong>
         <div class="stat-sub">
@@ -561,12 +636,13 @@
 
     <section class="panel">
       <div class="panel-title">
-        <span>➕ تسجيل حركة خزينة يدوية</span>
+        <span>➕ تسجيل حركة خزينة أو تسليم عهدة</span>
       </div>
       <form class="form-grid" id="manualTxForm">
         <div class="field">
           <label for="txKind">نوع الحركة</label>
           <select id="txKind" class="form-control">
+            <option value="handover">تسليم عهدة (- خصم لحين الموافقة)</option>
             <option value="deposit">إيداع / تغذية (+)</option>
             <option value="withdraw">سحب / مسحوبات (-)</option>
             <option value="transfer">تحويل داخلي (كاش <-> شبكة)</option>
@@ -613,7 +689,7 @@
       </form>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="ledgerPanel">
       <div class="panel-title">
         <span>📜 كشف حركة الخزينة والشبكة</span>
         <div class="filters-row">
@@ -621,6 +697,12 @@
             <option value="all">كل الحسابات</option>
             <option value="cash">كاش فقط</option>
             <option value="network">شبكة فقط</option>
+          </select>
+          <select id="filterStatus" class="form-control">
+            <option value="all">كل الحالات</option>
+            <option value="pending">بانتظار الموافقة</option>
+            <option value="approved">مؤكد</option>
+            <option value="rejected">مرفوض (مرتجع للرصيد)</option>
           </select>
           <select id="filterPeriod" class="form-control">
             <option value="cycle">الدورة الحالية (5 إلى 5)</option>
@@ -666,6 +748,7 @@
       collection,
       getDocs,
       addDoc,
+      updateDoc,
       deleteDoc,
       doc,
       serverTimestamp
@@ -693,6 +776,7 @@
     const db = getFirestore(app);
 
     let currentActor = { name: "مستخدم النظام", role: "user" };
+    let isAdminUser = false;
     let currentBalances = { cash: 0, network: 0 };
     let allEntries = [];
 
@@ -821,6 +905,8 @@
       ]);
 
       const entries = [];
+      let pendingCount = 0;
+      let pendingSum = 0;
 
       invoices.forEach((inv) => {
         if (inv.status === "cancelled" || inv.deleted) return;
@@ -835,6 +921,7 @@
           account: normalizeAccount(inv.paymentMethod || inv.method || inv.account),
           inAmt: amt,
           outAmt: 0,
+          status: "approved",
           note: inv.note || `${invRef}${cust}`,
           by: inv.cashierName || inv.createdBy || currentActor.name
         });
@@ -851,6 +938,7 @@
           account: normalizeAccount(exp.method || exp.paymentMethod || exp.account),
           inAmt: 0,
           outAmt: amt,
+          status: "approved",
           note: exp.title || exp.note || exp.category || "مصروف",
           by: exp.createdBy || exp.user || currentActor.name
         });
@@ -867,6 +955,7 @@
           account: normalizeAccount(pay.paymentMethod || pay.method || pay.account),
           inAmt: 0,
           outAmt: amt,
+          status: "approved",
           note: pay.note || (pay.supplierName ? `سداد مورد: ${pay.supplierName}` : "سداد مورد"),
           by: pay.createdBy || currentActor.name
         });
@@ -891,6 +980,7 @@
             account: fromAcc,
             inAmt: 0,
             outAmt: amt,
+            status: "approved",
             note: baseNote,
             by
           });
@@ -902,7 +992,32 @@
             account: toAcc,
             inAmt: amt,
             outAmt: 0,
+            status: "approved",
             note: baseNote,
+            by
+          });
+        } else if (tx.type === "handover") {
+          const acc = normalizeAccount(tx.account);
+          const st = tx.approvalStatus || "pending";
+          if (st === "pending") {
+            pendingCount += 1;
+            pendingSum += amt;
+          }
+          // مخصوم أثناء pending و approved، ويرجع تلقائياً عند rejected
+          const affectsBalance = st !== "rejected";
+          entries.push({
+            docId: tx.id,
+            deletable: true,
+            isHandover: true,
+            rawAmount: amt,
+            date: dt,
+            kind: "تسليم عهدة",
+            account: acc,
+            inAmt: 0,
+            outAmt: affectsBalance ? amt : 0,
+            displayAmt: amt,
+            status: st,
+            note: rawNote || `تسليم عهدة (${accLabel(acc)})`,
             by
           });
         } else {
@@ -916,6 +1031,7 @@
             account: acc,
             inAmt: isDep ? amt : 0,
             outAmt: isDep ? 0 : amt,
+            status: "approved",
             note: rawNote || (isDep ? "إيداع خزينة" : "سحب خزينة"),
             by
           });
@@ -952,7 +1068,18 @@
       document.getElementById("cashOut").textContent = fmt(cashOut);
       document.getElementById("networkIn").textContent = fmt(netIn);
       document.getElementById("networkOut").textContent = fmt(netOut);
+      document.getElementById("pendingHandoverTotal").textContent = fmt(pendingSum);
+      document.getElementById("pendingHandoverCount").textContent = String(pendingCount);
       document.getElementById("totalLiquidity").textContent = fmt(cashBal + netBal);
+
+      const banner = document.getElementById("adminPendingBanner");
+      if (isAdminUser && pendingCount > 0) {
+        document.getElementById("adminPendingText").textContent =
+          `⚠️ تنبيه للمدير: يوجد ${pendingCount} طلب تسليم عهدة بإجمالي ${fmt(pendingSum)} بانتظار موافقتك.`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
 
       const cycle = getAccountingCycle();
       document.getElementById("cycleCount").textContent = String(
@@ -962,14 +1089,44 @@
       renderLedger();
     }
 
+    function renderStatusBadge(e) {
+      if (!e.isHandover) {
+        return `<span class="badge approved">مؤكد</span>`;
+      }
+      if (e.status === "pending") {
+        return `<span class="badge pending">بانتظار الموافقة</span>`;
+      }
+      if (e.status === "rejected") {
+        return `<span class="badge rejected">مرفوض (مرتجع)</span>`;
+      }
+      return `<span class="badge approved">معتمد</span>`;
+    }
+
+    function renderActionsCell(e) {
+      if (!e.deletable) {
+        return `<span style="color:var(--text-muted);font-size:12px;">تلقائي</span>`;
+      }
+      if (e.isHandover && e.status === "pending" && isAdminUser) {
+        return `
+          <div class="action-btns-cell">
+            <button type="button" class="btn-approve" onclick="decideHandover('${escapeHtml(e.docId)}', 'approved')">موافقة</button>
+            <button type="button" class="btn-reject" onclick="decideHandover('${escapeHtml(e.docId)}', 'rejected')">رفض</button>
+          </div>
+        `;
+      }
+      return `<button type="button" class="btn-del" onclick="deleteTx('${escapeHtml(e.docId)}')">حذف</button>`;
+    }
+
     function renderLedger() {
       const accFilter = document.getElementById("filterAccount").value;
+      const statusFilter = document.getElementById("filterStatus").value;
       const periodFilter = document.getElementById("filterPeriod").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cycle = getAccountingCycle();
 
       const filtered = allEntries.filter((e) => {
         if (accFilter !== "all" && e.account !== accFilter) return false;
+        if (statusFilter !== "all" && e.status !== statusFilter) return false;
         if (periodFilter === "cycle" && !(e.date >= cycle.start && e.date < cycle.end)) return false;
         if (q) {
           const hay = `${e.kind} ${e.note} ${e.by}`.toLowerCase();
@@ -987,9 +1144,9 @@
         const accBadge = e.account === "cash"
           ? `<span class="badge cash">كاش</span>`
           : `<span class="badge network">شبكة</span>`;
-        const delBtn = e.deletable
-          ? `<button type="button" class="btn-del" onclick="deleteTx('${escapeHtml(e.docId)}')">حذف</button>`
-          : `<span style="color:var(--text-muted);font-size:12px;">تلقائي</span>`;
+        const outDisplay = e.isHandover && e.status === "rejected"
+          ? `<span style="color:var(--text-muted);text-decoration:line-through;">${fmt(e.displayAmt)}</span>`
+          : (e.outAmt > 0 ? "-" + fmt(e.outAmt) : "-");
 
         return `
           <tr>
@@ -997,10 +1154,11 @@
             <td><span class="badge kind">${escapeHtml(e.kind)}</span></td>
             <td>${accBadge}</td>
             <td class="num pos">${e.inAmt > 0 ? "+" + fmt(e.inAmt) : "-"}</td>
-            <td class="num neg">${e.outAmt > 0 ? "-" + fmt(e.outAmt) : "-"}</td>
+            <td class="num neg">${outDisplay}</td>
+            <td>${renderStatusBadge(e)}</td>
             <td>${escapeHtml(e.note || "-")}</td>
             <td>${escapeHtml(e.by)}</td>
-            <td>${delBtn}</td>
+            <td>${renderActionsCell(e)}</td>
           </tr>
         `;
       }).join("");
@@ -1014,6 +1172,7 @@
               <th>الحساب</th>
               <th>وارد (+)</th>
               <th>منصرف (-)</th>
+              <th>الحالة</th>
               <th>البيان</th>
               <th>المستخدم</th>
               <th>إجراء</th>
@@ -1058,6 +1217,12 @@
         payload.toAccount = toAccount;
         logAction = "تحويل داخلي في الخزينة";
         logDetails = `تحويل مبلغ ${fmt(amount)} من ${accLabel(fromAccount)} إلى ${accLabel(toAccount)}${note ? ` — البيان: ${note}` : ""}`;
+      } else if (type === "handover") {
+        const account = document.getElementById("txAccount").value;
+        payload.account = account;
+        payload.approvalStatus = "pending";
+        logAction = "طلب تسليم عهدة";
+        logDetails = `تسليم عهدة بمبلغ ${fmt(amount)} من ${accLabel(account)} (بانتظار موافقة المدير)${note ? ` — البيان: ${note}` : ""}`;
       } else {
         const account = document.getElementById("txAccount").value;
         payload.account = account;
@@ -1071,17 +1236,49 @@
         await writeActivityLog(logAction, logDetails);
         document.getElementById("txAmount").value = "";
         document.getElementById("txNote").value = "";
-        showToast("تم حفظ حركة الخزينة وتسجيلها في السجل");
+        showToast(type === "handover" ? "تم خصم المبلغ مؤقتاً وتسجيل الطلب بانتظار موافقة المدير" : "تم حفظ حركة الخزينة وتسجيلها في السجل");
         await loadTreasury();
       } catch (err) {
         showToast("تعذر حفظ الحركة: " + err.message, true);
       }
     });
 
+    window.decideHandover = async function (docId, decision) {
+      if (!isAdminUser) {
+        showToast("الموافقة أو الرفض متاح لمدير النظام فقط", true);
+        return;
+      }
+      const item = allEntries.find((e) => e.docId === docId && e.isHandover);
+      const amtText = item ? fmt(item.displayAmt) : "";
+      const accText = item ? accLabel(item.account) : "";
+
+      if (decision === "rejected" && !confirm("تأكيد رفض تسليم العهدة؟ سيرجع المبلغ فوراً إلى الرصيد.")) {
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, "treasury_transactions", docId), {
+          approvalStatus: decision,
+          reviewedBy: currentActor.name,
+          reviewedAt: serverTimestamp()
+        });
+        await writeActivityLog(
+          decision === "approved" ? "موافقة على تسليم عهدة" : "رفض تسليم عهدة (إرجاع الرصيد)",
+          decision === "approved"
+            ? `اعتمد المدير تسليم عهدة بمبلغ ${amtText} من ${accText}`
+            : `رفض المدير تسليم عهدة بمبلغ ${amtText} وتم إرجاع المبلغ إلى ${accText}`
+        );
+        showToast(decision === "approved" ? "تمت الموافقة وتثبيت الخصم" : "تم الرفض وإرجاع المبلغ للرصيد");
+        await loadTreasury();
+      } catch (err) {
+        showToast("تعذر تحديث الحالة: " + err.message, true);
+      }
+    };
+
     window.deleteTx = async function (docId) {
       if (!docId || !confirm("تأكيد حذف هذه الحركة اليدوية؟")) return;
       try {
-        await deleteDoc(doc(db, "treasury_transactions").path ? doc(db, "treasury_transactions", docId) : doc(db, "treasury_transactions", docId));
+        await deleteDoc(doc(db, "treasury_transactions", docId));
         await writeActivityLog("حذف حركة خزينة", `تم حذف حركة خزينة يدوية (رقم: ${docId})`);
         showToast("تم حذف الحركة وتسجيل العملية في السجل");
         await loadTreasury();
@@ -1089,6 +1286,12 @@
         showToast("تعذر الحذف: " + err.message, true);
       }
     };
+
+    document.getElementById("jumpPendingBtn").addEventListener("click", () => {
+      document.getElementById("filterStatus").value = "pending";
+      renderLedger();
+      document.getElementById("ledgerPanel").scrollIntoView({ behavior: "smooth" });
+    });
 
     const auditModal = document.getElementById("auditModal");
     document.getElementById("openAuditBtn").addEventListener("click", () => {
@@ -1124,6 +1327,7 @@
     });
 
     document.getElementById("filterAccount").addEventListener("change", renderLedger);
+    document.getElementById("filterStatus").addEventListener("change", renderLedger);
     document.getElementById("filterPeriod").addEventListener("change", renderLedger);
     document.getElementById("searchInput").addEventListener("input", renderLedger);
     document.getElementById("refreshBtn").addEventListener("click", loadTreasury);
@@ -1140,8 +1344,9 @@
       }
 
       currentActor = resolveActor(user);
+      isAdminUser = currentActor.role === "admin";
       document.getElementById("userName").textContent = currentActor.name;
-      document.getElementById("userRole").textContent = currentActor.role === "admin" ? "مدير النظام" : "مستخدم النظام";
+      document.getElementById("userRole").textContent = isAdminUser ? "مدير النظام" : "مستخدم النظام";
       await loadTreasury();
     });
   </script>
