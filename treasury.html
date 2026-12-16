@@ -452,9 +452,6 @@
     .badge.cash { background: #dcfce7; color: #166534; }
     .badge.network { background: #e0f2fe; color: #075985; }
     .badge.kind { background: #f1f5f9; color: #334155; }
-    .badge.pending { background: #fef3c7; color: #92400e; }
-    .badge.approved { background: #dcfce7; color: #166534; }
-    .badge.rejected { background: #fee2e2; color: #991b1b; }
 
     .action-btns-cell {
       display: inline-flex;
@@ -702,7 +699,7 @@
             <option value="network">شبكة فقط</option>
           </select>
           <select id="filterStatus" class="form-control">
-            <option value="all">كل الحالات</option>
+            <option value="all">كل العهد</option>
             <option value="pending">بانتظار الموافقة</option>
             <option value="approved">معتمد / مؤكد</option>
             <option value="rejected">مرفوض (مرتجع للرصيد)</option>
@@ -803,16 +800,16 @@
       return fallback;
     }
 
-    function resolveUserDisplay(docObj, fallbackName) {
+    function resolveUserOnly(docObj, fallbackName) {
       const candidates = [
-        docObj?.createdByName,
-        docObj?.actorName,
-        docObj?.cashierName,
-        docObj?.addedBy,
         docObj?.createdBy,
+        docObj?.createdByName,
+        docObj?.user,
         docObj?.userName,
         docObj?.username,
-        docObj?.user
+        docObj?.actorName,
+        docObj?.cashierName,
+        docObj?.addedBy
       ];
       for (const item of candidates) {
         const str = cleanStr(item, "");
@@ -945,14 +942,13 @@
       let pendingCount = 0;
       let pendingSum = 0;
 
+      // إيراد من فاتورة: يُسجل "فاتورة رقم كذا" بدون اسم العميل
       invoices.forEach((inv) => {
         if (inv.status === "cancelled" || inv.deleted) return;
         const amt = Number(inv.paidAmount ?? inv.paid ?? inv.total ?? inv.amount ?? 0);
         if (amt <= 0) return;
         const invNum = cleanStr(inv.invoiceNumber, "") || cleanStr(inv.id, "").slice(0, 6);
-        const custName = cleanStr(inv.customerName, "");
-        const explicitNote = cleanStr(inv.note, "");
-        const noteText = explicitNote || (custName ? `فاتورة #${invNum} - ${custName}` : `فاتورة #${invNum}`);
+        const noteText = invNum ? `فاتورة رقم ${invNum}` : "فاتورة";
 
         entries.push({
           deletable: false,
@@ -963,15 +959,16 @@
           outAmt: 0,
           status: "approved",
           note: noteText,
-          by: resolveUserDisplay(inv, currentActor.name)
+          by: resolveUserOnly(inv, currentActor.name)
         });
       });
 
+      // مصروف: يُؤخذ البيان من المصروف مباشرة
       expenses.forEach((exp) => {
         if (exp.deleted) return;
         const amt = Number(exp.amount ?? exp.total ?? 0);
         if (amt <= 0) return;
-        const titleText = cleanStr(exp.title, "") || cleanStr(exp.note, "") || cleanStr(exp.category, "مصروف");
+        const expNote = cleanStr(exp.title, "") || cleanStr(exp.note, "") || "مصروف";
 
         entries.push({
           deletable: false,
@@ -981,8 +978,8 @@
           inAmt: 0,
           outAmt: amt,
           status: "approved",
-          note: titleText,
-          by: resolveUserDisplay(exp, currentActor.name)
+          note: expNote,
+          by: resolveUserOnly(exp, currentActor.name)
         });
       });
 
@@ -990,8 +987,7 @@
         if (pay.deleted) return;
         const amt = Number(pay.amount ?? 0);
         if (amt <= 0) return;
-        const supName = cleanStr(pay.supplierName, "");
-        const payNote = cleanStr(pay.note, "") || (supName ? `سداد مورد: ${supName}` : "سداد مورد");
+        const payNote = cleanStr(pay.note, "") || "سداد مورد";
 
         entries.push({
           deletable: false,
@@ -1002,7 +998,7 @@
           outAmt: amt,
           status: "approved",
           note: payNote,
-          by: resolveUserDisplay(pay, currentActor.name)
+          by: resolveUserOnly(pay, currentActor.name)
         });
       });
 
@@ -1010,7 +1006,7 @@
         const amt = Number(tx.amount || 0);
         if (amt <= 0) return;
         const dt = toDate(tx.createdAt || tx.date);
-        const by = resolveUserDisplay(tx, currentActor.name);
+        const by = resolveUserOnly(tx, currentActor.name);
         const rawNote = cleanStr(tx.note, "");
 
         if (tx.type === "transfer") {
@@ -1133,19 +1129,6 @@
       renderLedger();
     }
 
-    function renderStatusBadge(e) {
-      if (!e.isHandover) {
-        return `<span class="badge approved">مؤكد</span>`;
-      }
-      if (e.status === "pending") {
-        return `<span class="badge pending">بانتظار الموافقة</span>`;
-      }
-      if (e.status === "rejected") {
-        return `<span class="badge rejected">مرفوض (مرتجع)</span>`;
-      }
-      return `<span class="badge approved">معتمد</span>`;
-    }
-
     function renderActionsCell(e) {
       if (!e.deletable) {
         return `<span style="color:var(--text-muted);font-size:12px;">تلقائي</span>`;
@@ -1202,7 +1185,6 @@
             <td>${accBadge}</td>
             <td class="num pos">${e.inAmt > 0 ? "+" + fmt(e.inAmt) : "-"}</td>
             <td class="num neg">${outDisplay}</td>
-            <td>${renderStatusBadge(e)}</td>
             <td>${escapeHtml(e.note || "-")}</td>
             <td>${escapeHtml(e.by)}</td>
             <td>${renderActionsCell(e)}</td>
@@ -1219,7 +1201,6 @@
               <th>الحساب</th>
               <th>وارد (+)</th>
               <th>منصرف (-)</th>
-              <th>الحالة</th>
               <th>البيان</th>
               <th>المستخدم</th>
               <th>إجراء</th>
@@ -1247,7 +1228,6 @@
         note,
         createdBy: currentActor.name,
         createdByName: currentActor.name,
-        actorName: currentActor.name,
         user: currentActor.name,
         createdAt: serverTimestamp()
       };
@@ -1271,7 +1251,7 @@
         payload.account = account;
         payload.approvalStatus = "pending";
         logAction = "طلب تسليم عهدة";
-        logDetails = `تسليم عهدة بمبلغ ${fmt(amount)} من ${accLabel(account)} (بانتظار موافقة المدير)${note ? ` — البيان: ${note}` : ""}`;
+        logDetails = `تسليم عهدة بمبلغ ${fmt(amount)} من ${accLabel(account)}${note ? ` — البيان: ${note}` : ""}`;
       } else {
         const account = document.getElementById("txAccount").value;
         payload.account = account;
