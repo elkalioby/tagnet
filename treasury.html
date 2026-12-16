@@ -757,14 +757,6 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    let logActivityFn = null;
-    let getCurrentActorFn = null;
-    try {
-      const mod = await import("./activity-logger.js");
-      logActivityFn = mod.logActivity || null;
-      getCurrentActorFn = mod.getCurrentActor || null;
-    } catch (_) {}
-
     const firebaseConfig = {
       apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
       authDomain: "tagnet-1ebb0.firebaseapp.com",
@@ -778,10 +770,61 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentActor = { name: "مستخدم النظام", role: "user" };
+    const roleNamesMap = {
+      admin: "مدير",
+      supervisor: "مشرف",
+      staff: "موظف مبيعات"
+    };
+
+    let savedUser = null;
+    try {
+      const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
+      const parsed = JSON.parse(rawSession);
+      savedUser = parsed?.user || parsed || null;
+    } catch (_) {
+      savedUser = null;
+    }
+
+    let currentActor = {
+      name: "مستخدم النظام",
+      role: "staff",
+      permissions: []
+    };
     let isAdminUser = false;
     let currentBalances = { cash: 0, network: 0 };
     let allEntries = [];
+
+    function cleanStr(val, fallback = "") {
+      if (typeof val === "string" || typeof val === "number") {
+        const s = String(val).trim();
+        if (!s || s === "[object Object]") return fallback;
+        return s;
+      }
+      return fallback;
+    }
+
+    function resolveUserDisplay(docObj, fallbackName) {
+      const candidates = [
+        docObj?.createdByName,
+        docObj?.actorName,
+        docObj?.cashierName,
+        docObj?.addedBy,
+        docObj?.createdBy,
+        docObj?.userName,
+        docObj?.username,
+        docObj?.user
+      ];
+      for (const item of candidates) {
+        const str = cleanStr(item, "");
+        if (str) return str;
+      }
+      return cleanStr(fallbackName, "مستخدم النظام");
+    }
+
+    function hasGlobalPermission(permKey) {
+      if (isAdminUser) return true;
+      return Array.isArray(currentActor.permissions) && currentActor.permissions.includes(permKey);
+    }
 
     const fmt = (n) => {
       const num = Number(n || 0);
@@ -794,104 +837,29 @@
 
     const accLabel = (acc) => (acc === "network" ? "الشبكة" : "الكاش");
 
-    function cleanText(val, fallback = "") {
-      if (val === null || val === undefined) return fallback;
-      if (typeof val === "string" || typeof val === "number") {
-        const str = String(val).trim();
-        if (!str || str === "[object Object]") return fallback;
-        return str;
-      }
-      if (typeof val === "object") {
-        const candidate =
-          val.name ??
-          val.userName ??
-          val.username ??
-          val.fullName ??
-          val.displayName ??
-          val.title ??
-          val.label ??
-          val.text ??
-          val.note ??
-          "";
-        if (typeof candidate === "string" || typeof candidate === "number") {
-          const str = String(candidate).trim();
-          if (str && str !== "[object Object]") return str;
-        }
-      }
-      return fallback;
-    }
-
-    function extractActorName(record, fallback = "") {
-      const candidates = [
-        record?.createdByName,
-        record?.actorName,
-        record?.cashierName,
-        record?.addedBy,
-        record?.userName,
-        record?.username,
-        record?.createdBy,
-        record?.user,
-        record?.employeeName
-      ];
-      for (const c of candidates) {
-        const cleaned = cleanText(c, "");
-        if (cleaned) return cleaned;
-      }
-      return cleanText(fallback, "مستخدم النظام");
-    }
-
-    function checkIsAdmin(roleVal) {
-      const r = cleanText(roleVal, "").toLowerCase();
-      return r === "admin" || r.includes("مدير") || r.includes("manager");
-    }
-
-    function resolveActor(firebaseUser) {
-      if (typeof getCurrentActorFn === "function") {
-        const a = getCurrentActorFn();
-        if (a) {
-          const name = cleanText(a.name ?? a.userName ?? a.username, "");
-          if (name) {
-            return { name, role: cleanText(a.role, "user") };
-          }
-        }
-      }
-      try {
-        const saved = JSON.parse(
-          sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null"
-        );
-        const u = saved?.user || saved;
-        const name = cleanText(u?.name ?? u?.userName ?? u?.username ?? u?.fullName, "");
-        if (name) {
-          return {
-            name,
-            role: cleanText(u?.role ?? u?.userRole, "user")
-          };
-        }
-      } catch (_) {}
-      return {
-        name: cleanText(firebaseUser?.email, "مستخدم النظام"),
-        role: "user"
-      };
-    }
-
     async function writeActivityLog(action, details) {
-      const payload = {
+      const entry = {
+        id: "act_" + Date.now(),
+        section: "الخزينة والشبكة",
         category: "ledgers",
-        action: cleanText(action, ""),
-        details: cleanText(details, ""),
+        action,
+        details,
+        user: currentActor.name,
         actorName: currentActor.name,
         userName: currentActor.name,
-        timestampMs: Date.now(),
-        createdAt: serverTimestamp()
+        timestamp: new Date().toISOString(),
+        timestampMs: Date.now()
       };
-      if (typeof logActivityFn === "function") {
-        try {
-          await logActivityFn({ category: "ledgers", action: payload.action, details: payload.details });
-          return;
-        } catch (_) {}
-      }
       try {
-        await addDoc(collection(db, "activity_logs"), payload);
+        const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
+        logs.unshift(entry);
+        localStorage.setItem("tajnet_activity_logs", JSON.stringify(logs.slice(0, 500)));
+      } catch (_) {}
+      try {
+        await addDoc(collection(db, "activity_logs"), {
+          ...entry,
+          createdAt: serverTimestamp()
+        });
       } catch (_) {}
     }
 
@@ -920,7 +888,7 @@
     }
 
     function normalizeAccount(val) {
-      const s = cleanText(val, "").toLowerCase();
+      const s = cleanStr(val, "").toLowerCase();
       if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
         return "network";
       }
@@ -928,7 +896,7 @@
     }
 
     function normalizeStatus(val) {
-      const s = cleanText(val, "pending").toLowerCase();
+      const s = cleanStr(val, "pending").toLowerCase();
       if (s === "approved" || s === "معتمد" || s === "مؤكد" || s === "confirmed") return "approved";
       if (s === "rejected" || s === "مرفوض") return "rejected";
       return "pending";
@@ -981,10 +949,11 @@
         if (inv.status === "cancelled" || inv.deleted) return;
         const amt = Number(inv.paidAmount ?? inv.paid ?? inv.total ?? inv.amount ?? 0);
         if (amt <= 0) return;
-        const invRef = cleanText(inv.invoiceNumber, "") ? `فاتورة #${cleanText(inv.invoiceNumber, "")}` : `فاتورة #${String(inv.id || "").slice(0, 6)}`;
-        const custName = cleanText(inv.customerName ?? inv.customer, "");
-        const cust = custName ? ` - ${custName}` : "";
-        const rawNote = cleanText(inv.note, "");
+        const invNum = cleanStr(inv.invoiceNumber, "") || cleanStr(inv.id, "").slice(0, 6);
+        const custName = cleanStr(inv.customerName, "");
+        const explicitNote = cleanStr(inv.note, "");
+        const noteText = explicitNote || (custName ? `فاتورة #${invNum} - ${custName}` : `فاتورة #${invNum}`);
+
         entries.push({
           deletable: false,
           date: toDate(inv.createdAt || inv.date),
@@ -993,8 +962,8 @@
           inAmt: amt,
           outAmt: 0,
           status: "approved",
-          note: rawNote || `${invRef}${cust}`,
-          by: extractActorName(inv, currentActor.name)
+          note: noteText,
+          by: resolveUserDisplay(inv, currentActor.name)
         });
       });
 
@@ -1002,7 +971,8 @@
         if (exp.deleted) return;
         const amt = Number(exp.amount ?? exp.total ?? 0);
         if (amt <= 0) return;
-        const expNote = cleanText(exp.title ?? exp.note ?? exp.category, "مصروف");
+        const titleText = cleanStr(exp.title, "") || cleanStr(exp.note, "") || cleanStr(exp.category, "مصروف");
+
         entries.push({
           deletable: false,
           date: toDate(exp.createdAt || exp.date),
@@ -1011,8 +981,8 @@
           inAmt: 0,
           outAmt: amt,
           status: "approved",
-          note: expNote,
-          by: extractActorName(exp, currentActor.name)
+          note: titleText,
+          by: resolveUserDisplay(exp, currentActor.name)
         });
       });
 
@@ -1020,8 +990,9 @@
         if (pay.deleted) return;
         const amt = Number(pay.amount ?? 0);
         if (amt <= 0) return;
-        const supName = cleanText(pay.supplierName ?? pay.supplier, "");
-        const payNote = cleanText(pay.note, "") || (supName ? `سداد مورد: ${supName}` : "سداد مورد");
+        const supName = cleanStr(pay.supplierName, "");
+        const payNote = cleanStr(pay.note, "") || (supName ? `سداد مورد: ${supName}` : "سداد مورد");
+
         entries.push({
           deletable: false,
           date: toDate(pay.createdAt || pay.date),
@@ -1031,7 +1002,7 @@
           outAmt: amt,
           status: "approved",
           note: payNote,
-          by: extractActorName(pay, currentActor.name)
+          by: resolveUserDisplay(pay, currentActor.name)
         });
       });
 
@@ -1039,8 +1010,8 @@
         const amt = Number(tx.amount || 0);
         if (amt <= 0) return;
         const dt = toDate(tx.createdAt || tx.date);
-        const by = extractActorName(tx, currentActor.name);
-        const rawNote = cleanText(tx.note, "");
+        const by = resolveUserDisplay(tx, currentActor.name);
+        const rawNote = cleanStr(tx.note, "");
 
         if (tx.type === "transfer") {
           const fromAcc = normalizeAccount(tx.fromAccount);
@@ -1187,7 +1158,10 @@
           </div>
         `;
       }
-      return `<button type="button" class="btn-del" onclick="deleteTx('${escapeHtml(e.docId)}')">حذف</button>`;
+      if (hasGlobalPermission("can_delete")) {
+        return `<button type="button" class="btn-del" onclick="deleteTx('${escapeHtml(e.docId)}')">حذف</button>`;
+      }
+      return `<span style="color:var(--text-muted);font-size:12px;">-</span>`;
     }
 
     function renderLedger() {
@@ -1230,7 +1204,7 @@
             <td class="num neg">${outDisplay}</td>
             <td>${renderStatusBadge(e)}</td>
             <td>${escapeHtml(e.note || "-")}</td>
-            <td>${escapeHtml(e.by || "مستخدم النظام")}</td>
+            <td>${escapeHtml(e.by)}</td>
             <td>${renderActionsCell(e)}</td>
           </tr>
         `;
@@ -1260,7 +1234,7 @@
       ev.preventDefault();
       const type = document.getElementById("txKind").value;
       const amount = Number(document.getElementById("txAmount").value);
-      const note = cleanText(document.getElementById("txNote").value, "");
+      const note = cleanStr(document.getElementById("txNote").value, "");
 
       if (!(amount > 0)) {
         showToast("أدخل مبلغاً أكبر من صفر", true);
@@ -1271,9 +1245,11 @@
         type,
         amount,
         note,
-        createdAt: serverTimestamp(),
+        createdBy: currentActor.name,
         createdByName: currentActor.name,
-        actorName: currentActor.name
+        actorName: currentActor.name,
+        user: currentActor.name,
+        createdAt: serverTimestamp()
       };
 
       let logAction = "";
@@ -1406,20 +1382,40 @@
     document.getElementById("refreshBtn").addEventListener("click", loadTreasury);
 
     onAuthStateChanged(auth, async (user) => {
-      let hasSaved = false;
       try {
-        hasSaved = Boolean(JSON.parse(sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null"));
-      } catch (_) {}
+        const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
+        const parsed = JSON.parse(rawSession);
+        savedUser = parsed?.user || parsed || null;
+      } catch (_) {
+        savedUser = null;
+      }
 
-      if (!user && !hasSaved) {
+      if (!user && !savedUser) {
         window.location.href = "index.html";
         return;
       }
 
-      currentActor = resolveActor(user);
-      isAdminUser = checkIsAdmin(currentActor.role);
+      const actorName = cleanStr(
+        savedUser?.name || savedUser?.username || user?.email,
+        "مستخدم النظام"
+      );
+      const actorRole = cleanStr(savedUser?.role, "staff");
+      const actorPerms = Array.isArray(savedUser?.permissions) ? savedUser.permissions : [];
+
+      currentActor = {
+        name: actorName,
+        role: actorRole,
+        permissions: actorPerms
+      };
+
+      isAdminUser =
+        actorRole === "admin" ||
+        cleanStr(savedUser?.username, "").toLowerCase() === "admin" ||
+        actorRole.includes("مدير");
+
       document.getElementById("userName").textContent = currentActor.name;
-      document.getElementById("userRole").textContent = isAdminUser ? "مدير النظام" : "مستخدم النظام";
+      document.getElementById("userRole").textContent = roleNamesMap[actorRole] || (isAdminUser ? "مدير" : "مستخدم النظام");
+
       await loadTreasury();
     });
   </script>
