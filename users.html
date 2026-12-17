@@ -559,7 +559,7 @@
         </div>
       </div>
 
-      <ul class="nav-list">
+            <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
         <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
         <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
@@ -666,7 +666,6 @@
               <label class="perm-item"><input type="checkbox" name="perm" value="returns" checked /> المرتجعات والضمان</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="ledgers" /> العملاء والموردين</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="expenses" /> المصروفات والأرباح</label>
-              <label class="perm-item"><input type="checkbox" name="perm" value="treasury" /> الخزينة والشبكة</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="reports" /> التقارير المحاسبية</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="activity-log" /> السجل</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="users" /> المستخدمين والصلاحيات</label>
@@ -688,6 +687,7 @@
   <!-- ربط Firebase -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -722,7 +722,6 @@
       returns: "المرتجعات",
       ledgers: "العملاء والموردين",
       expenses: "الأرباح والمصروفات",
-      treasury: "الخزينة والشبكة",
       reports: "التقارير المحاسبية",
       "activity-log": "السجل",
       users: "المستخدمين والصلاحيات",
@@ -732,11 +731,11 @@
 
     const rolePresets = {
       staff: ["sims", "devices", "pos", "returns"],
-      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "treasury", "reports", "activity-log", "can_edit"],
-      admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "treasury", "reports", "activity-log", "users", "can_edit", "can_delete"]
+      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "can_edit"],
+      admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "users", "can_edit", "can_delete"]
     };
 
-    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
+    const savedUser = getUnifiedSession();
     const roleNamesMap = {
       admin: "مدير",
       supervisor: "مشرف",
@@ -753,17 +752,15 @@
       if (savedUser.role === "admin" || savedUser.username === "admin") return true;
       return Array.isArray(savedUser.permissions) && savedUser.permissions.includes(permKey);
     }
-
-    async function logActivity(actionType, details) {
-      const actor = savedUser?.name || savedUser?.username || "admin";
-      const entry = {
-        id: "act_" + Date.now(),
+    async function writeUnifiedUserLog(actionType, details) {
+      await writeUnifiedUserLog({
+        category: "system",
         section: "المستخدمين والصلاحيات",
-        action: actionType,
-        details,
-        user: actor,
-        timestamp: new Date().toISOString()
-      };
+        action: String(actionType || ""),
+        details: String(details || ""),
+        target: ""
+      });
+    };
 
       try {
         const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
@@ -795,7 +792,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      sessionStorage.removeItem("tajnet_user");
+      clearUnifiedSession();
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
@@ -993,7 +990,7 @@
           try {
             await updateDoc(doc(db, "users", id), { status: nextStatus });
             target.status = nextStatus;
-            await logActivity(nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم", `المستخدم: ${target.name} (${target.username || target.email})`);
+            await writeUnifiedUserLog(nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم", `المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -1016,7 +1013,7 @@
           try {
             await deleteDoc(doc(db, "users", id));
             allUsers = allUsers.filter((x) => x.id !== id);
-            await logActivity("حذف مستخدم", `تم حذف المستخدم: ${target.name} (${target.username || target.email})`);
+            await writeUnifiedUserLog("حذف مستخدم", `تم حذف المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -1068,7 +1065,7 @@
             password,
             permissions
           });
-          await logActivity("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`);
+          await writeUnifiedUserLog("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`);
         } else {
           await addDoc(collection(db, "users"), {
             name,
@@ -1079,7 +1076,7 @@
             status: "active",
             createdAt: serverTimestamp()
           });
-          await logActivity("إضافة مستخدم", `تم إضافة المستخدم: ${name} (${username}) بدور ${roleNamesMap[role] || role}`);
+          await writeUnifiedUserLog("إضافة مستخدم", `تم إضافة المستخدم: ${name} (${username}) بدور ${roleNamesMap[role] || role}`);
         }
 
         document.getElementById("userForm").reset();
@@ -1097,3 +1094,4 @@
   </script>
 </body>
 </html>
+
