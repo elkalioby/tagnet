@@ -896,18 +896,18 @@
         </div>
       </div>
 
-      <ul class="nav-list">
+            <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
-        <li><a href="sims.html" class="nav-link active">📱 شرائح الإنترنت</a></li>
-        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+        <li><a href="sims.html" class="nav-link active">📶 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
         <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
-        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
-        <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
+        <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
-        <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
+        <li><a href="users.html" class="nav-link">👥 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
 
@@ -1230,7 +1230,7 @@
       getDoc,
       deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { logActivity } from "./activity-logger.js";
+    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
@@ -1428,14 +1428,7 @@
 
     function getSessionObject() {
       try {
-        const rawSession =
-          localStorage.getItem("tajnet_session") ||
-          sessionStorage.getItem("tajnet_session") ||
-          sessionStorage.getItem("tajnet_user") ||
-          localStorage.getItem("tagnet_user") ||
-          "";
-        if (!rawSession) return {};
-        return JSON.parse(rawSession);
+        return getUnifiedSession() || {};
       } catch (_) {
         return {};
       }
@@ -1481,8 +1474,7 @@
     document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      sessionStorage.removeItem("tajnet_user");
-      sessionStorage.removeItem("tajnet_session");
+      clearUnifiedSession();
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
