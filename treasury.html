@@ -592,7 +592,7 @@
         </div>
       </div>
 
-            <ul class="nav-list">
+      <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
         <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
         <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
@@ -782,7 +782,6 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -815,7 +814,13 @@
     };
 
     let savedUser = null;
-    savedUser = getUnifiedSession();
+    try {
+      const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
+      const parsed = JSON.parse(rawSession);
+      savedUser = parsed?.user || parsed || null;
+    } catch (_) {
+      savedUser = null;
+    }
 
     let currentActor = {
       name: "مستخدم النظام",
@@ -868,15 +873,21 @@
     };
 
     const accLabel = (acc) => (acc === "network" ? "الشبكة" : "الكاش");
+
     async function writeActivityLog(action, details) {
-      await logActivity({
-        category: "ledgers",
+      const entry = {
+        id: "act_" + Date.now(),
         section: "الخزينة والشبكة",
-        action: String(action || ""),
-        details: String(details || ""),
-        target: ""
-      });
-    };
+        category: "ledgers",
+        action,
+        details,
+        username: currentActor.name,
+        user: currentActor.name,
+        actorName: currentActor.name,
+        userName: currentActor.name,
+        timestamp: new Date().toISOString(),
+        timestampMs: Date.now()
+      };
       try {
         const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
         logs.unshift(entry);
@@ -1379,7 +1390,8 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await writeActivityLog("تسجيل خروج", `قام ${currentActor.name} بتسجيل الخروج من النظام`);
-      clearUnifiedSession();
+      sessionStorage.removeItem("tajnet_user");
+      localStorage.removeItem("tajnet_session");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
@@ -1391,7 +1403,13 @@
     document.getElementById("refreshBtn").addEventListener("click", loadTreasury);
 
     onAuthStateChanged(auth, async (user) => {
-      savedUser = getUnifiedSession();
+      try {
+        const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
+        const parsed = JSON.parse(rawSession);
+        savedUser = parsed?.user || parsed || null;
+      } catch (_) {
+        savedUser = null;
+      }
 
       if (!user && !savedUser) {
         window.location.href = "index.html";

@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاج النت | المصروفات والأرباح</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | الروتر ومقويات الشبكة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -18,10 +20,11 @@
       --card-bg: #ffffff;
       --text-main: #1e293b;
       --text-muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
       --success: #16a34a;
-      --warning: #d97706;
       --danger: #dc2626;
+      --warning: #d97706;
       --sidebar-width: 260px;
     }
 
@@ -35,14 +38,27 @@
     body {
       background: var(--bg-page);
       color: var(--text-main);
+      direction: rtl;
+      text-align: right;
       min-height: 100vh;
       display: flex;
     }
 
-    .num {
-      font-variant-numeric: tabular-nums;
-      direction: ltr;
+    .sar-symbol {
       display: inline-block;
+      width: 1.05em;
+      height: 1.05em;
+      vertical-align: -0.14em;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .amount-with-sar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
     }
 
     /* القائمة الجانبية الموحدة */
@@ -57,7 +73,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      padding: 24px 16px;
+      padding: 18px 15px;
       z-index: 100;
       overflow-y: auto;
     }
@@ -65,44 +81,55 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 0 8px 20px;
+      gap: 11px;
+      padding: 4px 8px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     .brand-badge {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 21px;
       flex-shrink: 0;
     }
 
-    .brand h1 { font-size: 21px; font-weight: 800; }
-    .brand span { font-size: 12px; color: #bae6fd; }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: #bae6fd;
+      display: block;
+    }
 
     .nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nav-link {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
+      gap: 11px;
+      padding: 9.5px 13px;
       border-radius: 10px;
       color: #e2e8f0;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
+      line-height: 1.35;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -118,27 +145,36 @@
 
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 16px;
+      padding-top: 12px;
+      margin-top: 12px;
     }
 
     .user-card {
       background: rgba(255, 255, 255, 0.08);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
-    .user-card strong { display: block; font-size: 14px; color: #ffffff; }
-    .user-card small { font-size: 12px; color: #bae6fd; }
+    .user-card strong {
+      display: block;
+      font-size: 13.5px;
+      color: #ffffff;
+    }
+
+    .user-card small {
+      font-size: 11.5px;
+      color: #bae6fd;
+    }
 
     .logout-btn {
       width: 100%;
-      padding: 10px;
+      padding: 9px 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -153,147 +189,79 @@
     .main-content {
       margin-right: var(--sidebar-width);
       flex: 1;
-      padding: 28px 32px;
+      padding: 24px 28px;
+      min-width: 0;
       max-width: calc(100% - var(--sidebar-width));
     }
 
     .topbar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
       flex-wrap: wrap;
       gap: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
     }
 
-    .topbar h2 { font-size: 24px; font-weight: 800; }
-    .topbar p { font-size: 14px; color: var(--text-muted); }
-
-    /* شريط أرصدة الكاش والشبكة */
-    .treasury-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
+    .topbar h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
     }
 
-    .treasury-box {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
+    .header-meta {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .treasury-box.cash { border-right: 4px solid var(--success); }
-    .treasury-box.network { border-right: 4px solid var(--primary); }
-
-    .treasury-box span {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    .treasury-box strong {
-      font-size: 21px;
-      font-weight: 800;
-    }
-
-    .treasury-link {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary);
-      text-decoration: none;
-      background: #eff6ff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .treasury-link:hover {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .method-balance-hint {
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .method-balance-hint.warn {
-      color: var(--danger);
-    }
-
-    /* بطاقات الأرباح والمصروفات */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-
-    .stat-card span {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .stat-card strong {
-      font-size: 23px;
-      font-weight: 800;
-    }
-
-    .stat-card small {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .layout-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .panel-title {
-      font-size: 17px;
-      font-weight: 800;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .form-group {
-      margin-bottom: 14px;
+    .role-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .sync-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .top-row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    .pricing-row-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(165px, 240px));
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
     .form-group label {
@@ -301,80 +269,103 @@
       font-size: 13px;
       font-weight: 700;
       margin-bottom: 6px;
+      color: var(--text-main);
     }
 
-    .category-row {
+    .inline-row {
       display: flex;
-      align-items: stretch;
       gap: 8px;
-    }
-
-    .category-row .form-control {
-      flex: 1;
-    }
-
-    .btn-add-cat {
-      width: 42px;
-      border-radius: 10px;
-      border: 1.5px solid var(--primary);
-      background: #eff6ff;
-      color: var(--primary);
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .btn-add-cat:hover {
-      background: var(--primary);
-      color: #ffffff;
     }
 
     .form-control {
       width: 100%;
-      padding: 10px 12px;
+      height: 42px;
+      padding: 8px 11px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       background: #f8fafc;
+      color: var(--text-main);
+      text-align: right;
+      direction: rtl;
       outline: none;
     }
 
     .form-control:focus {
       border-color: var(--primary);
-      background: #ffffff;
+      background: #fff;
     }
 
-    .btn-primary {
-      width: 100%;
-      padding: 11px 18px;
-      background: var(--primary);
-      color: #ffffff;
+    .form-control:disabled,
+    .form-control[readonly] {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      padding: 10px 15px;
       border: none;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, background 0.2s;
     }
 
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
 
-    .filter-row {
-      display: flex;
-      gap: 10px;
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-plus {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text-main); }
+
+    .alert-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
       margin-bottom: 14px;
-      flex-wrap: wrap;
     }
 
-    .filter-row .form-control {
-      flex: 1;
-      min-width: 160px;
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .save-bar {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-save {
+      min-width: 150px;
+      padding: 11px 24px;
+      font-size: 15.5px;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -382,69 +373,51 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 13.5px;
     }
 
     th, td {
-      text-align: right;
-      padding: 12px 10px;
-      font-size: 13px;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
+      padding: 10px 8px;
+      text-align: center;
       white-space: nowrap;
     }
 
     th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-weight: 800;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
+      background: var(--primary-dark);
+      color: #fff;
       font-weight: 700;
-      background: #f1f5f9;
-      color: var(--text-main);
     }
 
-    .btn-del {
-      background: #fee2e2;
-      color: var(--danger);
-      border: none;
+    .actions-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
       padding: 5px 10px;
+      border: none;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .btn-del:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
+    .action-edit { background: #fef3c7; color: #92400e; }
+    .action-delete { background: #fee2e2; color: var(--danger); }
 
-    .empty-state {
-      text-align: center;
-      padding: 30px 14px;
-      color: var(--text-muted);
-      font-size: 13.5px;
-    }
-
-    /* الترقيم (10 نتائج في الصفحة) */
     .pagination-bar {
+      margin-top: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
       flex-wrap: wrap;
-    }
-
-    .pagination-info {
-      font-size: 12.5px;
+      gap: 10px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -452,54 +425,58 @@
     .pagination-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .page-btn {
-      min-width: 34px;
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+    .page-info {
+      color: var(--primary-dark);
+      padding: 0 6px;
     }
 
-    .page-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      color: var(--primary);
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
     }
 
-    .page-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      overflow: hidden;
     }
 
-    .page-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .modal-header { padding: 15px 20px; border-bottom: 1px solid #e2e8f0; }
+    .modal-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-actions { padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; justify-content: flex-end; }
 
-    @media (max-width: 1150px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .layout-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      .sidebar { position: static; width: 100%; }
-      body { flex-direction: column; }
-      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
-      .stats-grid, .treasury-strip { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+      }
+      body {
+        flex-direction: column;
+      }
+      .main-content {
+        margin-right: 0;
+        max-width: 100%;
+        padding: 20px 16px;
+      }
+      .top-row-grid,
+      .pricing-row-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-
   <!-- القائمة الجانبية -->
   <aside class="sidebar">
     <div>
@@ -514,11 +491,11 @@
       <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
         <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
-        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+        <li><a href="devices.html" class="nav-link active">📶 الروترات والمقويات</a></li>
         <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
-        <li><a href="expenses.html" class="nav-link active">💰 المصروفات والأرباح</a></li>
+        <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
@@ -531,152 +508,229 @@
         <strong id="userName">جاري التحميل...</strong>
         <small id="userRole">مدير النظام</small>
       </div>
-      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+      <button type="button" id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
   </aside>
 
   <!-- المحتوى الرئيسي -->
   <main class="main-content">
     <div class="topbar">
-      <div>
-        <h2>المصروفات وصافي الأرباح</h2>
-        <p>متابعة المبيعات وتكلفة التوريدات، تسجيل المصروفات، وخصمها مباشرة من رصيد الكاش أو الشبكة</p>
+      <h2>الروتر ومقويات الشبكة</h2>
+      <div class="header-meta">
+        <span id="currentUserBadge" class="role-badge">المستخدم: مدير</span>
+        <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
+        <span id="syncStatus" class="sync-badge">متصل</span>
       </div>
     </div>
 
-    <!-- أرصدة الكاش والشبكة المتاحة -->
-    <section class="treasury-strip">
-      <div class="treasury-box cash">
-        <div>
-          <span>💵 رصيد الخزينة (كاش) المتاح</span>
-          <strong class="num" id="cashAvailBal" style="color: var(--success);">0</strong>
-        </div>
-        <a href="treasury.html" class="treasury-link">فتح الخزينة ←</a>
-      </div>
+    <div class="card">
+      <div id="alertBox" class="alert-box"></div>
 
-      <div class="treasury-box network">
-        <div>
-          <span>💳 رصيد الشبكة (البنك) المتاح</span>
-          <strong class="num" id="networkAvailBal" style="color: var(--primary);">0</strong>
-        </div>
-        <a href="treasury.html" class="treasury-link">فتح الخزينة ←</a>
-      </div>
-    </section>
-
-    <!-- بطاقات الأرباح والمصروفات -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <span>إجمالي المبيعات</span>
-        <strong id="statSales" style="color: var(--primary);">0</strong>
-        <small>من الفواتير المسجلة</small>
-      </div>
-      <div class="stat-card">
-        <span>إجمالي تكلفة التوريدات</span>
-        <strong id="statSupplyCost" style="color: var(--accent);">0</strong>
-        <small>إجمالي تكلفة التوريدات بدون خصم الدفعات المسددة</small>
-      </div>
-      <div class="stat-card">
-        <span>إجمالي المصروفات</span>
-        <strong id="statExpenses" style="color: var(--danger);">0</strong>
-        <small>المصروفات التشغيلية المسجلة</small>
-      </div>
-      <div class="stat-card">
-        <span>صافي الربح</span>
-        <strong id="statNetProfit" style="color: var(--success);">0</strong>
-        <small>إجمالي المبيعات - إجمالي التوريدات - إجمالي المصروفات</small>
-      </div>
-    </section>
-
-    <div class="layout-grid">
-      <!-- نموذج تسجيل مصروف -->
-      <section class="panel">
-        <div class="panel-title">تسجيل مصروف جديد</div>
-
-        <form id="expenseForm">
+      <form id="deviceForm" novalidate>
+        <div class="top-row-grid">
           <div class="form-group">
-            <label for="expCategory">تصنيف المصروف *</label>
-            <div class="category-row">
-              <select id="expCategory" class="form-control" required>
-                <option value="">اختر أو أضف تصنيفاً...</option>
+            <label for="categorySelect">الصنف *</label>
+            <div class="inline-row">
+              <select id="categorySelect" class="form-control" required onchange="persistDeviceSessionInputs()">
+                <option value="">-- اختر الصنف --</option>
               </select>
-              <button
-                type="button"
-                id="addCategoryBtn"
-                class="btn-add-cat"
-                title="إضافة تصنيف جديد"
-                aria-label="إضافة تصنيف جديد"
-              >+</button>
+              <button type="button" class="btn btn-plus" onclick="openCategoryModal()" title="إضافة صنف">+</button>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="expTitle">البيان / وصف المصروف *</label>
-            <input type="text" id="expTitle" class="form-control" placeholder="مثال: فاتورة كهرباء المحل أو شحن طلبات" required />
+            <label for="deviceTypeSelect">النوع / الموديل *</label>
+            <div class="inline-row">
+              <select id="deviceTypeSelect" class="form-control" required onchange="persistDeviceSessionInputs()">
+                <option value="">-- اختر النوع أو الموديل --</option>
+              </select>
+              <button type="button" class="btn btn-plus" onclick="openDeviceTypeModal()" title="إضافة نوع أو موديل">+</button>
+            </div>
           </div>
 
           <div class="form-group">
-            <label for="expAmount">المبلغ *</label>
-            <input type="number" step="0.01" min="0.01" id="expAmount" class="form-control" placeholder="0" required />
-          </div>
-
-          <div class="form-group">
-            <label for="expMethod">طريقة السداد (الخصم من الرصيد)</label>
-            <select id="expMethod" class="form-control">
-              <option value="نقدي">نقدي</option>
-              <option value="تحويل بنكي / شبكة">تحويل بنكي / شبكة</option>
+            <label for="supplierSelect">اسم المورد *</label>
+            <select id="supplierSelect" class="form-control" required onchange="persistDeviceSessionInputs()">
+              <option value="">-- المورد --</option>
             </select>
-            <div class="method-balance-hint" id="methodBalanceHint">الرصيد المتاح: 0</div>
           </div>
 
-          <button type="submit" id="saveExpenseBtn" class="btn-primary">
-            حفظ وخصم من الرصيد
-          </button>
-        </form>
-      </section>
-
-      <!-- جدول المصروفات -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>سجل المصروفات</span>
-          <small id="expensesCountBadge" style="color: var(--text-muted);">0 بند</small>
+          <div class="form-group">
+            <label for="entryDate">التاريخ *</label>
+            <input type="date" id="entryDate" class="form-control" required onchange="persistDeviceSessionInputs()" />
+          </div>
         </div>
 
-        <div class="filter-row">
+        <div class="pricing-row-grid">
+          <div class="form-group">
+            <label for="costPrice">سعر التكلفة *</label>
+            <input type="number" step="0.01" min="0" max="9999" id="costPrice" class="form-control" required oninput="validateFourDigitPrice(this); persistDeviceSessionInputs();" />
+          </div>
+
+          <div class="form-group">
+            <label for="suggestedPrice">سعر البيع المقترح *</label>
+            <input type="number" step="0.01" min="0.01" max="9999" id="suggestedPrice" class="form-control" required oninput="validateFourDigitPrice(this); persistDeviceSessionInputs();" />
+          </div>
+
+          <div class="form-group">
+            <label for="minPrice">السعر الأدنى *</label>
+            <input type="number" step="0.01" min="0.01" max="9999" id="minPrice" class="form-control" required oninput="validateFourDigitPrice(this); persistDeviceSessionInputs();" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="imeiInput">رقم IMEI / السيريال *</label>
           <input
             type="text"
-            id="expSearchInput"
+            id="imeiInput"
             class="form-control"
-            placeholder="ابحث في بيان المصروف..."
+            inputmode="numeric"
+            maxlength="24"
+            required
+            oninput="normalizeInputDigits(this)"
+            onkeydown="handleImeiKeydown(event)"
           />
-          <select id="expCategoryFilter" class="form-control">
-            <option value="">كل التصنيفات</option>
-          </select>
         </div>
 
-        <div class="table-wrap" id="expensesTableWrap">
-          <div class="empty-state">جاري تحميل المصروفات والبيانات المالية...</div>
+        <div class="save-bar">
+          <button type="submit" id="saveBtn" class="btn btn-primary btn-save">حفظ</button>
         </div>
+      </form>
+    </div>
 
-        <div class="pagination-bar" id="expensesPagination" style="display: none;">
-          <span class="pagination-info" id="paginationInfo"></span>
-          <div class="pagination-controls" id="paginationControls"></div>
+    <div class="card">
+      <div class="inline-row" style="margin-bottom:12px; justify-content:space-between; flex-wrap:wrap;">
+        <h2 style="font-size:17px; font-weight:800;">سجل الروترات والمقويات بالمخزون</h2>
+        <input type="text" id="searchDevicesInput" class="form-control" style="max-width:340px;" placeholder="بحث برقم IMEI أو السيريال أو الصنف أو النوع أو المورد..." oninput="normalizeInputDigits(this); currentPage = 1; renderDevicesTable();" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم IMEI / السيريال</th>
+              <th>الصنف</th>
+              <th>النوع / الموديل</th>
+              <th>اسم المورد</th>
+              <th>سعر التكلفة</th>
+              <th>سعر البيع المقترح</th>
+              <th>السعر الأدنى</th>
+              <th>التاريخ</th>
+              <th>أضيف بواسطة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="devicesTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <div id="paginationSummary"></div>
+        <div class="pagination-controls">
+          <button type="button" id="prevPageBtn" class="btn btn-light" onclick="goToPage(currentPage - 1)">السابق</button>
+          <span id="pageIndicator" class="page-info">صفحة 1 من 1</span>
+          <button type="button" id="nextPageBtn" class="btn btn-light" onclick="goToPage(currentPage + 1)">التالي</button>
         </div>
-      </section>
+      </div>
     </div>
   </main>
 
-  <!-- ربط Firebase -->
+  <!-- نافذة إضافة صنف جديد -->
+  <div id="categoryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>إضافة صنف جديد</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newCategoryValue">اسم الصنف</label>
+          <input type="text" id="newCategoryValue" class="form-control" oninput="normalizeInputDigits(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewCategory();}" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" onclick="saveNewCategory()">حفظ</button>
+        <button type="button" class="btn btn-danger" onclick="closeCategoryModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة نوع / موديل جهاز -->
+  <div id="deviceTypeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>إضافة نوع أو موديل جهاز</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newDeviceTypeValue">النوع / الموديل</label>
+          <input type="text" id="newDeviceTypeValue" class="form-control" oninput="normalizeInputDigits(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveNewDeviceType();}" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" onclick="saveNewDeviceType()">حفظ</button>
+        <button type="button" class="btn btn-danger" onclick="closeDeviceTypeModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل جهاز -->
+  <div id="editDeviceModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>تعديل بيانات الجهاز</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="editDeviceImei">رقم IMEI / السيريال</label>
+          <input type="text" id="editDeviceImei" class="form-control" disabled />
+        </div>
+        <div class="form-group">
+          <label for="editDeviceCategory">الصنف</label>
+          <select id="editDeviceCategory" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="editDeviceType">النوع / الموديل</label>
+          <select id="editDeviceType" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="editDeviceSupplier">اسم المورد</label>
+          <select id="editDeviceSupplier" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="editDeviceCost">سعر التكلفة</label>
+          <input type="number" step="0.01" min="0" max="9999" id="editDeviceCost" class="form-control" oninput="validateFourDigitPrice(this)" />
+        </div>
+        <div class="form-group">
+          <label for="editDeviceSuggested">سعر البيع المقترح</label>
+          <input type="number" step="0.01" min="0.01" max="9999" id="editDeviceSuggested" class="form-control" oninput="validateFourDigitPrice(this)" />
+        </div>
+        <div class="form-group">
+          <label for="editDeviceMin">السعر الأدنى</label>
+          <input type="number" step="0.01" min="0.01" max="9999" id="editDeviceMin" class="form-control" oninput="validateFourDigitPrice(this)" />
+        </div>
+        <div class="form-group">
+          <label for="editDeviceDate">التاريخ</label>
+          <input type="date" id="editDeviceDate" class="form-control" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" onclick="saveEditedDevice()">حفظ التعديل</button>
+        <button type="button" class="btn btn-danger" onclick="closeEditDeviceModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
       getDocs,
-      addDoc,
-      deleteDoc,
       doc,
-      serverTimestamp
+      setDoc,
+      getDoc,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -692,471 +746,970 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const CATEGORIES_STORAGE_KEY = "tajnet_expense_categories_v1";
+    const SAR_SVG = `
+      <svg class="sar-symbol" viewBox="0 0 1124.14 1256.39" fill="currentColor" aria-label="ريال سعودي" role="img">
+        <path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z"/>
+        <path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z"/>
+      </svg>
+    `;
+
+    const LOCAL_DEVICES_KEY = "tajnet_devices_list";
+    const LOCAL_DEV_CONFIG_KEY = "tajnet_devices_config";
+    const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
+    const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
+    const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
+    const LOCAL_ACTIVITY_LOGS_KEY = "tajnet_activity_logs";
+    const SESSION_DEV_FORM_KEY = "tajnet_devices_active_session_form";
     const PAGE_SIZE = 10;
 
-    let allExpenses = [];
-    let allInvoices = [];
-    let allSims = [];
-    let allDevices = [];
-    let allSupplierPayments = [];
-    let allTreasuryTx = [];
-    let categories = [];
+    let devicesData = [];
+    let deviceCategoriesList = [];
+    let deviceTypesList = [];
+    let suppliersList = [];
+    let ledgersRecords = [];
+    let editingDeviceId = null;
     let currentPage = 1;
-    let balances = { cash: 0, network: 0 };
 
-    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
-    if (savedUser) {
-      document.getElementById("userName").textContent = savedUser.name || "مستخدم النظام";
-      document.getElementById("userRole").textContent = savedUser.role === "admin" ? "مدير النظام" : "موظف مبيعات";
+    function toEnglishDigits(value) {
+      return String(value ?? "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (!user && !savedUser) {
-        window.location.href = "index.html";
-        return;
+    function formatEnglishNumber(numOrVal) {
+      const normalized = toEnglishDigits(numOrVal);
+      if (normalized === "" || normalized === null || normalized === undefined) return "";
+      const n = Number(normalized);
+      if (!Number.isNaN(n) && Number.isFinite(n)) {
+        return toEnglishDigits(String(n));
       }
-      if (user && !savedUser) {
-        document.getElementById("userName").textContent = user.email;
+      return normalized;
+    }
+
+    function formatPriceWithSAR(numOrVal) {
+      const formatted = formatEnglishNumber(numOrVal);
+      if (formatted === "" || formatted === "-") return "-";
+      return `<span class="amount-with-sar">${formatted}${SAR_SVG}</span>`;
+    }
+
+    window.normalizeInputDigits = function(inputEl) {
+      if (!inputEl) return;
+      const converted = toEnglishDigits(inputEl.value);
+      if (inputEl.value !== converted) {
+        const pos = inputEl.selectionStart;
+        inputEl.value = converted;
+        if (typeof pos === "number" && inputEl.setSelectionRange) {
+          try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
+        }
       }
-      loadFinancials();
-    });
+    };
+
+    function isSupplierLedgerRecord(data) {
+      const rawType = String(data?.type || data?.accountType || "").trim().toLowerCase();
+      if (rawType.includes("customer") || rawType.includes("عميل")) {
+        return false;
+      }
+      return rawType.includes("supplier") || rawType.includes("مورد");
+    }
+
+    function extractSuppliersFromLedgers(records) {
+      const supSet = new Set();
+      (records || []).forEach(r => {
+        if (!isSupplierLedgerRecord(r)) return;
+        const name = toEnglishDigits(r.name || r.supplierName || r.title || "").trim();
+        if (name) supSet.add(name);
+      });
+      return sortSuppliersAlphabetically(Array.from(supSet));
+    }
+
+    function sortSuppliersAlphabetically(list) {
+      const unique = Array.from(new Set((list || []).map(s => toEnglishDigits(s).trim()).filter(Boolean)));
+      return unique.sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+    }
+
+    function sanitizeManualCategories(list) {
+      const unique = new Set();
+      (list || []).forEach(c => {
+        const clean = toEnglishDigits(c).trim();
+        if (clean) unique.add(clean);
+      });
+      return Array.from(unique);
+    }
+
+    function extractTextField(val, fallback = "") {
+      if (typeof val === "string" || typeof val === "number") {
+        const str = toEnglishDigits(String(val)).trim();
+        return str || fallback;
+      }
+      if (val && typeof val === "object") {
+        const candidate =
+          val.name || val.userName || val.username || val.fullName || val.displayName || val.title || val.label || "";
+        if (typeof candidate === "string" || typeof candidate === "number") {
+          const str = toEnglishDigits(String(candidate)).trim();
+          if (str) return str;
+        }
+      }
+      return fallback;
+    }
+
+    function getSessionObject() {
+      try {
+        const rawSession =
+          localStorage.getItem("tajnet_session") ||
+          sessionStorage.getItem("tajnet_session") ||
+          sessionStorage.getItem("tajnet_user") ||
+          localStorage.getItem("tagnet_user") ||
+          "";
+        if (!rawSession) return {};
+        return JSON.parse(rawSession);
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function getCurrentUsername() {
+      const s = getSessionObject();
+      const name = extractTextField(
+        s.username ?? s.userName ?? s.name ?? s.fullName ?? s.user ?? s.email,
+        "مدير"
+      );
+      return toEnglishDigits(name || "مدير");
+    }
+
+    function isManagerUser() {
+      try {
+        const parsed = getSessionObject();
+        const roleRaw = extractTextField(parsed.role ?? parsed.userRole ?? parsed.permissions, "");
+        const role = roleRaw.trim().toLowerCase();
+        if (
+          role.includes("sales") ||
+          role.includes("مبيعات") ||
+          role.includes("cashier") ||
+          role.includes("كاشير") ||
+          role.includes("مندوب")
+        ) {
+          return false;
+        }
+        if (!role) return true;
+        return role.includes("admin") || role.includes("manager") || role.includes("مدير") || role.includes("كامل");
+      } catch (_) {
+        return true;
+      }
+    }
+
+    const currentUsername = getCurrentUsername();
+    const canDeleteRecords = isManagerUser();
+    const canEditMinPrice = isManagerUser();
+
+    document.getElementById("userName").textContent = toEnglishDigits(currentUsername);
+    document.getElementById("userRole").textContent = canDeleteRecords ? "مدير النظام" : "موظف مبيعات";
+    document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${currentUsername}`);
+    document.getElementById("roleBadge").textContent = canDeleteRecords ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       sessionStorage.removeItem("tajnet_user");
+      sessionStorage.removeItem("tajnet_session");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
 
-    function toEnNum(val) {
-      const num = Number(val || 0);
-      return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    function applyMinPriceEditPermission() {
+      const minPriceEl = document.getElementById("editDeviceMin");
+      if (!minPriceEl) return;
+      minPriceEl.disabled = !canEditMinPrice;
+      minPriceEl.readOnly = !canEditMinPrice;
+      minPriceEl.title = canEditMinPrice
+        ? "تعديل السعر الأدنى"
+        : "السعر الأدنى متاح للتعديل لمدير النظام فقط";
     }
 
-    function toEnDigits(str) {
-      return String(str).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+    function getTodayISO() {
+      const now = new Date();
+      const y = String(now.getFullYear()).padStart(4, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return toEnglishDigits(`${y}-${m}-${d}`);
     }
 
-    function normalizeAccount(val) {
-      const s = String(val || "").toLowerCase().trim();
-      if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
-        return "network";
-      }
-      return "cash";
-    }
-
-    function loadCategoriesFromStorage() {
-      try {
-        const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.filter((c) => typeof c === "string" && c.trim()) : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveCategoriesToStorage(list) {
-      try {
-        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(list));
-      } catch (_) {}
-    }
-
-    function syncCategorySelects(selectedFormValue = "") {
-      const selectEl = document.getElementById("expCategory");
-      const filterEl = document.getElementById("expCategoryFilter");
-      const currentFilter = filterEl.value;
-
-      const combined = Array.from(
-        new Set([
-          ...categories,
-          ...allExpenses.map((e) => (e.category || "").trim()).filter(Boolean)
-        ])
-      );
-
-      selectEl.innerHTML = `<option value="">اختر أو أضف تصنيفاً...</option>` +
-        combined.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
-
-      if (selectedFormValue && combined.includes(selectedFormValue)) {
-        selectEl.value = selectedFormValue;
-      } else if (selectEl.value && !combined.includes(selectEl.value)) {
-        selectEl.value = "";
-      }
-
-      filterEl.innerHTML = `<option value="">كل التصنيفات</option>` +
-        combined.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
-
-      if (currentFilter && combined.includes(currentFilter)) {
-        filterEl.value = currentFilter;
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    document.getElementById("addCategoryBtn").addEventListener("click", () => {
-      const input = prompt("أدخل مسمى تصنيف المصروف الجديد:");
-      if (!input) return;
-      const newCat = input.trim();
-      if (!newCat) return;
-
-      if (!categories.includes(newCat)) {
-        categories.push(newCat);
-        saveCategoriesToStorage(categories);
-      }
-      syncCategorySelects(newCat);
-    });
-
-    function getItemSupplyCost(item) {
-      if (!item || typeof item !== "object") return 0;
-      const directCostFields = [
-        item.costPrice,
-        item.supplyCost,
-        item.purchasePrice,
-        item.cost
-      ];
-      for (const val of directCostFields) {
-        if (val !== undefined && val !== null && val !== "" && !Number.isNaN(Number(val))) {
-          return Number(val);
-        }
-      }
-      return 0;
-    }
-
-    function calculateTotalSupplyCost() {
-      const simsCost = allSims.reduce((sum, item) => sum + getItemSupplyCost(item), 0);
-      const devicesCost = allDevices.reduce((sum, item) => sum + getItemSupplyCost(item), 0);
-      return simsCost + devicesCost;
-    }
-
-    async function safeGetCollection(name) {
-      try {
-        const snap = await getDocs(collection(db, name));
-        const list = [];
-        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-        return list;
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function computeTreasuryBalances() {
-      let cash = 0;
-      let network = 0;
-
-      allInvoices.forEach((inv) => {
-        if (inv.status === "cancelled" || inv.deleted) return;
-        const amt = Number(inv.paidAmount ?? inv.total ?? inv.amount ?? 0);
-        if (amt <= 0) return;
-        if (normalizeAccount(inv.paymentMethod || inv.method || inv.account) === "network") {
-          network += amt;
-        } else {
-          cash += amt;
-        }
-      });
-
-      allExpenses.forEach((exp) => {
-        if (exp.deleted) return;
-        const amt = Number(exp.amount ?? exp.total ?? 0);
-        if (amt <= 0) return;
-        if (normalizeAccount(exp.method || exp.paymentMethod || exp.account) === "network") {
-          network -= amt;
-        } else {
-          cash -= amt;
-        }
-      });
-
-      allSupplierPayments.forEach((pay) => {
-        if (pay.deleted) return;
-        const amt = Number(pay.amount || 0);
-        if (amt <= 0) return;
-        if (normalizeAccount(pay.paymentMethod || pay.method || pay.account) === "network") {
-          network -= amt;
-        } else {
-          cash -= amt;
-        }
-      });
-
-      allTreasuryTx.forEach((tx) => {
-        const amt = Number(tx.amount || 0);
-        if (amt <= 0) return;
-        if (tx.type === "transfer") {
-          const fromAcc = normalizeAccount(tx.fromAccount);
-          const toAcc = normalizeAccount(tx.toAccount);
-          if (fromAcc === "cash") cash -= amt; else network -= amt;
-          if (toAcc === "cash") cash += amt; else network += amt;
-        } else {
-          const acc = normalizeAccount(tx.account);
-          const delta = tx.type === "deposit" ? amt : -amt;
-          if (acc === "cash") cash += delta; else network += delta;
-        }
-      });
-
-      balances = { cash, network };
-
-      const cashEl = document.getElementById("cashAvailBal");
-      cashEl.textContent = toEnNum(cash);
-      cashEl.style.color = cash >= 0 ? "var(--success)" : "var(--danger)";
-
-      const netEl = document.getElementById("networkAvailBal");
-      netEl.textContent = toEnNum(network);
-      netEl.style.color = network >= 0 ? "var(--primary)" : "var(--danger)";
-
-      updateMethodHint();
-    }
-
-    function updateMethodHint() {
-      const methodVal = document.getElementById("expMethod").value;
-      const acc = normalizeAccount(methodVal);
-      const avail = balances[acc] || 0;
-      const reqAmt = Number(toEnDigits(document.getElementById("expAmount").value || 0));
-      const hintEl = document.getElementById("methodBalanceHint");
-      const label = acc === "cash" ? "الكاش" : "الشبكة";
-
-      hintEl.textContent = `الرصيد المتاح في (${label}): ${toEnNum(avail)}`;
-      if (reqAmt > 0 && reqAmt > avail) {
-        hintEl.textContent += ` — تنبيه: المبلغ أكبر من الرصيد المتاح`;
-        hintEl.className = "method-balance-hint warn";
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncStatus");
+      const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+      if (!navigator.onLine) {
+        badge.textContent = toEnglishDigits(`غير متصل (${q.length})`);
+        badge.style.background = "#fef3c7";
+        badge.style.color = "#92400e";
+      } else if (q.length > 0) {
+        badge.textContent = toEnglishDigits(`جاري المزامنة (${q.length})`);
+        badge.style.background = "#e0f2fe";
+        badge.style.color = "#082f49";
       } else {
-        hintEl.className = "method-balance-hint";
+        badge.textContent = "متصل";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#166534";
       }
     }
 
-    async function loadFinancials() {
-      categories = loadCategoriesFromStorage();
-      syncCategorySelects();
+    function showAlert(message, type = "success") {
+      const box = document.getElementById("alertBox");
+      box.textContent = toEnglishDigits(message);
+      box.className = `alert-box alert-${type === true ? "error" : type}`;
+      box.style.display = "block";
+    }
+
+    function hideAlert() {
+      const box = document.getElementById("alertBox");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    window.validateFourDigitPrice = function(inputEl) {
+      const raw = toEnglishDigits(inputEl.value || "");
+      const intPart = raw.split(".")[0].replace(/[^0-9]/g, "");
+      if (intPart.length > 4) {
+        const trimmedInt = intPart.slice(0, 4);
+        const decPart = raw.includes(".") ? "." + raw.split(".")[1].slice(0, 2) : "";
+        inputEl.value = trimmedInt + decPart;
+      } else if (inputEl.value !== raw) {
+        inputEl.value = raw;
+      }
+    };
+
+    function clearDeviceSessionInputs() {
+      try {
+        sessionStorage.removeItem(SESSION_DEV_FORM_KEY);
+      } catch (_) {}
+
+      document.getElementById("categorySelect").value = "";
+      document.getElementById("deviceTypeSelect").value = "";
+      document.getElementById("supplierSelect").value = "";
+      document.getElementById("entryDate").value = getTodayISO();
+      document.getElementById("costPrice").value = "";
+      document.getElementById("suggestedPrice").value = "";
+      document.getElementById("minPrice").value = "";
+      document.getElementById("imeiInput").value = "";
+    }
+
+    window.persistDeviceSessionInputs = function() {
+      const state = {
+        category: toEnglishDigits(document.getElementById("categorySelect").value),
+        deviceType: toEnglishDigits(document.getElementById("deviceTypeSelect").value),
+        supplier: toEnglishDigits(document.getElementById("supplierSelect").value),
+        date: toEnglishDigits(document.getElementById("entryDate").value || getTodayISO()),
+        costPrice: toEnglishDigits(document.getElementById("costPrice").value),
+        suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
+        minPrice: toEnglishDigits(document.getElementById("minPrice").value)
+      };
+      try {
+        sessionStorage.setItem(SESSION_DEV_FORM_KEY, JSON.stringify(state));
+      } catch (_) {}
+    };
+
+    function restoreDeviceSessionInputs() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_DEV_FORM_KEY);
+        if (!raw) {
+          clearDeviceSessionInputs();
+          return;
+        }
+        const st = JSON.parse(raw);
+        if (st.category && deviceCategoriesList.includes(st.category)) {
+          document.getElementById("categorySelect").value = st.category;
+        }
+        if (st.deviceType && deviceTypesList.includes(st.deviceType)) {
+          document.getElementById("deviceTypeSelect").value = st.deviceType;
+        }
+        if (st.supplier && suppliersList.includes(st.supplier)) {
+          document.getElementById("supplierSelect").value = st.supplier;
+        }
+        document.getElementById("entryDate").value = toEnglishDigits(st.date || getTodayISO());
+        if (st.costPrice !== undefined) document.getElementById("costPrice").value = toEnglishDigits(st.costPrice);
+        if (st.suggestedPrice !== undefined) document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
+        if (st.minPrice !== undefined) document.getElementById("minPrice").value = toEnglishDigits(st.minPrice);
+      } catch (_) {
+        clearDeviceSessionInputs();
+      }
+    }
+
+    function queueSyncOperation(op) {
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        q.push({ ...op, queuedAt: Date.now() });
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(q));
+      } catch (_) {}
+      updateSyncBadge();
+    }
+
+    async function logActivity({ category = "devices", action = "", details = "", target = "" } = {}) {
+      const now = Date.now();
+      const logId = `act_${now}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id: logId,
+        category: toEnglishDigits(category),
+        action: toEnglishDigits(action),
+        details: toEnglishDigits(details),
+        target: toEnglishDigits(target),
+        user: getCurrentUsername(),
+        page: "devices.html",
+        date: getTodayISO(),
+        createdAt: now,
+        timestamp: new Date(now).toISOString()
+      };
 
       try {
-        const [expSnap, invSnap, simsSnap, devSnap, supPay, treTx] = await Promise.all([
-          getDocs(collection(db, "expenses")),
-          getDocs(collection(db, "invoices")),
-          getDocs(collection(db, "sims")),
-          getDocs(collection(db, "devices")),
-          safeGetCollection("supplier_payments"),
-          safeGetCollection("treasury_transactions")
-        ]);
+        const existingLogs = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOGS_KEY) || "[]");
+        const logsArr = Array.isArray(existingLogs) ? existingLogs : [];
+        if (!logsArr.some(l => String(l.id) === String(logId))) {
+          logsArr.unshift(entry);
+          if (logsArr.length > 500) logsArr.length = 500;
+          localStorage.setItem(LOCAL_ACTIVITY_LOGS_KEY, JSON.stringify(logsArr));
+        }
+      } catch (_) {}
 
-        allExpenses = [];
-        expSnap.forEach((d) => allExpenses.push({ id: d.id, ...d.data() }));
-        allExpenses.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-        allInvoices = [];
-        invSnap.forEach((d) => allInvoices.push({ id: d.id, ...d.data() }));
-
-        allSims = [];
-        simsSnap.forEach((d) => allSims.push({ id: d.id, ...d.data() }));
-
-        allDevices = [];
-        devSnap.forEach((d) => allDevices.push({ id: d.id, ...d.data() }));
-
-        allSupplierPayments = supPay;
-        allTreasuryTx = treTx;
-
-        syncCategorySelects(document.getElementById("expCategory").value);
-        computeTreasuryBalances();
-        calculateStats();
-        renderExpensesTable();
-      } catch (err) {
-        console.error("Financials error:", err);
-        document.getElementById("expensesTableWrap").innerHTML =
-          `<div class="empty-state">تعذر تحميل البيانات المالية. تأكد من الاتصال وصلاحيات Firestore.</div>`;
-        document.getElementById("expensesPagination").style.display = "none";
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "activity_logs", logId), entry, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "activity_logs", id: logId, data: entry });
       }
+
+      return entry;
     }
 
-    function calculateStats() {
-      const totalSales = allInvoices.reduce((sum, inv) => sum + Number(inv.total || 0), 0);
-      const totalSupplyCost = calculateTotalSupplyCost();
-      const totalExpenses = allExpenses.reduce((sum, exp) => sum + Number(exp.amount || 0), 0);
-      const netProfit = totalSales - totalSupplyCost - totalExpenses;
-
-      document.getElementById("statSales").textContent = toEnNum(totalSales);
-      document.getElementById("statSupplyCost").textContent = toEnNum(totalSupplyCost);
-      document.getElementById("statExpenses").textContent = toEnNum(totalExpenses);
-
-      const netEl = document.getElementById("statNetProfit");
-      netEl.textContent = toEnNum(netProfit);
-      netEl.style.color = netProfit >= 0 ? "var(--success)" : "var(--danger)";
-    }
-
-    function renderExpensesTable() {
-      const q = toEnDigits(document.getElementById("expSearchInput").value.trim().toLowerCase());
-      const cat = document.getElementById("expCategoryFilter").value;
-
-      const filtered = allExpenses.filter((exp) => {
-        const matchCat = !cat || exp.category === cat;
-        const matchQ = !q || toEnDigits(exp.title || "").toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      document.getElementById("expensesCountBadge").textContent = `${toEnNum(filtered.length)} بند`;
-      const wrap = document.getElementById("expensesTableWrap");
-      const paginationEl = document.getElementById("expensesPagination");
-
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty-state">لا توجد مصروفات مسجلة مطابقة للبحث.</div>`;
-        paginationEl.style.display = "none";
-        return;
-      }
-
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-      if (currentPage > totalPages) {
-        currentPage = totalPages;
-      }
-
-      const startIndex = (currentPage - 1) * PAGE_SIZE;
-      const endIndex = Math.min(startIndex + PAGE_SIZE, filtered.length);
-      const pageItems = filtered.slice(startIndex, endIndex);
-
-      const rows = pageItems.map((exp) => `
-        <tr>
-          <td><span class="badge">${escapeHtml(exp.category || "غير محدد")}</span></td>
-          <td><strong>${escapeHtml(exp.title || "-")}</strong></td>
-          <td><strong style="color:var(--danger);">${toEnNum(exp.amount || 0)}</strong></td>
-          <td>${escapeHtml(exp.method || "نقدي")}</td>
-          <td>
-            <button type="button" class="btn-del" data-del-exp="${exp.id}">حذف</button>
-          </td>
-        </tr>
-      `).join("");
-
-      wrap.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>التصنيف</th>
-              <th>البيان</th>
-              <th>المبلغ</th>
-              <th>طريقة السداد</th>
-              <th>حذف</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
-
-      wrap.querySelectorAll("[data-del-exp]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-del-exp");
-          if (!confirm("هل أنت متأكد من حذف هذا المصروف؟")) return;
+    async function flushSyncQueue() {
+      updateSyncBadge();
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(LOCAL_QUEUE_KEY) || "[]");
+        if (!q.length) return;
+        const remaining = [];
+        for (const item of q) {
           try {
-            await deleteDoc(doc(db, "expenses", id));
-            allExpenses = allExpenses.filter((x) => x.id !== id);
-            computeTreasuryBalances();
-            calculateStats();
-            renderExpensesTable();
-          } catch (err) {
-            alert("تعذر حذف المصروف.");
+            if (item.op === "set") {
+              await setDoc(doc(db, item.col, String(item.id)), item.data, { merge: true });
+            } else if (item.op === "delete") {
+              await deleteDoc(doc(db, item.col, String(item.id)));
+            }
+          } catch (_) {
+            remaining.push(item);
           }
-        });
-      });
-
-      renderPagination(filtered.length, startIndex, endIndex, totalPages);
+        }
+        localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (_) {}
+      updateSyncBadge();
     }
 
-    function renderPagination(totalCount, startIndex, endIndex, totalPages) {
-      const paginationEl = document.getElementById("expensesPagination");
-      const infoEl = document.getElementById("paginationInfo");
-      const controlsEl = document.getElementById("paginationControls");
+    function slugSupplierId(name) {
+      return "sup_" + encodeURIComponent(String(name || "").trim().toLowerCase().replace(/\s+/g, "_"));
+    }
 
-      paginationEl.style.display = "flex";
-      infoEl.textContent = `عرض ${startIndex + 1} – ${endIndex} من أصل ${totalCount} بند (صفحة ${currentPage} من ${totalPages})`;
+    async function syncSupplierBalanceDelta(supplierName, deltaCost, imeiStr, noteText) {
+      const cleanName = String(supplierName || "").trim();
+      const amountDelta = Number(toEnglishDigits(deltaCost)) || 0;
+      if (!cleanName || amountDelta === 0) return;
 
-      let buttonsHtml = `
-        <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>السابق</button>
-      `;
+      const ledgerDoc = ledgersRecords.find(
+        r => isSupplierLedgerRecord(r) && String(r.name || r.supplierName || r.title || "").trim() === cleanName
+      ) || null;
+      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
+      const prevBalance = Number(toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0));
+      const newBalance = Number((prevBalance + amountDelta).toFixed(2));
 
-      for (let p = 1; p <= totalPages; p++) {
-        buttonsHtml += `
-          <button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>
-        `;
+      const entries = Array.isArray(ledgerDoc && ledgerDoc.entries) ? [...ledgerDoc.entries] : [];
+      entries.push({
+        refType: "device_cost",
+        imei: toEnglishDigits(imeiStr),
+        delta: amountDelta,
+        balanceAfter: newBalance,
+        note: toEnglishDigits(noteText || ""),
+        date: getTodayISO(),
+        createdAt: Date.now()
+      });
+
+      const updatedLedger = {
+        ...(ledgerDoc || {}),
+        id: docId,
+        name: cleanName,
+        supplierName: cleanName,
+        type: "supplier",
+        accountType: "مورد",
+        balance: newBalance,
+        dueAmount: newBalance,
+        entries,
+        updatedAt: Date.now()
+      };
+
+      const idx = ledgersRecords.findIndex(r => String(r.id) === docId);
+      if (idx >= 0) ledgersRecords[idx] = updatedLedger;
+      else ledgersRecords.push(updatedLedger);
+      localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "ledgers", docId), updatedLedger, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "ledgers", id: docId, data: updatedLedger });
+      }
+    }
+
+    async function persistDevicesConfig() {
+      const payload = {
+        deviceCategoriesList,
+        deviceTypesList,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify(payload));
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "settings", "devices_config"), payload, { merge: true });
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "settings", id: "devices_config", data: payload });
+      }
+    }
+
+    function renderCategoriesDropdown(selectedValue = null) {
+      deviceCategoriesList = sanitizeManualCategories(deviceCategoriesList);
+      const select = document.getElementById("categorySelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      let html = `<option value="">-- اختر الصنف --</option>`;
+      deviceCategoriesList.forEach(c => {
+        const disp = toEnglishDigits(c);
+        html += `<option value="${c}">${disp}</option>`;
+      });
+      select.innerHTML = html;
+      if (current && deviceCategoriesList.includes(current)) {
+        select.value = current;
+      } else {
+        select.value = "";
+      }
+    }
+
+    function renderDeviceTypesDropdown(selectedValue = null) {
+      const select = document.getElementById("deviceTypeSelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      let html = `<option value="">-- اختر النوع أو الموديل --</option>`;
+      deviceTypesList.forEach(t => {
+        const disp = toEnglishDigits(t);
+        html += `<option value="${t}">${disp}</option>`;
+      });
+      select.innerHTML = html;
+      if (current && deviceTypesList.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function renderSuppliersDropdown(selectedValue = null) {
+      suppliersList = sortSuppliersAlphabetically(suppliersList);
+      const select = document.getElementById("supplierSelect");
+      const current = selectedValue !== null ? selectedValue : select.value;
+      let html = `<option value="">-- المورد --</option>`;
+      suppliersList.forEach(name => {
+        const disp = toEnglishDigits(name);
+        html += `<option value="${name}">${disp}</option>`;
+      });
+      select.innerHTML = html;
+      if (current && suppliersList.includes(current)) {
+        select.value = current;
+      } else {
+        select.value = "";
+      }
+    }
+
+    window.openCategoryModal = function() {
+      document.getElementById("newCategoryValue").value = "";
+      document.getElementById("categoryModal").style.display = "flex";
+      document.getElementById("newCategoryValue").focus();
+    };
+
+    window.closeCategoryModal = function() {
+      document.getElementById("categoryModal").style.display = "none";
+    };
+
+    window.saveNewCategory = async function() {
+      const val = toEnglishDigits(document.getElementById("newCategoryValue").value).trim();
+      if (!val) {
+        showAlert("يرجى إدخال اسم الصنف أولاً.", "error");
+        return;
+      }
+      deviceCategoriesList = sanitizeManualCategories([...deviceCategoriesList, val]);
+      renderCategoriesDropdown(val);
+      closeCategoryModal();
+      persistDeviceSessionInputs();
+      await persistDevicesConfig();
+      await logActivity({
+        category: "devices",
+        action: "إضافة صنف",
+        details: `تمت إضافة صنف أجهزة جديد (${val})`,
+        target: val
+      });
+      showAlert(`تمت إضافة الصنف (${val}).`, "success");
+    };
+
+    window.openDeviceTypeModal = function() {
+      document.getElementById("newDeviceTypeValue").value = "";
+      document.getElementById("deviceTypeModal").style.display = "flex";
+      document.getElementById("newDeviceTypeValue").focus();
+    };
+
+    window.closeDeviceTypeModal = function() {
+      document.getElementById("deviceTypeModal").style.display = "none";
+    };
+
+    window.saveNewDeviceType = async function() {
+      const val = toEnglishDigits(document.getElementById("newDeviceTypeValue").value).trim();
+      if (!val) {
+        showAlert("يرجى إدخال النوع أو الموديل أولاً.", "error");
+        return;
+      }
+      if (!deviceTypesList.includes(val)) deviceTypesList.push(val);
+      renderDeviceTypesDropdown(val);
+      closeDeviceTypeModal();
+      persistDeviceSessionInputs();
+      await persistDevicesConfig();
+      await logActivity({
+        category: "devices",
+        action: "إضافة نوع جهاز",
+        details: `تمت إضافة نوع أو موديل جهاز جديد (${val})`,
+        target: val
+      });
+      showAlert(`تمت إضافة (${val}).`, "success");
+    };
+
+    function cleanImei(raw) {
+      return toEnglishDigits(raw || "").replace(/[^0-9A-Za-z]/g, "").trim();
+    }
+
+    function isDuplicateImei(code) {
+      const normalized = cleanImei(code);
+      return devicesData.some(d => cleanImei(d.imei) === normalized);
+    }
+
+    function matchesSerialOrSearchQuery(item, rawQuery) {
+      const q = toEnglishDigits(rawQuery || "").trim().toLowerCase();
+      if (!q) return true;
+
+      const imeiStr = cleanImei(item.imei || "").toLowerCase();
+      const last4 = imeiStr.slice(-4);
+      const isLast4Query = /^[0-9a-z]{4}$/.test(q);
+
+      if (isLast4Query) {
+        return last4 === q || imeiStr.endsWith(q);
       }
 
-      buttonsHtml += `
-        <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>التالي</button>
-      `;
-
-      controlsEl.innerHTML = buttonsHtml;
-
-      controlsEl.querySelectorAll("[data-page]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetPage = Number(btn.getAttribute("data-page"));
-          if (targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
-            currentPage = targetPage;
-            renderExpensesTable();
-          }
-        });
-      });
+      return (
+        imeiStr.includes(q) ||
+        last4.includes(q) ||
+        toEnglishDigits(item.category || "").toLowerCase().includes(q) ||
+        toEnglishDigits(item.deviceType || "").toLowerCase().includes(q) ||
+        toEnglishDigits(item.supplierName || "").toLowerCase().includes(q) ||
+        extractTextField(item.addedBy ?? item.createdBy, "").toLowerCase().includes(q)
+      );
     }
 
-    document.getElementById("expMethod").addEventListener("change", updateMethodHint);
-    document.getElementById("expAmount").addEventListener("input", updateMethodHint);
+    window.handleImeiKeydown = function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const cleaned = cleanImei(event.target.value);
+        if (!cleaned) return;
+        document.getElementById("deviceForm").requestSubmit();
+      }
+    };
 
-    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+    document.getElementById("deviceForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const saveBtn = document.getElementById("saveExpenseBtn");
-      const categoryVal = document.getElementById("expCategory").value.trim();
-      const amountVal = Number(toEnDigits(document.getElementById("expAmount").value || 0));
-      const methodVal = document.getElementById("expMethod").value;
+      hideAlert();
 
-      if (!categoryVal) {
-        alert("يرجى اختيار أو إضافة تصنيف للمصروف أولاً.");
+      const category = toEnglishDigits(document.getElementById("categorySelect").value).trim();
+      const deviceType = toEnglishDigits(document.getElementById("deviceTypeSelect").value).trim();
+      const supplier = toEnglishDigits(document.getElementById("supplierSelect").value).trim();
+      const date = toEnglishDigits(document.getElementById("entryDate").value || getTodayISO()).trim();
+      const costPrice = Number(toEnglishDigits(document.getElementById("costPrice").value).trim());
+      const suggestedPrice = Number(toEnglishDigits(document.getElementById("suggestedPrice").value).trim());
+      const minPrice = Number(toEnglishDigits(document.getElementById("minPrice").value).trim());
+      const imei = cleanImei(document.getElementById("imeiInput").value);
+
+      if (!category || !deviceType || !supplier || !date) {
+        showAlert("يرجى استكمال الصنف والنوع والمورد والتاريخ.", "error");
         return;
       }
-      if (!(amountVal > 0)) {
-        alert("يرجى إدخال مبلغ صحيح أكبر من صفر.");
+      if ([costPrice, suggestedPrice, minPrice].some(n => Number.isNaN(n) || n > 9999)) {
+        showAlert("يرجى إدخال أسعار صحيحة بحد أقصى 4 أرقام (9999).", "error");
+        return;
+      }
+      if (minPrice > suggestedPrice) {
+        showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+        return;
+      }
+      if (!imei) {
+        showAlert("يرجى إدخال رقم IMEI / السيريال.", "error");
+        return;
+      }
+      if (isDuplicateImei(imei)) {
+        showAlert(`رقم IMEI / السيريال (${imei}) مسجل مسبقاً.`, "error");
         return;
       }
 
-      const acc = normalizeAccount(methodVal);
-      const avail = balances[acc] || 0;
-      if (amountVal > avail) {
-        const proceed = confirm(
-          `تنبيه: رصيد (${acc === "cash" ? "الكاش" : "الشبكة"}) المتاح هو ${toEnNum(avail)} والمصروف ${toEnNum(amountVal)}. هل تريد المتابعة وتسجيل المصروف؟`
-        );
-        if (!proceed) return;
-      }
-
+      const saveBtn = document.getElementById("saveBtn");
       saveBtn.disabled = true;
       saveBtn.textContent = "جاري الحفظ...";
 
+      const now = Date.now();
+      const addedBy = getCurrentUsername();
+
+      const record = {
+        id: imei,
+        imei,
+        category,
+        deviceType,
+        supplierName: supplier,
+        costPrice,
+        suggestedPrice,
+        minPrice,
+        status: "available",
+        date,
+        addedBy,
+        createdBy: addedBy,
+        createdAt: now,
+        updatedAt: now
+      };
+
+      const idx = devicesData.findIndex(d => String(d.imei) === String(imei));
+      if (idx >= 0) devicesData[idx] = record;
+      else devicesData.unshift(record);
+      localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+
       try {
-        await addDoc(collection(db, "expenses"), {
-          category: categoryVal,
-          title: document.getElementById("expTitle").value.trim(),
-          amount: amountVal,
-          method: methodVal,
-          account: acc,
-          createdBy: savedUser?.name || "admin",
-          createdAt: serverTimestamp()
-        });
-
-        currentPage = 1;
-        document.getElementById("expenseForm").reset();
-        syncCategorySelects();
-        await loadFinancials();
-      } catch (err) {
-        console.error("Save expense error:", err);
-        alert("حدث خطأ أثناء حفظ المصروف.");
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "حفظ وخصم من الرصيد";
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "devices", String(imei)), record, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "devices", id: String(imei), data: record });
       }
+
+      await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز (${category} - ${deviceType}) IMEI/سيريال: ${imei}`);
+
+      await logActivity({
+        category: "devices",
+        action: "إضافة جهاز",
+        details: `تمت إضافة جهاز (${imei}) — الصنف: ${category}، النوع: ${deviceType}، المورد: ${supplier}، التكلفة: ${formatEnglishNumber(costPrice)}`,
+        target: imei
+      });
+
+      document.getElementById("imeiInput").value = "";
+      persistDeviceSessionInputs();
+      currentPage = 1;
+      renderDevicesTable();
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "حفظ";
+
+      showAlert(
+        `تم حفظ الجهاز وإضافة التكلفة (${formatEnglishNumber(costPrice)}) على حساب المورد (${supplier}) بنجاح.`,
+        "success"
+      );
     });
 
-    document.getElementById("expSearchInput").addEventListener("input", () => {
-      currentPage = 1;
-      renderExpensesTable();
-    });
+    window.openEditDeviceModal = function(imei) {
+      const cleanId = cleanImei(imei);
+      const item = devicesData.find(d => String(d.imei) === String(cleanId));
+      if (!item) return;
 
-    document.getElementById("expCategoryFilter").addEventListener("change", () => {
-      currentPage = 1;
-      renderExpensesTable();
-    });
+      editingDeviceId = cleanId;
+      document.getElementById("editDeviceImei").value = toEnglishDigits(item.imei);
+
+      const catSel = document.getElementById("editDeviceCategory");
+      const allCats = sanitizeManualCategories([...deviceCategoriesList, item.category]);
+      catSel.innerHTML = `<option value="">-- اختر الصنف --</option>` + allCats.map(c => `<option value="${c}">${toEnglishDigits(c)}</option>`).join("");
+      catSel.value = item.category || "";
+
+      const typeSel = document.getElementById("editDeviceType");
+      const allTypes = Array.from(new Set([...deviceTypesList, item.deviceType].filter(Boolean)));
+      typeSel.innerHTML = `<option value="">-- اختر النوع أو الموديل --</option>` + allTypes.map(t => `<option value="${t}">${toEnglishDigits(t)}</option>`).join("");
+      typeSel.value = item.deviceType || "";
+
+      const supSel = document.getElementById("editDeviceSupplier");
+      const allSups = sortSuppliersAlphabetically([...suppliersList, item.supplierName]);
+      supSel.innerHTML = `<option value="">-- المورد --</option>` + allSups.map(s => `<option value="${s}">${toEnglishDigits(s)}</option>`).join("");
+      supSel.value = item.supplierName || "";
+
+      document.getElementById("editDeviceCost").value = formatEnglishNumber(item.costPrice ?? 0);
+      document.getElementById("editDeviceSuggested").value = formatEnglishNumber(item.suggestedPrice ?? 0);
+      document.getElementById("editDeviceMin").value = formatEnglishNumber(item.minPrice ?? 0);
+      document.getElementById("editDeviceDate").value = toEnglishDigits(item.date || getTodayISO());
+
+      applyMinPriceEditPermission();
+      document.getElementById("editDeviceModal").style.display = "flex";
+    };
+
+    window.closeEditDeviceModal = function() {
+      editingDeviceId = null;
+      document.getElementById("editDeviceModal").style.display = "none";
+    };
+
+    window.saveEditedDevice = async function() {
+      if (!editingDeviceId) return;
+      hideAlert();
+
+      const idx = devicesData.findIndex(d => String(d.imei) === String(editingDeviceId));
+      if (idx < 0) return;
+
+      const oldItem = devicesData[idx];
+      const newCategory = toEnglishDigits(document.getElementById("editDeviceCategory").value).trim();
+      const newType = toEnglishDigits(document.getElementById("editDeviceType").value).trim();
+      const newSupplier = toEnglishDigits(document.getElementById("editDeviceSupplier").value).trim();
+      const newCost = Number(toEnglishDigits(document.getElementById("editDeviceCost").value).trim());
+      const newSuggested = Number(toEnglishDigits(document.getElementById("editDeviceSuggested").value).trim());
+      const minRaw = canEditMinPrice
+        ? toEnglishDigits(document.getElementById("editDeviceMin").value).trim()
+        : toEnglishDigits(oldItem.minPrice ?? "");
+      const newMin = Number(minRaw);
+      const newDate = toEnglishDigits(document.getElementById("editDeviceDate").value || getTodayISO()).trim();
+
+      if (!newCategory || !newType || !newSupplier || !newDate) {
+        showAlert("يرجى استكمال جميع حقول التعديل.", "error");
+        return;
+      }
+      if ([newCost, newSuggested, newMin].some(n => Number.isNaN(n) || n > 9999)) {
+        showAlert("يرجى إدخال أسعار صحيحة بحد أقصى 4 أرقام (9999).", "error");
+        return;
+      }
+      if (newMin > newSuggested) {
+        showAlert("السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+        return;
+      }
+
+      const oldSupplier = String(oldItem.supplierName || "").trim();
+      const oldCost = Number(toEnglishDigits(oldItem.costPrice)) || 0;
+
+      if (oldSupplier === newSupplier) {
+        const diff = Number((newCost - oldCost).toFixed(2));
+        if (diff !== 0) {
+          await syncSupplierBalanceDelta(newSupplier, diff, editingDeviceId, `تعديل تكلفة جهاز ${editingDeviceId}`);
+        }
+      } else {
+        if (oldSupplier && oldCost !== 0) {
+          await syncSupplierBalanceDelta(oldSupplier, -oldCost, editingDeviceId, `نقل جهاز ${editingDeviceId} من المورد`);
+        }
+        if (newSupplier && newCost !== 0) {
+          await syncSupplierBalanceDelta(newSupplier, newCost, editingDeviceId, `نقل جهاز ${editingDeviceId} إلى المورد`);
+        }
+      }
+
+      const updatedRecord = {
+        ...oldItem,
+        category: newCategory,
+        deviceType: newType,
+        supplierName: newSupplier,
+        costPrice: newCost,
+        suggestedPrice: newSuggested,
+        minPrice: newMin,
+        status: oldItem.status || "available",
+        date: newDate,
+        updatedBy: getCurrentUsername(),
+        updatedAt: Date.now()
+      };
+
+      devicesData[idx] = updatedRecord;
+      localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+      renderDevicesTable();
+      closeEditDeviceModal();
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "devices", String(editingDeviceId)), updatedRecord, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "set", col: "devices", id: String(editingDeviceId), data: updatedRecord });
+      }
+
+      await logActivity({
+        category: "devices",
+        action: "تعديل جهاز",
+        details: `تم تعديل بيانات الجهاز (${editingDeviceId}) — الصنف: ${newCategory}، النوع: ${newType}، المورد: ${newSupplier}، التكلفة: ${formatEnglishNumber(newCost)}`,
+        target: editingDeviceId
+      });
+
+      showAlert(`تم تحديث بيانات الجهاز (${editingDeviceId}) بنجاح.`, "success");
+    };
+
+    window.deleteDeviceItem = async function(imei) {
+      if (!canDeleteRecords) {
+        showAlert("الحذف متاح للمدير فقط.", "error");
+        return;
+      }
+      const cleanId = cleanImei(imei);
+      const target = devicesData.find(d => String(d.imei) === String(cleanId));
+      if (!confirm(toEnglishDigits(`هل تريد حذف الجهاز (${cleanId})؟`))) return;
+
+      devicesData = devicesData.filter(d => String(d.imei) !== String(cleanId));
+      localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+
+      if (target && target.supplierName && Number(toEnglishDigits(target.costPrice)) > 0) {
+        await syncSupplierBalanceDelta(target.supplierName, -Number(toEnglishDigits(target.costPrice)), cleanId, `حذف جهاز ${cleanId}`);
+      }
+
+      await logActivity({
+        category: "devices",
+        action: "حذف جهاز",
+        details: `تم حذف الجهاز (${cleanId})${target?.category ? ` — الصنف: ${target.category}` : ""}${target?.deviceType ? `، النوع: ${target.deviceType}` : ""}${target?.supplierName ? `، المورد: ${target.supplierName}` : ""}`,
+        target: cleanId
+      });
+
+      renderDevicesTable();
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "devices", String(cleanId)));
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOperation({ op: "delete", col: "devices", id: String(cleanId) });
+      }
+    };
+
+    window.goToPage = function(targetPage) {
+      const p = Number(targetPage);
+      if (Number.isNaN(p) || p < 1) return;
+      currentPage = p;
+      renderDevicesTable();
+    };
+
+    window.renderDevicesTable = function() {
+      const q = toEnglishDigits(document.getElementById("searchDevicesInput").value).trim();
+      const tbody = document.getElementById("devicesTableBody");
+      const summaryEl = document.getElementById("paginationSummary");
+      const indicatorEl = document.getElementById("pageIndicator");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+
+      const filteredRows = devicesData.filter(item => matchesSerialOrSearchQuery(item, q));
+
+      const totalCount = filteredRows.length;
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = filteredRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+      if (!pageRows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="padding:16px; color:#64748b;">لا توجد أجهزة مسجلة.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageRows.map(item => {
+          const imeiDisp = toEnglishDigits(item.imei);
+          const editBtn = `<button type="button" class="action-btn action-edit" onclick="openEditDeviceModal('${imeiDisp}')">تعديل</button>`;
+          const delBtn = canDeleteRecords
+            ? `<button type="button" class="action-btn action-delete" onclick="deleteDeviceItem('${imeiDisp}')">حذف</button>`
+            : "";
+          const userDisplay = extractTextField(item.addedBy ?? item.createdBy, "-");
+          return `
+            <tr>
+              <td>${imeiDisp}</td>
+              <td>${toEnglishDigits(item.category || "-")}</td>
+              <td>${toEnglishDigits(item.deviceType || "-")}</td>
+              <td>${toEnglishDigits(item.supplierName || "-")}</td>
+              <td>${formatPriceWithSAR(item.costPrice ?? "-")}</td>
+              <td>${formatPriceWithSAR(item.suggestedPrice ?? "-")}</td>
+              <td>${formatPriceWithSAR(item.minPrice ?? "-")}</td>
+              <td>${toEnglishDigits(item.date || "-")}</td>
+              <td>${userDisplay}</td>
+              <td><div class="actions-cell">${editBtn}${delBtn}</div></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const shownStart = totalCount === 0 ? 0 : startIndex + 1;
+      const shownEnd = Math.min(startIndex + pageRows.length, totalCount);
+      summaryEl.textContent = toEnglishDigits(
+        totalCount === 0
+          ? "إجمالي النتائج: 0"
+          : `عرض ${shownStart} - ${shownEnd} من أصل ${totalCount} نتيجة`
+      );
+      indicatorEl.textContent = toEnglishDigits(`صفحة ${currentPage} من ${totalPages}`);
+      prevBtn.disabled = currentPage <= 1 || totalCount === 0;
+      nextBtn.disabled = currentPage >= totalPages || totalCount === 0;
+    };
+
+    async function loadInitialData() {
+      updateSyncBadge();
+      const localCfg = JSON.parse(localStorage.getItem(LOCAL_DEV_CONFIG_KEY) || "{}");
+      deviceCategoriesList = sanitizeManualCategories(localCfg.deviceCategoriesList);
+      if (Array.isArray(localCfg.deviceTypesList)) deviceTypesList = localCfg.deviceTypesList.map(t => toEnglishDigits(t));
+
+      const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
+      if (Array.isArray(localLedgers)) {
+        ledgersRecords = localLedgers;
+        suppliersList = extractSuppliersFromLedgers(ledgersRecords);
+        localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+      } else {
+        const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
+        if (Array.isArray(localSuppliers)) suppliersList = sortSuppliersAlphabetically(localSuppliers);
+      }
+
+      const localDevices = JSON.parse(localStorage.getItem(LOCAL_DEVICES_KEY) || "[]");
+      if (Array.isArray(localDevices)) devicesData = localDevices;
+
+      renderCategoriesDropdown();
+      renderDeviceTypesDropdown();
+      renderSuppliersDropdown();
+      restoreDeviceSessionInputs();
+      renderDevicesTable();
+
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const cfgSnap = await getDoc(doc(db, "settings", "devices_config"));
+          if (cfgSnap.exists()) {
+            const cData = cfgSnap.data();
+            if (Array.isArray(cData.deviceCategoriesList)) {
+              deviceCategoriesList = sanitizeManualCategories(cData.deviceCategoriesList);
+            }
+            if (Array.isArray(cData.deviceTypesList)) {
+              deviceTypesList = cData.deviceTypesList.map(t => toEnglishDigits(t));
+            }
+            localStorage.setItem(LOCAL_DEV_CONFIG_KEY, JSON.stringify({ deviceCategoriesList, deviceTypesList }));
+          }
+
+          const ledgerSnap = await getDocs(collection(db, "ledgers"));
+          const fLedgers = [];
+          ledgerSnap.forEach(d => {
+            const data = d.data();
+            fLedgers.push({ ...data, id: String(data.id || d.id) });
+          });
+          if (fLedgers.length) {
+            ledgersRecords = fLedgers;
+            localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+          }
+          suppliersList = extractSuppliersFromLedgers(ledgersRecords);
+          localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+
+          const devSnap = await getDocs(collection(db, "devices"));
+          const map = new Map();
+          devicesData.forEach(d => { if (d.imei) map.set(cleanImei(d.imei), d); });
+          devSnap.forEach(d => {
+            const sData = d.data();
+            const key = cleanImei(sData.imei || d.id);
+            const ex = map.get(key);
+            if (!ex || (sData.updatedAt || 0) >= (ex.updatedAt || 0)) {
+              map.set(key, { ...sData, imei: key });
+            }
+          });
+          devicesData = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
+        } catch (_) {}
+      }
+
+      renderCategoriesDropdown();
+      renderDeviceTypesDropdown();
+      renderSuppliersDropdown();
+      restoreDeviceSessionInputs();
+      renderDevicesTable();
+      updateSyncBadge();
+    }
+
+    window.addEventListener("online", loadInitialData);
+    window.addEventListener("offline", updateSyncBadge);
+    loadInitialData();
   </script>
 </body>
 </html>

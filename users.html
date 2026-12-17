@@ -41,6 +41,7 @@
       text-align: right;
     }
 
+    /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
@@ -60,6 +61,15 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
       box-shadow: -4px 0 18px rgba(8, 47, 73, 0.16);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
     }
 
     .brand {
@@ -154,6 +164,7 @@
       border-color: var(--danger);
     }
 
+    /* المحتوى الرئيسي */
     .main-content {
       margin-right: var(--sidebar-width);
       flex: 1;
@@ -358,9 +369,9 @@
       padding: 34px 16px;
       color: var(--text-muted);
       font-size: 14px;
-      line-height: 1.7;
     }
 
+    /* نافذة إضافة / تعديل مستخدم */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -537,6 +548,7 @@
 </head>
 <body>
 
+  <!-- القائمة الجانبية الموحدة -->
   <aside class="sidebar">
     <div>
       <div class="brand">
@@ -555,7 +567,6 @@
         <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
         <li><a href="ledgers.html" class="nav-link">📒 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
-        <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
         <li><a href="users.html" class="nav-link active">👥 المستخدمين والصلاحيات</a></li>
@@ -564,13 +575,14 @@
 
     <div class="sidebar-footer">
       <div class="user-card">
-        <strong id="userName">مستخدم النظام</strong>
-        <small id="userRole">مدير</small>
+        <strong id="userName">جاري التحميل...</strong>
+        <small id="userRole">مدير النظام</small>
       </div>
       <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
   </aside>
 
+  <!-- المحتوى الرئيسي -->
   <main class="main-content">
     <div class="topbar">
       <div>
@@ -580,6 +592,7 @@
       <button class="btn btn-primary" id="openAddUserBtn">+ إضافة مستخدم جديد</button>
     </div>
 
+    <!-- ملخص المستخدمين -->
     <section class="mini-stats">
       <div class="mini-card">
         <span>إجمالي المستخدمين</span>
@@ -595,6 +608,7 @@
       </div>
     </section>
 
+    <!-- جدول المستخدمين -->
     <section class="table-panel">
       <div class="table-wrap" id="usersTableWrap">
         <div class="empty-state">جاري تحميل قائمة المستخدمين من قاعدة البيانات...</div>
@@ -602,6 +616,7 @@
     </section>
   </main>
 
+  <!-- نافذة إضافة / تعديل مستخدم -->
   <div class="modal-backdrop" id="addUserModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -668,10 +683,10 @@
     </div>
   </div>
 
+  <!-- ربط Firebase -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -692,7 +707,7 @@
       appId: "1:402830091232:web:bbe5394218216de57e0185"
     };
 
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -718,7 +733,7 @@
       admin: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "reports", "activity-log", "users", "can_edit", "can_delete"]
     };
 
-    const savedUser = getUnifiedSession();
+    const savedUser = JSON.parse(sessionStorage.getItem("tajnet_user") || "null");
     const roleNamesMap = {
       admin: "مدير",
       supervisor: "مشرف",
@@ -736,18 +751,48 @@
       return Array.isArray(savedUser.permissions) && savedUser.permissions.includes(permKey);
     }
 
-    async function writeUnifiedUserLog(actionType, details, target = "") {
-      await logActivity({
-        category: "system",
+    async function logActivity(actionType, details) {
+      const actor = savedUser?.name || savedUser?.username || "admin";
+      const entry = {
+        id: "act_" + Date.now(),
         section: "المستخدمين والصلاحيات",
-        action: String(actionType || ""),
-        details: String(details || ""),
-        target: String(target || "")
-      });
+        action: actionType,
+        details,
+        user: actor,
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
+        logs.unshift(entry);
+        localStorage.setItem("tajnet_activity_logs", JSON.stringify(logs.slice(0, 500)));
+
+        const queue = JSON.parse(localStorage.getItem("tajnet_sync_queue") || "[]");
+        queue.push(entry);
+        localStorage.setItem("tajnet_sync_queue", JSON.stringify(queue));
+
+        await addDoc(collection(db, "activity_logs"), {
+          ...entry,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Activity log queued locally:", e);
+      }
     }
 
+    onAuthStateChanged(auth, (user) => {
+      if (!user && !savedUser) {
+        window.location.href = "index.html";
+        return;
+      }
+      if (user && !savedUser) {
+        document.getElementById("userName").textContent = user.email;
+      }
+      fetchUsers();
+    });
+
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      clearUnifiedSession();
+      sessionStorage.removeItem("tajnet_user");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
@@ -805,7 +850,7 @@
       } catch (err) {
         console.error("Users load error:", err);
         document.getElementById("usersTableWrap").innerHTML =
-          `<div class="empty-state">تعذر تحميل المستخدمين (${err.code || err.message || "خطأ غير معروف"}). تأكد من الاتصال وصلاحيات Firestore Rules.</div>`;
+          `<div class="empty-state">تعذر تحميل المستخدمين. تأكد من الاتصال وصلاحيات Firestore.</div>`;
       }
     }
 
@@ -860,7 +905,7 @@
               const isAction = p === "can_edit" || p === "can_delete";
               return `<span class="perm-chip ${isAction ? "action-chip" : ""}">${permLabels[p] || p}</span>`;
             }).join(" ")
-          : (u.role === "admin" ? `<span class="perm-chip">كل الصلاحيات</span>` : `<span style="color:var(--text-muted)">-</span>`);
+          : (u.role === "admin" ? `<span class="perm-chip">كل الصلاحيات</span>` : `<span class="text-muted">-</span>`);
 
         let actionsHtml = "";
         if (protectedFlag) {
@@ -870,7 +915,7 @@
             ${canEdit ? `<button type="button" class="btn-small btn-edit" data-edit-id="${u.id}">تعديل</button>` : ""}
             ${canEdit ? `<button type="button" class="btn-small btn-toggle" data-toggle-id="${u.id}" data-curr="${u.status || "active"}">${isActive ? "إيقاف" : "تفعيل"}</button>` : ""}
             ${canDelete ? `<button type="button" class="btn-small btn-del" data-del-id="${u.id}">حذف</button>` : ""}
-            ${!canEdit && !canDelete ? `<span style="color:var(--text-muted)">عرض فقط</span>` : ""}
+            ${!canEdit && !canDelete ? `<span class="text-muted">عرض فقط</span>` : ""}
           `;
         }
 
@@ -945,11 +990,7 @@
           try {
             await updateDoc(doc(db, "users", id), { status: nextStatus });
             target.status = nextStatus;
-            await writeUnifiedUserLog(
-              nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم",
-              `المستخدم: ${target.name} (${target.username || target.email})`,
-              id
-            );
+            await logActivity(nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم", `المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -972,7 +1013,7 @@
           try {
             await deleteDoc(doc(db, "users", id));
             allUsers = allUsers.filter((x) => x.id !== id);
-            await writeUnifiedUserLog("حذف مستخدم", `تم حذف المستخدم: ${target.name} (${target.username || target.email})`, id);
+            await logActivity("حذف مستخدم", `تم حذف المستخدم: ${target.name} (${target.username || target.email})`);
             updateStats();
             renderUsersTable();
           } catch (err) {
@@ -1024,9 +1065,9 @@
             password,
             permissions
           });
-          await writeUnifiedUserLog("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`, editId);
+          await logActivity("تعديل مستخدم", `تم تعديل بيانات المستخدم: ${name} (${username})`);
         } else {
-          const docRef = await addDoc(collection(db, "users"), {
+          await addDoc(collection(db, "users"), {
             name,
             role,
             username,
@@ -1035,7 +1076,7 @@
             status: "active",
             createdAt: serverTimestamp()
           });
-          await writeUnifiedUserLog("إضافة مستخدم", `تم إضافة المستخدم: ${name} (${username}) بدور ${roleNamesMap[role] || role}`, docRef.id);
+          await logActivity("إضافة مستخدم", `تم إضافة المستخدم: ${name} (${username}) بدور ${roleNamesMap[role] || role}`);
         }
 
         document.getElementById("userForm").reset();
@@ -1050,9 +1091,7 @@
         saveBtn.textContent = editId ? "حفظ التعديلات" : "إضافة مستخدم";
       }
     });
-
-    // تحميل المستخدمين مباشرة عند فتح الصفحة
-    fetchUsers();
   </script>
 </body>
 </html>
+
