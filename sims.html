@@ -6,10 +6,10 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
   <title>تاج النت | شرائح الإنترنت</title>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap)" rel="stylesheet" />
-  <script src="[https://unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
     :root {
@@ -885,6 +885,7 @@
   </style>
 </head>
 <body>
+  <!-- القائمة الجانبية -->
   <aside class="sidebar">
     <div>
       <div class="brand">
@@ -919,6 +920,7 @@
     </div>
   </aside>
 
+  <!-- المحتوى الرئيسي -->
   <main class="main-content">
     <div class="topbar">
       <h2>شرائح الإنترنت</h2>
@@ -1129,6 +1131,7 @@
     </div>
   </main>
 
+  <!-- نافذة إضافة المدة -->
   <div id="durationModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -1147,6 +1150,7 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة شركة / مشغل -->
   <div id="carrierModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -1165,6 +1169,7 @@
     </div>
   </div>
 
+  <!-- نافذة تعديل الشريحة -->
   <div id="editSimModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -1187,7 +1192,7 @@
         </div>
         <div class="modal-field">
           <label for="editSupplier">اسم المورد</label>
-          <select id="editSupplier" class="form-control"></select>
+          <input type="text" id="editSupplier" class="form-control" oninput="normalizeInputDigits(this)" />
         </div>
         <div class="modal-field">
           <label for="editCostPrice">سعر التكلفة</label>
@@ -1214,8 +1219,8 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js)";
-    import { getAuth, signOut } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js)";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -1224,7 +1229,7 @@
       setDoc,
       getDoc,
       deleteDoc
-    } from "[https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js)";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { logActivity } from "./activity-logger.js";
 
     const firebaseConfig = {
@@ -1281,10 +1286,6 @@
         .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
     }
 
-    function normalizeNameKey(name) {
-      return toEnglishDigits(name || "").trim().toLowerCase().replace(/\s+/g, " ");
-    }
-
     function formatEnglishNumber(numOrVal) {
       const normalized = toEnglishDigits(numOrVal);
       if (normalized === "" || normalized === null || normalized === undefined) return "";
@@ -1323,27 +1324,6 @@
       return toEnglishDigits(raw || "")
         .replace(/[^0-9A-Za-z\u0600-\u06FF\s_-]/g, "")
         .trim();
-    }
-
-    function isSupplierLedgerRecord(data) {
-      const rawType = String(data?.type || data?.accountType || "").trim().toLowerCase();
-      if (rawType.includes("customer") || rawType.includes("عميل")) {
-        return false;
-      }
-      return rawType.includes("supplier") || rawType.includes("مورد") || !rawType;
-    }
-
-    function extractSuppliersFromLedgers(records) {
-      const supMap = new Map();
-      (records || []).forEach(r => {
-        if (!isSupplierLedgerRecord(r)) return;
-        const name = toEnglishDigits(r.name || r.supplierName || r.title || "").trim();
-        const key = normalizeNameKey(name);
-        if (name && key && !supMap.has(key)) {
-          supMap.set(key, name);
-        }
-      });
-      return sortSuppliersAlphabetically(Array.from(supMap.values()));
     }
 
     function getSimStateKind(item) {
@@ -1426,15 +1406,8 @@
     }
 
     function sortSuppliersAlphabetically(list) {
-      const map = new Map();
-      (list || []).forEach(s => {
-        const clean = toEnglishDigits(s).trim();
-        const key = normalizeNameKey(clean);
-        if (clean && key && !map.has(key)) {
-          map.set(key, clean);
-        }
-      });
-      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+      const unique = Array.from(new Set((list || []).map(s => toEnglishDigits(s).trim()).filter(Boolean)));
+      return unique.sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
     }
 
     function extractTextField(val, fallback = "") {
@@ -1657,9 +1630,8 @@
         if (st.planCode !== undefined) {
           document.getElementById("planCodeInput").value = toEnglishDigits(st.planCode);
         }
-        if (st.supplier && suppliersList.some(s => normalizeNameKey(s) === normalizeNameKey(st.supplier))) {
-          const matched = suppliersList.find(s => normalizeNameKey(s) === normalizeNameKey(st.supplier));
-          document.getElementById("supplierSelect").value = matched || "";
+        if (st.supplier && suppliersList.includes(st.supplier)) {
+          document.getElementById("supplierSelect").value = st.supplier;
         }
         document.getElementById("entryDate").value = toEnglishDigits(st.date || getTodayISO());
         if (st.costPrice !== undefined) {
@@ -1716,56 +1688,29 @@
     }
 
     function slugSupplierId(name) {
-      return "sup_" + encodeURIComponent(normalizeNameKey(name).replace(/\s+/g, "_"));
+      return "sup_" + encodeURIComponent(String(name || "").trim().toLowerCase().replace(/\s+/g, "_"));
     }
 
     function findSupplierLedgerDoc(supplierName) {
-      const targetKey = normalizeNameKey(supplierName);
-      if (!targetKey) return null;
+      const target = String(supplierName || "").trim();
+      if (!target) return null;
       return ledgersRecords.find(r => {
-        if (!isSupplierLedgerRecord(r)) return false;
-        const rName = toEnglishDigits(r.name || r.supplierName || r.title || "").trim();
-        return normalizeNameKey(rName) === targetKey;
+        const rName = String(r.name || r.supplierName || r.title || "").trim();
+        return rName === target;
       }) || null;
     }
 
-    async function refreshSupplierLedgerAccount(supplierName) {
-      const cleanName = toEnglishDigits(supplierName || "").trim();
-      const key = normalizeNameKey(cleanName);
-      if (!key) return null;
-
-      if (navigator.onLine) {
-        try {
-          const snap = await getDocs(collection(db, "ledgers"));
-          const freshList = [];
-          snap.forEach(d => {
-            const data = d.data();
-            freshList.push({ ...data, id: String(data.id || d.id) });
-          });
-          if (freshList.length) {
-            ledgersRecords = freshList;
-            localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
-            suppliersList = extractSuppliersFromLedgers(ledgersRecords);
-            localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
-          }
-        } catch (_) {}
-      }
-
-      return findSupplierLedgerDoc(cleanName);
-    }
-
     async function syncSupplierBalanceDelta(supplierName, deltaCost, simSerial, noteText) {
-      const cleanName = toEnglishDigits(supplierName || "").trim();
+      const cleanName = String(supplierName || "").trim();
       const amountDelta = Number(toEnglishDigits(deltaCost)) || 0;
       if (!cleanName || amountDelta === 0) return;
 
-      const ledgerDoc = await refreshSupplierLedgerAccount(cleanName);
-      const canonicalName = toEnglishDigits(ledgerDoc?.name || ledgerDoc?.supplierName || cleanName).trim();
-      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(canonicalName);
+      let ledgerDoc = findSupplierLedgerDoc(cleanName);
+      const docId = ledgerDoc && ledgerDoc.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
 
       const prevBalance = Number(
-        toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) ?? 0)
-      ) || 0;
+        toEnglishDigits((ledgerDoc && (ledgerDoc.balance ?? ledgerDoc.dueAmount ?? ledgerDoc.amount)) || 0)
+      );
       const newBalance = Number((prevBalance + amountDelta).toFixed(2));
 
       const appliedSerials = Array.isArray(ledgerDoc && ledgerDoc.appliedSimSerials)
@@ -1795,10 +1740,10 @@
       const updatedLedger = {
         ...(ledgerDoc || {}),
         id: docId,
-        name: canonicalName,
-        supplierName: canonicalName,
-        type: "supplier",
-        accountType: ledgerDoc?.accountType || "مورد",
+        name: cleanName,
+        supplierName: cleanName,
+        type: (ledgerDoc && ledgerDoc.type) || "supplier",
+        accountType: (ledgerDoc && ledgerDoc.accountType) || "مورد",
         balance: newBalance,
         dueAmount: newBalance,
         appliedSimSerials: appliedSerials,
@@ -1813,9 +1758,6 @@
         ledgersRecords.push(updatedLedger);
       }
       localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
-
-      suppliersList = extractSuppliersFromLedgers(ledgersRecords);
-      localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
 
       try {
         if (!navigator.onLine) throw new Error("offline");
@@ -1859,17 +1801,14 @@
       suppliersList = sortSuppliersAlphabetically(suppliersList);
       const select = document.getElementById("supplierSelect");
       const current = selectedValue !== null ? selectedValue : select.value;
-      let html = `<option value="">-- اختر المورد من صفحة الموردين --</option>`;
+      let html = `<option value="">-- المورد --</option>`;
       suppliersList.forEach(name => {
         const disp = toEnglishDigits(name);
         html += `<option value="${name}">${disp}</option>`;
       });
       select.innerHTML = html;
-      const matched = suppliersList.find(s => normalizeNameKey(s) === normalizeNameKey(current));
-      if (matched) {
-        select.value = matched;
-      } else {
-        select.value = "";
+      if (current && suppliersList.includes(current)) {
+        select.value = current;
       }
     }
 
@@ -2280,7 +2219,7 @@
           supplier,
           costPrice,
           serial,
-          `إضافة شريحة رقم: ${serial} (${carrier} -${duration})`
+          `إضافة شريحة رقم: ${serial} (${carrier} - ${duration})`
         );
       }
 
@@ -2321,24 +2260,15 @@
       }
     });
 
-    window.openEditSimModal = async function(serial) {
+    window.openEditSimModal = function(serial) {
       const item = simsData.find(s => String(s.serial) === String(serial));
       if (!item) return;
-
-      await refreshSupplierLedgerAccount(item.supplierName);
-      renderSuppliersDropdown(document.getElementById("supplierSelect").value);
 
       document.getElementById("editOriginalSerial").value = toEnglishDigits(item.serial);
       document.getElementById("editCarrier").value = toEnglishDigits(item.carrier || "");
       document.getElementById("editDuration").value = toEnglishDigits(item.duration || "");
       document.getElementById("editPlanCode").value = toEnglishDigits(item.planCode || "");
-
-      const editSupSel = document.getElementById("editSupplier");
-      const allSups = sortSuppliersAlphabetically([...suppliersList, item.supplierName]);
-      editSupSel.innerHTML = `<option value="">-- المورد --</option>` + allSups.map(s => `<option value="${s}">${toEnglishDigits(s)}</option>`).join("");
-      const matchedSup = allSups.find(s => normalizeNameKey(s) === normalizeNameKey(item.supplierName));
-      editSupSel.value = matchedSup || "";
-
+      document.getElementById("editSupplier").value = toEnglishDigits(item.supplierName || "");
       document.getElementById("editCostPrice").value = item.costPrice !== undefined && item.costPrice !== null ? toEnglishDigits(item.costPrice) : "";
       document.getElementById("editSuggestedPrice").value = item.suggestedPrice !== undefined && item.suggestedPrice !== null ? toEnglishDigits(item.suggestedPrice) : "";
       document.getElementById("editMinPrice").value = item.minPrice !== undefined && item.minPrice !== null ? toEnglishDigits(item.minPrice) : "";
@@ -2361,7 +2291,7 @@
       const existing = simsData.find(s => String(s.serial) === String(serial));
       if (!existing) return;
 
-      const oldSupplier = toEnglishDigits(existing.supplierName || "").trim();
+      const oldSupplier = String(existing.supplierName || "").trim();
       const oldCost = Number(toEnglishDigits(existing.costPrice)) || 0;
 
       const carrier = toEnglishDigits(document.getElementById("editCarrier").value).trim();
@@ -2412,7 +2342,7 @@
 
       await saveSimRecordToCloud(updatedRecord);
 
-      if (normalizeNameKey(oldSupplier) === normalizeNameKey(supplierName)) {
+      if (oldSupplier === supplierName) {
         const diff = Number((costPrice - oldCost).toFixed(2));
         if (diff !== 0 && supplierName) {
           await syncSupplierBalanceDelta(supplierName, diff, serial, `تعديل تكلفة الشريحة رقم: ${serial}`);
@@ -2556,4 +2486,151 @@
               <td class="col-date">${dateDisp}</td>
               <td>${userDisplay}</td>
               <td>
-                <div class="action-cell
+                <div class="action-cell">
+                  <button type="button" class="action-btn action-edit" onclick="openEditSimModal('${serialDisp}')">تعديل</button>
+                  ${deleteBtnHtml}
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      paginationBar.style.display = "flex";
+      const fromNum = startIndex + 1;
+      const toNum = startIndex + pageRows.length;
+      paginationInfo.textContent = toEnglishDigits(
+        `عرض ${fromNum} - ${toNum} من أصل ${filteredRows.length} نتيجة`
+      );
+      pageIndicator.textContent = toEnglishDigits(`صفحة ${currentPage} من ${totalPages}`);
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+    };
+
+    async function loadInitialData() {
+      updateSyncBadge();
+
+      const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
+      if (Array.isArray(localCfg.carriersList)) {
+        carriersList = localCfg.carriersList.map(c => toEnglishDigits(c));
+      }
+      if (Array.isArray(localCfg.durationsList)) {
+        durationsList = sortDurationsSequential(localCfg.durationsList);
+      }
+      if (localCfg.pricingRules && typeof localCfg.pricingRules === "object") {
+        pricingRules = localCfg.pricingRules;
+      }
+
+      const localSuppliers = JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]");
+      if (Array.isArray(localSuppliers)) {
+        suppliersList = sortSuppliersAlphabetically(localSuppliers);
+      }
+
+      const localLedgers = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]");
+      if (Array.isArray(localLedgers)) {
+        ledgersRecords = localLedgers;
+      }
+
+      const localSims = JSON.parse(localStorage.getItem(LOCAL_SIMS_KEY) || "[]");
+      if (Array.isArray(localSims)) {
+        simsData = localSims;
+      }
+
+      const localReturns = JSON.parse(localStorage.getItem(LOCAL_RETURNS_KEY) || "[]");
+      if (Array.isArray(localReturns)) {
+        returnsData = localReturns;
+      }
+
+      renderCarriersDropdown();
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      restoreSessionInputs();
+      updateAvailableStockCounter();
+      renderSimsTable();
+
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const cfgSnap = await getDoc(doc(db, "settings", "sims_config"));
+          if (cfgSnap.exists()) {
+            const cData = cfgSnap.data();
+            if (Array.isArray(cData.carriersList)) {
+              carriersList = cData.carriersList.map(c => toEnglishDigits(c));
+            }
+            if (Array.isArray(cData.durationsList)) {
+              durationsList = sortDurationsSequential(cData.durationsList);
+            }
+            if (cData.pricingRules && typeof cData.pricingRules === "object") {
+              pricingRules = { ...pricingRules, ...cData.pricingRules };
+            }
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ carriersList, durationsList, pricingRules }));
+          }
+
+          const ledgerSnap = await getDocs(collection(db, "ledgers"));
+          const fetchedSuppliers = new Set(suppliersList);
+          const fetchedLedgers = [];
+
+          ledgerSnap.forEach(d => {
+            const data = d.data();
+            const rec = { ...data, id: String(data.id || d.id) };
+            fetchedLedgers.push(rec);
+
+            const type = String(data.type || data.accountType || "").toLowerCase();
+            const name = toEnglishDigits(data.name || data.supplierName || data.title || "").trim();
+            if (name && (type.includes("supplier") || type.includes("مورد") || !type)) {
+              fetchedSuppliers.add(name);
+            }
+          });
+
+          if (fetchedLedgers.length > 0) {
+            ledgersRecords = fetchedLedgers;
+            localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+          }
+
+          suppliersList = sortSuppliersAlphabetically(Array.from(fetchedSuppliers));
+          localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+
+          const retSnap = await getDocs(collection(db, "returns")).catch(() => null);
+          if (retSnap && !retSnap.empty) {
+            const fetchedReturns = [];
+            retSnap.forEach(d => {
+              const rData = d.data();
+              fetchedReturns.push({ ...rData, id: String(rData.id || d.id) });
+            });
+            returnsData = fetchedReturns;
+            localStorage.setItem(LOCAL_RETURNS_KEY, JSON.stringify(returnsData));
+          }
+
+          const simsSnap = await getDocs(collection(db, "sims"));
+          const cloudMap = new Map();
+          simsData.forEach(s => {
+            if (s.serial) cloudMap.set(cleanSerial(s.serial), s);
+          });
+          simsSnap.forEach(d => {
+            const sData = d.data();
+            const key = cleanSerial(sData.serial || d.id);
+            const existing = cloudMap.get(key);
+            if (!existing || (sData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              cloudMap.set(key, { ...sData, serial: key });
+            }
+          });
+          simsData = Array.from(cloudMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+        } catch (_) {}
+      }
+
+      renderCarriersDropdown();
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      restoreSessionInputs();
+      updateAvailableStockCounter();
+      renderSimsTable();
+      updateSyncBadge();
+    }
+
+    window.addEventListener("online", loadInitialData);
+    window.addEventListener("offline", updateSyncBadge);
+    loadInitialData();
+  </script>
+</body>
+</html>
