@@ -12,6 +12,10 @@
 
   <style>
     :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-dark: #0f172a;
+      --sidebar-active: #f8fafc;
+      --sidebar-active-text: #0f172a;
       --primary: #0f4c81;
       --primary-dark: #082f49;
       --primary-hover: #0a365c;
@@ -60,12 +64,12 @@
       white-space: nowrap;
     }
 
-    /* القائمة الجانبية الموحدة */
+    /* القائمة الجانبية - مطابقة لملف الخزينة */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -79,16 +83,7 @@
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-      box-shadow: -4px 0 18px rgba(8, 47, 73, 0.16);
-    }
-
-    .sidebar::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
     }
 
     .brand {
@@ -96,16 +91,15 @@
       align-items: center;
       gap: 10px;
       padding: 6px 8px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 12px;
-      flex-shrink: 0;
     }
 
     .brand-badge {
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -122,7 +116,7 @@
 
     .brand span {
       font-size: 11.5px;
-      color: #bae6fd;
+      color: #94a3b8;
       display: block;
     }
 
@@ -139,34 +133,33 @@
       gap: 10px;
       padding: 9px 12px;
       border-radius: 10px;
-      color: #e2e8f0;
+      color: #cbd5e1;
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 700;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: all 0.2s ease;
       line-height: 1.3;
     }
 
     .nav-link:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
     }
 
     .nav-link.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
     .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 12px;
       margin-top: 12px;
-      flex-shrink: 0;
     }
 
     .user-card {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
       padding: 8px 11px;
       border-radius: 10px;
       margin-bottom: 8px;
@@ -180,14 +173,14 @@
 
     .user-card small {
       font-size: 11.5px;
-      color: #e0f2fe;
+      color: #94a3b8;
     }
 
     .logout-btn {
       width: 100%;
       padding: 8px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(220, 38, 38, 0.2);
       color: #fecaca;
       border-radius: 10px;
       font-size: 13px;
@@ -703,7 +696,7 @@
         </div>
       </div>
 
-      <ul class="nav-list">
+            <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
         <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
         <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
@@ -1006,6 +999,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
     import {
       getFirestore,
       collection,
@@ -1127,13 +1121,7 @@
 
     function getSessionObject() {
       try {
-        const raw =
-          localStorage.getItem("tajnet_session") ||
-          sessionStorage.getItem("tajnet_session") ||
-          sessionStorage.getItem("tajnet_user") ||
-          localStorage.getItem("tagnet_user") ||
-          "";
-        return raw ? JSON.parse(raw) : {};
+        return getUnifiedSession() || {};
       } catch (_) {
         return {};
       }
@@ -1211,21 +1199,24 @@
       } catch (_) {}
       updateSyncBadge();
     }
+    async function writeUnifiedReturnLog(actionType, moduleName, details, targetId = "") {
+      const modStr = String(moduleName || "المرتجعات والضمان");
+      const lower = modStr.toLowerCase();
+      let category = "returns";
+      if (lower.includes("جلسة") || lower.includes("دخول") || lower.includes("خروج")) category = "auth";
+      else if (lower.includes("مخزون") || lower.includes("شرائح")) category = "inventory";
+      else if (lower.includes("مبيعات") || lower.includes("فاتورة")) category = "sales";
+      else if (lower.includes("عملاء") || lower.includes("مورد") || lower.includes("خزينة")) category = "ledgers";
+      else if (lower.includes("مصروف")) category = "expenses";
 
-    async function logActivity(actionType, moduleName, details, targetId = "") {
-      const now = Date.now();
-      const logId = `log_${now}_${Math.random().toString(36).slice(2, 8)}`;
-      const entry = {
-        id: logId,
+      await writeUnifiedReturnLog({
+        category,
+        section: modStr,
         action: toEnglishDigits(actionType || ""),
-        module: toEnglishDigits(moduleName || "المرتجعات والضمان"),
         details: toEnglishDigits(details || ""),
-        targetId: toEnglishDigits(String(targetId || "")),
-        user: getCurrentUsername(),
-        role: isManagerUser() ? "مدير" : "مبيعات",
-        createdAtMs: now,
-        timestamp: new Date(now).toISOString()
-      };
+        target: toEnglishDigits(String(targetId || ""))
+      });
+    };
 
       try {
         const existing = JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_LOG_KEY) || "[]");
@@ -1246,10 +1237,8 @@
     }
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
-      sessionStorage.removeItem("tajnet_user");
-      sessionStorage.removeItem("tajnet_session");
-      localStorage.removeItem("tajnet_session");
+      await writeUnifiedReturnLog("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
+      clearUnifiedSession();
       window.location.href = "index.html";
     });
 
@@ -2166,7 +2155,7 @@
         ? ` - الشريحة البديلة: ${replacementSerial}`
         : (customerRefund > 0 ? ` - مبلغ الاسترداد: ${formatEnglishNumber(customerRefund)}` : "");
 
-      await logActivity(
+      await writeUnifiedReturnLog(
         actionLabel,
         "المرتجعات والضمان",
         `تسجيل مرتجع الشريحة ${matchedSim.serial} للعميل (${customerName})${extraDetails} - السبب: ${reason}`,
@@ -2211,7 +2200,7 @@
       }
       await saveReturnRecordToCloud(updated);
 
-      await logActivity(
+      await writeUnifiedReturnLog(
         "تعويض مورد بدون خصم",
         "المرتجعات والضمان",
         `توثيق تعويض المورد (${toEnglishDigits(rec.supplierName || "-")}) للشريحة ${toEnglishDigits(rec.serial)} بدون خصم`,
@@ -2243,7 +2232,7 @@
 
       await saveReturnRecordToCloud(updated);
 
-      await logActivity(
+      await writeUnifiedReturnLog(
         "خصم مدة متبقية على مورد",
         "المرتجعات والضمان",
         `تطبيق خصم مدة متبقية بقيمة ${formatEnglishNumber(deduction)} على المورد (${toEnglishDigits(rec.supplierName || "-")}) للشريحة ${toEnglishDigits(rec.serial)}`,
@@ -2364,7 +2353,7 @@
 
       await saveReturnRecordToCloud(updatedRecord);
 
-      await logActivity(
+      await writeUnifiedReturnLog(
         "تعديل مرتجع",
         "المرتجعات والضمان",
         `تعديل سجل مرتجع الشريحة ${toEnglishDigits(originalRec.serial)} (العميل: ${newCustomerName}، خصم المورد: ${formatEnglishNumber(newDeduction)}، الاسترداد: ${formatEnglishNumber(newRefund)})`,
@@ -2411,7 +2400,7 @@
 
       await deleteReturnRecordFromCloud(rec.id);
 
-      await logActivity(
+      await writeUnifiedReturnLog(
         "حذف مرتجع",
         "المرتجعات والضمان",
         `حذف سجل مرتجع الشريحة ${toEnglishDigits(rec.serial || "-")} للعميل (${toEnglishDigits(rec.customerName || "-")})`,
