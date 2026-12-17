@@ -1,1696 +1,3341 @@
 <!DOCTYPE html>
+
 <html lang="ar" dir="rtl">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>تاج النت | لوحة التحكم</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
+
+
   <style>
+
     :root {
+
       --primary: #0f4c81;
+
       --primary-dark: #082f49;
+
       --accent: #00a896;
+
       --bg-page: #f1f5f9;
+
       --card-bg: #ffffff;
+
       --text-main: #1e293b;
+
       --text-muted: #64748b;
+
       --border: #e2e8f0;
+
       --success: #16a34a;
+
       --warning: #d97706;
+
       --danger: #dc2626;
+
       --sidebar-width: 260px;
+
     }
+
+
 
     * {
+
       box-sizing: border-box;
+
       margin: 0;
+
       padding: 0;
+
       font-family: 'Cairo', sans-serif;
+
     }
+
+
 
     body {
+
       background: var(--bg-page);
+
       color: var(--text-main);
+
       min-height: 100vh;
+
       display: flex;
+
     }
+
+
 
     .sar-symbol {
+
       display: inline-block;
+
       width: 1.05em;
+
       height: 1.05em;
+
       vertical-align: -0.14em;
+
       margin-right: 4px;
+
       flex-shrink: 0;
+
     }
 
-    /* القائمة الجانبية */
+
+
     .sidebar {
+
       width: var(--sidebar-width);
+
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+
       color: #ffffff;
+
       display: flex;
+
       flex-direction: column;
+
       justify-content: space-between;
+
       position: fixed;
+
       top: 0;
+
       right: 0;
+
       bottom: 0;
+
       padding: 24px 16px;
+
       z-index: 200;
+
       transition: transform 0.25s ease;
+
       overflow-y: auto;
+
     }
+
+
 
     .brand {
+
       display: flex;
+
       align-items: center;
+
       gap: 12px;
+
       padding: 0 8px 20px;
+
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
       margin-bottom: 18px;
+
     }
+
+
 
     .brand-badge {
+
       width: 44px;
+
       height: 44px;
+
       border-radius: 12px;
+
       background: rgba(255, 255, 255, 0.15);
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
+
       font-size: 22px;
+
       flex-shrink: 0;
+
     }
+
+
 
     .brand h1 {
+
       font-size: 21px;
+
       font-weight: 800;
+
     }
+
+
 
     .brand span {
+
       font-size: 12px;
+
       color: #bae6fd;
+
     }
+
+
 
     .nav-list {
+
       list-style: none;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 6px;
+
     }
+
+
 
     .nav-link {
+
       display: flex;
+
       align-items: center;
+
       gap: 12px;
+
       padding: 11px 14px;
+
       border-radius: 10px;
+
       color: #e2e8f0;
+
       text-decoration: none;
+
       font-size: 14px;
+
       font-weight: 700;
+
       transition: background 0.2s, color 0.2s;
+
     }
+
+
 
     .nav-link:hover {
+
       background: rgba(255, 255, 255, 0.12);
+
       color: #ffffff;
+
     }
+
+
 
     .nav-link.active {
+
       background: #ffffff;
+
       color: var(--primary);
+
     }
+
+
 
     .sidebar-footer {
+
       border-top: 1px solid rgba(255, 255, 255, 0.14);
+
       padding-top: 16px;
+
       margin-top: 16px;
+
     }
+
+
 
     .user-card {
+
       background: rgba(255, 255, 255, 0.08);
+
       padding: 10px 12px;
+
       border-radius: 10px;
+
       margin-bottom: 10px;
+
     }
+
+
 
     .user-card strong {
+
       display: block;
+
       font-size: 14px;
+
       color: #ffffff;
+
     }
+
+
 
     .logout-btn {
+
       width: 100%;
+
       padding: 10px;
+
       border: 1px solid rgba(255, 255, 255, 0.25);
+
       background: rgba(220, 38, 38, 0.18);
+
       color: #fecaca;
+
       border-radius: 10px;
+
       font-size: 14px;
+
       font-weight: 700;
+
       cursor: pointer;
+
       transition: background 0.2s;
+
     }
+
+
 
     .logout-btn:hover {
+
       background: var(--danger);
+
       color: #ffffff;
+
       border-color: var(--danger);
+
     }
+
+
 
     .overlay {
+
       display: none;
+
       position: fixed;
+
       inset: 0;
+
       background: rgba(15, 23, 42, 0.45);
+
       z-index: 150;
+
     }
+
+
 
     .overlay.show {
+
       display: block;
+
     }
 
-    /* المحتوى الرئيسي */
+
+
     .main-content {
+
       margin-right: var(--sidebar-width);
+
       flex: 1;
+
       padding: 28px 32px;
+
       max-width: calc(100% - var(--sidebar-width));
+
     }
+
+
 
     .topbar {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       margin-bottom: 24px;
+
       flex-wrap: wrap;
+
       gap: 12px;
+
     }
+
+
 
     .topbar-right {
+
       display: flex;
+
       align-items: center;
+
       gap: 12px;
+
     }
+
+
 
     .menu-toggle {
+
       display: none;
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 10px;
+
       padding: 8px 12px;
+
       font-size: 18px;
+
       cursor: pointer;
+
       color: var(--primary);
+
     }
+
+
 
     .topbar h2 {
+
       font-size: 24px;
+
       font-weight: 800;
+
     }
+
+
 
     .topbar p {
+
       font-size: 14px;
+
       color: var(--text-muted);
+
     }
+
+
 
     .date-badge {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       padding: 8px 16px;
+
       border-radius: 10px;
+
       font-size: 13px;
+
       font-weight: 700;
+
       color: var(--primary);
+
     }
 
-    /* أزرار الوصول السريع */
+
+
     .quick-actions {
+
       display: grid;
+
       grid-template-columns: repeat(4, 1fr);
+
       gap: 14px;
+
       margin-bottom: 24px;
+
     }
+
+
 
     .action-btn {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 12px;
+
       padding: 14px 16px;
+
       display: flex;
+
       align-items: center;
+
       gap: 12px;
+
       text-decoration: none;
+
       color: var(--text-main);
+
       font-weight: 700;
+
       font-size: 14px;
+
       transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+
     }
+
+
 
     .action-btn:hover {
+
       transform: translateY(-2px);
+
       border-color: var(--primary);
+
       box-shadow: 0 8px 20px rgba(15, 76, 129, 0.08);
+
     }
+
+
 
     .action-icon {
+
       width: 38px;
+
       height: 38px;
+
       border-radius: 10px;
+
       background: #e0f2fe;
+
       color: var(--primary);
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
+
       font-size: 18px;
+
       flex-shrink: 0;
+
     }
 
-    /* بطاقات أرصدة الخزينة والشبكة */
+
+
     .treasury-grid {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 18px;
+
       margin-bottom: 20px;
+
     }
+
+
 
     .treasury-card {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 18px 20px;
+
       position: relative;
+
       overflow: hidden;
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 12px;
+
     }
+
+
 
     .treasury-card::before {
+
       content: "";
+
       position: absolute;
+
       top: 0;
+
       right: 0;
+
       width: 5px;
+
       height: 100%;
+
     }
+
+
 
     .treasury-card.cash::before { background: var(--success); }
+
     .treasury-card.network::before { background: var(--primary); }
 
+
+
     .treasury-title {
+
       font-size: 13.5px;
+
       font-weight: 700;
+
       color: var(--text-muted);
+
       margin-bottom: 4px;
+
     }
+
+
 
     .treasury-value {
+
       font-size: 25px;
+
       font-weight: 800;
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 4px;
+
     }
+
+
 
     .treasury-sub {
+
       font-size: 12px;
+
       color: var(--text-muted);
+
       margin-top: 2px;
+
     }
+
+
 
     .treasury-open-link {
+
       font-size: 12.5px;
+
       font-weight: 700;
+
       color: var(--primary);
+
       background: #eff6ff;
+
       padding: 7px 12px;
+
       border-radius: 9px;
+
       text-decoration: none;
+
       white-space: nowrap;
+
     }
+
+
 
     .treasury-open-link:hover {
+
       background: var(--primary);
+
       color: #ffffff;
+
     }
 
-    /* بطاقات الإحصائيات */
+
+
     .stats-grid {
+
       display: grid;
+
       grid-template-columns: repeat(4, 1fr);
+
       gap: 18px;
+
       margin-bottom: 24px;
+
     }
+
+
 
     .stat-card {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 20px;
+
       position: relative;
+
       overflow: hidden;
+
     }
+
+
 
     .stat-card::before {
+
       content: "";
+
       position: absolute;
+
       top: 0;
+
       right: 0;
+
       width: 5px;
+
       height: 100%;
+
       background: var(--primary);
+
     }
+
+
 
     .stat-card.teal::before { background: var(--accent); }
+
     .stat-card.green::before { background: var(--success); }
+
     .stat-card.amber::before { background: var(--warning); }
 
+
+
     .stat-top {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       margin-bottom: 10px;
+
     }
+
+
 
     .stat-title {
+
       font-size: 14px;
+
       font-weight: 700;
+
       color: var(--text-muted);
+
     }
+
+
 
     .stat-emoji {
+
       font-size: 22px;
+
     }
+
+
 
     .stat-value {
+
       font-size: 28px;
+
       font-weight: 800;
+
       color: var(--text-main);
+
       margin-bottom: 4px;
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 4px;
+
     }
+
+
 
     .stat-sub {
+
       font-size: 12px;
+
       color: var(--text-muted);
+
     }
 
-    /* قسم إحصائيات المتاح في المخزن */
+
+
     .stock-breakdown-section {
+
       margin-bottom: 26px;
+
     }
+
+
 
     .section-heading-row {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       flex-wrap: wrap;
+
       gap: 10px;
+
       margin-bottom: 14px;
+
     }
+
+
 
     .section-heading-row h3 {
+
       font-size: 18px;
+
       font-weight: 800;
+
       color: var(--primary-dark);
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
     }
+
+
 
     .section-pill {
+
       font-size: 12px;
+
       font-weight: 700;
+
       padding: 5px 12px;
+
       border-radius: 999px;
+
       background: #e0f2fe;
+
       color: var(--primary-dark);
+
     }
+
+
 
     .stock-breakdown-grid {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 20px;
+
     }
+
+
 
     .breakdown-card {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 20px;
+
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+
       display: flex;
+
       flex-direction: column;
+
       gap: 14px;
+
     }
+
+
 
     .breakdown-header {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       padding-bottom: 12px;
+
       border-bottom: 1px solid var(--border);
+
       flex-wrap: wrap;
+
     }
+
+
 
     .breakdown-title-wrap {
+
       display: flex;
+
       align-items: center;
+
       gap: 10px;
+
     }
+
+
 
     .breakdown-icon {
+
       width: 36px;
+
       height: 36px;
+
       border-radius: 10px;
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
       font-size: 18px;
+
       background: #e0f2fe;
+
       color: var(--primary);
+
       flex-shrink: 0;
+
     }
+
+
 
     .breakdown-card.devices-card .breakdown-icon {
+
       background: #ccfbf1;
+
       color: #0f766e;
+
     }
+
+
 
     .breakdown-header h4 {
+
       font-size: 16px;
+
       font-weight: 800;
+
       color: var(--text-main);
+
     }
+
+
 
     .total-chip {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
       padding: 5px 12px;
+
       border-radius: 999px;
+
       font-size: 12.5px;
+
       font-weight: 800;
+
       background: #dcfce7;
+
       color: #166534;
+
       white-space: nowrap;
+
     }
+
+
 
     .breakdown-card.devices-card .total-chip {
+
       background: #e0f2fe;
+
       color: var(--primary-dark);
+
     }
+
+
 
     .filter-input {
+
       width: 100%;
+
       height: 38px;
+
       padding: 6px 12px;
+
       border: 1px solid var(--border);
+
       border-radius: 10px;
+
       font-size: 13px;
+
       background: #f8fafc;
+
       color: var(--text-main);
+
       outline: none;
+
     }
+
+
 
     .filter-input:focus {
+
       border-color: var(--primary);
+
       background: #ffffff;
+
     }
+
+
 
     .breakdown-table-wrap {
+
       overflow-x: auto;
+
       max-height: 310px;
+
       overflow-y: auto;
+
       border: 1px solid var(--border);
+
       border-radius: 12px;
+
     }
+
+
 
     .breakdown-table {
+
       width: 100%;
+
       border-collapse: collapse;
+
       min-width: 260px;
+
     }
+
+
 
     .breakdown-table th {
+
       position: sticky;
+
       top: 0;
+
       z-index: 1;
+
       background: #f8fafc;
+
       color: var(--text-muted);
+
       font-weight: 800;
+
       font-size: 12.5px;
+
       padding: 10px 12px;
+
       text-align: right;
+
       border-bottom: 1px solid var(--border);
+
     }
+
+
 
     .breakdown-table td {
+
       padding: 10px 12px;
+
       font-size: 13px;
+
       border-bottom: 1px solid #f1f5f9;
+
       text-align: right;
+
       vertical-align: middle;
+
     }
+
+
 
     .breakdown-table tr:last-child td {
+
       border-bottom: none;
+
     }
+
+
 
     .breakdown-table tr:hover td {
+
       background: #f8fafc;
+
     }
+
+
 
     .count-badge {
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
       min-width: 34px;
+
       padding: 2px 10px;
+
       border-radius: 999px;
+
       font-size: 12.5px;
+
       font-weight: 800;
+
       background: #eff6ff;
+
       color: var(--primary);
+
     }
+
+
 
     .devices-card .count-badge {
+
       background: #f0fdfa;
+
       color: #0f766e;
+
     }
+
+
 
     .breakdown-footer {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       font-size: 13px;
+
       font-weight: 700;
+
       color: var(--text-muted);
+
       padding-top: 4px;
+
     }
+
+
 
     .breakdown-footer strong {
+
       color: var(--text-main);
+
       font-weight: 800;
+
     }
 
-    /* الشبكة السفلية للجداول */
+
+
     .panels-grid {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 20px;
+
       align-items: stretch;
+
     }
+
+
 
     .panel {
+
       background: var(--card-bg);
+
       border: 1px solid var(--border);
+
       border-radius: 16px;
+
       padding: 20px;
+
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+
       display: flex;
+
       flex-direction: column;
+
       width: 100%;
+
     }
+
+
 
     .panel-header {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 10px;
+
       margin-bottom: 16px;
+
       padding-bottom: 12px;
+
       border-bottom: 1px solid var(--border);
+
     }
+
+
 
     .panel-header h3 {
+
       font-size: 16px;
+
       font-weight: 800;
+
       color: var(--text-main);
+
     }
+
+
 
     .panel-link {
+
       font-size: 13px;
+
       font-weight: 700;
+
       color: var(--primary);
+
       text-decoration: none;
+
       white-space: nowrap;
+
     }
+
+
 
     .panel-body-wrap {
+
       overflow-x: auto;
+
       max-height: 320px;
+
       overflow-y: auto;
+
       border: 1px solid var(--border);
+
       border-radius: 12px;
+
       flex: 1;
+
     }
+
+
 
     .panel table {
+
       width: 100%;
+
       border-collapse: collapse;
+
       min-width: 340px;
+
     }
+
+
 
     .panel th, .panel td {
+
       text-align: right;
+
       padding: 10px 12px;
+
       font-size: 13px;
+
       border-bottom: 1px solid #f1f5f9;
+
       vertical-align: middle;
+
     }
+
+
 
     .panel tr:last-child td {
+
       border-bottom: none;
+
     }
+
+
 
     .panel th {
+
       position: sticky;
+
       top: 0;
+
       z-index: 1;
+
       color: var(--text-muted);
+
       font-weight: 800;
+
       font-size: 12.5px;
+
       background: #f8fafc;
+
       border-bottom: 1px solid var(--border);
+
     }
+
+
 
     .amount-cell {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 3px;
+
       font-weight: 700;
+
     }
+
+
 
     .phone-cell {
+
       direction: ltr;
+
       text-align: right;
+
       unicode-bidi: isolate;
+
       font-weight: 600;
+
       color: var(--text-main);
+
     }
+
+
 
     .badge {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 3px;
+
       padding: 3px 10px;
+
       border-radius: 999px;
+
       font-size: 12px;
+
       font-weight: 700;
+
     }
+
+
 
     .badge-paid { background: #dcfce7; color: #166534; }
+
     .badge-partial { background: #fef3c7; color: #92400e; }
+
     .badge-warn { background: #fee2e2; color: #991b1b; }
 
+
+
     .empty-state {
+
       text-align: center;
+
       padding: 28px 12px;
+
       color: var(--text-muted);
+
       font-size: 14px;
+
     }
+
+
 
     @media (max-width: 1100px) {
+
       .stats-grid, .quick-actions, .stock-breakdown-grid, .panels-grid {
+
         grid-template-columns: repeat(2, 1fr);
+
       }
+
     }
+
+
 
     @media (max-width: 768px) {
+
       .menu-toggle {
+
         display: inline-flex;
+
         align-items: center;
+
         justify-content: center;
+
       }
+
+
 
       .sidebar {
+
         transform: translateX(100%);
+
       }
+
+
 
       .sidebar.open {
+
         transform: translateX(0);
+
       }
+
+
 
       .main-content {
+
         margin-right: 0;
+
         max-width: 100%;
+
         padding: 18px 14px;
+
       }
 
+
+
       .stats-grid, .quick-actions, .treasury-grid, .stock-breakdown-grid, .panels-grid {
+
         grid-template-columns: 1fr;
+
       }
+
     }
+
   </style>
+
 </head>
+
 <body>
+
+
 
   <div id="overlay" class="overlay"></div>
 
-  <!-- القائمة الجانبية -->
+
+
   <aside id="sidebar" class="sidebar">
+
     <div>
+
       <div class="brand">
+
         <div class="brand-badge">📡</div>
+
         <div>
+
           <h1>تاج النت</h1>
+
           <span>إدارة المحل والمخزون</span>
+
         </div>
+
       </div>
+
+
 
       <ul class="nav-list">
+
         <li><a href="dashboard.html" class="nav-link active">📊 لوحة التحكم</a></li>
+
         <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
+
         <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
+
         <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
+
         <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
+
         <li><a href="ledgers.html" class="nav-link">👥 العملاء والموردين</a></li>
+
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
+
         <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
+
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
+
         <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
+
       </ul>
+
     </div>
+
+
 
     <div class="sidebar-footer">
+
       <div class="user-card">
+
         <strong id="userName">مدير النظام</strong>
+
       </div>
-      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+
+      <button type="button" id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+
     </div>
+
   </aside>
 
-  <!-- المحتوى الرئيسي -->
+
+
   <main class="main-content">
+
     <div class="topbar">
+
       <div class="topbar-right">
-        <button id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
+
+        <button type="button" id="menuToggle" class="menu-toggle" aria-label="فتح القائمة">☰</button>
+
         <div>
+
           <h2>لوحة التحكم الرئيسية</h2>
+
           <p>ملخص فوري لحركة المخزون والمبيعات وأرصدة الكاش والشبكة في تاج النت</p>
+
         </div>
+
       </div>
+
       <div class="date-badge" id="todayDate">--</div>
+
     </div>
 
-    <!-- أرصدة الخزينة والشبكة -->
+
+
     <section class="treasury-grid" aria-label="أرصدة الكاش والشبكة">
+
       <div class="treasury-card cash">
+
         <div>
+
           <div class="treasury-title">💵 رصيد الخزينة (كاش)</div>
+
           <div class="treasury-value" id="dashCashBalance" style="color: var(--success);">0</div>
+
           <div class="treasury-sub" id="dashCashSub">المبيعات النقدية مخصوماً منها المصروفات النقدية</div>
+
         </div>
+
         <a href="treasury.html" class="treasury-open-link">الخزينة ←</a>
+
       </div>
+
+
 
       <div class="treasury-card network">
+
         <div>
+
           <div class="treasury-title">💳 رصيد الشبكة (البنك)</div>
+
           <div class="treasury-value" id="dashNetworkBalance" style="color: var(--primary);">0</div>
+
           <div class="treasury-sub" id="dashNetworkSub">مبيعات الشبكة والتحويلات مخصوماً منها المصروفات</div>
+
         </div>
+
         <a href="treasury.html" class="treasury-open-link">الخزينة ←</a>
+
       </div>
+
     </section>
 
-    <!-- أزرار الوصول السريع -->
+
+
     <section class="quick-actions">
+
       <a href="pos.html" class="action-btn">
+
         <span class="action-icon">🧾</span>
+
         <span>فاتورة بيع جديدة</span>
+
       </a>
+
       <a href="sims.html" class="action-btn">
+
         <span class="action-icon">📱</span>
+
         <span>إضافة شرائح بيانات</span>
+
       </a>
+
       <a href="devices.html" class="action-btn">
+
         <span class="action-icon">📶</span>
+
         <span>إضافة راوتر / مقوي</span>
+
       </a>
+
       <a href="expenses.html" class="action-btn">
+
         <span class="action-icon">💸</span>
+
         <span>تسجيل مصروف</span>
+
       </a>
+
     </section>
 
-    <!-- بطاقات الملخصات الأربع -->
+
+
     <section class="stats-grid">
+
       <div class="stat-card">
+
         <div class="stat-top">
+
           <span class="stat-title">إجمالى الشرائح المتاحة فى المخزن</span>
+
           <span class="stat-emoji">📱</span>
+
         </div>
+
         <div class="stat-value" id="availableSimsCount">0</div>
+
         <div class="stat-sub" id="simsSubText">جاهزة للبيع والتفعيل</div>
+
       </div>
+
+
 
       <div class="stat-card teal">
+
         <div class="stat-top">
+
           <span class="stat-title">الروترات والمقويات المتاحة فى المخزن</span>
+
           <span class="stat-emoji">📶</span>
+
         </div>
+
         <div class="stat-value" id="availableDevicesCount">0</div>
+
         <div class="stat-sub" id="devicesSubText">متوفرة بالسيريال والـ IMEI</div>
+
       </div>
+
+
 
       <div class="stat-card green">
+
         <div class="stat-top">
+
           <span class="stat-title">إجمالي المبيعات</span>
+
           <span class="stat-emoji">💵</span>
+
         </div>
+
         <div class="stat-value" id="totalSalesAmount">0</div>
+
         <div class="stat-sub" id="salesCountSub">عدد الفواتير: 0</div>
+
       </div>
+
+
 
       <div class="stat-card amber">
+
         <div class="stat-top">
+
           <span class="stat-title">مستحقات الموردين</span>
+
           <span class="stat-emoji">📒</span>
+
         </div>
+
         <div class="stat-value" id="supplierPayablesAmount">0</div>
+
         <div class="stat-sub" id="suppliersPayablesSub">المبالغ المستحقة للموردين</div>
+
       </div>
+
     </section>
 
-    <!-- إحصائيات المتاح في المخزن (الشرائح والروترات) -->
+
+
     <section class="stock-breakdown-section" aria-label="إحصائيات المتاح في المخزن">
+
       <div class="section-heading-row">
+
         <h3>📦 إحصائيات المتاح في المخزن</h3>
+
         <span class="section-pill">محتسبة بناءً على المتاح فقط (غير المباع)</span>
+
       </div>
+
+
 
       <div class="stock-breakdown-grid">
-        <!-- جدول إحصائيات الشرائح المتاحة فى المخزن -->
+
         <div class="breakdown-card sims-card">
+
           <div class="breakdown-header">
+
             <div class="breakdown-title-wrap">
+
               <span class="breakdown-icon">📱</span>
+
               <div>
+
                 <h4>الشرائح المتاحة فى المخزن</h4>
+
               </div>
+
             </div>
+
             <span class="total-chip" id="simsAvailableChip">المتاح: 0</span>
+
           </div>
 
+
+
           <input
+
             type="text"
+
             id="searchSimsBreakdown"
+
             class="filter-input"
+
             placeholder="تصفية بالمشغل..."
+
             oninput="normalizeInputDigits(this); renderSimsBreakdown();"
+
           />
+
+
 
           <div class="breakdown-table-wrap" id="simsBreakdownWrap">
+
             <div class="empty-state">جاري تحميل إحصائيات الشرائح المتاحة...</div>
+
           </div>
+
         </div>
 
-        <!-- جدول إحصائيات الروترات والمقويات المتاحة فى المخزن -->
+
+
         <div class="breakdown-card devices-card">
+
           <div class="breakdown-header">
+
             <div class="breakdown-title-wrap">
+
               <span class="breakdown-icon">📶</span>
+
               <div>
+
                 <h4>الروترات والمقويات المتاحة فى المخزن</h4>
+
               </div>
+
             </div>
+
             <span class="total-chip" id="devicesAvailableChip">المتاح: 0</span>
+
           </div>
+
+
 
           <input
+
             type="text"
+
             id="searchDevicesBreakdown"
+
             class="filter-input"
+
             placeholder="تصفية بالصنف أو الموديل..."
+
             oninput="normalizeInputDigits(this); renderDevicesBreakdown();"
+
           />
 
+
+
           <div class="breakdown-table-wrap" id="devicesBreakdownWrap">
+
             <div class="empty-state">جاري تحميل إحصائيات الروترات المتاحة...</div>
+
           </div>
+
+
 
           <div class="breakdown-footer">
+
             <span id="devicesBreakdownGroupsInfo">عدد المجموعات: 0</span>
+
             <span id="devicesBreakdownTotalInfo">إجمالي المتاح: <strong id="devicesBreakdownTotalNum">0</strong></span>
+
           </div>
+
         </div>
+
       </div>
+
     </section>
 
-    <!-- الجداول التفصيلية (آخر فواتير المبيعات وملخص المخزون والتنبيهات) -->
+
+
     <section class="panels-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <h3>آخر فواتير المبيعات</h3>
-          <a href="pos.html" class="panel-link">عرض الكل ←</a>
-        </div>
-        <div id="recentInvoicesWrap" class="panel-body-wrap">
-          <div class="empty-state">جاري تحميل الفواتير من قاعدة البيانات...</div>
-        </div>
-      </div>
 
       <div class="panel">
+
         <div class="panel-header">
-          <h3>ملخص المخزون والتنبيهات</h3>
-          <a href="devices.html" class="panel-link">إدارة المخزون ←</a>
+
+          <h3>آخر فواتير المبيعات</h3>
+
+          <a href="pos.html" class="panel-link">عرض الكل ←</a>
+
         </div>
-        <div id="alertsWrap" class="panel-body-wrap">
-          <div class="empty-state">جاري فحص حالة المخزون...</div>
+
+        <div id="recentInvoicesWrap" class="panel-body-wrap">
+
+          <div class="empty-state">جاري تحميل الفواتير من قاعدة البيانات...</div>
+
         </div>
+
       </div>
+
+
+
+      <div class="panel">
+
+        <div class="panel-header">
+
+          <h3>ملخص المخزون والتنبيهات</h3>
+
+          <a href="devices.html" class="panel-link">إدارة المخزون ←</a>
+
+        </div>
+
+        <div id="alertsWrap" class="panel-body-wrap">
+
+          <div class="empty-state">جاري فحص حالة المخزون...</div>
+
+        </div>
+
+      </div>
+
     </section>
+
   </main>
 
+
+
   <script type="module">
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
     import {
+
       getFirestore,
+
       collection,
+
       getDocs
+
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+
+
     const firebaseConfig = {
+
       apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
+
       authDomain: "tagnet-1ebb0.firebaseapp.com",
+
       projectId: "tagnet-1ebb0",
+
       storageBucket: "tagnet-1ebb0.firebasestorage.app",
+
       messagingSenderId: "402830091232",
+
       appId: "1:402830091232:web:bbe5394218216de57e0185"
+
     };
+
+
 
     const app = initializeApp(firebaseConfig);
+
     const db = getFirestore(app);
 
+
+
     const SESSION_KEY = "tajnet_session";
+
     const USER_KEY = "tajnet_user";
+
     const LOW_STOCK_THRESHOLD = 5;
 
+
+
     let availableSimsBreakdownRows = [];
+
     let availableDevicesBreakdownRows = [];
 
+
+
     const SAR_SVG = `
+
       <svg class="sar-symbol" viewBox="0 0 1124.14 1256.39" fill="currentColor" aria-label="ريال سعودي" role="img">
+
         <path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z"/>
+
         <path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z"/>
+
       </svg>
+
     `;
 
+
+
     function toEnglishDigits(value) {
+
       return String(value ?? "")
+
         .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+
         .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
+
     }
+
+
 
     window.normalizeInputDigits = function(inputEl) {
+
       if (!inputEl) return;
+
       const converted = toEnglishDigits(inputEl.value);
+
       if (inputEl.value !== converted) {
+
         const pos = inputEl.selectionStart;
+
         inputEl.value = converted;
+
         if (typeof pos === "number" && inputEl.setSelectionRange) {
+
           try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
+
         }
+
       }
+
     };
+
+
 
     function fmtNum(n) {
+
       const num = Number(toEnglishDigits(n ?? 0));
+
       if (!Number.isFinite(num)) return "0";
+
       return toEnglishDigits(num.toLocaleString("en-US", { maximumFractionDigits: 2 }));
+
     }
+
+
 
     function fmtAmountSAR(n) {
+
       return `${fmtNum(n)}${SAR_SVG}`;
+
     }
+
+
 
     function normalizeAccount(val) {
+
       const s = String(val || "").toLowerCase().trim();
+
       if (s.includes("شبكة") || s.includes("بنك") || s.includes("bank") || s.includes("network") || s.includes("transfer")) {
+
         return "network";
+
       }
+
       return "cash";
+
     }
+
+
 
     async function safeGetCollection(name) {
+
       try {
+
         const snap = await getDocs(collection(db, name));
+
         const list = [];
+
         snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+
         return list;
+
       } catch (_) {
+
         return [];
+
       }
+
     }
+
+
 
     function cleanSerial(raw) {
+
       return toEnglishDigits(raw || "")
+
         .replace(/[^0-9A-Za-z]/g, "")
+
         .trim();
+
     }
+
+
 
     function cleanImei(raw) {
+
       return toEnglishDigits(raw || "")
+
         .replace(/[^0-9A-Za-z]/g, "")
+
         .trim();
+
     }
 
-    // مطابق لدالة getSimStateKind في sims.html
+
+
     function getSimStateKind(item, returnsList = []) {
+
       const ser = cleanSerial(item?.serial ?? item?.id ?? "");
+
       const rawStatus = String(item?.status || "").trim().toLowerCase();
 
+
+
       if (
+
         rawStatus === "returned" ||
+
         rawStatus === "return" ||
+
         rawStatus === "مرتجع" ||
+
         rawStatus === "مرتجعة"
+
       ) {
+
         return "returned";
+
       }
+
+
 
       const isIssuedAsCompensation =
+
         Boolean(item?.assignedForReturnOf) ||
+
         rawStatus === "compensated" ||
+
         rawStatus === "replacement" ||
+
         rawStatus === "compensated_replacement" ||
+
         rawStatus === "مصروفة كتعويض" ||
+
         rawStatus === "تعويض" ||
+
         (ser && Array.isArray(returnsList) && returnsList.some(
+
           r => cleanSerial(r?.replacementSerial || "") === ser
+
         ));
 
+
+
       if (isIssuedAsCompensation) {
+
         return "replaced";
+
       }
 
+
+
       if (
+
         rawStatus === "sold" ||
+
         rawStatus === "مباع" ||
+
         rawStatus === "مباعة" ||
+
         rawStatus === "تم بيعها"
+
       ) {
+
         return "sold";
+
       }
+
+
 
       return "available";
+
     }
+
+
 
     function isSimAvailableRecord(item, returnsList = []) {
+
       return getSimStateKind(item, returnsList) === "available";
+
     }
 
-    // مطابق لحالة status في devices.html
+
+
     function isDeviceAvailableRecord(dev) {
+
       const rawStatus = String(dev?.status ?? "available").trim().toLowerCase();
+
       if (
+
         rawStatus === "sold" ||
+
         rawStatus === "مباع" ||
+
         rawStatus === "مباعة" ||
+
         rawStatus === "returned" ||
+
         rawStatus === "مرتجع" ||
+
         rawStatus === "warranty" ||
+
         rawStatus === "ضمان"
+
       ) {
+
         return false;
+
       }
+
       return rawStatus === "" || rawStatus === "available" || rawStatus === "متاح" || rawStatus === "متاحة";
+
     }
+
+
 
     function buildSimsBreakdown(simsList, returnsList = []) {
+
       const map = new Map();
+
       let totalAvailable = 0;
 
+
+
       (simsList || []).forEach((item) => {
+
         if (!isSimAvailableRecord(item, returnsList)) return;
+
         totalAvailable++;
 
+
+
         const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
+
         if (!map.has(carrier)) {
+
           map.set(carrier, { carrier, count: 0 });
+
         }
+
         map.get(carrier).count++;
+
       });
+
+
 
       const rows = Array.from(map.values()).sort((a, b) =>
+
         a.carrier.localeCompare(b.carrier, "ar", { sensitivity: "base" })
+
       );
 
+
+
       return { rows, totalAvailable };
+
     }
+
+
 
     function buildSimCarrierDurationAlerts(simsList, returnsList = [], threshold = LOW_STOCK_THRESHOLD) {
+
       const map = new Map();
+
+
 
       (simsList || []).forEach((item) => {
+
         if (!isSimAvailableRecord(item, returnsList)) return;
+
         const carrier = toEnglishDigits(item?.carrier ?? "").trim() || "غير محدد";
+
         const duration = toEnglishDigits(item?.duration ?? "").trim() || "غير محدد";
+
         const key = `${carrier}|||${duration}`;
 
+
+
         if (!map.has(key)) {
+
           map.set(key, { carrier, duration, count: 0 });
+
         }
+
         map.get(key).count++;
+
       });
+
+
 
       return Array.from(map.values())
+
         .filter((g) => g.count < threshold)
+
         .sort((a, b) =>
+
           a.count - b.count ||
+
           a.carrier.localeCompare(b.carrier, "ar") ||
+
           a.duration.localeCompare(b.duration, "ar", { numeric: true })
+
         );
+
     }
+
+
 
     function buildDevicesBreakdown(devicesList) {
+
       const map = new Map();
+
       let totalAvailable = 0;
 
+
+
       (devicesList || []).forEach((dev) => {
+
         if (!isDeviceAvailableRecord(dev)) return;
+
         totalAvailable++;
 
+
+
         const category = toEnglishDigits(dev?.category ?? "").trim() || "غير محدد";
+
         const deviceType = toEnglishDigits(dev?.deviceType ?? dev?.model ?? "").trim() || "غير محدد";
+
         const key = `${category}|||${deviceType}`;
 
+
+
         if (!map.has(key)) {
+
           map.set(key, { category, model: deviceType, count: 0 });
+
         }
+
         map.get(key).count++;
+
       });
+
+
 
       const rows = Array.from(map.values()).sort((a, b) => {
+
         const byCategory = a.category.localeCompare(b.category, "ar", { sensitivity: "base" });
+
         if (byCategory !== 0) return byCategory;
+
         return a.model.localeCompare(b.model, "ar", { sensitivity: "base", numeric: true });
+
       });
+
+
 
       return { rows, totalAvailable };
+
     }
+
+
 
     window.renderSimsBreakdown = function() {
+
       const wrap = document.getElementById("simsBreakdownWrap");
+
       const query = toEnglishDigits(document.getElementById("searchSimsBreakdown")?.value || "").trim().toLowerCase();
 
+
+
       const filtered = availableSimsBreakdownRows.filter((row) => {
+
         if (!query) return true;
+
         return row.carrier.toLowerCase().includes(query);
+
       });
 
+
+
       if (!filtered.length) {
+
         wrap.innerHTML = `<div class="empty-state">لا توجد شرائح متاحة مطابقة في المخزن حالياً.</div>`;
+
         return;
+
       }
 
+
+
       wrap.innerHTML = `
+
         <table class="breakdown-table">
+
           <thead>
+
             <tr>
+
               <th>المشغل</th>
+
               <th>الإجمالي</th>
+
             </tr>
+
           </thead>
+
           <tbody>
+
             ${filtered.map((row) => `
+
               <tr>
+
                 <td><strong>${toEnglishDigits(row.carrier)}</strong></td>
+
                 <td><span class="count-badge">${fmtNum(row.count)}</span></td>
+
               </tr>
+
             `).join("")}
+
           </tbody>
+
         </table>
+
       `;
+
     };
+
+
 
     window.renderDevicesBreakdown = function() {
+
       const wrap = document.getElementById("devicesBreakdownWrap");
+
       const query = toEnglishDigits(document.getElementById("searchDevicesBreakdown")?.value || "").trim().toLowerCase();
 
+
+
       const filtered = availableDevicesBreakdownRows.filter((row) => {
+
         if (!query) return true;
+
         return (
+
           row.category.toLowerCase().includes(query) ||
+
           row.model.toLowerCase().includes(query)
+
         );
+
       });
 
+
+
       const filteredTotal = filtered.reduce((acc, r) => acc + r.count, 0);
+
       document.getElementById("devicesBreakdownGroupsInfo").textContent =
+
         toEnglishDigits(`عدد المجموعات: ${fmtNum(filtered.length)}`);
+
       document.getElementById("devicesBreakdownTotalNum").textContent = fmtNum(filteredTotal);
 
+
+
       if (!filtered.length) {
+
         wrap.innerHTML = `<div class="empty-state">لا توجد روترات أو مقويات متاحة مطابقة في المخزن حالياً.</div>`;
+
         return;
+
       }
+
+
 
       wrap.innerHTML = `
+
         <table class="breakdown-table">
+
           <thead>
+
             <tr>
+
               <th>الصنف</th>
+
               <th>الموديل</th>
+
               <th>الإجمالي</th>
+
             </tr>
+
           </thead>
+
           <tbody>
+
             ${filtered.map((row) => `
+
               <tr>
+
                 <td><strong>${toEnglishDigits(row.category)}</strong></td>
+
                 <td>${toEnglishDigits(row.model)}</td>
+
                 <td><span class="count-badge">${fmtNum(row.count)}</span></td>
+
               </tr>
+
             `).join("")}
+
           </tbody>
+
         </table>
+
       `;
+
     };
 
+
+
     function getActiveSessionUser() {
+
       try {
+
         const rawSession = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+
         if (rawSession) {
+
           const parsed = JSON.parse(rawSession);
-          if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+
+          if (parsed && parsed.expiresAt && Date.now() > parsed.expiresAt) {
+
             localStorage.removeItem(SESSION_KEY);
+
             sessionStorage.removeItem(SESSION_KEY);
+
             sessionStorage.removeItem(USER_KEY);
+
             return null;
+
           }
-          if (parsed.user) return parsed.user;
+
+          if (parsed && parsed.user) return parsed.user;
+
+          if (parsed && (parsed.username || parsed.name)) return parsed;
+
         }
+
         const rawUser = sessionStorage.getItem(USER_KEY);
+
         return rawUser ? JSON.parse(rawUser) : null;
+
       } catch (_) {
+
         return null;
+
       }
+
     }
+
+
 
     const activeUser = getActiveSessionUser();
+
     if (!activeUser) {
-      window.location.href = "index.html";
+
+      window.location.replace("index.html");
+
     } else {
+
       sessionStorage.setItem(USER_KEY, JSON.stringify(activeUser));
+
       document.getElementById("userName").textContent = toEnglishDigits(
+
         (activeUser.role === "admin" ? "مدير النظام" : (activeUser.name || activeUser.username || "مدير النظام"))
+
       );
+
       loadDashboardData();
+
     }
 
-    // قائمة الموبايل
+
+
     const sidebar = document.getElementById("sidebar");
+
     const overlay = document.getElementById("overlay");
+
     const menuToggle = document.getElementById("menuToggle");
 
+
+
     function closeSidebar() {
+
       sidebar.classList.remove("open");
+
       overlay.classList.remove("show");
+
     }
 
+
+
     menuToggle.addEventListener("click", () => {
+
       sidebar.classList.toggle("open");
+
       overlay.classList.toggle("show");
+
     });
+
+
 
     overlay.addEventListener("click", closeSidebar);
 
-    // تاريخ اليوم بالأرقام الإنجليزية
+
+
     const now = new Date();
+
     const formattedDate = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+
       weekday: "long",
+
       year: "numeric",
+
       month: "long",
+
       day: "numeric"
+
     }).format(now);
+
     document.getElementById("todayDate").textContent = toEnglishDigits(formattedDate);
 
-    // تسجيل الخروج
+
+
     document.getElementById("logoutBtn").addEventListener("click", () => {
+
       localStorage.removeItem(SESSION_KEY);
+
       sessionStorage.removeItem(SESSION_KEY);
+
       sessionStorage.removeItem(USER_KEY);
-      window.location.href = "index.html";
+
+      window.location.replace("index.html");
+
     });
 
+
+
     function mergeCloudAndLocalSims(cloudSnap, localSims) {
+
       const map = new Map();
+
       (Array.isArray(localSims) ? localSims : []).forEach((s) => {
+
         const key = cleanSerial(s?.serial ?? s?.id);
+
         if (key) map.set(key, { ...s, serial: key });
+
       });
+
       if (cloudSnap) {
+
         cloudSnap.forEach((docSnap) => {
+
           const sData = docSnap.data() || {};
+
           const key = cleanSerial(sData.serial ?? docSnap.id);
+
           if (!key) return;
+
           const existing = map.get(key);
+
           if (!existing || (sData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+
             map.set(key, { ...sData, serial: key });
+
           }
+
         });
+
       }
+
       return Array.from(map.values());
+
     }
+
+
 
     function mergeCloudAndLocalDevices(cloudSnap, localDevices) {
+
       const map = new Map();
+
       (Array.isArray(localDevices) ? localDevices : []).forEach((d) => {
+
         const key = cleanImei(d?.imei ?? d?.id);
+
         if (key) map.set(key, { ...d, imei: key });
+
       });
+
       if (cloudSnap) {
+
         cloudSnap.forEach((docSnap) => {
+
           const dData = docSnap.data() || {};
+
           const key = cleanImei(dData.imei ?? docSnap.id);
+
           if (!key) return;
+
           const existing = map.get(key);
+
           if (!existing || (dData.updatedAt || 0) >= (existing.updatedAt || 0)) {
+
             map.set(key, { ...dData, imei: key });
+
           }
+
         });
+
       }
+
       return Array.from(map.values());
+
     }
 
+
+
     async function loadDashboardData() {
+
       let returnsList = [];
+
       let localSims = [];
+
       let localDevices = [];
 
+
+
       try {
+
         returnsList = JSON.parse(localStorage.getItem("tajnet_returns_list") || "[]");
+
         if (!Array.isArray(returnsList)) returnsList = [];
+
       } catch (_) { returnsList = []; }
 
+
+
       try {
+
         localSims = JSON.parse(localStorage.getItem("tajnet_sims_list") || "[]");
+
         if (!Array.isArray(localSims)) localSims = [];
+
       } catch (_) { localSims = []; }
 
+
+
       try {
+
         localDevices = JSON.parse(localStorage.getItem("tajnet_devices_list") || "[]");
+
         if (!Array.isArray(localDevices)) localDevices = [];
+
       } catch (_) { localDevices = []; }
 
+
+
       try {
+
         try {
+
           const retSnap = await getDocs(collection(db, "returns"));
+
           if (!retSnap.empty) {
+
             const fetchedRet = [];
+
             retSnap.forEach((d) => fetchedRet.push({ id: d.id, ...d.data() }));
+
             returnsList = fetchedRet;
+
           }
+
         } catch (_) {}
 
-        // 1. الشرائح (مطابق لـ sims.html)
+
+
         let simsSnap = null;
+
         try {
+
           simsSnap = await getDocs(collection(db, "sims"));
+
         } catch (_) {}
+
+
 
         const allSims = mergeCloudAndLocalSims(simsSnap, localSims);
+
         let availableSims = 0;
+
         let soldSims = 0;
 
+
+
         allSims.forEach((item) => {
+
           const kind = getSimStateKind(item, returnsList);
+
           if (kind === "available") availableSims++;
+
           else if (kind === "sold") soldSims++;
+
         });
 
+
+
         document.getElementById("availableSimsCount").textContent = fmtNum(availableSims);
+
         document.getElementById("simsSubText").textContent =
+
           toEnglishDigits(`مباع: ${fmtNum(soldSims)} | إجمالي المسجل: ${fmtNum(allSims.length)}`);
+
         document.getElementById("simsAvailableChip").textContent = toEnglishDigits(`المتاح: ${fmtNum(availableSims)}`);
 
+
+
         const simsBreakdown = buildSimsBreakdown(allSims, returnsList);
+
         availableSimsBreakdownRows = simsBreakdown.rows;
+
         renderSimsBreakdown();
+
+
 
         const lowSimGroups = buildSimCarrierDurationAlerts(allSims, returnsList, LOW_STOCK_THRESHOLD);
 
-        // 2. الروترات ومقويات الشبكة (مطابق لـ devices.html)
+
+
         let devicesSnap = null;
+
         try {
+
           devicesSnap = await getDocs(collection(db, "devices"));
+
         } catch (_) {}
 
+
+
         const allDevices = mergeCloudAndLocalDevices(devicesSnap, localDevices);
+
         let availableDevices = 0;
+
         let routersCount = 0;
+
         let repeatersCount = 0;
 
+
+
         allDevices.forEach((dev) => {
+
           const catText = `${dev.category || ""} ${dev.deviceType || ""}`.toLowerCase();
+
           if (isDeviceAvailableRecord(dev)) {
+
             availableDevices++;
+
             if (catText.includes("repeater") || catText.includes("مقوي")) repeatersCount++;
+
             else routersCount++;
+
           }
+
         });
+
+
 
         document.getElementById("availableDevicesCount").textContent = fmtNum(availableDevices);
+
         document.getElementById("devicesSubText").textContent =
+
           toEnglishDigits(`روترات: ${fmtNum(routersCount)} | مقويات: ${fmtNum(repeatersCount)}`);
+
         document.getElementById("devicesAvailableChip").textContent = toEnglishDigits(`المتاح: ${fmtNum(availableDevices)}`);
 
+
+
         const devicesBreakdown = buildDevicesBreakdown(allDevices);
+
         availableDevicesBreakdownRows = devicesBreakdown.rows;
+
         renderDevicesBreakdown();
 
+
+
         const lowDeviceGroups = devicesBreakdown.rows
+
           .filter((d) => d.count < LOW_STOCK_THRESHOLD)
+
           .sort((a, b) => a.count - b.count || a.category.localeCompare(b.category, "ar"));
 
-        // 3. الفواتير والمبيعات + حساب رصيد الكاش والشبكة
+
+
         const invoicesSnap = await getDocs(collection(db, "invoices"));
+
         let totalSales = 0;
+
+        let activeInvoicesCount = 0;
+
         let cashBalance = 0;
+
         let networkBalance = 0;
+
         const allInvoices = [];
 
+
+
         invoicesSnap.forEach((docSnap) => {
+
           const inv = docSnap.data();
+
           if (inv.status === "cancelled" || inv.deleted) return;
+
+          activeInvoicesCount++;
+
           const total = Number(toEnglishDigits(inv.total ?? 0)) || 0;
+
           const paid = Number(toEnglishDigits(inv.paid ?? inv.paidAmount ?? total)) || 0;
+
           const remaining = Math.max(0, total - paid);
+
           const createdMs = inv.createdAt?.toMillis
+
             ? inv.createdAt.toMillis()
+
             : (typeof inv.createdAtMs === "number" ? inv.createdAtMs : (inv.createdAt ? new Date(inv.createdAt).getTime() : 0));
 
+
+
           totalSales += total;
+
           if (paid > 0) {
+
             if (normalizeAccount(inv.paymentMethod || inv.method || inv.account) === "network") {
+
               networkBalance += paid;
+
             } else {
+
               cashBalance += paid;
+
             }
+
           }
+
           allInvoices.push({ id: docSnap.id, ...inv, total, remaining, createdMs });
+
         });
 
-        // خصم المصروفات من الكاش أو الشبكة
+
+
         const expensesList = await safeGetCollection("expenses");
+
         expensesList.forEach((exp) => {
+
           if (exp.deleted) return;
+
           const amt = Number(toEnglishDigits(exp.amount ?? exp.total ?? 0)) || 0;
+
           if (amt <= 0) return;
+
           if (normalizeAccount(exp.method || exp.paymentMethod || exp.account) === "network") {
+
             networkBalance -= amt;
+
           } else {
+
             cashBalance -= amt;
+
           }
+
         });
 
-        // خصم دفعات الموردين من الكاش أو الشبكة
+
+
         const supplierPaymentsList = await safeGetCollection("supplier_payments");
+
         supplierPaymentsList.forEach((pay) => {
+
           if (pay.deleted) return;
+
           const amt = Number(toEnglishDigits(pay.amount ?? 0)) || 0;
+
           if (amt <= 0) return;
+
           if (normalizeAccount(pay.paymentMethod || pay.method || pay.account) === "network") {
+
             networkBalance -= amt;
+
           } else {
+
             cashBalance -= amt;
+
           }
+
         });
 
-        // تطبيق حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي)
+
+
         const treasuryTxList = await safeGetCollection("treasury_transactions");
+
         treasuryTxList.forEach((tx) => {
+
           const amt = Number(toEnglishDigits(tx.amount ?? 0)) || 0;
+
           if (amt <= 0) return;
+
           if (tx.type === "transfer") {
+
             const fromAcc = normalizeAccount(tx.fromAccount);
+
             const toAcc = normalizeAccount(tx.toAccount);
+
             if (fromAcc === "cash") cashBalance -= amt; else networkBalance -= amt;
+
             if (toAcc === "cash") cashBalance += amt; else networkBalance += amt;
+
           } else {
+
             const acc = normalizeAccount(tx.account);
+
             const delta = tx.type === "deposit" ? amt : -amt;
+
             if (acc === "cash") cashBalance += delta; else networkBalance += delta;
+
           }
+
         });
+
+
 
         const cashEl = document.getElementById("dashCashBalance");
+
         cashEl.innerHTML = fmtAmountSAR(cashBalance);
+
         cashEl.style.color = cashBalance >= 0 ? "var(--success)" : "var(--danger)";
 
+
+
         const netEl = document.getElementById("dashNetworkBalance");
+
         netEl.innerHTML = fmtAmountSAR(networkBalance);
+
         netEl.style.color = networkBalance >= 0 ? "var(--primary)" : "var(--danger)";
+
+
 
         allInvoices.sort((a, b) => b.createdMs - a.createdMs);
 
-        document.getElementById("totalSalesAmount").innerHTML = fmtAmountSAR(totalSales);
-        document.getElementById("salesCountSub").textContent = toEnglishDigits(`عدد الفواتير: ${fmtNum(invoicesSnap.size)}`);
 
-        // 4. مستحقات الموردين من مجموعة ledgers
+
+        document.getElementById("totalSalesAmount").innerHTML = fmtAmountSAR(totalSales);
+
+        document.getElementById("salesCountSub").textContent = toEnglishDigits(`عدد الفواتير: ${fmtNum(activeInvoicesCount)}`);
+
+
+
         const ledgersSnap = await getDocs(collection(db, "ledgers"));
+
         let totalSupplierPayables = 0;
+
         let suppliersCount = 0;
 
+
+
         ledgersSnap.forEach((docSnap) => {
+
           const acc = docSnap.data();
+
           const accType = String(acc.type || acc.accountType || "").toLowerCase();
+
           const isSupplier = accType.includes("supplier") || accType.includes("مورد");
+
           if (isSupplier) {
+
             suppliersCount++;
+
             const bal = Number(toEnglishDigits(acc.balance ?? acc.dueAmount ?? 0)) || 0;
+
             if (bal > 0) totalSupplierPayables += bal;
+
           }
+
         });
+
+
 
         document.getElementById("supplierPayablesAmount").innerHTML = fmtAmountSAR(totalSupplierPayables);
+
         document.getElementById("suppliersPayablesSub").textContent =
+
           toEnglishDigits(`عدد الموردين المسجلين: ${fmtNum(suppliersCount)}`);
 
+
+
         renderRecentInvoices(allInvoices.slice(0, 6));
+
         renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevices);
+
       } catch (error) {
+
         console.error("Dashboard load error:", error);
+
         document.getElementById("recentInvoicesWrap").innerHTML =
+
           `<div class="empty-state">تعذر تحميل الفواتير حالياً، تحقق من البيانات أو قواعد Firestore.</div>`;
+
         document.getElementById("alertsWrap").innerHTML =
+
           `<div class="empty-state">تعذر فحص حالة المخزون حالياً.</div>`;
+
       }
+
     }
+
+
 
     function extractCustomerPhone(inv) {
+
       const rawPhone =
+
         inv?.customerPhone ??
+
         inv?.phone ??
+
         inv?.mobile ??
+
         inv?.customerMobile ??
+
         inv?.clientPhone ??
+
         "";
+
       const cleaned = toEnglishDigits(rawPhone).trim();
+
       return cleaned || "—";
+
     }
+
+
 
     function renderRecentInvoices(invoices) {
+
       const wrap = document.getElementById("recentInvoicesWrap");
+
       if (!invoices.length) {
+
         wrap.innerHTML = `<div class="empty-state">لا توجد فواتير مسجلة حتى الآن. ابدأ بأول فاتورة من "فاتورة بيع جديدة".</div>`;
+
         return;
+
       }
+
+
 
       const rows = invoices.map((inv) => {
+
         const phone = extractCustomerPhone(inv);
+
         return `
+
           <tr>
+
             <td><strong>${toEnglishDigits(inv.invoiceNumber || inv.id.slice(0, 6))}</strong></td>
+
             <td>${toEnglishDigits(inv.customerName || "عميل نقدي")}</td>
+
             <td><span class="phone-cell">${phone}</span></td>
+
             <td><span class="amount-cell">${fmtAmountSAR(inv.total)}</span></td>
+
           </tr>
+
         `;
+
       }).join("");
 
+
+
       wrap.innerHTML = `
+
         <table>
+
           <thead>
+
             <tr>
+
               <th>رقم الفاتورة</th>
+
               <th>العميل</th>
+
               <th>رقم الجوال</th>
+
               <th>الإجمالي</th>
+
             </tr>
+
           </thead>
+
           <tbody>${rows}</tbody>
+
         </table>
+
       `;
+
     }
+
+
 
     function renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevicesTotal) {
+
       const wrap = document.getElementById("alertsWrap");
+
       const alerts = [];
 
+
+
       if ((availableDevicesTotal ?? 0) === 0 && !(lowDeviceGroups || []).length) {
+
         alerts.push({
+
           label: "نفاذ الأجهزة",
+
           title: "روترات ومقويات الشبكة",
+
           count: 0
+
         });
+
       }
+
+
 
       (lowDeviceGroups || []).forEach((d) => {
+
         alerts.push({
+
           label: "أجهزة منخفضة",
+
           title: toEnglishDigits(`${d.category} - ${d.model}`),
+
           count: d.count
+
         });
+
       });
+
+
 
       (lowSimGroups || []).forEach((g) => {
+
         alerts.push({
+
           label: "شرائح منخفضة",
+
           title: toEnglishDigits(`${g.carrier} - ${g.duration}`),
+
           count: g.count
+
         });
+
       });
 
+
+
       if (!alerts.length) {
+
         wrap.innerHTML = `<div class="empty-state">✅ لا توجد مجموعات أقل من 5 قطع في الشرائح أو الروترات.</div>`;
+
         return;
+
       }
 
+
+
       wrap.innerHTML = `
+
         <table>
+
           <thead>
+
             <tr>
+
               <th>التنبيه</th>
+
               <th>البيان</th>
+
               <th>المتبقي</th>
+
             </tr>
+
           </thead>
+
           <tbody>
+
             ${alerts.map((a) => `
+
               <tr>
+
                 <td><span class="badge badge-warn">${a.label}</span></td>
+
                 <td><strong>${a.title}</strong></td>
+
                 <td><span class="badge badge-warn">${fmtNum(a.count)} قطعة</span></td>
+
               </tr>
+
             `).join("")}
+
           </tbody>
+
         </table>
+
       `;
+
     }
+
   </script>
+
 </body>
+
 </html>
