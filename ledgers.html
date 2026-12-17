@@ -938,6 +938,7 @@
     const USER_KEY = "tajnet_user";
     const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
     const LOCAL_ACTIVITY_LOG_KEY = "tajnet_activity_logs";
+    const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
 
     const SAR_SVG = `
       <svg class="sar-symbol" viewBox="0 0 1124.14 1256.39" fill="currentColor" aria-label="ريال سعودي" role="img">
@@ -1138,13 +1139,14 @@
           const data = docSnap.data();
           const rawType = String(data.type || data.accountType || "customer").toLowerCase();
           const normType = (rawType.includes("supplier") || rawType.includes("مورد")) ? "supplier" : "customer";
+          const rawBalance = data.balance ?? data.dueAmount ?? data.amount ?? 0;
           const item = {
             id: docSnap.id,
             ...data,
             normType,
-            name: toEnglishDigits(data.name || "").trim(),
+            name: toEnglishDigits(data.name || data.supplierName || data.title || "").trim(),
             phone: toEnglishDigits(data.phone || "").trim(),
-            balance: Number(toEnglishDigits(data.balance ?? 0)) || 0
+            balance: Number(toEnglishDigits(rawBalance)) || 0
           };
           manualAccounts.push(item);
           if (normType === "supplier") {
@@ -1153,6 +1155,10 @@
             rawCustomers.push(item);
           }
         });
+
+        try {
+          localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(manualAccounts));
+        } catch (_) {}
 
         allInvoices = [];
         invoicesSnap.forEach((docSnap) => {
@@ -1169,7 +1175,6 @@
           });
         });
 
-        // فصل العملاء حسب الاسم وعدم دمج الأسماء المختلفة
         const customerMap = new Map();
 
         rawCustomers.forEach((c) => {
@@ -1233,11 +1238,24 @@
           };
         });
 
+        const activeSupplierIds = new Set(supplierAccounts.map(s => String(s.id)));
+        const activeSupplierNames = new Set(supplierAccounts.map(s => normalizeNameKey(s.name)).filter(Boolean));
+
         supplierSettlements = [];
         paymentsSnap.forEach((docSnap) => {
           const p = docSnap.data();
           const rawParty = String(p.partyType || p.accountType || "supplier").toLowerCase();
           if (rawParty.includes("customer") || rawParty.includes("عميل")) return;
+
+          const pAccId = String(p.accountId || p.supplierId || "").trim();
+          const pAccName = normalizeNameKey(p.accountName || p.supplierName || "");
+
+          // تجاهل الدفعات اليتيمة التي لا تعود لمورد موجود حالياً
+          const belongsToActiveSupplier =
+            (pAccId && activeSupplierIds.has(pAccId)) ||
+            (pAccName && activeSupplierNames.has(pAccName));
+
+          if (!belongsToActiveSupplier) return;
 
           const amount = Number(toEnglishDigits(p.amount ?? 0)) || 0;
           const createdMs = p.createdAt?.toMillis
@@ -1247,6 +1265,7 @@
           supplierSettlements.push({
             id: docSnap.id,
             ...p,
+            accountId: pAccId,
             amount,
             createdMs
           });
@@ -1272,8 +1291,16 @@
       document.getElementById("totalCustomersSales").innerHTML = fmtAmountSAR(totalSales);
       document.getElementById("customersCountSub").textContent = toEnglishDigits(`عدد العملاء: ${fmtNum(mergedCustomers.length)}`);
 
-      const paidSuppliers = supplierSettlements.reduce((sum, s) => sum + s.amount, 0);
-      const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
+      if (!supplierAccounts.length) {
+        document.getElementById("totalSuppliersDebt").innerHTML = fmtAmountSAR(0);
+        document.getElementById("suppliersCountSub").textContent = toEnglishDigits("عدد الموردين: 0");
+        document.getElementById("totalSuppliersPaid").innerHTML = fmtAmountSAR(0);
+        document.getElementById("totalSuppliersRemaining").innerHTML = fmtAmountSAR(0);
+        return;
+      }
+
+      const paidSuppliers = supplierSettlements.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+      const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + (Number(s.balance) || 0), 0);
       const totalDebtSuppliers = remainingSuppliers + paidSuppliers;
 
       document.getElementById("totalSuppliersDebt").innerHTML = fmtAmountSAR(totalDebtSuppliers);
@@ -1346,9 +1373,9 @@
 
         const rows = filtered.map((sup) => {
           const paidToSup = supplierSettlements
-            .filter(s => s.accountId === sup.id)
-            .reduce((sum, s) => sum + s.amount, 0);
-          const remaining = Math.max(0, sup.balance);
+            .filter(s => s.accountId === sup.id || normalizeNameKey(s.accountName) === normalizeNameKey(sup.name))
+            .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+          const remaining = Number(sup.balance) || 0;
           const totalDebt = remaining + paidToSup;
 
           return `
@@ -1398,7 +1425,7 @@
       const select = document.getElementById("supplierSelect");
       select.innerHTML = `<option value="">-- اختر المورد --</option>` +
         supplierAccounts.map((sup) => {
-          const rem = fmtNum(Math.max(0, sup.balance));
+          const rem = fmtNum(Number(sup.balance) || 0);
           return `<option value="${sup.id}">${sup.name} (المتبقي: ${rem} ريال)</option>`;
         }).join("");
     }
@@ -1414,9 +1441,11 @@
       try {
         await deleteDoc(doc(db, "ledger_payments", settlementId));
 
-        const targetSup = supplierAccounts.find(s => s.id === item.accountId);
+        const targetSup = supplierAccounts.find(
+          s => s.id === item.accountId || normalizeNameKey(s.name) === normalizeNameKey(item.accountName)
+        );
         if (targetSup) {
-          const restoredBalance = Math.max(0, (Number(targetSup.balance) || 0) + (Number(item.amount) || 0));
+          const restoredBalance = Number(((Number(targetSup.balance) || 0) + (Number(item.amount) || 0)).toFixed(2));
           await updateDoc(doc(db, "ledgers", targetSup.id), {
             balance: restoredBalance,
             updatedAt: serverTimestamp()
@@ -1484,7 +1513,7 @@
           createdAt: serverTimestamp()
         });
 
-        const newBalance = Math.max(0, (Number(targetSup.balance) || 0) - amount);
+        const newBalance = Number(((Number(targetSup.balance) || 0) - amount).toFixed(2));
         await updateDoc(doc(db, "ledgers", supplierId), {
           balance: newBalance,
           updatedAt: serverTimestamp()
@@ -1519,7 +1548,7 @@
       document.getElementById("accNameInput").value = account ? account.name : "";
       document.getElementById("accPhoneInput").value = account ? account.phone : "";
       document.getElementById("accNotesInput").value = account ? toEnglishDigits(account.notes || "") : "";
-      document.getElementById("accOpeningBalance").value = account ? String(Math.max(0, account.balance || 0)) : "0";
+      document.getElementById("accOpeningBalance").value = account ? String(Number(account.balance) || 0) : "0";
 
       const isSupplier = type === "supplier";
       document.getElementById("openingBalanceGroup").style.display = isSupplier ? "block" : "none";
@@ -1543,7 +1572,7 @@
       const phone = toEnglishDigits(document.getElementById("accPhoneInput").value).trim();
       const notes = toEnglishDigits(document.getElementById("accNotesInput").value).trim();
       const openingBalance = type === "supplier"
-        ? Math.max(0, Number(toEnglishDigits(document.getElementById("accOpeningBalance").value)) || 0)
+        ? (Number(toEnglishDigits(document.getElementById("accOpeningBalance").value)) || 0)
         : 0;
 
       if (!name) {
@@ -1620,6 +1649,18 @@
       const typeLabel = acc.normType === "supplier" ? "مورد" : "عميل";
       try {
         await deleteDoc(doc(db, "ledgers", id));
+
+        if (acc.normType === "supplier") {
+          const relatedPayments = supplierSettlements.filter(
+            p => p.accountId === id || normalizeNameKey(p.accountName) === normalizeNameKey(acc.name)
+          );
+          for (const p of relatedPayments) {
+            try {
+              await deleteDoc(doc(db, "ledger_payments", p.id));
+            } catch (_) {}
+          }
+        }
+
         await logActivity(
           `حذف ${typeLabel}`,
           "العملاء والموردين",
@@ -1666,7 +1707,7 @@
 
       if (sup) {
         const allEntries = supplierSettlements
-          .filter(s => s.accountId === sup.id)
+          .filter(s => s.accountId === sup.id || normalizeNameKey(s.accountName) === normalizeNameKey(sup.name))
           .sort((a, b) => b.createdMs - a.createdMs);
 
         const entries = filterQ
@@ -1785,6 +1826,16 @@
       renderHistoryModalContent(id);
       historyModal.classList.add("show");
     };
+
+    window.addEventListener("focus", () => {
+      if (activeUser) initPage();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && activeUser) initPage();
+    });
   </script>
 </body>
 </html>
+```[cite: 6, 7, 8, 9]
+
+هل تود تعديل أي شيء آخر في هذه الصفحة أو في صفحة الشرائح والأجهزة؟
