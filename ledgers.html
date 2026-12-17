@@ -1274,7 +1274,7 @@
 
       const paidSuppliers = supplierSettlements.reduce((sum, s) => sum + s.amount, 0);
       const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
-      const totalDebtSuppliers = remainingSuppliers + paidSuppliers;
+      const totalDebtSuppliers = paidSuppliers > 0 ? (remainingSuppliers + paidSuppliers) : remainingSuppliers;
 
       document.getElementById("totalSuppliersDebt").innerHTML = fmtAmountSAR(totalDebtSuppliers);
       document.getElementById("suppliersCountSub").textContent = toEnglishDigits(`عدد الموردين: ${fmtNum(supplierAccounts.length)}`);
@@ -1349,7 +1349,7 @@
             .filter(s => s.accountId === sup.id)
             .reduce((sum, s) => sum + s.amount, 0);
           const remaining = Math.max(0, sup.balance);
-          const totalDebt = remaining + paidToSup;
+          const totalDebt = paidToSup > 0 ? (remaining + paidToSup) : remaining;
 
           return `
             <tr>
@@ -1430,13 +1430,13 @@
           settlementId
         );
 
-        showToast("تم حذف الدفعة بنجاح");
+        showToast("تم حذف الدفعة من قاعدة البيانات بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Delete settlement error:", err);
-        showToast("تعذر حذف الدفعة");
+        showToast("تعذر حذف الدفعة من قاعدة البيانات");
       }
     };
 
@@ -1616,23 +1616,33 @@
     window.removeAccount = async (id) => {
       const acc = manualAccounts.find(a => a.id === id);
       if (!acc) return;
-      if (!confirm(`هل أنت متأكد من حذف "${acc.name}"؟`)) return;
+      if (!confirm(`هل أنت متأكد من حذف "${acc.name}" من قاعدة البيانات؟`)) return;
       const typeLabel = acc.normType === "supplier" ? "مورد" : "عميل";
       try {
         await deleteDoc(doc(db, "ledgers", id));
+
+        if (acc.normType === "supplier") {
+          const relatedPayments = supplierSettlements.filter(
+            p => p.accountId === id || normalizeNameKey(p.accountName) === normalizeNameKey(acc.name)
+          );
+          for (const p of relatedPayments) {
+            await deleteDoc(doc(db, "ledger_payments", p.id));
+          }
+        }
+
         await logActivity(
           `حذف ${typeLabel}`,
           "العملاء والموردين",
           `حذف ${typeLabel}: ${acc.name}`,
           id
         );
-        showToast("تم الحذف بنجاح");
+        showToast("تم الحذف من قاعدة البيانات بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Delete account error:", err);
-        showToast("تعذر حذف السجل");
+        showToast("تعذر حذف السجل من قاعدة البيانات");
       }
     };
 
