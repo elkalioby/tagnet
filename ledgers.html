@@ -707,16 +707,16 @@
 
       <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
-        <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
-        <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
+        <li><a href="sims.html" class="nav-link">📱 شرائح الإنترنت</a></li>
+        <li><a href="devices.html" class="nav-link">📶 الروترات والمقويات</a></li>
         <li><a href="pos.html" class="nav-link">🧾 نقطة البيع والفواتير</a></li>
-        <li><a href="returns.html" class="nav-link">↩️ المرتجعات والضمان</a></li>
-        <li><a href="ledgers.html" class="nav-link active">📒 العملاء والموردين</a></li>
+        <li><a href="returns.html" class="nav-link">🔄 المرتجعات والضمان</a></li>
+        <li><a href="ledgers.html" class="nav-link active">👥 العملاء والموردين</a></li>
         <li><a href="expenses.html" class="nav-link">💰 المصروفات والأرباح</a></li>
         <li><a href="treasury.html" class="nav-link">🏦 الخزينة والشبكة</a></li>
         <li><a href="reports.html" class="nav-link">📈 التقارير المحاسبية</a></li>
         <li><a href="activity-log.html" class="nav-link">🕒 السجل</a></li>
-        <li><a href="users.html" class="nav-link">👥 المستخدمين والصلاحيات</a></li>
+        <li><a href="users.html" class="nav-link">🔐 المستخدمين والصلاحيات</a></li>
       </ul>
     </div>
 
@@ -1274,7 +1274,7 @@
 
       const paidSuppliers = supplierSettlements.reduce((sum, s) => sum + s.amount, 0);
       const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
-      const totalDebtSuppliers = paidSuppliers > 0 ? (remainingSuppliers + paidSuppliers) : remainingSuppliers;
+      const totalDebtSuppliers = remainingSuppliers + paidSuppliers;
 
       document.getElementById("totalSuppliersDebt").innerHTML = fmtAmountSAR(totalDebtSuppliers);
       document.getElementById("suppliersCountSub").textContent = toEnglishDigits(`عدد الموردين: ${fmtNum(supplierAccounts.length)}`);
@@ -1349,7 +1349,7 @@
             .filter(s => s.accountId === sup.id)
             .reduce((sum, s) => sum + s.amount, 0);
           const remaining = Math.max(0, sup.balance);
-          const totalDebt = paidToSup > 0 ? (remaining + paidToSup) : remaining;
+          const totalDebt = remaining + paidToSup;
 
           return `
             <tr>
@@ -1430,13 +1430,13 @@
           settlementId
         );
 
-        showToast("تم حذف الدفعة من قاعدة البيانات بنجاح");
+        showToast("تم حذف الدفعة بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Delete settlement error:", err);
-        showToast("تعذر حذف الدفعة من قاعدة البيانات");
+        showToast("تعذر حذف الدفعة");
       }
     };
 
@@ -1616,33 +1616,23 @@
     window.removeAccount = async (id) => {
       const acc = manualAccounts.find(a => a.id === id);
       if (!acc) return;
-      if (!confirm(`هل أنت متأكد من حذف "${acc.name}" من قاعدة البيانات؟`)) return;
+      if (!confirm(`هل أنت متأكد من حذف "${acc.name}"؟`)) return;
       const typeLabel = acc.normType === "supplier" ? "مورد" : "عميل";
       try {
         await deleteDoc(doc(db, "ledgers", id));
-
-        if (acc.normType === "supplier") {
-          const relatedPayments = supplierSettlements.filter(
-            p => p.accountId === id || normalizeNameKey(p.accountName) === normalizeNameKey(acc.name)
-          );
-          for (const p of relatedPayments) {
-            await deleteDoc(doc(db, "ledger_payments", p.id));
-          }
-        }
-
         await logActivity(
           `حذف ${typeLabel}`,
           "العملاء والموردين",
           `حذف ${typeLabel}: ${acc.name}`,
           id
         );
-        showToast("تم الحذف من قاعدة البيانات بنجاح");
+        showToast("تم الحذف بنجاح");
         await loadAllData();
         populateSuppliersDropdown();
         renderAll();
       } catch (err) {
         console.error("Delete account error:", err);
-        showToast("تعذر حذف السجل من قاعدة البيانات");
+        showToast("تعذر حذف السجل");
       }
     };
 
