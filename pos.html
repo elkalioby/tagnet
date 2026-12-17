@@ -20,8 +20,7 @@
       --card-bg: #ffffff;
       --text-main: #1e293b;
       --text-muted: #64748b;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
+      --border: #e2e8f0;
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
@@ -38,13 +37,10 @@
     body {
       background: var(--bg-page);
       color: var(--text-main);
-      direction: rtl;
-      text-align: right;
       min-height: 100vh;
       display: flex;
     }
 
-    /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -56,63 +52,51 @@
       top: 0;
       right: 0;
       bottom: 0;
-      padding: 18px 15px;
+      padding: 24px 16px;
       z-index: 100;
-      overflow-y: auto;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 4px 8px 14px;
+      gap: 12px;
+      padding: 0 8px 20px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 12px;
+      margin-bottom: 18px;
     }
 
     .brand-badge {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
+      font-size: 22px;
       flex-shrink: 0;
     }
 
-    .brand h1 {
-      font-size: 20px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.25;
-    }
-
-    .brand span {
-      font-size: 12px;
-      color: #bae6fd;
-      display: block;
-    }
+    .brand h1 { font-size: 21px; font-weight: 800; }
+    .brand span { font-size: 12px; color: #bae6fd; }
 
     .nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .nav-link {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 9.5px 13px;
+      gap: 12px;
+      padding: 11px 14px;
       border-radius: 10px;
       color: #e2e8f0;
       text-decoration: none;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
-      line-height: 1.35;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -128,36 +112,17 @@
 
     .sidebar-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: 12px;
-      margin-top: 12px;
-    }
-
-    .user-card {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 9px;
-    }
-
-    .user-card strong {
-      display: block;
-      font-size: 13.5px;
-      color: #ffffff;
-    }
-
-    .user-card small {
-      font-size: 11.5px;
-      color: #bae6fd;
+      padding-top: 16px;
     }
 
     .logout-btn {
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -172,13 +137,12 @@
       margin-right: var(--sidebar-width);
       flex: 1;
       padding: 24px 28px;
-      min-width: 0;
       max-width: calc(100% - var(--sidebar-width));
     }
 
     .page-header {
       background: #ffffff;
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 20px;
       margin-bottom: 22px;
@@ -188,12 +152,6 @@
       flex-wrap: wrap;
       gap: 12px;
       box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
-    }
-
-    .page-header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
 
     .page-header h2 {
@@ -216,7 +174,7 @@
       border-radius: 999px;
       background: #f1f5f9;
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
     }
 
     .sync-badge {
@@ -238,7 +196,7 @@
 
     .panel {
       background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
     }
@@ -248,7 +206,7 @@
       font-weight: 800;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -354,7 +312,7 @@
       font-size: 11.5px;
       font-weight: 800;
       color: var(--primary-dark);
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--border);
     }
 
     .serial-match-option {
@@ -409,7 +367,7 @@
     }
 
     .stock-item {
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -557,7 +515,7 @@
       border: 1.5px solid var(--primary);
       border-radius: 10px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       z-index: 250;
     }
@@ -611,7 +569,7 @@
     }
 
     .cart-table-wrap {
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
       margin-bottom: 14px;
@@ -626,7 +584,7 @@
       text-align: right;
       padding: 10px 10px;
       font-size: 13px;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
@@ -679,7 +637,7 @@
 
     .totals-box {
       background: #f8fafc;
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
@@ -788,19 +746,10 @@
       .pos-layout { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 900px) {
-      .sidebar {
-        position: static;
-        width: 100%;
-      }
-      body {
-        flex-direction: column;
-      }
-      .main-content {
-        margin-right: 0;
-        max-width: 100%;
-        padding: 20px 16px;
-      }
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; }
+      body { flex-direction: column; }
+      .main-content { margin-right: 0; max-width: 100%; padding: 20px 16px; }
       .customer-grid { grid-template-columns: 1fr; }
       .history-panel-title { flex-wrap: wrap; }
       .history-search-left { width: 100%; flex: 1 1 100%; }
@@ -809,8 +758,7 @@
 </head>
 <body>
 
-  <!-- القائمة الجانبية الموحدة -->
-  <aside id="sidebar" class="sidebar">
+  <aside class="sidebar">
     <div>
       <div class="brand">
         <div class="brand-badge">📡</div>
@@ -836,19 +784,13 @@
     </div>
 
     <div class="sidebar-footer">
-      <div class="user-card">
-        <strong id="userName">جاري التحميل...</strong>
-        <small id="userRole">مدير النظام</small>
-      </div>
-      <button type="button" id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
+      <button id="logoutBtn" class="logout-btn">تسجيل الخروج</button>
     </div>
   </aside>
 
   <main class="main-content">
     <div class="page-header">
-      <div class="page-header-right">
-        <h2>نقطة البيع والفواتير</h2>
-      </div>
+      <h2>نقطة البيع والفواتير</h2>
       <div class="header-meta">
         <span id="currentUserBadge" class="role-badge">المستخدم: ADMIN</span>
         <span id="roleBadge" class="role-badge">الصلاحية: مدير</span>
@@ -1020,7 +962,6 @@
     let stockPage = 1;
     let invoicesPage = 1;
     let usedInvoiceNumbers = new Set();
-    let appInitialized = false;
 
     function toEnglishDigits(value) {
       return String(value ?? "")
@@ -1194,13 +1135,8 @@
       if (!dropdown) return;
 
       const q = toEnglishDigits(String(queryText || "")).trim().toLowerCase();
-      if (!q) {
-        dropdown.classList.remove("open");
-        dropdown.innerHTML = "";
-        return;
-      }
-
       const matches = customersDirectory.filter((c) => {
+        if (!q) return true;
         return (
           c.name.toLowerCase().includes(q) ||
           c.phone.toLowerCase().includes(q)
@@ -1213,7 +1149,7 @@
         return;
       }
 
-      dropdown.innerHTML = matches.slice(0, 8).map((c) => `
+      dropdown.innerHTML = matches.slice(0, 15).map((c) => `
         <div
           class="customer-option"
           data-cust-name="${escapeHtml(c.name)}"
@@ -1288,25 +1224,12 @@
     function getSessionObject() {
       try {
         const raw =
-          sessionStorage.getItem("tajnet_session") ||
           localStorage.getItem("tajnet_session") ||
+          sessionStorage.getItem("tajnet_session") ||
           sessionStorage.getItem("tajnet_user") ||
-          localStorage.getItem("tajnet_user") ||
-          sessionStorage.getItem("tagnet_user") ||
           localStorage.getItem("tagnet_user") ||
           "";
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
-            return {};
-          }
-          if (parsed.user && typeof parsed.user === "object") {
-            return { ...parsed.user };
-          }
-          return parsed;
-        }
-        return {};
+        return raw ? JSON.parse(raw) : {};
       } catch (_) {
         return {};
       }
@@ -1340,20 +1263,8 @@
     }
 
     function renderHeaderMeta() {
-      const s = getSessionObject();
       const uname = getCurrentUsername();
       const isMgr = isManagerUser();
-      const userCardEl = document.getElementById("userName");
-      const userRoleEl = document.getElementById("userRole");
-      if (userCardEl) {
-        const displayLabel = s.role === "admin"
-          ? "مدير النظام"
-          : (toEnglishDigits(s.name || s.username || "مدير النظام"));
-        userCardEl.textContent = displayLabel;
-      }
-      if (userRoleEl) {
-        userRoleEl.textContent = isMgr ? "مدير النظام" : "موظف مبيعات";
-      }
       document.getElementById("currentUserBadge").textContent = toEnglishDigits(`المستخدم: ${uname}`);
       document.getElementById("roleBadge").textContent = isMgr ? "الصلاحية: مدير" : "الصلاحية: مبيعات";
       const badge = document.getElementById("syncStatus");
@@ -1477,28 +1388,20 @@
       renderStockList();
     }
 
-    function startPosAppOnce() {
-      if (appInitialized) return;
-      appInitialized = true;
+    onAuthStateChanged(auth, (user) => {
+      const savedUser = getSessionObject();
+      if (!user && !savedUser.username && !savedUser.name) {
+        window.location.href = "index.html";
+        return;
+      }
       renderHeaderMeta();
       loadAllData();
-    }
-
-    startPosAppOnce();
-
-    onAuthStateChanged(auth, (user) => {
-      renderHeaderMeta();
-      if (user) {
-        startPosAppOnce();
-      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await logActivity("تسجيل خروج", "الجلسة", `تسجيل خروج المستخدم ${getCurrentUsername()}`, getCurrentUsername());
       sessionStorage.removeItem("tajnet_user");
       sessionStorage.removeItem("tajnet_session");
-      localStorage.removeItem("tajnet_session");
-      localStorage.removeItem("tajnet_user");
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
@@ -1888,11 +1791,7 @@
 
     customerNameEl.addEventListener("focus", () => {
       normalizeInput(customerNameEl);
-      if (customerNameEl.value.trim()) {
-        renderCustomerDropdown(customerNameEl.value);
-      } else {
-        customerDropdownEl.classList.remove("open");
-      }
+      renderCustomerDropdown(customerNameEl.value);
     });
 
     customerNameEl.addEventListener("input", () => {
