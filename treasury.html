@@ -14,6 +14,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-dark: #0f172a;
+      --sidebar-active: #f8fafc;
+      --sidebar-active-text: #0f172a;
       --primary: #0f4c81;
       --primary-dark: #082f49;
       --primary-hover: #0a365c;
@@ -52,12 +56,11 @@
       white-space: nowrap;
     }
 
-    /* القائمة الجانبية الموحدة */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-dark) 100%);
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -71,16 +74,7 @@
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-      box-shadow: -4px 0 18px rgba(8, 47, 73, 0.16);
-    }
-
-    .sidebar::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
+      box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12);
     }
 
     .brand {
@@ -88,16 +82,15 @@
       align-items: center;
       gap: 10px;
       padding: 6px 8px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 12px;
-      flex-shrink: 0;
     }
 
     .brand-badge {
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -106,7 +99,7 @@
     }
 
     .brand h1 { font-size: 19px; font-weight: 800; color: #ffffff; line-height: 1.25; }
-    .brand span { font-size: 11.5px; color: #bae6fd; display: block; }
+    .brand span { font-size: 11.5px; color: #94a3b8; display: block; }
 
     .nav-list {
       list-style: none;
@@ -121,47 +114,46 @@
       gap: 10px;
       padding: 9px 12px;
       border-radius: 10px;
-      color: #e2e8f0;
+      color: #cbd5e1;
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 700;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: all 0.2s ease;
       line-height: 1.3;
     }
 
     .nav-link:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
     }
 
     .nav-link.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18);
+      background: var(--sidebar-active);
+      color: var(--sidebar-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
     .sidebar-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 12px;
       margin-top: 12px;
-      flex-shrink: 0;
     }
 
     .user-card {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
       padding: 8px 11px;
       border-radius: 10px;
       margin-bottom: 8px;
     }
 
     .user-card strong { display: block; font-size: 13px; color: #ffffff; }
-    .user-card small { font-size: 11.5px; color: #e0f2fe; }
+    .user-card small { font-size: 11.5px; color: #94a3b8; }
 
     .logout-btn {
       width: 100%;
       padding: 8px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(220, 38, 38, 0.2);
       color: #fecaca;
       border-radius: 10px;
       font-size: 13px;
@@ -600,7 +592,7 @@
         </div>
       </div>
 
-      <ul class="nav-list">
+            <ul class="nav-list">
         <li><a href="dashboard.html" class="nav-link">📊 لوحة التحكم</a></li>
         <li><a href="sims.html" class="nav-link">📶 شرائح الإنترنت</a></li>
         <li><a href="devices.html" class="nav-link">📡 الروتر ومقويات الشبكة</a></li>
@@ -790,6 +782,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { logActivity, getUnifiedSession, clearUnifiedSession } from "./activity-logger.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -822,13 +815,7 @@
     };
 
     let savedUser = null;
-    try {
-      const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
-      const parsed = JSON.parse(rawSession);
-      savedUser = parsed?.user || parsed || null;
-    } catch (_) {
-      savedUser = null;
-    }
+    savedUser = getUnifiedSession();
 
     let currentActor = {
       name: "مستخدم النظام",
@@ -881,21 +868,15 @@
     };
 
     const accLabel = (acc) => (acc === "network" ? "الشبكة" : "الكاش");
-
     async function writeActivityLog(action, details) {
-      const entry = {
-        id: "act_" + Date.now(),
-        section: "الخزينة والشبكة",
+      await logActivity({
         category: "ledgers",
-        action,
-        details,
-        username: currentActor.name,
-        user: currentActor.name,
-        actorName: currentActor.name,
-        userName: currentActor.name,
-        timestamp: new Date().toISOString(),
-        timestampMs: Date.now()
-      };
+        section: "الخزينة والشبكة",
+        action: String(action || ""),
+        details: String(details || ""),
+        target: ""
+      });
+    };
       try {
         const logs = JSON.parse(localStorage.getItem("tajnet_activity_logs") || "[]");
         logs.unshift(entry);
@@ -1398,8 +1379,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await writeActivityLog("تسجيل خروج", `قام ${currentActor.name} بتسجيل الخروج من النظام`);
-      sessionStorage.removeItem("tajnet_user");
-      localStorage.removeItem("tajnet_session");
+      clearUnifiedSession();
       try { await signOut(auth); } catch (_) {}
       window.location.href = "index.html";
     });
@@ -1411,13 +1391,7 @@
     document.getElementById("refreshBtn").addEventListener("click", loadTreasury);
 
     onAuthStateChanged(auth, async (user) => {
-      try {
-        const rawSession = sessionStorage.getItem("tajnet_user") || localStorage.getItem("tajnet_session") || "null";
-        const parsed = JSON.parse(rawSession);
-        savedUser = parsed?.user || parsed || null;
-      } catch (_) {
-        savedUser = null;
-      }
+      savedUser = getUnifiedSession();
 
       if (!user && !savedUser) {
         window.location.href = "index.html";
