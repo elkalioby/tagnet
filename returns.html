@@ -197,7 +197,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>المرتجعات والضمان (شرائح الإنترنت)</h2>
-          <p>تسجيل الشرائح المرتجعة كـ "تالف" بالمخزون، التعويض للعميل (بديل من المخزون / نقدي-شبكة / لحين رد المورد)، والتسوية الدقيقة مع المورد</p>
+          <p>تسجيل الشرائح المرتجعة كـ "تالف" بالمخزون، التعويض للعميل</p>
         </div>
       </div>
       <div class="header-meta">
@@ -211,17 +211,14 @@
       <div class="stat-card">
         <span>إجمالي الشرائح التالفة / المرتجعة</span>
         <strong id="statTotalReturns">0</strong>
-        <small>تُسجل جميعها في المخزون بحالة "تالف"</small>
       </div>
       <div class="stat-card amber">
         <span>تعويضات معلّقة لدى الموردين</span>
         <strong id="statPendingSupplier" class="warn-c">0</strong>
-        <small>تظهر أيضاً في جرس الإشعارات بالرئيسية</small>
       </div>
       <div class="stat-card danger">
         <span>إجمالي خصم باقي المدة من الموردين</span>
         <strong id="statTotalDeduction" class="neg">0</strong>
-        <small>محسوب من تاريخ دخول الشريحة المخزن</small>
       </div>
     </section>
 
@@ -262,7 +259,7 @@
             <div class="form-group">
               <label for="compensationChoice">خيار التعويض *</label>
               <select id="compensationChoice" class="form-control" required>
-                <option value="replace_from_stock">1. تعويض بشريحة بديلة من المخزون (ومتـابعة المورد)</option>
+                <option value="replace_from_stock">1. تعويض بشريحة بديلة من المخزون (ومتابعة المورد)</option>
                 <option value="partial_refund">2. تعويض نقدي أو شبكة للعميل (حسب تاريخ الفاتورة)</option>
                 <option value="damaged_pending">3. تسجيل تالف لحين التعويض من المورد</option>
               </select>
@@ -313,7 +310,7 @@
           <!-- خيار 3: تسجيل تالف لحين التعويض -->
           <div id="damagedPendingBlock" style="display:none;">
             <div class="alert-box alert-info" style="display:block; margin-bottom:14px;">
-              سيتم تسجيل الشريحة كـ <strong>"تالف"</strong> دون صرف بديل أو مبلغ حالياً، وإضافتها لتنبيهات الجرس بالرئيسية لحين تعويض المورد بشريحة بديلة (يُلزم تسجيلها أولاً كـ "تعويض - تكلفة 0") أو خصم باقي المدة من مديونيته بضغطة زر.
+              سيتم تسجيل الشريحة كـ <strong>"تالف"</strong> دون صرف بديل أو مبلغ حالياً، لحين تعويض المورد بشريحة بديلة (يُلزم تسجيلها أولاً كـ "تعويض - تكلفة 0") أو خصم باقي المدة من مديونيته بضغطة زر.
             </div>
           </div>
 
@@ -358,7 +355,7 @@
     </section>
   </main>
 
-  <!-- نافذة اعتماد تعويض المورد (تشترط وجود شريحة تعويض مسجلة على حساب المورد) -->
+  <!-- نافذة اعتماد تعويض المورد -->
   <div id="approveCompModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-header">
@@ -544,7 +541,6 @@
       return !st || ["undefined", "null", "available", "متاح", "متاحة"].includes(st);
     }
 
-    // إيجاد شرائح التعويض المسجلة على حساب نفس المورد وغير المرتبطة بمرتجع آخر
     function getUnlinkedCompensationSimsForSupplier(supplierName, currentReturnId = "") {
       const supNorm = normalizeArabicName(supplierName);
       if (!supNorm) return [];
@@ -673,9 +669,6 @@
       return { name, phone };
     }
 
-    // فصل دقيق في احتساب المدة:
-    // 1. خصم المورد يُحسب من تاريخ دخول الشريحة المخزن (sim.date)
-    // 2. تعويض العميل (كاش أو شبكة) يُحسب من تاريخ إنشاء الفاتورة (invoiceDate)
     function calculateReturnMetricsForSim(simItem, returnDateISO) {
       const costPrice = simItem?.isCompensation ? 0 : toNumber(simItem?.costPrice ?? simItem?.cost, 0);
       const invInfo = getSimInvoiceInfo(simItem);
@@ -1332,7 +1325,6 @@
       `;
     }
 
-    // بوابة التحقق الإلزامي قبل اعتماد تعويض المورد
     function openApproveCompModal(returnId) {
       const rec = returnsData.find((r) => String(r.id) === String(returnId));
       if (!rec) return;
@@ -1384,7 +1376,6 @@
 
         confirmBtn.style.display = "inline-flex";
         goAddLink.style.display = "none";
-        // إتاحة تسليم الشريحة للعميل مباشرة فقط في خيار "تالف لحين التعويض" حيث لم يُصرف بديل بعد
         deliverWrap.style.display = rec.choice === "damaged_pending" ? "flex" : "none";
       }
 
@@ -1410,7 +1401,6 @@
       const deliverNow = rec.choice === "damaged_pending" && document.getElementById("deliverCompToCustomerCheck").checked;
       const now = Date.now();
 
-      // ربط شريحة التعويض بالمرتجع حتى لا تُستخدم لإغلاق مرتجع آخر
       const simPatch = {
         ...compSim,
         compensationForReturnId: String(rec.id),
@@ -1541,10 +1531,8 @@
         await deletePaymentDocById(`ref_ret_${String(rec.id)}`);
       }
 
-      // فك ربط شريحة تعويض المورد إن كانت مرتبطة بهذا المرتجع
       await unlinkCompSimIfAny(rec);
 
-      // إرجاع الشريحة الأصلية لحالتها السابقة
       const origSim = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(rec.serial));
       if (origSim && (["damaged", "returned"].includes(String(origSim.status || "").toLowerCase()) || origSim.condition === "damaged")) {
         await saveSimToCloud({
@@ -1557,7 +1545,6 @@
         });
       }
 
-      // إرجاع الشريحة البديلة المصروفة من المخزون إلى "متاح"
       if (rec.replacementSerial && cleanSerial(rec.replacementSerial) !== cleanSerial(rec.supplierCompSerial || "")) {
         const repSim = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(rec.replacementSerial));
         if (repSim) {
@@ -1645,7 +1632,6 @@
       updateSyncBadge();
     }
 
-    /* ---------- ربط الأحداث ---------- */
     document.getElementById("searchSerial").addEventListener("input", (e) => {
       normalizeInputDigits(e.target);
       handleSearchSerial();
@@ -1698,288 +1684,4 @@
       const compBtn = e.target.closest("[data-comp-id]");
       if (compBtn) { openApproveCompModal(compBtn.getAttribute("data-comp-id")); return; }
       const dedBtn = e.target.closest("[data-ded-id]");
-      if (dedBtn) { resolveSupplierAsDeduction(dedBtn.getAttribute("data-ded-id")); return; }
-      const editBtn = e.target.closest("[data-edit-ret]");
-      if (editBtn) { openEditReturnModal(editBtn.getAttribute("data-edit-ret")); return; }
-      const delBtn = e.target.closest("[data-del-ret]");
-      if (delBtn) { deleteReturnItem(delBtn.getAttribute("data-del-ret")); }
-    });
-
-    document.getElementById("confirmApproveCompBtn").addEventListener("click", confirmApproveCompensation);
-
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-close");
-        document.getElementById(id).classList.remove("open");
-        if (id === "editReturnModal") editingReturnRecord = null;
-        if (id === "approveCompModal") approvingReturnRecord = null;
-      });
-    });
-
-    document.getElementById("editReturnDate").addEventListener("change", () => {
-      if (!editingReturnRecord) return;
-      const retDate = cleanStr(document.getElementById("editReturnDate").value, getTodayISO());
-      const statusVal = document.getElementById("editSupplierStatus").value;
-      const simRef = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(editingReturnRecord.serial)) || editingReturnRecord;
-      const calc = calculateReturnMetricsForSim(simRef, retDate);
-      document.getElementById("editSupplierDeduction").value = String(statusVal === "deducted" ? calc.supplierDeductionAmount : 0);
-      if (editingReturnRecord.choice === "partial_refund") {
-        document.getElementById("editCustomerRefund").value = String(calc.customerCalculatedRefund);
-      }
-    });
-
-    document.getElementById("editSupplierStatus").addEventListener("change", () => {
-      if (!editingReturnRecord) return;
-      const retDate = cleanStr(document.getElementById("editReturnDate").value, getTodayISO());
-      const statusVal = document.getElementById("editSupplierStatus").value;
-      const simRef = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(editingReturnRecord.serial)) || editingReturnRecord;
-      const calc = calculateReturnMetricsForSim(simRef, retDate);
-      document.getElementById("editSupplierDeduction").value = String(statusVal === "deducted" ? calc.supplierDeductionAmount : 0);
-    });
-
-    document.getElementById("returnForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      hideAlert("alertBox");
-
-      if (!matchedSim || !currentCalc) {
-        showAlert("alertBox", "يرجى البحث عن شريحة صالحة أولاً.", "error");
-        return;
-      }
-
-      const returnDateISO = cleanStr(document.getElementById("returnDate").value, getTodayISO());
-      const choice = document.getElementById("compensationChoice").value;
-      const repInputEl = document.getElementById("replacementSimInput");
-      const rawRepQuery = cleanSerial(repInputEl.dataset.fullSerial || repInputEl.value);
-      let replacementSerial = selectedReplacementSerial;
-
-      if (choice === "replace_from_stock" && !replacementSerial && rawRepQuery) {
-        const avail = simsData.filter((s) => isSimAvailableInStock(s, matchedSim.serial));
-        const exact = avail.find((s) => cleanSerial(s.serial ?? s.id) === rawRepQuery);
-        if (exact) replacementSerial = cleanSerial(exact.serial ?? exact.id);
-        else {
-          const tail = avail.filter((s) => cleanSerial(s.serial ?? s.id).endsWith(rawRepQuery));
-          if (tail.length === 1) replacementSerial = cleanSerial(tail[0].serial ?? tail[0].id);
-        }
-      }
-
-      const customerName = cleanStr(document.getElementById("customerName").value) ||
-        (currentCalc.hasInvoice ? "عميل" : (matchedSim.supplierName || "مورد"));
-      const customerPhone = cleanPhone(document.getElementById("customerPhone").value) ||
-        lookupPhoneFromAccountOrInvoice(customerName, matchedSim.serial);
-      const reason = cleanStr(document.getElementById("reason").value);
-      const refundMethod = normalizeAccount(document.getElementById("refundMethod").value);
-      const refundSupMode = document.getElementById("refundSupplierSettlementMode").value;
-
-      const customerRefund = (choice === "partial_refund" && currentCalc.hasInvoice)
-        ? Number(toNumber(document.getElementById("customerRefundAmount").value, currentCalc.customerCalculatedRefund).toFixed(2))
-        : 0;
-
-      if (!reason) { showAlert("alertBox", "يرجى إدخال سبب المرتجع.", "error"); return; }
-      if (choice === "replace_from_stock" && !replacementSerial) {
-        showAlert("alertBox", "يرجى اختيار شريحة بديلة متاحة من المخزون، أو التبديل إلى خيار \"تسجيل تالف لحين التعويض من المورد\".", "error");
-        return;
-      }
-      if (choice === "partial_refund" && customerRefund < 0) {
-        showAlert("alertBox", "يرجى إدخال مبلغ تعويض صحيح.", "error");
-        return;
-      }
-
-      const saveBtn = document.getElementById("saveReturnBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "جاري الحفظ...";
-
-      const now = Date.now();
-      const returnId = `ret_${matchedSim.serial}_${now}`;
-
-      // تسجيل الشريحة المرتجعة في المخزن تلقائياً بحالة "تالف"
-      await saveSimToCloud({
-        ...matchedSim,
-        previousStatus: matchedSim.status || "sold",
-        status: "damaged",
-        condition: "damaged",
-        damagedAt: returnDateISO,
-        returnedAt: returnDateISO,
-        updatedAt: now
-      });
-
-      const returnRecord = {
-        id: returnId,
-        serial: matchedSim.serial,
-        carrier: matchedSim.carrier || "",
-        duration: matchedSim.duration || "",
-        supplierName: matchedSim.supplierName || "",
-        hasInvoice: currentCalc.hasInvoice,
-        invoiceNumber: currentCalc.invoiceNumber,
-        invoiceDate: currentCalc.invoiceDate,
-        warehouseDate: currentCalc.warehouseDate,
-        returnDate: returnDateISO,
-        totalDays: currentCalc.totalDays,
-        elapsedDays: currentCalc.elapsedDays,
-        remainingDays: currentCalc.remainingDays,
-        elapsedFromInvoice: currentCalc.elapsedFromInvoice,
-        remainingDaysCustomer: currentCalc.remainingDaysCustomer,
-        costPrice: currentCalc.costPrice,
-        salePrice: currentCalc.salePrice,
-        choice,
-        replacementSerial: replacementSerial || "",
-        supplierCompSerial: "",
-        customerName,
-        customerPhone,
-        customerRefund,
-        refundMethod: customerRefund > 0 ? refundMethod : "",
-        supplierDeductionAmount: 0,
-        calculatedRemainingDeduction: currentCalc.supplierDeductionAmount,
-        supplierStatus: "pending_supplier",
-        reason,
-        createdBy: currentUsername,
-        createdAt: now,
-        updatedAt: now
-      };
-
-      if (choice === "replace_from_stock") {
-        const repSim = simsData.find((s) => cleanSerial(s.serial ?? s.id) === replacementSerial);
-        if (repSim) {
-          await saveSimToCloud({
-            ...repSim,
-            previousStatus: repSim.status || "available",
-            status: "sold",
-            soldTo: customerName,
-            soldPhone: customerPhone,
-            assignedForReturnOf: matchedSim.serial,
-            updatedAt: now
-          });
-        }
-      } else if (choice === "partial_refund" && refundSupMode === "deducted") {
-        returnRecord.supplierStatus = "deducted";
-        returnRecord.supplierDeductionAmount = currentCalc.supplierDeductionAmount;
-        if (matchedSim.supplierName && returnRecord.supplierDeductionAmount > 0) {
-          await adjustSupplierDeductionForReturn(
-            matchedSim.supplierName,
-            0,
-            returnRecord.supplierDeductionAmount,
-            returnRecord
-          );
-        }
-      }
-
-      if (customerRefund > 0) {
-        await adjustCustomerRefundForReturn(customerName, customerPhone, 0, customerRefund, returnRecord);
-      }
-
-      await saveReturnRecordToCloud(returnRecord);
-
-      await logActivity({
-        category: "returns",
-        action: choice === "replace_from_stock"
-          ? "تسجيل تالف وصرف بديل"
-          : (choice === "partial_refund" ? "تسجيل تالف وتعويض مالي" : "تسجيل تالف لحين التعويض"),
-        details: `تسجيل الشريحة ${matchedSim.serial} كـ "تالف" للعميل (${customerName})` +
-          (replacementSerial ? ` — بديل من المخزون: ${replacementSerial}` : "") +
-          (customerRefund > 0 ? ` — تعويض: ${fmtNum(customerRefund)} (${accLabel(refundMethod)})` : "") +
-          (returnRecord.supplierDeductionAmount > 0 ? ` — خصم تلقائي على المورد: ${fmtNum(returnRecord.supplierDeductionAmount)}` : "") +
-          ` — السبب: ${reason}`,
-        target: matchedSim.serial
-      });
-
-      document.getElementById("returnForm").reset();
-      repInputEl.dataset.fullSerial = "";
-      document.getElementById("returnDate").value = getTodayISO();
-      document.getElementById("foundItemBox").style.display = "none";
-      document.getElementById("matchesListBox").style.display = "none";
-      document.getElementById("replacementMatchesBox").style.display = "none";
-      document.getElementById("damagedNotice").style.display = "none";
-      matchedSim = null;
-      selectedReplacementSerial = "";
-      currentCalc = null;
-      customCustomerRefundOverride = null;
-      saveBtn.disabled = true;
-      saveBtn.textContent = "💾 حفظ المرتجع كـ \"تالف\"";
-      onCompensationChoiceChange();
-
-      updateStats();
-      renderReturnsTable();
-      showAlert("alertBox", "تم تسجيل الشريحة في المخزون كـ \"تالف\" وتحديث الحسابات والتنبيهات بنجاح.", "success");
-    });
-
-    document.getElementById("editReturnForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!editingReturnRecord || !allowEditRecords) return;
-
-      const returnId = String(document.getElementById("editReturnId").value);
-      const orig = returnsData.find((r) => String(r.id) === returnId);
-      if (!orig) return;
-
-      const newDate = cleanStr(document.getElementById("editReturnDate").value, getTodayISO());
-      const newStatus = document.getElementById("editSupplierStatus").value;
-      const newDed = Number(toNumber(document.getElementById("editSupplierDeduction").value, 0).toFixed(2));
-      const newRef = Number(toNumber(document.getElementById("editCustomerRefund").value, 0).toFixed(2));
-      const newRefMethod = normalizeAccount(document.getElementById("editRefundMethod").value);
-      const newReason = cleanStr(document.getElementById("editReason").value);
-
-      if (!newReason) { showAlert("alertBox", "يرجى إدخال سبب المرتجع.", "error"); return; }
-
-      // منع تجاوز شرط تسجيل شريحة التعويض عبر نافذة التعديل
-      if (newStatus === "compensated_no_deduction" && !cleanSerial(orig.supplierCompSerial || "")) {
-        document.getElementById("editReturnModal").classList.remove("open");
-        editingReturnRecord = null;
-        openApproveCompModal(orig.id);
-        return;
-      }
-
-      const simRef = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(orig.serial)) || orig;
-      const calc = calculateReturnMetricsForSim(simRef, newDate);
-
-      // إذا تغيرت الحالة من تعويض بشريحة إلى انتظار أو خصم، نفك ربط شريحة التعويض
-      let compSerialToKeep = orig.supplierCompSerial || "";
-      if (newStatus !== "compensated_no_deduction" && compSerialToKeep) {
-        await unlinkCompSimIfAny(orig);
-        compSerialToKeep = "";
-      }
-
-      const updated = {
-        ...orig,
-        returnDate: newDate,
-        warehouseDate: calc.warehouseDate,
-        invoiceDate: calc.invoiceDate,
-        totalDays: calc.totalDays,
-        elapsedDays: calc.elapsedDays,
-        remainingDays: calc.remainingDays,
-        elapsedFromInvoice: calc.elapsedFromInvoice,
-        remainingDaysCustomer: calc.remainingDaysCustomer,
-        calculatedRemainingDeduction: calc.supplierDeductionAmount,
-        supplierStatus: newStatus,
-        supplierCompSerial: compSerialToKeep,
-        supplierDeductionAmount: newDed,
-        customerRefund: newRef,
-        refundMethod: newRef > 0 ? newRefMethod : "",
-        reason: newReason,
-        updatedAt: Date.now(),
-        updatedBy: currentUsername
-      };
-
-      if (orig.supplierName) {
-        await adjustSupplierDeductionForReturn(orig.supplierName, toNumber(orig.supplierDeductionAmount, 0), newDed, updated);
-      }
-      await adjustCustomerRefundForReturn(orig.customerName, orig.customerPhone, toNumber(orig.customerRefund, 0), newRef, updated);
-      await saveReturnRecordToCloud(updated);
-
-      await logActivity({
-        category: "returns",
-        action: "تعديل مرتجع تالف",
-        details: `تعديل مرتجع الشريحة ${cleanStr(orig.serial)} (خصم المورد: ${fmtNum(newDed)}، تعويض العميل: ${fmtNum(newRef)} ${newRef > 0 ? accLabel(newRefMethod) : ""})`,
-        target: cleanStr(orig.serial || returnId)
-      });
-
-      document.getElementById("editReturnModal").classList.remove("open");
-      editingReturnRecord = null;
-      updateStats();
-      renderReturnsTable();
-      showAlert("alertBox", `تم تحديث سجل المرتجع (${orig.serial}) بنجاح.`, "success");
-    });
-
-    window.addEventListener("online", loadInitialData);
-    window.addEventListener("offline", () => updateSyncBadge());
-    loadInitialData();
-  </script>
-</body>
-</html>
+      if (dedBtn) { resolveSupplierAsDeduction(dedBtn.get
