@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | المصروفات والأرباح</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+
+  <style>
+    .treasury-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .treasury-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .treasury-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 5px;
+      height: 100%;
+    }
+
+    .treasury-box.cash::before { background: var(--success); }
+    .treasury-box.network::before { background: var(--primary); }
+
+    .treasury-box span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .treasury-box strong {
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .treasury-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      background: #eff6ff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .treasury-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .method-balance-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .method-balance-hint.warn {
+      color: var(--danger);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(310px, 0.95fr) 1.55fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row .form-control {
+      flex: 1;
+      min-width: 150px;
+      height: 38px;
+      font-size: 13px;
+    }
+
+    .filtered-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .filtered-summary strong {
+      color: var(--danger);
+    }
+
+    @media (max-width: 1150px) {
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .treasury-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>المصروفات وصافي الأرباح</h2>
+          <p>تسجيل المصروفات التشغيلية، خصمها مباشرة من الكاش أو الشبكة، وحساب صافي الربح الفعلي</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncStatus" class="sync-badge">متصل</span>
+        <button type="button" id="refreshExpBtn" class="btn btn-outline btn-sm">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <!-- أرصدة الكاش والشبكة المتاحة -->
+    <section class="treasury-strip" aria-label="أرصدة الخزينة والشبكة">
+      <div class="treasury-box cash">
+        <div>
+          <span>💵 رصيد الخزينة (كاش) المتاح</span>
+          <strong class="pos" id="cashAvailBal">0</strong>
+        </div>
+        <a href="treasury.html" class="treasury-link" data-perm-link="treasury">فتح الخزينة ←</a>
+      </div>
+
+      <div class="treasury-box network">
+        <div>
+          <span>💳 رصيد الشبكة (البنك) المتاح</span>
+          <strong class="info-c" id="networkAvailBal">0</strong>
+        </div>
+        <a href="treasury.html" class="treasury-link" data-perm-link="treasury">فتح الخزينة ←</a>
+      </div>
+    </section>
+
+    <!-- بطاقات الأرباح والمصروفات -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-title">صافي المبيعات</span>
+          <span class="stat-emoji">💵</span>
+        </div>
+        <div class="stat-value info-c" id="statSales">0</div>
+        <div class="stat-sub" id="statSalesSub">من الفواتير النشطة</div>
+      </div>
+
+      <div class="stat-card teal">
+        <div class="stat-top">
+          <span class="stat-title">تكلفة البضاعة المباعة</span>
+          <span class="stat-emoji">📦</span>
+        </div>
+        <div class="stat-value" id="statCogs" style="color: var(--accent);">0</div>
+        <div class="stat-sub" id="statSupplyCostSub">إجمالي التوريدات: 0</div>
+      </div>
+
+      <div class="stat-card danger">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي المصروفات</span>
+          <span class="stat-emoji">💸</span>
+        </div>
+        <div class="stat-value neg" id="statExpenses">0</div>
+        <div class="stat-sub" id="statExpensesSub">0 بند تشغيلي</div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-top">
+          <span class="stat-title">صافي الربح الفعلي</span>
+          <span class="stat-emoji">📈</span>
+        </div>
+        <div class="stat-value pos" id="statNetProfit">0</div>
+        <div class="stat-sub" id="statProfitSub">صافي المبيعات − تكلفة المباع − المصروفات</div>
+      </div>
+    </section>
+
+    <div class="layout-grid">
+      <!-- نموذج تسجيل مصروف -->
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>تسجيل مصروف جديد</h3>
+        </div>
+
+        <div id="alertBox" class="alert-box"></div>
+
+        <form id="expenseForm" novalidate>
+          <div class="form-group">
+            <label for="expCategory">تصنيف المصروف *</label>
+            <div class="inline-row">
+              <select id="expCategory" class="form-control" required>
+                <option value="">اختر أو أضف تصنيفاً...</option>
+              </select>
+              <button
+                type="button"
+                id="openAddCategoryBtn"
+                class="btn btn-plus"
+                title="إضافة تصنيف جديد"
+                aria-label="إضافة تصنيف جديد"
+              >+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expTitle">البيان / وصف المصروف *</label>
+            <input
+              type="text"
+              id="expTitle"
+              class="form-control"
+              placeholder="مثال: فاتورة كهرباء المحل أو إيجار أو شحن طلبات"
+              required
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="expAmount">المبلغ *</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                id="expAmount"
+                class="form-control"
+                placeholder="0"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="expDate">التاريخ *</label>
+              <input type="date" id="expDate" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expMethod">طريقة السداد (الخصم من الرصيد) *</label>
+            <select id="expMethod" class="form-control">
+              <option value="cash">كاش (نقدي)</option>
+              <option value="network">شبكة / تحويل بنكي</option>
+            </select>
+            <div class="method-balance-hint" id="methodBalanceHint">الرصيد المتاح: 0</div>
+          </div>
+
+          <div class="form-group">
+            <label for="expNotes">ملاحظات إضافية (اختياري)</label>
+            <input type="text" id="expNotes" class="form-control" placeholder="رقم إيصال أو تفاصيل إضافية..." />
+          </div>
+
+          <button type="submit" id="saveExpenseBtn" class="btn btn-primary" style="width:100%;">
+            💾 حفظ وخصم من الرصيد
+          </button>
+        </form>
+      </section>
+
+      <!-- سجل المصروفات -->
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>سجل المصروفات</h3>
+          <span id="expensesCountBadge" class="badge badge-muted">0 بند</span>
+        </div>
+
+        <div class="filter-row">
+          <input
+            type="text"
+            id="expSearchInput"
+            class="form-control"
+            placeholder="ابحث بالبيان أو الملاحظة أو المستخدم..."
+          />
+          <select id="expCategoryFilter" class="form-control">
+            <option value="">كل التصنيفات</option>
+          </select>
+          <select id="expMethodFilter" class="form-control">
+            <option value="">كل طرق السداد</option>
+            <option value="cash">كاش (نقدي)</option>
+            <option value="network">شبكة / تحويل</option>
+          </select>
+        </div>
+
+        <div class="filtered-summary">
+          <span id="filteredCountText">النتائج المعروضة: 0 بند</span>
+          <span>إجمالي المصفّى: <strong id="filteredTotalAmount">0</strong></span>
+        </div>
+
+        <div class="table-wrap" id="expensesTableWrap">
+          <div class="empty-state">جاري تحميل المصروفات والبيانات المالية...</div>
+        </div>
+
+        <div class="pagination-bar" id="expensesPagination" style="display: none;">
+          <span class="pagination-info" id="paginationInfo"></span>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- نافذة إضافة تصنيف مصروفات جديد -->
+  <div id="categoryModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>إضافة تصنيف مصروف جديد</h3>
+        <button type="button" class="close-modal" data-close="categoryModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newCategoryInput">مسمى التصنيف *</label>
+          <input type="text" id="newCategoryInput" class="form-control" placeholder="مثال: إيجار، كهرباء، رواتب، شحن..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="categoryModal">إلغاء</button>
+        <button type="button" id="saveCategoryBtn" class="btn btn-success">حفظ التصنيف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل مصروف -->
+  <div id="editExpenseModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>تعديل بيانات المصروف</h3>
+        <button type="button" class="close-modal" data-close="editExpenseModal">&times;</button>
+      </div>
+      <form id="editExpenseForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="editExpId" />
+
+          <div class="form-group">
+            <label for="editExpCategory">تصنيف المصروف *</label>
+            <select id="editExpCategory" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="editExpTitle">البيان / وصف المصروف *</label>
+            <input type="text" id="editExpTitle" class="form-control" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editExpAmount">المبلغ *</label>
+              <input type="text" inputmode="decimal" id="editExpAmount" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+              <label for="editExpDate">التاريخ *</label>
+              <input type="date" id="editExpDate" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editExpMethod">طريقة السداد *</label>
+            <select id="editExpMethod" class="form-control">
+              <option value="cash">كاش (نقدي)</option>
+              <option value="network">شبكة / تحويل بنكي</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="editExpNotes">ملاحظات (اختياري)</label>
+            <input type="text" id="editExpNotes" class="form-control" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="editExpenseModal">إلغاء</button>
+          <button type="submit" id="saveEditExpBtn" class="btn btn-success">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      serverTimestamp,
+      initAppShell,
+      hasPermission,
+      canEdit,
+      canDelete,
+      safeGetCollection,
+      computeTreasurySummary,
+      normalizeAccount,
+      accLabel,
+      toEnglishDigits,
+      normalizeInputDigits,
+      cleanStr,
+      escapeHtml,
+      toNumber,
+      fmtNum,
+      fmtSAR,
+      getTodayISO,
+      extractRecordMs,
+      formatDateISO,
+      showToast,
+      showAlert,
+      hideAlert,
+      updateSyncBadge,
+      queueSyncOp,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "expenses",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (!activeUser) {
+      throw new Error("Unauthorized");
+    }
+
+    const currentUsername = cleanStr(activeUser.name || activeUser.username, "مستخدم النظام");
+    const allowEditRecords = canEdit(activeUser);
+    const allowDeleteRecords = canDelete(activeUser);
+
+    // إخفاء روابط الخزينة إذا لم يملك المستخدم صلاحيتها
+    document.querySelectorAll("[data-perm-link]").forEach((el) => {
+      const perm = el.getAttribute("data-perm-link");
+      if (perm && !hasPermission(perm, activeUser)) {
+        el.style.display = "none";
+      }
+    });
+
+    const LOCAL_EXPENSES_KEY = "tajnet_expenses_list";
+    const LOCAL_CATEGORIES_KEY = "tajnet_expense_categories_v1";
+    const PAGE_SIZE = 10;
+
+    let allExpenses = [];
+    let allInvoices = [];
+    let allSims = [];
+    let allDevices = [];
+    let allLedgerPayments = [];
+    let allLegacySupPayments = [];
+    let allReturns = [];
+    let allTreasuryTx = [];
+    let categories = [];
+    let currentPage = 1;
+    let balances = { cash: 0, network: 0 };
+
+    document.getElementById("expDate").value = getTodayISO();
+
+    function methodTextForAccount(acc) {
+      return acc === "network" ? "شبكة / تحويل بنكي" : "نقدي";
+    }
+
+    function buildCreatedMsFromDate(dateISO) {
+      const cleanDate = cleanStr(dateISO, getTodayISO());
+      if (cleanDate === getTodayISO()) return Date.now();
+      const parsed = Date.parse(`${cleanDate}T12:00:00`);
+      return Number.isNaN(parsed) ? Date.now() : parsed;
+    }
+
+    function loadCategoriesLocal() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_CATEGORIES_KEY) || "[]");
+        return Array.isArray(raw) ? Array.from(new Set(raw.map((c) => cleanStr(c, "")).filter(Boolean))) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function persistCategoriesToCloud() {
+      categories = Array.from(new Set(categories.map((c) => cleanStr(c, "")).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+      localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
+
+      const payload = { categories, updatedAt: Date.now() };
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "settings", "expenses_config"), payload, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "settings", id: "expenses_config", data: payload });
+      }
+    }
+
+    function syncCategorySelects(selectedFormValue = "", selectedEditValue = "") {
+      const combined = Array.from(
+        new Set([
+          ...categories,
+          ...allExpenses.map((e) => cleanStr(e.category, "")).filter(Boolean)
+        ])
+      ).sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+
+      const formSel = document.getElementById("expCategory");
+      const filterSel = document.getElementById("expCategoryFilter");
+      const editSel = document.getElementById("editExpCategory");
+
+      const prevForm = selectedFormValue || formSel.value;
+      const prevFilter = filterSel.value;
+      const prevEdit = selectedEditValue || editSel.value;
+
+      const optionsHtml = combined.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      formSel.innerHTML = `<option value="">اختر أو أضف تصنيفاً...</option>${optionsHtml}`;
+      if (prevForm && combined.includes(prevForm)) formSel.value = prevForm;
+
+      filterSel.innerHTML = `<option value="">كل التصنيفات</option>${optionsHtml}`;
+      if (prevFilter && combined.includes(prevFilter)) filterSel.value = prevFilter;
+
+      editSel.innerHTML = `<option value="">اختر التصنيف...</option>${optionsHtml}`;
+      if (prevEdit && combined.includes(prevEdit)) editSel.value = prevEdit;
+    }
+
+    function getItemSupplyCost(item) {
+      if (!item || typeof item !== "object" || item.isCompensation) return 0;
+      for (const val of [item.costPrice, item.supplyCost, item.purchasePrice, item.cost]) {
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          const num = toNumber(val, NaN);
+          if (!Number.isNaN(num) && num >= 0) return num;
+        }
+      }
+      return 0;
+    }
+
+    function getInvoiceCogs(inv) {
+      const items = Array.isArray(inv?.items) ? inv.items : [];
+      const itemsCost = items.reduce((s, it) => s + getItemSupplyCost(it) * Math.max(1, toNumber(it?.qty, 1)), 0);
+      if (itemsCost > 0) return itemsCost;
+      const explicit = toNumber(inv?.totalCost, NaN);
+      if (!Number.isNaN(explicit) && explicit >= 0) return explicit;
+      if (inv?.profit !== undefined && inv?.profit !== null) {
+        return Math.max(0, toNumber(inv.total, 0) - toNumber(inv.profit, 0));
+      }
+      return 0;
+    }
+
+    function computeBalancesAndStats() {
+      // 1. الأرصدة النقدية والشبكية عبر المحرك المحاسبي الموحد
+      const tre = computeTreasurySummary({
+        invoices: allInvoices,
+        expenses: allExpenses,
+        ledgerPayments: allLedgerPayments,
+        supplierPayments: allLegacySupPayments,
+        returnsList: allReturns,
+        treasuryTx: allTreasuryTx
+      });
+
+      balances = { cash: tre.cashBalance, network: tre.networkBalance };
+
+      const cashEl = document.getElementById("cashAvailBal");
+      cashEl.innerHTML = fmtSAR(tre.cashBalance);
+      cashEl.className = tre.cashBalance >= 0 ? "pos" : "neg";
+
+      const netEl = document.getElementById("networkAvailBal");
+      netEl.innerHTML = fmtSAR(tre.networkBalance);
+      netEl.className = tre.networkBalance >= 0 ? "info-c" : "neg";
+
+      updateMethodHint();
+
+      // 2. المبيعات وتكلفة البضاعة المباعة وصافي الربح الفعلي
+      const activeInvoices = allInvoices.filter((inv) => inv && inv.status !== "cancelled" && !inv.deleted);
+      const activeReturns = allReturns.filter((r) => r && !r.deleted);
+      const activeExpenses = allExpenses.filter((e) => e && !e.deleted);
+
+      const grossSales = activeInvoices.reduce((s, inv) => s + toNumber(inv.total, 0), 0);
+      const totalRefunds = activeReturns.reduce((s, r) => s + toNumber(r.customerRefund ?? r.refundAmount, 0), 0);
+      const netSales = Number((grossSales - totalRefunds).toFixed(2));
+
+      const rawCogs = activeInvoices.reduce((s, inv) => s + getInvoiceCogs(inv), 0);
+      const totalSupplierDeductions = activeReturns.reduce((s, r) => s + toNumber(r.supplierDeductionAmount ?? r.deductionAmount, 0), 0);
+      const effectiveCogs = Number(Math.max(0, rawCogs - totalSupplierDeductions).toFixed(2));
+
+      const totalSupplies = Number((
+        allSims.reduce((s, x) => s + getItemSupplyCost(x), 0) +
+        allDevices.reduce((s, x) => s + getItemSupplyCost(x), 0)
+      ).toFixed(2));
+
+      const totalExpenses = Number(activeExpenses.reduce((s, e) => s + toNumber(e.amount ?? e.total, 0), 0).toFixed(2));
+      const netProfit = Number((netSales - effectiveCogs - totalExpenses).toFixed(2));
+
+      document.getElementById("statSales").innerHTML = fmtSAR(netSales);
+      document.getElementById("statSalesSub").textContent = totalRefunds > 0
+        ? `${fmtNum(activeInvoices.length)} فاتورة | بعد خصم استردادات ${fmtNum(totalRefunds)} ر.س`
+        : `${fmtNum(activeInvoices.length)} فاتورة نشطة`;
+
+      document.getElementById("statCogs").innerHTML = fmtSAR(effectiveCogs);
+      document.getElementById("statSupplyCostSub").textContent = totalSupplierDeductions > 0
+        ? `التوريدات: ${fmtNum(totalSupplies)} | خصم موردين: ${fmtNum(totalSupplierDeductions)}`
+        : `إجمالي توريدات المخزون: ${fmtNum(totalSupplies)} ر.س`;
+
+      document.getElementById("statExpenses").innerHTML = fmtSAR(totalExpenses);
+      document.getElementById("statExpensesSub").textContent = `${fmtNum(activeExpenses.length)} بند تشغيلي`;
+
+      const profitEl = document.getElementById("statNetProfit");
+      profitEl.innerHTML = fmtSAR(netProfit);
+      profitEl.className = `stat-value ${netProfit >= 0 ? "pos" : "neg"}`;
+    }
+
+    function updateMethodHint() {
+      const acc = normalizeAccount(document.getElementById("expMethod").value);
+      const avail = balances[acc] || 0;
+      const reqAmt = toNumber(document.getElementById("expAmount").value, 0);
+      const hintEl = document.getElementById("methodBalanceHint");
+
+      hintEl.textContent = `الرصيد المتاح في (${accLabel(acc)}): ${fmtNum(avail)} ر.س`;
+      if (reqAmt > 0 && reqAmt > avail) {
+        hintEl.textContent += " — تنبيه: المبلغ أكبر من الرصيد المتاح";
+        hintEl.className = "method-balance-hint warn";
+      } else {
+        hintEl.className = "method-balance-hint";
+      }
+    }
+
+    function renderExpensesTable() {
+      const q = toEnglishDigits(document.getElementById("expSearchInput").value).trim().toLowerCase();
+      const cat = document.getElementById("expCategoryFilter").value;
+      const methodFilter = document.getElementById("expMethodFilter").value;
+
+      const filtered = allExpenses.filter((exp) => {
+        if (!exp || exp.deleted) return false;
+        if (cat && cleanStr(exp.category) !== cat) return false;
+        if (methodFilter && normalizeAccount(exp.method || exp.account) !== methodFilter) return false;
+        if (q) {
+          const hay = `${cleanStr(exp.title)} ${cleanStr(exp.category)} ${cleanStr(exp.notes)} ${cleanStr(exp.createdBy)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const filteredTotal = filtered.reduce((s, e) => s + toNumber(e.amount ?? e.total, 0), 0);
+      document.getElementById("expensesCountBadge").textContent = `${fmtNum(allExpenses.filter((e) => !e.deleted).length)} بند`;
+      document.getElementById("filteredCountText").textContent = `النتائج المعروضة: ${fmtNum(filtered.length)} بند`;
+      document.getElementById("filteredTotalAmount").innerHTML = fmtSAR(filteredTotal);
+
+      const wrap = document.getElementById("expensesTableWrap");
+      const paginationEl = document.getElementById("expensesPagination");
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد مصروفات مسجلة مطابقة للبحث والفلاتر الحالية.</div>`;
+        paginationEl.style.display = "none";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const endIndex = Math.min(startIndex + PAGE_SIZE, filtered.length);
+      const pageItems = filtered.slice(startIndex, endIndex);
+
+      const rows = pageItems.map((exp) => {
+        const acc = normalizeAccount(exp.method || exp.account);
+        const methodBadge = acc === "network"
+          ? `<span class="badge badge-info">شبكة</span>`
+          : `<span class="badge badge-success">كاش</span>`;
+        const dateStr = formatDateISO(extractRecordMs(exp), exp.date);
+        const editBtn = allowEditRecords
+          ? `<button type="button" class="icon-btn edit" data-edit-exp="${escapeHtml(exp.id)}" title="تعديل">✏️</button>`
+          : "";
+        const delBtn = allowDeleteRecords
+          ? `<button type="button" class="icon-btn delete" data-del-exp="${escapeHtml(exp.id)}" title="حذف">🗑️</button>`
+          : "";
+        const actionsHtml = (editBtn || delBtn)
+          ? `<div class="actions-cell">${editBtn}${delBtn}</div>`
+          : `<span class="text-muted">-</span>`;
+
+        return `
+          <tr>
+            <td class="num">${escapeHtml(dateStr)}</td>
+            <td><span class="badge badge-muted">${escapeHtml(cleanStr(exp.category, "غير محدد"))}</span></td>
+            <td>
+              <strong>${escapeHtml(cleanStr(exp.title, "-"))}</strong>
+              ${exp.notes ? `<div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(cleanStr(exp.notes))}</div>` : ""}
+            </td>
+            <td class="neg">${fmtSAR(exp.amount ?? 0)}</td>
+            <td>${methodBadge}</td>
+            <td>${escapeHtml(cleanStr(exp.createdBy, "-"))}</td>
+            <td>${actionsHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>التصنيف</th>
+              <th>البيان</th>
+              <th>المبلغ</th>
+              <th>الطريقة</th>
+              <th>المستخدم</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      renderPagination(filtered.length, startIndex, endIndex, totalPages);
+    }
+
+    function renderPagination(totalCount, startIndex, endIndex, totalPages) {
+      const paginationEl = document.getElementById("expensesPagination");
+      if (totalCount <= PAGE_SIZE) {
+        paginationEl.style.display = "none";
+        return;
+      }
+
+      paginationEl.style.display = "flex";
+      document.getElementById("paginationInfo").textContent =
+        `عرض ${startIndex + 1} – ${endIndex} من أصل ${fmtNum(totalCount)} بند (صفحة ${currentPage} من ${totalPages})`;
+
+      const controlsEl = document.getElementById("paginationControls");
+      const startP = Math.max(1, currentPage - 2);
+      const endP = Math.min(totalPages, currentPage + 2);
+
+      let html = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>السابق</button>`;
+      for (let p = startP; p <= endP; p++) {
+        html += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+      }
+      html += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>التالي</button>`;
+      controlsEl.innerHTML = html;
+    }
+
+    async function loadFinancials() {
+      updateSyncBadge();
+      categories = loadCategoriesLocal();
+      try {
+        const localExps = JSON.parse(localStorage.getItem(LOCAL_EXPENSES_KEY) || "[]");
+        if (Array.isArray(localExps) && localExps.length && !allExpenses.length) {
+          allExpenses = localExps;
+        }
+      } catch (_) {}
+
+      syncCategorySelects();
+
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const [
+            cfgSnap,
+            expList,
+            invList,
+            simsList,
+            devList,
+            ledgerPays,
+            legacySupPays,
+            returnsList,
+            treasuryTx
+          ] = await Promise.all([
+            getDoc(doc(db, "settings", "expenses_config")).catch(() => null),
+            safeGetCollection("expenses"),
+            safeGetCollection("invoices"),
+            safeGetCollection("sims"),
+            safeGetCollection("devices"),
+            safeGetCollection("ledger_payments"),
+            safeGetCollection("supplier_payments"),
+            safeGetCollection("returns"),
+            safeGetCollection("treasury_transactions")
+          ]);
+
+          if (cfgSnap && cfgSnap.exists()) {
+            const cloudCats = cfgSnap.data()?.categories;
+            if (Array.isArray(cloudCats)) {
+              categories = Array.from(new Set([...categories, ...cloudCats.map((c) => cleanStr(c, "")).filter(Boolean)]))
+                .sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+              localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
+            }
+          }
+
+          allExpenses = expList.sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+          localStorage.setItem(LOCAL_EXPENSES_KEY, JSON.stringify(allExpenses));
+
+          allInvoices = invList;
+          allSims = simsList;
+          allDevices = devList;
+          allLedgerPayments = ledgerPays;
+          allLegacySupPayments = legacySupPays;
+          allReturns = returnsList;
+          allTreasuryTx = treasuryTx;
+        } catch (err) {
+          console.error("Load financials error:", err);
+          showToast("تعذر تحديث بعض البيانات من قاعدة البيانات.", "err");
+        }
+      }
+
+      syncCategorySelects();
+      computeBalancesAndStats();
+      renderExpensesTable();
+      updateSyncBadge();
+    }
+
+    function openEditExpenseModal(expId) {
+      if (!allowEditRecords) { showToast("ليس لديك صلاحية تعديل المصروفات.", "err"); return; }
+      const item = allExpenses.find((e) => String(e.id) === String(expId));
+      if (!item) return;
+
+      document.getElementById("editExpId").value = item.id;
+      syncCategorySelects("", cleanStr(item.category, ""));
+      document.getElementById("editExpCategory").value = cleanStr(item.category, "");
+      document.getElementById("editExpTitle").value = cleanStr(item.title, "");
+      document.getElementById("editExpAmount").value = String(toNumber(item.amount, 0));
+      document.getElementById("editExpDate").value = formatDateISO(extractRecordMs(item), item.date || getTodayISO());
+      document.getElementById("editExpMethod").value = normalizeAccount(item.method || item.account);
+      document.getElementById("editExpNotes").value = cleanStr(item.notes, "");
+      document.getElementById("editExpenseModal").classList.add("open");
+    }
+
+    async function deleteExpenseItem(expId) {
+      if (!allowDeleteRecords) { showToast("ليس لديك صلاحية حذف المصروفات.", "err"); return; }
+      const item = allExpenses.find((e) => String(e.id) === String(expId));
+      if (!item) return;
+
+      if (!confirm(`هل أنت متأكد من حذف المصروف "${cleanStr(item.title)}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ للرصيد.`)) {
+        return;
+      }
+
+      allExpenses = allExpenses.filter((e) => String(e.id) !== String(expId));
+      localStorage.setItem(LOCAL_EXPENSES_KEY, JSON.stringify(allExpenses));
+      computeBalancesAndStats();
+      renderExpensesTable();
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "expenses", String(expId)));
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "delete", col: "expenses", id: String(expId) });
+      }
+
+      await logActivity({
+        category: "expenses",
+        action: "حذف مصروف",
+        details: `حذف مصروف (${cleanStr(item.title)}) تصنيف "${cleanStr(item.category)}" بقيمة ${fmtNum(item.amount)} ر.س (${accLabel(normalizeAccount(item.method || item.account))})`,
+        target: String(expId)
+      });
+
+      showToast("تم حذف المصروف وإرجاع المبلغ للرصيد.");
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+    document.getElementById("expMethod").addEventListener("change", updateMethodHint);
+    document.getElementById("expAmount").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      updateMethodHint();
+    });
+    document.getElementById("editExpAmount").addEventListener("input", (e) => normalizeInputDigits(e.target));
+
+    document.getElementById("openAddCategoryBtn").addEventListener("click", () => {
+      document.getElementById("newCategoryInput").value = "";
+      document.getElementById("categoryModal").classList.add("open");
+      document.getElementById("newCategoryInput").focus();
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    document.getElementById("saveCategoryBtn").addEventListener("click", async () => {
+      const val = cleanStr(document.getElementById("newCategoryInput").value, "");
+      if (!val) { showToast("يرجى إدخال مسمى التصنيف.", "err"); return; }
+
+      if (!categories.includes(val)) {
+        categories.push(val);
+        await persistCategoriesToCloud();
+        await logActivity({
+          category: "expenses",
+          action: "إضافة تصنيف مصروفات",
+          details: `إضافة تصنيف مصروفات جديد: ${val}`,
+          target: val
+        });
+      }
+
+      syncCategorySelects(val);
+      document.getElementById("categoryModal").classList.remove("open");
+      showToast(`تمت إضافة التصنيف (${val}) ومزامنته بنجاح.`);
+    });
+
+    document.getElementById("newCategoryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("saveCategoryBtn").click();
+      }
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert("alertBox");
+
+      const categoryVal = cleanStr(document.getElementById("expCategory").value, "");
+      const titleVal = cleanStr(document.getElementById("expTitle").value, "");
+      const amountVal = Number(toNumber(document.getElementById("expAmount").value, 0).toFixed(2));
+      const dateVal = cleanStr(document.getElementById("expDate").value, getTodayISO());
+      const acc = normalizeAccount(document.getElementById("expMethod").value);
+      const notesVal = cleanStr(document.getElementById("expNotes").value, "");
+
+      if (!categoryVal) { showAlert("alertBox", "يرجى اختيار أو إضافة تصنيف للمصروف أولاً.", "error"); return; }
+      if (!titleVal) { showAlert("alertBox", "يرجى إدخال بيان المصروف.", "error"); return; }
+      if (!(amountVal > 0)) { showAlert("alertBox", "يرجى إدخال مبلغ صحيح أكبر من صفر.", "error"); return; }
+
+      const avail = balances[acc] || 0;
+      if (amountVal > avail) {
+        const proceed = confirm(
+          `تنبيه: رصيد (${accLabel(acc)}) المتاح هو ${fmtNum(avail)} ر.س وقيمة المصروف ${fmtNum(amountVal)} ر.س. هل تريد المتابعة وتسجيل المصروف؟`
+        );
+        if (!proceed) return;
+      }
+
+      const saveBtn = document.getElementById("saveExpenseBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      const expId = `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const createdMs = buildCreatedMsFromDate(dateVal);
+
+      const record = {
+        id: expId,
+        category: categoryVal,
+        title: titleVal,
+        amount: amountVal,
+        date: dateVal,
+        method: methodTextForAccount(acc),
+        account: acc,
+        notes: notesVal,
+        createdBy: currentUsername,
+        createdAtMs: createdMs,
+        updatedAt: Date.now()
+      };
+
+      allExpenses.unshift(record);
+      allExpenses.sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+      localStorage.setItem(LOCAL_EXPENSES_KEY, JSON.stringify(allExpenses));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "expenses", expId), { ...record, createdAt: serverTimestamp() }, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "expenses", id: expId, data: record });
+      }
+
+      await logActivity({
+        category: "expenses",
+        action: "تسجيل مصروف",
+        details: `تسجيل مصروف (${titleVal}) تصنيف "${categoryVal}" بقيمة ${fmtNum(amountVal)} ر.س (${accLabel(acc)})`,
+        target: expId
+      });
+
+      document.getElementById("expenseForm").reset();
+      document.getElementById("expDate").value = getTodayISO();
+      syncCategorySelects();
+      currentPage = 1;
+      computeBalancesAndStats();
+      renderExpensesTable();
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "💾 حفظ وخصم من الرصيد";
+      showAlert("alertBox", `تم تسجيل المصروف (${fmtNum(amountVal)} ر.س) وخصمه من رصيد ${accLabel(acc)} بنجاح.`, "success");
+    });
+
+    document.getElementById("editExpenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!allowEditRecords) return;
+
+      const expId = String(document.getElementById("editExpId").value);
+      const idx = allExpenses.findIndex((x) => String(x.id) === expId);
+      if (idx < 0) return;
+
+      const categoryVal = cleanStr(document.getElementById("editExpCategory").value, "");
+      const titleVal = cleanStr(document.getElementById("editExpTitle").value, "");
+      const amountVal = Number(toNumber(document.getElementById("editExpAmount").value, 0).toFixed(2));
+      const dateVal = cleanStr(document.getElementById("editExpDate").value, getTodayISO());
+      const acc = normalizeAccount(document.getElementById("editExpMethod").value);
+      const notesVal = cleanStr(document.getElementById("editExpNotes").value, "");
+
+      if (!categoryVal || !titleVal || !(amountVal > 0)) {
+        showToast("يرجى استكمال جميع حقول المصروف بمبلغ صحيح.", "err");
+        return;
+      }
+
+      const oldItem = allExpenses[idx];
+      const updated = {
+        ...oldItem,
+        category: categoryVal,
+        title: titleVal,
+        amount: amountVal,
+        date: dateVal,
+        method: methodTextForAccount(acc),
+        account: acc,
+        notes: notesVal,
+        createdAtMs: dateVal === cleanStr(oldItem.date) ? (oldItem.createdAtMs || buildCreatedMsFromDate(dateVal)) : buildCreatedMsFromDate(dateVal),
+        updatedBy: currentUsername,
+        updatedAt: Date.now()
+      };
+
+      allExpenses[idx] = updated;
+      allExpenses.sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+      localStorage.setItem(LOCAL_EXPENSES_KEY, JSON.stringify(allExpenses));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "expenses", expId), updated, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "expenses", id: expId, data: updated });
+      }
+
+      await logActivity({
+        category: "expenses",
+        action: "تعديل مصروف",
+        details: `تعديل مصروف (${titleVal}) إلى ${fmtNum(amountVal)} ر.س (${accLabel(acc)})`,
+        target: expId
+      });
+
+      document.getElementById("editExpenseModal").classList.remove("open");
+      computeBalancesAndStats();
+      renderExpensesTable();
+      showToast("تم تحديث بيانات المصروف وتحديث الأرصدة بنجاح.");
+    });
+
+    document.getElementById("expensesTableWrap").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-exp]");
+      if (editBtn) { openEditExpenseModal(editBtn.getAttribute("data-edit-exp")); return; }
+      const delBtn = e.target.closest("[data-del-exp]");
+      if (delBtn) { deleteExpenseItem(delBtn.getAttribute("data-del-exp")); }
+    });
+
+    document.getElementById("paginationControls").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn || btn.disabled) return;
+      const targetPage = Number(btn.getAttribute("data-page"));
+      if (targetPage >= 1 && targetPage !== currentPage) {
+        currentPage = targetPage;
+        renderExpensesTable();
+      }
+    });
+
+    document.getElementById("expSearchInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      currentPage = 1;
+      renderExpensesTable();
+    });
+
+    document.getElementById("expCategoryFilter").addEventListener("change", () => {
+      currentPage = 1;
+      renderExpensesTable();
+    });
+
+    document.getElementById("expMethodFilter").addEventListener("change", () => {
+      currentPage = 1;
+      renderExpensesTable();
+    });
+
+    document.getElementById("refreshExpBtn").addEventListener("click", loadFinancials);
+    window.addEventListener("online", loadFinancials);
+    window.addEventListener("offline", () => updateSyncBadge());
+
+    loadFinancials();
+  </script>
+</body>
+</html>

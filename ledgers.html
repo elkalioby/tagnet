@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | العملاء والموردين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+
+  <style>
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .method-balance-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .method-balance-hint.warn {
+      color: var(--danger);
+    }
+
+    .history-search-box {
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1150px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>العملاء والموردين</h2>
+          <p>إدارة حسابات العملاء المدمجة مع الفواتير، وحسابات وسدادات الموردين المربوطة بالخزينة والشبكة</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="openAddCustomerBtn" class="btn btn-primary">➕ إضافة عميل</button>
+        <button type="button" id="openAddSupplierBtn" class="btn btn-accent">🏢 إضافة مورد</button>
+      </div>
+    </div>
+
+    <!-- البطاقات الأربع -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي مبيعات العملاء</span>
+          <span class="stat-emoji">🛍️</span>
+        </div>
+        <div class="stat-value" id="totalCustomersSales">0</div>
+        <div class="stat-sub" id="customersCountSub">عدد العملاء: 0</div>
+      </div>
+
+      <div class="stat-card amber">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي مديونية الموردين</span>
+          <span class="stat-emoji">📦</span>
+        </div>
+        <div class="stat-value" id="totalSuppliersDebt">0</div>
+        <div class="stat-sub" id="suppliersCountSub">عدد الموردين: 0</div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي المسدد للموردين</span>
+          <span class="stat-emoji">✅</span>
+        </div>
+        <div class="stat-value" id="totalSuppliersPaid">0</div>
+        <div class="stat-sub" id="suppliersDeductionsSub">الدفعات النقدية والشبكية الفعلية</div>
+      </div>
+
+      <div class="stat-card teal">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي المستحق / المتبقي للموردين</span>
+          <span class="stat-emoji">📒</span>
+        </div>
+        <div class="stat-value" id="totalSuppliersRemaining">0</div>
+        <div class="stat-sub">الرصيد المتبقي المستحق للموردين</div>
+      </div>
+    </section>
+
+    <section class="grid-layout">
+      <!-- قائمة العملاء والموردين -->
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="customers">العملاء</button>
+            <button type="button" class="tab-btn" data-tab="suppliers">الموردين</button>
+          </div>
+          <div style="min-width: 220px; flex: 1; max-width: 300px;">
+            <input type="text" id="searchInput" class="form-control" style="height:38px;" placeholder="بحث بالاسم أو رقم الجوال..." />
+          </div>
+        </div>
+
+        <div id="accountsTableWrap" class="table-wrap">
+          <div class="empty-state">جاري تحميل البيانات...</div>
+        </div>
+      </div>
+
+      <!-- نموذج سداد دفعات الموردين -->
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>سداد دفعات الموردين</h3>
+        </div>
+
+        <form id="supplierSettlementForm">
+          <div class="form-group">
+            <label for="supplierSelect">اختر المورد *</label>
+            <select id="supplierSelect" class="form-control" required>
+              <option value="">-- اختر المورد --</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="settlementAmount">المبلغ *</label>
+              <input type="text" inputmode="decimal" id="settlementAmount" class="form-control" placeholder="0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="paymentMethodSelect">طريقة السداد *</label>
+              <select id="paymentMethodSelect" class="form-control" required>
+                <option value="cash">كاش (الخزينة)</option>
+                <option value="network">شبكة (البنك)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="methodBalanceHint" class="method-balance-hint" style="margin-bottom: 12px;">
+            الرصيد المتاح: 0
+          </div>
+
+          <div class="form-group">
+            <label for="settlementNote">ملاحظة / بيان (اختياري)</label>
+            <input type="text" id="settlementNote" class="form-control" placeholder="مثال: دفعة من توريد شرائح أو روترات" />
+          </div>
+
+          <button type="submit" id="saveSettlementBtn" class="btn btn-primary" style="width: 100%;">
+            💾 تسجيل سداد المورد وخصمه من الرصيد
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة / تعديل حساب -->
+  <div id="accountModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="accountModalTitle">إضافة حساب</h3>
+        <button type="button" class="close-modal" data-close="accountModal">&times;</button>
+      </div>
+      <form id="accountForm">
+        <div class="modal-body">
+          <input type="hidden" id="editAccountId" />
+          <input type="hidden" id="accountTypeInput" value="customer" />
+
+          <div class="form-group">
+            <label for="accNameInput">الاسم *</label>
+            <input type="text" id="accNameInput" class="form-control" required placeholder="أدخل الاسم الكامل" />
+          </div>
+
+          <div class="form-group">
+            <label for="accPhoneInput">رقم الجوال</label>
+            <input type="text" inputmode="tel" id="accPhoneInput" class="form-control" placeholder="05xxxxxxxx" />
+          </div>
+
+          <div class="form-group" id="openingBalanceGroup" style="display: none;">
+            <label for="accOpeningBalance">الرصيد المتبقي / المديونية للمورد</label>
+            <input type="text" inputmode="decimal" id="accOpeningBalance" class="form-control" value="0" />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="accNotesInput">ملاحظات</label>
+            <input type="text" id="accNotesInput" class="form-control" placeholder="أي ملاحظات إضافية" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="accountModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة سجل حركات الحساب -->
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 id="historyModalTitle">سجل المعاملات</h3>
+        <button type="button" class="close-modal" data-close="historyModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="history-search-box">
+          <input
+            type="text"
+            id="historySearchInput"
+            class="form-control"
+            placeholder="ابحث في سجل المعاملات (النوع، المبلغ، الطريقة، التفاصيل، التاريخ)..."
+          />
+        </div>
+        <div id="historyModalBody" class="table-wrap"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="historyModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      serverTimestamp,
+      initAppShell,
+      canEdit,
+      canDelete,
+      safeGetCollection,
+      computeTreasurySummary,
+      isActualSupplierSettlement,
+      isSupplierDeductionPayment,
+      isCustomerRefundPayment,
+      normalizeAccount,
+      accLabel,
+      toEnglishDigits,
+      normalizeInputDigits,
+      normalizeArabicName,
+      cleanPhone,
+      cleanStr,
+      escapeHtml,
+      toNumber,
+      fmtNum,
+      fmtSAR,
+      extractRecordMs,
+      formatDateISO,
+      showToast,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "ledgers",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (!activeUser) {
+      throw new Error("Unauthorized");
+    }
+
+    const currentUsername = cleanStr(activeUser.name || activeUser.username, "مستخدم النظام");
+    const allowEditRecords = canEdit(activeUser);
+    const allowDeleteRecords = canDelete(activeUser);
+
+    let currentTab = "customers";
+    let currentHistoryTargetId = null;
+    let manualAccounts = [];
+    let mergedCustomers = [];
+    let supplierAccounts = [];
+    let allInvoices = [];
+    let allLedgerPayments = [];
+    let actualSupplierSettlements = [];
+    let supplierDeductions = [];
+    let treasuryBalances = { cash: 0, network: 0 };
+
+    function updateMethodBalanceHint() {
+      const acc = normalizeAccount(document.getElementById("paymentMethodSelect").value);
+      const avail = treasuryBalances[acc] || 0;
+      const req = toNumber(document.getElementById("settlementAmount").value, 0);
+      const hintEl = document.getElementById("methodBalanceHint");
+
+      hintEl.textContent = `الرصيد المتاح في (${accLabel(acc)}): ${fmtNum(avail)} ر.س`;
+      if (req > 0 && req > avail) {
+        hintEl.textContent += " — تنبيه: المبلغ أكبر من الرصيد المتاح";
+        hintEl.className = "method-balance-hint warn";
+      } else {
+        hintEl.className = "method-balance-hint";
+      }
+    }
+
+    async function loadAllData() {
+      if (navigator.onLine) await flushSyncQueue();
+
+      try {
+        const [
+          ledgersList,
+          invoicesList,
+          paymentsList,
+          legacySupPays,
+          expensesList,
+          returnsList,
+          treasuryTx
+        ] = await Promise.all([
+          safeGetCollection("ledgers"),
+          safeGetCollection("invoices"),
+          safeGetCollection("ledger_payments"),
+          safeGetCollection("supplier_payments"),
+          safeGetCollection("expenses"),
+          safeGetCollection("returns"),
+          safeGetCollection("treasury_transactions")
+        ]);
+
+        // حساب أرصدة الكاش والشبكة عبر المحرك الموحد
+        const tre = computeTreasurySummary({
+          invoices: invoicesList,
+          expenses: expensesList,
+          ledgerPayments: paymentsList,
+          supplierPayments: legacySupPays,
+          returnsList,
+          treasuryTx
+        });
+        treasuryBalances = { cash: tre.cashBalance, network: tre.networkBalance };
+        updateMethodBalanceHint();
+
+        manualAccounts = [];
+        const rawCustomers = [];
+        supplierAccounts = [];
+
+        ledgersList.forEach((data) => {
+          const rawType = String(data.type || data.accountType || "customer").toLowerCase();
+          const normType = (rawType.includes("supplier") || rawType.includes("مورد")) ? "supplier" : "customer";
+          const item = {
+            ...data,
+            normType,
+            name: cleanStr(data.name, ""),
+            phone: cleanPhone(data.phone || ""),
+            balance: toNumber(data.balance ?? data.dueAmount, 0)
+          };
+          manualAccounts.push(item);
+          if (normType === "supplier") supplierAccounts.push(item);
+          else rawCustomers.push(item);
+        });
+
+        allInvoices = invoicesList
+          .filter((inv) => inv.status !== "cancelled" && !inv.deleted)
+          .map((inv) => ({
+            ...inv,
+            total: toNumber(inv.total, 0),
+            createdMs: extractRecordMs(inv)
+          }));
+
+        // دمج العملاء من ledgers والفواتير حسب الاسم الموحد
+        const customerMap = new Map();
+
+        rawCustomers.forEach((c) => {
+          const nKey = normalizeArabicName(c.name) || `id_${c.id}`;
+          customerMap.set(nKey, {
+            id: c.id,
+            ledgerId: c.id,
+            name: c.name || "عميل بدون اسم",
+            phone: c.phone || "",
+            notes: cleanStr(c.notes, ""),
+            purchasesTotal: 0,
+            invoicesCount: 0
+          });
+        });
+
+        allInvoices.forEach((inv) => {
+          const invName = cleanStr(inv.customerName || inv.customer || inv.clientName, "");
+          const invPhone = cleanPhone(inv.customerPhone || inv.phone || inv.clientPhone || "");
+          if (!invName && !invPhone) return;
+
+          const key = normalizeArabicName(invName) || `phone_only_${invPhone.replace(/\D+/g, "")}`;
+          if (customerMap.has(key)) {
+            const ex = customerMap.get(key);
+            if (!ex.phone && invPhone) ex.phone = invPhone;
+            ex.purchasesTotal += inv.total;
+            ex.invoicesCount += 1;
+          } else {
+            customerMap.set(key, {
+              id: `cust_${key}`,
+              ledgerId: null,
+              name: invName || `عميل (${invPhone})`,
+              phone: invPhone,
+              notes: "",
+              purchasesTotal: inv.total,
+              invoicesCount: 1
+            });
+          }
+        });
+
+        mergedCustomers = Array.from(customerMap.values()).sort((a, b) =>
+          a.name.localeCompare(b.name, "ar", { sensitivity: "base" })
+        );
+
+        supplierAccounts.sort((a, b) =>
+          a.name.localeCompare(b.name, "ar", { sensitivity: "base" })
+        );
+
+        allLedgerPayments = paymentsList
+          .filter((p) => !p.deleted)
+          .map((p) => ({
+            ...p,
+            amount: toNumber(p.amount, 0),
+            createdMs: extractRecordMs(p)
+          }))
+          .sort((a, b) => b.createdMs - a.createdMs);
+
+        // فصل السدادات النقدية/الشبكية الفعلية عن خصومات المرتجعات
+        actualSupplierSettlements = allLedgerPayments.filter(isActualSupplierSettlement);
+        supplierDeductions = allLedgerPayments.filter(isSupplierDeductionPayment);
+      } catch (err) {
+        console.error("Load ledgers error:", err);
+        showToast("حدث خطأ أثناء تحميل البيانات.", "err");
+      }
+    }
+
+    function updateStatsCards() {
+      const totalSales = allInvoices.reduce((sum, inv) => sum + inv.total, 0);
+      document.getElementById("totalCustomersSales").innerHTML = fmtSAR(totalSales);
+      document.getElementById("customersCountSub").textContent = `عدد العملاء: ${fmtNum(mergedCustomers.length)}`;
+
+      const paidSuppliers = actualSupplierSettlements.reduce((sum, s) => sum + s.amount, 0);
+      const deductionsTotal = supplierDeductions.reduce((sum, s) => sum + s.amount, 0);
+      const remainingSuppliers = supplierAccounts.reduce((sum, s) => sum + Math.max(0, s.balance), 0);
+      const totalDebtSuppliers = remainingSuppliers + paidSuppliers + deductionsTotal;
+
+      document.getElementById("totalSuppliersDebt").innerHTML = fmtSAR(totalDebtSuppliers);
+      document.getElementById("suppliersCountSub").textContent = `عدد الموردين: ${fmtNum(supplierAccounts.length)}`;
+      document.getElementById("totalSuppliersPaid").innerHTML = fmtSAR(paidSuppliers);
+      document.getElementById("suppliersDeductionsSub").textContent = deductionsTotal > 0
+        ? `بالإضافة لخصومات مرتجعات: ${fmtNum(deductionsTotal)} ر.س`
+        : "إجمالي الدفعات النقدية والشبكية الفعلية";
+      document.getElementById("totalSuppliersRemaining").innerHTML = fmtSAR(remainingSuppliers);
+    }
+
+    function supplierMatchesPayment(sup, pay) {
+      if (pay.accountId && pay.accountId === sup.id) return true;
+      const pNorm = normalizeArabicName(pay.accountName || pay.supplierName || "");
+      const sNorm = normalizeArabicName(sup.name || "");
+      return Boolean(pNorm && sNorm && pNorm === sNorm);
+    }
+
+    function renderAccountsTable() {
+      const wrap = document.getElementById("accountsTableWrap");
+      const q = toEnglishDigits(document.getElementById("searchInput").value).trim().toLowerCase();
+
+      if (currentTab === "customers") {
+        const filtered = mergedCustomers.filter((c) =>
+          !q || c.name.toLowerCase().includes(q) || c.phone.includes(q)
+        );
+
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">لا يوجد عملاء مطابقون للبحث.</div>`;
+          return;
+        }
+
+        const rows = filtered.map((cust) => {
+          const editBtn = cust.ledgerId && allowEditRecords
+            ? `<button type="button" class="btn btn-outline btn-xs" data-edit-acc="${escapeHtml(cust.ledgerId)}">تعديل</button>`
+            : "";
+          const delBtn = cust.ledgerId && allowDeleteRecords
+            ? `<button type="button" class="btn btn-danger-soft btn-xs" data-del-acc="${escapeHtml(cust.ledgerId)}">حذف</button>`
+            : "";
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(cust.name)}</strong></td>
+              <td><span class="phone-cell">${escapeHtml(cust.phone || "-")}</span></td>
+              <td>${fmtSAR(cust.purchasesTotal)}</td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-info-soft btn-xs" data-history-id="${escapeHtml(cust.id)}">السجل</button>
+                  ${editBtn}
+                  ${delBtn}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>اسم العميل</th>
+                <th>الجوال</th>
+                <th>إجمالي المشتريات</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        const filtered = supplierAccounts.filter((sup) =>
+          !q || sup.name.toLowerCase().includes(q) || sup.phone.includes(q)
+        );
+
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">لا يوجد موردون مطابقون للبحث.</div>`;
+          return;
+        }
+
+        const rows = filtered.map((sup) => {
+          const paidToSup = actualSupplierSettlements
+            .filter((s) => supplierMatchesPayment(sup, s))
+            .reduce((sum, s) => sum + s.amount, 0);
+          const dedToSup = supplierDeductions
+            .filter((s) => supplierMatchesPayment(sup, s))
+            .reduce((sum, s) => sum + s.amount, 0);
+          const remaining = Math.max(0, sup.balance);
+          const totalDebt = remaining + paidToSup + dedToSup;
+
+          const editBtn = allowEditRecords
+            ? `<button type="button" class="btn btn-outline btn-xs" data-edit-acc="${escapeHtml(sup.id)}">تعديل</button>`
+            : "";
+          const delBtn = allowDeleteRecords
+            ? `<button type="button" class="btn btn-danger-soft btn-xs" data-del-acc="${escapeHtml(sup.id)}">حذف</button>`
+            : "";
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(sup.name)}</strong>
+                ${sup.notes ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(cleanStr(sup.notes))}</div>` : ""}
+              </td>
+              <td><span class="phone-cell">${escapeHtml(sup.phone || "-")}</span></td>
+              <td>${fmtSAR(totalDebt)}</td>
+              <td>${fmtSAR(paidToSup)}</td>
+              <td>
+                <span class="badge ${remaining > 0 ? "badge-danger" : "badge-muted"}">
+                  ${fmtSAR(remaining)}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-info-soft btn-xs" data-history-id="${escapeHtml(sup.id)}">السجل</button>
+                  ${editBtn}
+                  ${delBtn}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>اسم المورد</th>
+                <th>الجوال</th>
+                <th>المديونية</th>
+                <th>المسدد</th>
+                <th>المتبقي</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function populateSuppliersDropdown() {
+      const sel = document.getElementById("supplierSelect");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- اختر المورد --</option>` +
+        supplierAccounts.map((sup) => {
+          const rem = fmtNum(Math.max(0, sup.balance));
+          return `<option value="${escapeHtml(sup.id)}">${escapeHtml(sup.name)} (المتبقي: ${rem} ريال)</option>`;
+        }).join("");
+      if (prev && supplierAccounts.some((s) => s.id === prev)) sel.value = prev;
+    }
+
+    function renderHistoryModalContent(id) {
+      const cust = mergedCustomers.find((c) => c.id === id || c.ledgerId === id);
+      const sup = supplierAccounts.find((s) => s.id === id);
+      const target = sup || cust;
+      if (!target) return;
+
+      const filterQ = toEnglishDigits(document.getElementById("historySearchInput").value).trim().toLowerCase();
+      document.getElementById("historyModalTitle").textContent = `سجل معاملات: ${target.name}`;
+      const body = document.getElementById("historyModalBody");
+
+      if (sup) {
+        const allEntries = allLedgerPayments
+          .filter((p) => !isCustomerRefundPayment(p) && supplierMatchesPayment(sup, p))
+          .map((p) => {
+            const isDed = isSupplierDeductionPayment(p);
+            const methodTxt = isDed ? "خصم مرتجع" : accLabel(normalizeAccount(p.paymentMethod || p.method));
+            return {
+              id: p.id,
+              isDed,
+              kind: isDed ? "خصم مدة متبقية" : "سداد مورد",
+              amount: p.amount,
+              method: methodTxt,
+              note: cleanStr(p.note, "-"),
+              dateStr: formatDateISO(p.createdMs),
+              ms: p.createdMs
+            };
+          })
+          .sort((a, b) => b.ms - a.ms);
+
+        const entries = filterQ
+          ? allEntries.filter((e) => `${e.kind} ${fmtNum(e.amount)} ${e.method} ${e.note} ${e.dateStr}`.toLowerCase().includes(filterQ))
+          : allEntries;
+
+        if (!entries.length) {
+          body.innerHTML = `<div class="empty-state">${filterQ ? "لا توجد معاملات مطابقة للبحث." : "لا توجد حركات مسجلة لهذا المورد حتى الآن."}</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الطريقة</th>
+                <th>التفاصيل</th>
+                <th>التاريخ</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map((e) => `
+                <tr>
+                  <td><span class="badge ${e.isDed ? "badge-warning" : "badge-success"}">${escapeHtml(e.kind)}</span></td>
+                  <td>${fmtSAR(e.amount)}</td>
+                  <td>${escapeHtml(e.method)}</td>
+                  <td>${escapeHtml(e.note)}</td>
+                  <td class="num">${escapeHtml(e.dateStr)}</td>
+                  <td>
+                    ${!e.isDed && allowDeleteRecords
+                      ? `<button type="button" class="icon-btn delete" data-del-settlement="${escapeHtml(e.id)}" title="حذف الدفعة">🗑️</button>`
+                      : `<span class="text-muted">-</span>`
+                    }
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      } else {
+        const cNorm = normalizeArabicName(cust.name);
+        const cPhoneDigits = (cust.phone || "").replace(/\D+/g, "");
+        const allEntries = allInvoices
+          .filter((inv) => {
+            const invNorm = normalizeArabicName(inv.customerName || inv.customer || "");
+            if (invNorm) return Boolean(cNorm) && invNorm === cNorm;
+            const invPhone = cleanPhone(inv.customerPhone || inv.phone || "").replace(/\D+/g, "");
+            return !cNorm && Boolean(cPhoneDigits) && invPhone === cPhoneDigits;
+          })
+          .map((inv) => ({
+            kind: "فاتورة مبيعات",
+            amount: inv.total,
+            method: accLabel(normalizeAccount(inv.paymentMethod)),
+            note: `فاتورة رقم ${cleanStr(inv.invoiceNumber || inv.id.slice(0, 6))}`,
+            dateStr: formatDateISO(inv.createdMs),
+            ms: inv.createdMs
+          }))
+          .sort((a, b) => b.ms - a.ms);
+
+        const entries = filterQ
+          ? allEntries.filter((e) => `${e.kind} ${fmtNum(e.amount)} ${e.method} ${e.note} ${e.dateStr}`.toLowerCase().includes(filterQ))
+          : allEntries;
+
+        if (!entries.length) {
+          body.innerHTML = `<div class="empty-state">${filterQ ? "لا توجد معاملات مطابقة للبحث." : "لا توجد فواتير مسجلة لهذا العميل حتى الآن."}</div>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>الطريقة</th>
+                <th>التفاصيل</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map((e) => `
+                <tr>
+                  <td><span class="badge badge-info">${escapeHtml(e.kind)}</span></td>
+                  <td>${fmtSAR(e.amount)}</td>
+                  <td>${escapeHtml(e.method)}</td>
+                  <td>${escapeHtml(e.note)}</td>
+                  <td class="num">${escapeHtml(e.dateStr)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function openAccountModal(type, account = null) {
+      document.getElementById("accountTypeInput").value = type;
+      document.getElementById("editAccountId").value = account ? account.id : "";
+      document.getElementById("accNameInput").value = account ? account.name : "";
+      document.getElementById("accPhoneInput").value = account ? account.phone : "";
+      document.getElementById("accNotesInput").value = account ? cleanStr(account.notes) : "";
+      document.getElementById("accOpeningBalance").value = account ? String(Math.max(0, account.balance || 0)) : "0";
+
+      const isSup = type === "supplier";
+      document.getElementById("openingBalanceGroup").style.display = isSup ? "block" : "none";
+      document.getElementById("accountModalTitle").textContent = account
+        ? (isSup ? "تعديل بيانات مورد" : "تعديل بيانات عميل")
+        : (isSup ? "إضافة مورد جديد" : "إضافة عميل جديد");
+
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    async function deleteSettlement(settlementId) {
+      if (!allowDeleteRecords) { showToast("ليس لديك صلاحية حذف الدفعات.", "err"); return; }
+      const item = actualSupplierSettlements.find((s) => s.id === settlementId);
+      if (!item) return;
+
+      if (!confirm(`هل أنت متأكد من حذف دفعة "${item.accountName || "المورد"}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ إلى رصيد المورد والخزينة.`)) {
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(db, "ledger_payments", settlementId));
+
+        const targetSup = supplierAccounts.find((s) => supplierMatchesPayment(s, item));
+        if (targetSup) {
+          const restored = Number((Math.max(0, targetSup.balance) + item.amount).toFixed(2));
+          await updateDoc(doc(db, "ledgers", targetSup.id), {
+            balance: restored,
+            dueAmount: restored,
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        await logActivity({
+          category: "ledgers",
+          action: "حذف دفعة سداد مورد",
+          details: `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${cleanStr(item.accountName, "-")}) وإرجاع الرصيد للخزينة`,
+          target: settlementId
+        });
+
+        showToast("تم حذف الدفعة وتحديث رصيد المورد والخزينة.");
+        await refreshPage();
+      } catch (err) {
+        console.error("Delete settlement error:", err);
+        showToast("تعذر حذف الدفعة.", "err");
+      }
+    }
+
+    async function removeAccount(id) {
+      if (!allowDeleteRecords) { showToast("ليس لديك صلاحية الحذف.", "err"); return; }
+      const acc = manualAccounts.find((a) => a.id === id);
+      if (!acc) return;
+      if (!confirm(`هل أنت متأكد من حذف "${acc.name}"؟`)) return;
+      const typeLabel = acc.normType === "supplier" ? "مورد" : "عميل";
+      try {
+        await deleteDoc(doc(db, "ledgers", id));
+        await logActivity({
+          category: "ledgers",
+          action: `حذف ${typeLabel}`,
+          details: `حذف ${typeLabel}: ${acc.name}`,
+          target: id
+        });
+        showToast("تم الحذف بنجاح.");
+        await refreshPage();
+      } catch (err) {
+        console.error("Delete account error:", err);
+        showToast("تعذر حذف السجل.", "err");
+      }
+    }
+
+    async function refreshPage() {
+      await loadAllData();
+      populateSuppliersDropdown();
+      updateStatsCards();
+      renderAccountsTable();
+      if (currentHistoryTargetId && document.getElementById("historyModal").classList.contains("open")) {
+        renderHistoryModalContent(currentHistoryTargetId);
+      }
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderAccountsTable();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      renderAccountsTable();
+    });
+
+    ["settlementAmount", "accPhoneInput", "accOpeningBalance"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        normalizeInputDigits(e.target);
+        if (id === "settlementAmount") updateMethodBalanceHint();
+      });
+    });
+
+    document.getElementById("paymentMethodSelect").addEventListener("change", updateMethodBalanceHint);
+
+    document.getElementById("openAddCustomerBtn").addEventListener("click", () => openAccountModal("customer"));
+    document.getElementById("openAddSupplierBtn").addEventListener("click", () => openAccountModal("supplier"));
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-close");
+        document.getElementById(targetId).classList.remove("open");
+        if (targetId === "historyModal") currentHistoryTargetId = null;
+      });
+    });
+
+    document.getElementById("accountsTableWrap").addEventListener("click", (e) => {
+      const hBtn = e.target.closest("[data-history-id]");
+      if (hBtn) {
+        currentHistoryTargetId = hBtn.getAttribute("data-history-id");
+        document.getElementById("historySearchInput").value = "";
+        renderHistoryModalContent(currentHistoryTargetId);
+        document.getElementById("historyModal").classList.add("open");
+        return;
+      }
+      const eBtn = e.target.closest("[data-edit-acc]");
+      if (eBtn) {
+        const acc = manualAccounts.find((a) => a.id === eBtn.getAttribute("data-edit-acc"));
+        if (acc) openAccountModal(acc.normType, acc);
+        return;
+      }
+      const dBtn = e.target.closest("[data-del-acc]");
+      if (dBtn) {
+        removeAccount(dBtn.getAttribute("data-del-acc"));
+      }
+    });
+
+    document.getElementById("historyModalBody").addEventListener("click", (e) => {
+      const dBtn = e.target.closest("[data-del-settlement]");
+      if (dBtn) deleteSettlement(dBtn.getAttribute("data-del-settlement"));
+    });
+
+    document.getElementById("historySearchInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      if (currentHistoryTargetId) renderHistoryModalContent(currentHistoryTargetId);
+    });
+
+    document.getElementById("supplierSettlementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const supplierId = document.getElementById("supplierSelect").value;
+      const amount = toNumber(document.getElementById("settlementAmount").value, 0);
+      const paymentMethod = normalizeAccount(document.getElementById("paymentMethodSelect").value);
+      const note = cleanStr(document.getElementById("settlementNote").value, "");
+
+      if (!supplierId || amount <= 0) {
+        showToast("يرجى اختيار المورد وإدخال مبلغ صحيح أكبر من صفر.", "err");
+        return;
+      }
+
+      const targetSup = supplierAccounts.find((s) => s.id === supplierId);
+      if (!targetSup) { showToast("المورد المحدد غير موجود.", "err"); return; }
+
+      const avail = treasuryBalances[paymentMethod] || 0;
+      if (amount > avail) {
+        const proceed = confirm(
+          `تنبيه: الرصيد المتاح في (${accLabel(paymentMethod)}) هو ${fmtNum(avail)} ر.س والمبلغ المطلوب ${fmtNum(amount)} ر.س. هل تريد المتابعة؟`
+        );
+        if (!proceed) return;
+      }
+
+      const btn = document.getElementById("saveSettlementBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التسجيل...";
+
+      try {
+        const payRef = await addDoc(collection(db, "ledger_payments"), {
+          partyType: "supplier",
+          accountType: "supplier",
+          entryType: "supplier_settlement",
+          accountId: supplierId,
+          accountName: targetSup.name,
+          amount,
+          paymentMethod,
+          note,
+          createdBy: currentUsername,
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+
+        const newBalance = Number(Math.max(0, targetSup.balance - amount).toFixed(2));
+        await updateDoc(doc(db, "ledgers", supplierId), {
+          balance: newBalance,
+          dueAmount: newBalance,
+          updatedAt: serverTimestamp()
+        });
+
+        await logActivity({
+          category: "ledgers",
+          action: "تسجيل سداد مورد",
+          details: `سداد بقيمة ${fmtNum(amount)} (${accLabel(paymentMethod)}) للمورد (${targetSup.name})${note ? ` — ${note}` : ""}`,
+          target: payRef.id
+        });
+
+        document.getElementById("settlementAmount").value = "";
+        document.getElementById("settlementNote").value = "";
+        showToast("تم تسجيل سداد المورد وخصمه من الرصيد بنجاح.");
+        await refreshPage();
+      } catch (err) {
+        console.error("Save settlement error:", err);
+        showToast("تعذر حفظ عملية السداد.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 تسجيل سداد المورد وخصمه من الرصيد";
+      }
+    });
+
+    document.getElementById("accountForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("editAccountId").value;
+      const type = document.getElementById("accountTypeInput").value;
+      const name = cleanStr(document.getElementById("accNameInput").value);
+      const phone = cleanPhone(document.getElementById("accPhoneInput").value);
+      const notes = cleanStr(document.getElementById("accNotesInput").value);
+      const openingBalance = type === "supplier"
+        ? Math.max(0, toNumber(document.getElementById("accOpeningBalance").value, 0))
+        : 0;
+
+      if (!name) { showToast("يرجى إدخال الاسم.", "err"); return; }
+
+      if (!editId) {
+        const duplicate = manualAccounts.some(
+          (a) => a.normType === type && normalizeArabicName(a.name) === normalizeArabicName(name)
+        );
+        if (duplicate) { showToast("هذا الاسم مسجل بالفعل.", "err"); return; }
+      }
+
+      const typeLabel = type === "supplier" ? "مورد" : "عميل";
+      try {
+        if (editId) {
+          const payload = { name, phone, notes, updatedAt: serverTimestamp() };
+          if (type === "supplier") {
+            payload.balance = openingBalance;
+            payload.dueAmount = openingBalance;
+          }
+          await updateDoc(doc(db, "ledgers", editId), payload);
+
+          await logActivity({
+            category: "ledgers",
+            action: `تعديل بيانات ${typeLabel}`,
+            details: `تعديل بيانات ${typeLabel}: ${name}${phone ? ` (${phone})` : ""}`,
+            target: editId
+          });
+          showToast("تم تحديث البيانات بنجاح.");
+        } else {
+          const ref = await addDoc(collection(db, "ledgers"), {
+            type,
+            accountType: type,
+            name,
+            phone,
+            notes,
+            balance: openingBalance,
+            dueAmount: openingBalance,
+            createdAtMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+
+          await logActivity({
+            category: "ledgers",
+            action: `إضافة ${typeLabel}`,
+            details: `إضافة ${typeLabel} جديد: ${name}${phone ? ` (${phone})` : ""}`,
+            target: ref.id
+          });
+          showToast("تمت الإضافة بنجاح.");
+        }
+
+        document.getElementById("accountModal").classList.remove("open");
+        await refreshPage();
+      } catch (err) {
+        console.error("Save account error:", err);
+        showToast("حدث خطأ أثناء الحفظ.", "err");
+      }
+    });
+
+    refreshPage();
+  </script>
+</body>
+</html>
