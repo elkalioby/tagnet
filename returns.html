@@ -466,6 +466,7 @@
       canEdit,
       canDelete,
       getRoleLabel,
+      getSimStateKind,
       toEnglishDigits,
       normalizeInputDigits,
       normalizeArabicName,
@@ -828,7 +829,25 @@
         return;
       }
 
-      matchedSim = { ...found, serial: cleanSerial(found.serial ?? found.id) };
+      const serCheck = cleanSerial(found.serial ?? found.id);
+      const alreadyDamaged =
+        getSimStateKind(found, returnsData) === "damaged" ||
+        returnsData.some((r) => cleanSerial(r?.serial || "") === serCheck);
+      if (alreadyDamaged) {
+        matchedSim = null;
+        currentCalc = null;
+        customCustomerRefundOverride = null;
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
+        dmgNote.style.display = "none";
+        saveBtn.disabled = true;
+        box.style.display = "block";
+        box.className = "found-box not-found";
+        box.textContent = `هذه الشريحة (${serCheck}) مسجلة مسبقاً كـ "تالف / مرتجع" ولا يمكن تسجيل مرتجع مكرر لها.`;
+        return;
+      }
+
+      matchedSim = { ...found, serial: serCheck };
       customCustomerRefundOverride = null;
       const invInfo = getSimInvoiceInfo(matchedSim);
       const custInfo = extractSimCustomerInfo(matchedSim);
@@ -1603,16 +1622,14 @@
             getDocs(collection(db, "invoices"))
           ]);
 
-          const simMap = new Map();
-          simsData.forEach((s) => { const k = cleanSerial(s.serial ?? s.id); if (k) simMap.set(k, { ...s, serial: k }); });
+          const cloudSims = [];
           sSnap.forEach((d) => {
             const data = d.data();
             const key = cleanSerial(data.serial ?? d.id);
             if (!key) return;
-            const prev = simMap.get(key);
-            if (!prev || (data.updatedAt || 0) >= (prev.updatedAt || 0)) simMap.set(key, { ...data, serial: key });
+            cloudSims.push({ ...data, serial: key });
           });
-          simsData = Array.from(simMap.values());
+          simsData = cloudSims;
           localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
 
           ledgersRecords = lSnap.docs.map((d) => ({ ...d.data(), id: String(d.data().id || d.id) }));
@@ -1621,15 +1638,13 @@
           invoicesRecords = invSnap.docs.map((d) => ({ ...d.data(), id: String(d.data().id || d.id) }));
           localStorage.setItem(LOCAL_INVOICES_KEY, JSON.stringify(invoicesRecords));
 
-          const retMap = new Map();
-          returnsData.forEach((r) => { if (r.id) retMap.set(String(r.id), r); });
+          const cloudRets = [];
           rSnap.forEach((d) => {
             const data = d.data();
             const key = String(data.id || d.id);
-            const prev = retMap.get(key);
-            if (!prev || (data.updatedAt || 0) >= (prev.updatedAt || 0)) retMap.set(key, { ...data, id: key });
+            cloudRets.push({ ...data, id: key });
           });
-          returnsData = Array.from(retMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          returnsData = cloudRets.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           localStorage.setItem(LOCAL_RETURNS_KEY, JSON.stringify(returnsData));
         } catch (err) {
           console.error("Load returns error:", err);

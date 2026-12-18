@@ -552,6 +552,7 @@
       canEdit,
       canDelete,
       getRoleLabel,
+      getSimStateKind,
       toEnglishDigits,
       normalizeInputDigits,
       normalizeArabicName,
@@ -643,29 +644,8 @@
       }
     }
 
-    function getSimStateKind(item) {
-      const ser = cleanSerial(item?.serial ?? item?.id ?? "");
-      const rawStatus = String(item?.status || "").trim().toLowerCase();
-
-      if (
-        ["damaged", "تالف", "تالفة", "returned", "return", "مرتجع", "مرتجعة"].includes(rawStatus) ||
-        item?.condition === "damaged"
-      ) {
-        return "damaged";
-      }
-
-      const isIssuedAsReplacement =
-        Boolean(item?.assignedForReturnOf) ||
-        ["compensated", "replacement", "compensated_replacement", "مصروفة كتعويض", "تعويض"].includes(rawStatus) ||
-        (ser && returnsData.some((r) => cleanSerial(r?.replacementSerial || "") === ser));
-
-      if (isIssuedAsReplacement) return "replaced";
-      if (["sold", "مباع", "مباعة", "تم بيعها"].includes(rawStatus)) return "sold";
-      return "available";
-    }
-
     function getSimStatusBadgeHtml(item) {
-      const kind = getSimStateKind(item);
+      const kind = getSimStateKind(item, returnsData);
       if (kind === "damaged") return `<span class="badge badge-danger">تالف</span>`;
       if (kind === "replaced") return `<span class="badge badge-info">استبدال</span>`;
       if (kind === "sold") return `<span class="badge badge-success">مباع</span>`;
@@ -673,7 +653,7 @@
     }
 
     function updateAvailableStockCounter() {
-      const avail = simsData.filter((s) => getSimStateKind(s) === "available").length;
+      const avail = simsData.filter((s) => getSimStateKind(s, returnsData) === "available").length;
       document.getElementById("availableStockSummary").textContent = `إجمالي المتاح في المخزن (${fmtNum(avail)})`;
     }
 
@@ -1270,18 +1250,14 @@
           returnsData = retSnap.docs.map((d) => ({ ...d.data(), id: String(d.data().id || d.id) }));
           localStorage.setItem(LOCAL_RETURNS_KEY, JSON.stringify(returnsData));
 
-          const cloudMap = new Map();
-          simsData.forEach((s) => { const k = cleanSerial(s.serial); if (k) cloudMap.set(k, s); });
+          const cloudList = [];
           simsSnap.forEach((d) => {
             const sData = d.data();
             const key = cleanSerial(sData.serial || d.id);
             if (!key) return;
-            const ex = cloudMap.get(key);
-            if (!ex || (sData.updatedAt || 0) >= (ex.updatedAt || 0)) {
-              cloudMap.set(key, { ...sData, serial: key });
-            }
+            cloudList.push({ ...sData, serial: key });
           });
-          simsData = Array.from(cloudMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          simsData = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
         } catch (err) {
           console.error("Load sims cloud error:", err);
