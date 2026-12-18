@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+
+  <style>
+    /* تنسيقات خاصة بلوحة التحكم */
+    .treasury-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .treasury-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .treasury-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 5px;
+      height: 100%;
+    }
+
+    .treasury-card.cash::before { background: var(--success); }
+    .treasury-card.network::before { background: var(--primary); }
+
+    .treasury-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .treasury-value {
+      font-size: 25px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .treasury-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .treasury-open-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .treasury-open-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .action-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .stock-breakdown-section {
+      margin-bottom: 22px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading-row h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .stock-breakdown-grid,
+    .panels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .breakdown-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .breakdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .breakdown-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .breakdown-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .breakdown-card.devices-card .breakdown-icon {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .breakdown-header h4 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .total-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--success-bg);
+      color: var(--success-text);
+      white-space: nowrap;
+    }
+
+    .breakdown-card.devices-card .total-chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .scroll-table-wrap {
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .scroll-table-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .devices-card .count-badge {
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+
+    .breakdown-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .breakdown-footer strong {
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    @media (max-width: 1100px) {
+      .quick-actions,
+      .stock-breakdown-grid,
+      .panels-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .quick-actions,
+      .treasury-grid,
+      .stock-breakdown-grid,
+      .panels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- المحتوى الرئيسي (القائمة الجانبية تُحقن تلقائياً عبر app-core.js) -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>لوحة التحكم الرئيسية</h2>
+          <p>ملخص فوري لحركة المخزون والمبيعات وأرصدة الكاش والشبكة والتنبيهات في تاج النت</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <!-- أيقونة جرس الإشعارات والقائمة المنبثقة (تُدار عبر app-core.js) -->
+        <div id="notifBellWrap" class="notif-wrap"></div>
+        <span class="date-badge" id="todayDate">--</span>
+        <button type="button" id="refreshDashBtn" class="btn btn-outline btn-sm">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <!-- أرصدة الخزينة والشبكة -->
+    <section class="treasury-grid" aria-label="أرصدة الكاش والشبكة">
+      <div class="treasury-card cash">
+        <div>
+          <div class="treasury-title">💵 رصيد الخزينة (كاش)</div>
+          <div class="treasury-value pos" id="dashCashBalance">0</div>
+          <div class="treasury-sub" id="dashCashSub">مطابق لحركة الخزينة بعد المصروفات وسدادات الموردين والمرتجعات</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">الخزينة ←</a>
+      </div>
+
+      <div class="treasury-card network">
+        <div>
+          <div class="treasury-title">💳 رصيد الشبكة (البنك)</div>
+          <div class="treasury-value info-c" id="dashNetworkBalance">0</div>
+          <div class="treasury-sub" id="dashNetworkSub">مطابق لحركة الشبكة والتحويلات والمدفوعات</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">الخزينة ←</a>
+      </div>
+    </section>
+
+    <!-- أزرار الوصول السريع -->
+    <section class="quick-actions" id="quickActionsBar">
+      <a href="pos.html" class="action-btn" data-perm-link="pos">
+        <span class="action-icon">🧾</span>
+        <span>فاتورة بيع جديدة</span>
+      </a>
+      <a href="sims.html" class="action-btn" data-perm-link="sims">
+        <span class="action-icon">📱</span>
+        <span>إضافة شرائح بيانات</span>
+      </a>
+      <a href="devices.html" class="action-btn" data-perm-link="devices">
+        <span class="action-icon">📶</span>
+        <span>إضافة راوتر / مقوي</span>
+      </a>
+      <a href="expenses.html" class="action-btn" data-perm-link="expenses">
+        <span class="action-icon">💸</span>
+        <span>تسجيل مصروف</span>
+      </a>
+    </section>
+
+    <!-- بطاقات الملخصات الأربع -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي الشرائح المتاحة في المخزن</span>
+          <span class="stat-emoji">📱</span>
+        </div>
+        <div class="stat-value" id="availableSimsCount">0</div>
+        <div class="stat-sub" id="simsSubText">جاهزة للبيع والتفعيل</div>
+      </div>
+
+      <div class="stat-card teal">
+        <div class="stat-top">
+          <span class="stat-title">الروترات والمقويات المتاحة في المخزن</span>
+          <span class="stat-emoji">📶</span>
+        </div>
+        <div class="stat-value" id="availableDevicesCount">0</div>
+        <div class="stat-sub" id="devicesSubText">متوفرة بالسيريال والـ IMEI</div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-top">
+          <span class="stat-title">صافي المبيعات</span>
+          <span class="stat-emoji">💵</span>
+        </div>
+        <div class="stat-value" id="totalSalesAmount">0</div>
+        <div class="stat-sub" id="salesCountSub">عدد الفواتير: 0</div>
+      </div>
+
+      <div class="stat-card amber">
+        <div class="stat-top">
+          <span class="stat-title">مستحقات الموردين</span>
+          <span class="stat-emoji">📒</span>
+        </div>
+        <div class="stat-value" id="supplierPayablesAmount">0</div>
+        <div class="stat-sub" id="suppliersPayablesSub">المبالغ المستحقة للموردين</div>
+      </div>
+    </section>
+
+    <!-- إحصائيات المتاح في المخزن -->
+    <section class="stock-breakdown-section" aria-label="إحصائيات المتاح في المخزن">
+      <div class="section-heading-row">
+        <h3>📦 إحصائيات المتاح في المخزن</h3>
+        <span class="section-pill">محتسبة بناءً على المتاح فقط (غير المباع وغير التالف)</span>
+      </div>
+
+      <div class="stock-breakdown-grid">
+        <div class="breakdown-card sims-card">
+          <div class="breakdown-header">
+            <div class="breakdown-title-wrap">
+              <span class="breakdown-icon">📱</span>
+              <h4>الشرائح المتاحة في المخزن</h4>
+            </div>
+            <span class="total-chip" id="simsAvailableChip">المتاح: 0</span>
+          </div>
+
+          <input
+            type="text"
+            id="searchSimsBreakdown"
+            class="form-control"
+            style="height:38px;"
+            placeholder="تصفية بالمشغل..."
+          />
+
+          <div class="table-wrap scroll-table-wrap" id="simsBreakdownWrap">
+            <div class="empty-state">جاري تحميل إحصائيات الشرائح المتاحة...</div>
+          </div>
+        </div>
+
+        <div class="breakdown-card devices-card">
+          <div class="breakdown-header">
+            <div class="breakdown-title-wrap">
+              <span class="breakdown-icon">📶</span>
+              <h4>الروترات والمقويات المتاحة في المخزن</h4>
+            </div>
+            <span class="total-chip" id="devicesAvailableChip">المتاح: 0</span>
+          </div>
+
+          <input
+            type="text"
+            id="searchDevicesBreakdown"
+            class="form-control"
+            style="height:38px;"
+            placeholder="تصفية بالصنف أو الموديل..."
+          />
+
+          <div class="table-wrap scroll-table-wrap" id="devicesBreakdownWrap">
+            <div class="empty-state">جاري تحميل إحصائيات الروترات المتاحة...</div>
+          </div>
+
+          <div class="breakdown-footer">
+            <span id="devicesBreakdownGroupsInfo">عدد المجموعات: 0</span>
+            <span>إجمالي المتاح: <strong id="devicesBreakdownTotalNum">0</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- آخر الفواتير وتنبيهات المخزون -->
+    <section class="panels-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>آخر فواتير المبيعات</h3>
+          <a href="pos.html" class="panel-link" data-perm-link="pos">عرض الكل ←</a>
+        </div>
+        <div id="recentInvoicesWrap" class="table-wrap scroll-table-wrap">
+          <div class="empty-state">جاري تحميل الفواتير من قاعدة البيانات...</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>ملخص المخزون والتنبيهات</h3>
+          <a href="devices.html" class="panel-link" data-perm-link="devices">إدارة المخزون ←</a>
+        </div>
+        <div id="alertsWrap" class="table-wrap scroll-table-wrap">
+          <div class="empty-state">جاري فحص حالة المخزون...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      db,
+      collection,
+      getDocs,
+      initAppShell,
+      hasPermission,
+      safeGetCollection,
+      getSimStateKind,
+      computeTreasurySummary,
+      buildSystemNotifications,
+      mountNotificationBell,
+      toEnglishDigits,
+      normalizeInputDigits,
+      cleanSerial,
+      cleanStr,
+      escapeHtml,
+      toNumber,
+      fmtNum,
+      fmtSAR,
+      extractRecordMs,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "dashboard",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (activeUser) {
+      // إخفاء الروابط السريعة غير المصرح بها للموظف
+      document.querySelectorAll("[data-perm-link]").forEach((el) => {
+        const perm = el.getAttribute("data-perm-link");
+        if (perm && !hasPermission(perm, activeUser)) {
+          el.style.display = "none";
+        }
+      });
+
+      // تاريخ اليوم ميلادي بالأرقام الإنجليزية
+      const formattedDate = new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      }).format(new Date());
+      document.getElementById("todayDate").textContent = toEnglishDigits(formattedDate);
+
+      // إظهار أيقونة الجرس مبدئياً قبل وصول البيانات
+      mountNotificationBell("notifBellWrap", { totalCount: 0, groups: [] });
+
+      loadDashboardData();
+    }
+
+    const LOW_STOCK_THRESHOLD = 5;
+    let availableSimsBreakdownRows = [];
+    let availableDevicesBreakdownRows = [];
+
+    function isDeviceAvailableRecord(dev) {
+      const st = String(dev?.status ?? "available").trim().toLowerCase();
+      if (["sold", "مباع", "مباعة", "returned", "مرتجع", "damaged", "تالف", "warranty", "ضمان"].includes(st)) {
+        return false;
+      }
+      return st === "" || st === "available" || st === "متاح" || st === "متاحة";
+    }
+
+    function mergeByKey(cloudList, localList, keyFn) {
+      const map = new Map();
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        const key = keyFn(item);
+        if (key) map.set(key, item);
+      });
+      (Array.isArray(cloudList) ? cloudList : []).forEach((item) => {
+        const key = keyFn(item);
+        if (!key) return;
+        const existing = map.get(key);
+        if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+          map.set(key, item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    async function fetchCloudWithFallback(colName, localList) {
+      if (!navigator.onLine) return Array.isArray(localList) ? localList : [];
+      try {
+        const snap = await getDocs(collection(db, colName));
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        return list;
+      } catch (_) {
+        return Array.isArray(localList) ? localList : [];
+      }
+    }
+
+    function renderSimsBreakdown() {
+      const wrap = document.getElementById("simsBreakdownWrap");
+      const q = toEnglishDigits(document.getElementById("searchSimsBreakdown").value).trim().toLowerCase();
+      const filtered = availableSimsBreakdownRows.filter((row) =>
+        !q || row.carrier.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد شرائح متاحة مطابقة في المخزن حالياً.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>المشغل</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map((row) => `
+              <tr>
+                <td><strong>${escapeHtml(row.carrier)}</strong></td>
+                <td><span class="count-badge">${fmtNum(row.count)}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderDevicesBreakdown() {
+      const wrap = document.getElementById("devicesBreakdownWrap");
+      const q = toEnglishDigits(document.getElementById("searchDevicesBreakdown").value).trim().toLowerCase();
+      const filtered = availableDevicesBreakdownRows.filter((row) =>
+        !q || row.category.toLowerCase().includes(q) || row.model.toLowerCase().includes(q)
+      );
+
+      const filteredTotal = filtered.reduce((acc, r) => acc + r.count, 0);
+      document.getElementById("devicesBreakdownGroupsInfo").textContent = `عدد المجموعات: ${fmtNum(filtered.length)}`;
+      document.getElementById("devicesBreakdownTotalNum").textContent = fmtNum(filteredTotal);
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد روترات أو مقويات متاحة مطابقة في المخزن حالياً.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>الموديل</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map((row) => `
+              <tr>
+                <td><strong>${escapeHtml(row.category)}</strong></td>
+                <td>${escapeHtml(row.model)}</td>
+                <td><span class="count-badge">${fmtNum(row.count)}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRecentInvoices(invoices) {
+      const wrap = document.getElementById("recentInvoicesWrap");
+      if (!invoices.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد فواتير مسجلة حتى الآن.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>العميل</th>
+              <th>رقم الجوال</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${invoices.map((inv) => {
+              const phone = cleanStr(inv.customerPhone || inv.phone || inv.mobile, "—");
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(cleanStr(inv.invoiceNumber || inv.id.slice(0, 6)))}</strong></td>
+                  <td>${escapeHtml(cleanStr(inv.customerName, "عميل نقدي"))}</td>
+                  <td><span class="phone-cell">${escapeHtml(phone)}</span></td>
+                  <td>${fmtSAR(inv.total)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevicesTotal) {
+      const wrap = document.getElementById("alertsWrap");
+      const alerts = [];
+
+      if (availableDevicesTotal === 0 && !lowDeviceGroups.length) {
+        alerts.push({ label: "نفاذ الأجهزة", title: "روترات ومقويات الشبكة", count: 0 });
+      }
+
+      lowDeviceGroups.forEach((d) => {
+        alerts.push({ label: "أجهزة منخفضة", title: `${d.category} - ${d.model}`, count: d.count });
+      });
+
+      lowSimGroups.forEach((g) => {
+        alerts.push({ label: "شرائح منخفضة", title: `${g.carrier} - ${g.duration}`, count: g.count });
+      });
+
+      if (!alerts.length) {
+        wrap.innerHTML = `<div class="empty-state">✅ لا توجد مجموعات أقل من 5 قطع في الشرائح أو الروترات.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>التنبيه</th>
+              <th>البيان</th>
+              <th>المتبقي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${alerts.map((a) => `
+              <tr>
+                <td><span class="badge badge-danger">${escapeHtml(a.label)}</span></td>
+                <td><strong>${escapeHtml(a.title)}</strong></td>
+                <td><span class="badge badge-danger">${fmtNum(a.count)} قطعة</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function loadDashboardData() {
+      if (navigator.onLine) await flushSyncQueue();
+
+      let localSims = [], localDevices = [], localReturns = [];
+      try { localSims = JSON.parse(localStorage.getItem("tajnet_sims_list") || "[]"); } catch (_) {}
+      try { localDevices = JSON.parse(localStorage.getItem("tajnet_devices_list") || "[]"); } catch (_) {}
+      try { localReturns = JSON.parse(localStorage.getItem("tajnet_returns_list") || "[]"); } catch (_) {}
+
+      try {
+        const [
+          cloudSims,
+          cloudDevices,
+          cloudInvoices,
+          cloudExpenses,
+          cloudLedgers,
+          cloudLedgerPayments,
+          cloudSupplierPayments,
+          returnsList,
+          cloudTreasuryTx
+        ] = await Promise.all([
+          safeGetCollection("sims"),
+          safeGetCollection("devices"),
+          safeGetCollection("invoices"),
+          safeGetCollection("expenses"),
+          safeGetCollection("ledgers"),
+          safeGetCollection("ledger_payments"),
+          safeGetCollection("supplier_payments"),
+          fetchCloudWithFallback("returns", localReturns),
+          safeGetCollection("treasury_transactions")
+        ]);
+
+        // تحديث الكاش المحلي للمرتجعات عند الاتصال
+        if (navigator.onLine) {
+          try { localStorage.setItem("tajnet_returns_list", JSON.stringify(returnsList)); } catch (_) {}
+        }
+
+        const allSims = mergeByKey(cloudSims, localSims, (s) => cleanSerial(s?.serial ?? s?.id));
+        const allDevices = mergeByKey(cloudDevices, localDevices, (d) => cleanSerial(d?.imei ?? d?.id));
+
+        // 1. تحديث جرس الإشعارات (تعويضات الموردين المعلّقة + طلبات تسليم العهد المعلّقة + أي مزوّدات مستقبلية)
+        const notifData = buildSystemNotifications({
+          returnsList,
+          treasuryTx: cloudTreasuryTx,
+          user: activeUser
+        });
+        mountNotificationBell("notifBellWrap", notifData);
+
+        // 2. إحصائيات الشرائح (متاح / مباع / تالف)
+        let availableSims = 0, soldSims = 0, damagedSims = 0;
+        const simCarrierMap = new Map();
+        const simAlertMap = new Map();
+
+        allSims.forEach((item) => {
+          const kind = getSimStateKind(item, returnsList);
+          if (kind === "available") {
+            availableSims++;
+            const carrier = cleanStr(item.carrier, "غير محدد");
+            const duration = cleanStr(item.duration, "غير محدد");
+            simCarrierMap.set(carrier, (simCarrierMap.get(carrier) || 0) + 1);
+            const aKey = `${carrier}|||${duration}`;
+            if (!simAlertMap.has(aKey)) simAlertMap.set(aKey, { carrier, duration, count: 0 });
+            simAlertMap.get(aKey).count++;
+          } else if (kind === "sold") {
+            soldSims++;
+          } else if (kind === "damaged") {
+            damagedSims++;
+          }
+        });
+
+        availableSimsBreakdownRows = Array.from(simCarrierMap.entries())
+          .map(([carrier, count]) => ({ carrier, count }))
+          .sort((a, b) => a.carrier.localeCompare(b.carrier, "ar"));
+
+        const lowSimGroups = Array.from(simAlertMap.values())
+          .filter((g) => g.count < LOW_STOCK_THRESHOLD)
+          .sort((a, b) => a.count - b.count || a.carrier.localeCompare(b.carrier, "ar"));
+
+        document.getElementById("availableSimsCount").textContent = fmtNum(availableSims);
+        document.getElementById("simsSubText").textContent =
+          `مباع: ${fmtNum(soldSims)} | تالف: ${fmtNum(damagedSims)} | المسجل: ${fmtNum(allSims.length)}`;
+        document.getElementById("simsAvailableChip").textContent = `المتاح: ${fmtNum(availableSims)}`;
+        renderSimsBreakdown();
+
+        // 3. إحصائيات الأجهزة
+        let availableDevices = 0, routersCount = 0, repeatersCount = 0;
+        const devMap = new Map();
+
+        allDevices.forEach((dev) => {
+          if (!isDeviceAvailableRecord(dev)) return;
+          availableDevices++;
+          const catText = `${dev.category || ""} ${dev.deviceType || ""}`.toLowerCase();
+          if (catText.includes("repeater") || catText.includes("مقوي")) repeatersCount++;
+          else routersCount++;
+
+          const category = cleanStr(dev.category, "غير محدد");
+          const model = cleanStr(dev.deviceType || dev.model, "غير محدد");
+          const key = `${category}|||${model}`;
+          if (!devMap.has(key)) devMap.set(key, { category, model, count: 0 });
+          devMap.get(key).count++;
+        });
+
+        availableDevicesBreakdownRows = Array.from(devMap.values()).sort((a, b) =>
+          a.category.localeCompare(b.category, "ar") || a.model.localeCompare(b.model, "ar", { numeric: true })
+        );
+
+        const lowDeviceGroups = availableDevicesBreakdownRows
+          .filter((d) => d.count < LOW_STOCK_THRESHOLD)
+          .sort((a, b) => a.count - b.count);
+
+        document.getElementById("availableDevicesCount").textContent = fmtNum(availableDevices);
+        document.getElementById("devicesSubText").textContent = `روترات: ${fmtNum(routersCount)} | مقويات: ${fmtNum(repeatersCount)}`;
+        document.getElementById("devicesAvailableChip").textContent = `المتاح: ${fmtNum(availableDevices)}`;
+        renderDevicesBreakdown();
+
+        // 4. أرصدة الخزينة والشبكة عبر المحرك المحاسبي الموحد
+        const treasury = computeTreasurySummary({
+          invoices: cloudInvoices,
+          expenses: cloudExpenses,
+          ledgerPayments: cloudLedgerPayments,
+          supplierPayments: cloudSupplierPayments,
+          returnsList,
+          treasuryTx: cloudTreasuryTx
+        });
+
+        const cashEl = document.getElementById("dashCashBalance");
+        cashEl.innerHTML = fmtSAR(treasury.cashBalance);
+        cashEl.className = `treasury-value ${treasury.cashBalance >= 0 ? "pos" : "neg"}`;
+
+        const netEl = document.getElementById("dashNetworkBalance");
+        netEl.innerHTML = fmtSAR(treasury.networkBalance);
+        netEl.className = `treasury-value ${treasury.networkBalance >= 0 ? "info-c" : "neg"}`;
+
+        // 5. صافي المبيعات (الفواتير النشطة - الاستردادات المالية للعملاء)
+        const activeInvoices = cloudInvoices
+          .filter((inv) => inv.status !== "cancelled" && !inv.deleted)
+          .map((inv) => ({
+            ...inv,
+            total: toNumber(inv.total, 0),
+            createdMs: extractRecordMs(inv)
+          }))
+          .sort((a, b) => b.createdMs - a.createdMs);
+
+        const grossSales = activeInvoices.reduce((s, inv) => s + inv.total, 0);
+        const totalCustomerRefunds = returnsList
+          .filter((r) => r && !r.deleted)
+          .reduce((s, r) => s + toNumber(r.customerRefund ?? r.refundAmount, 0), 0);
+        const netSales = grossSales - totalCustomerRefunds;
+
+        document.getElementById("totalSalesAmount").innerHTML = fmtSAR(netSales);
+        document.getElementById("salesCountSub").textContent = totalCustomerRefunds > 0
+          ? `عدد الفواتير: ${fmtNum(activeInvoices.length)} | بعد خصم استردادات: ${fmtNum(totalCustomerRefunds)}`
+          : `عدد الفواتير: ${fmtNum(activeInvoices.length)}`;
+
+        // 6. مستحقات الموردين
+        let totalSupplierPayables = 0, suppliersCount = 0;
+        cloudLedgers.forEach((acc) => {
+          if (!acc || acc.deleted) return;
+          const t = String(acc.type || acc.accountType || "").toLowerCase();
+          if (t.includes("supplier") || t.includes("مورد")) {
+            suppliersCount++;
+            const bal = toNumber(acc.balance ?? acc.dueAmount, 0);
+            if (bal > 0) totalSupplierPayables += bal;
+          }
+        });
+
+        document.getElementById("supplierPayablesAmount").innerHTML = fmtSAR(totalSupplierPayables);
+        document.getElementById("suppliersPayablesSub").textContent = `عدد الموردين المسجلين: ${fmtNum(suppliersCount)}`;
+
+        renderRecentInvoices(activeInvoices.slice(0, 6));
+        renderInventoryAlerts(lowSimGroups, lowDeviceGroups, availableDevices);
+      } catch (err) {
+        console.error("Dashboard load error:", err);
+        document.getElementById("recentInvoicesWrap").innerHTML =
+          `<div class="empty-state">تعذر تحميل البيانات حالياً، تحقق من الاتصال بالإنترنت.</div>`;
+        document.getElementById("alertsWrap").innerHTML =
+          `<div class="empty-state">تعذر فحص حالة المخزون حالياً.</div>`;
+      }
+    }
+
+    document.getElementById("searchSimsBreakdown").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      renderSimsBreakdown();
+    });
+
+    document.getElementById("searchDevicesBreakdown").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      renderDevicesBreakdown();
+    });
+
+    document.getElementById("refreshDashBtn").addEventListener("click", loadDashboardData);
+    window.addEventListener("online", loadDashboardData);
+  </script>
+</body>
+</html>
