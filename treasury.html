@@ -60,14 +60,20 @@
     }
 
     .method-balance-hint {
-      margin-top: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .method-balance-hint.warn {
       color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
     }
 
     .filters-row {
@@ -150,6 +156,19 @@
       font-size: 14.5px;
     }
 
+    .custody-profit-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
     @media (max-width: 768px) {
       .filters-row .form-control,
       .filters-row input[type="search"].form-control {
@@ -167,7 +186,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>الخزينة والشبكة</h2>
-          <p>متابعة أرصدة الكاش والشبكة، الفواتير، المصروفات، سدادات الموردين، الاستردادات، وحركات العهد</p>
+          <p>متابعة أرصدة الكاش والشبكة، وحركات العهد</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -178,173 +197,234 @@
       </div>
     </div>
 
-    <!-- تنبيه مدير النظام بوجود طلبات تسليم عهد معلّقة -->
+    <!-- تبويبات الصفحة -->
+    <div class="tabs" style="margin-bottom: 18px; width: fit-content;">
+      <button type="button" class="tab-btn active" data-main-tab="treasury">🏦 الخزينة والشبكة</button>
+      <button type="button" class="tab-btn" data-main-tab="custody">💼 رصيد العهد</button>
+    </div>
+
+    <!-- تنبيه مدير النظام بوجود عهد معلّقة -->
     <div id="adminPendingBanner" class="admin-alert-banner" role="alert">
-      <span id="adminPendingText">⚠️ يوجد طلبات تسليم عهدة بانتظار موافقة مدير النظام.</span>
+      <span id="adminPendingText">⚠️ يوجد عهدة بانتظار موافقة مدير النظام.</span>
       <button type="button" id="jumpPendingBtn" class="btn btn-warning btn-sm">عرض المعلّقة</button>
     </div>
 
-    <!-- بطاقات الملخص المالي -->
-    <section class="stats-grid">
-      <div class="stat-card green">
-        <div class="stat-top">
-          <span class="stat-title">💵 رصيد الخزينة (كاش)</span>
+    <!-- ========== قسم 1: الخزينة والشبكة ========== -->
+    <div id="tabTreasurySection">
+      <section class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-top">
+            <span class="stat-title">💵 رصيد الخزينة (كاش)</span>
+          </div>
+          <div class="stat-value pos" id="cashBalance">0</div>
+          <div class="stat-sub-split">
+            <span>وارد: <b class="pos" id="cashIn">0</b></span>
+            <span>منصرف: <b class="neg" id="cashOut">0</b></span>
+          </div>
         </div>
-        <div class="stat-value pos" id="cashBalance">0</div>
-        <div class="stat-sub-split">
-          <span>وارد: <b class="pos" id="cashIn">0</b></span>
-          <span>منصرف: <b class="neg" id="cashOut">0</b></span>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">💳 رصيد الشبكة (البنك)</span>
+          </div>
+          <div class="stat-value info-c" id="networkBalance">0</div>
+          <div class="stat-sub-split">
+            <span>وارد: <b class="pos" id="networkIn">0</b></span>
+            <span>منصرف: <b class="neg" id="networkOut">0</b></span>
+          </div>
         </div>
+
+        <div class="stat-card amber">
+          <div class="stat-top">
+            <span class="stat-title">⏳ عهد بانتظار الموافقة</span>
+          </div>
+          <div class="stat-value warn-c" id="pendingHandoverTotal">0</div>
+          <div class="stat-sub-split">
+            <span>عدد الطلبات المعلّقة</span>
+            <b id="pendingHandoverCount">0</b>
+          </div>
+        </div>
+
+        <div class="stat-card teal">
+          <div class="stat-top">
+            <span class="stat-title">💰 إجمالي السيولة</span>
+          </div>
+          <div class="stat-value" id="totalLiquidity">0</div>
+          <div class="stat-sub-split">
+            <span>حركات الدورة الحالية</span>
+            <b id="cycleCount">0</b>
+          </div>
+        </div>
+      </section>
+
+      <!-- نموذج تسجيل حركة خزينة -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>➕ تسجيل حركة خزينة</h3>
+          <div id="txBalanceHint" class="method-balance-hint">الرصيد المتاح في (الكاش): 0 ر.س</div>
+        </div>
+
+        <div id="alertBox" class="alert-box"></div>
+
+        <form class="form-grid" id="manualTxForm" novalidate>
+          <div class="field">
+            <label for="txKind">نوع الحركة</label>
+            <select id="txKind" class="form-control">
+              <option value="handover">عهدة</option>
+              <option value="deposit">إيداع / تغذية (+)</option>
+              <option value="withdraw">سحب / مسحوبات (-)</option>
+              <option value="transfer">تحويل داخلي (كاش ↔ شبكة)</option>
+            </select>
+          </div>
+
+          <div class="field" id="singleAccWrap">
+            <label for="txAccount">الحساب</label>
+            <select id="txAccount" class="form-control">
+              <option value="cash">كاش (الخزينة)</option>
+              <option value="network">شبكة (البنك)</option>
+            </select>
+          </div>
+
+          <div class="field" id="fromAccWrap" style="display:none;">
+            <label for="fromAccount">من حساب</label>
+            <select id="fromAccount" class="form-control">
+              <option value="cash">كاش (الخزينة)</option>
+              <option value="network">شبكة (البنك)</option>
+            </select>
+          </div>
+
+          <div class="field" id="toAccWrap" style="display:none;">
+            <label for="toAccount">إلى حساب</label>
+            <select id="toAccount" class="form-control">
+              <option value="network">شبكة (البنك)</option>
+              <option value="cash">كاش (الخزينة)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="txAmount">المبلغ *</label>
+            <input id="txAmount" type="text" inputmode="decimal" class="form-control" placeholder="0" required />
+          </div>
+
+          <div class="field">
+            <label for="txNote">البيان</label>
+            <input id="txNote" type="text" class="form-control" placeholder="اكتب البيان أو اسم المستلم..." />
+          </div>
+
+          <div class="field">
+            <button type="submit" id="saveTxBtn" class="btn btn-primary" style="width:100%; height:42px;">
+              💾 حفظ الحركة
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- كشف حركة الخزينة والشبكة -->
+      <section class="panel" id="ledgerPanel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>📜 كشف حركة الخزينة والشبكة</h3>
+          <div class="filters-row">
+            <select id="filterAccount" class="form-control" aria-label="تصفية الحساب">
+              <option value="all">كل الحسابات</option>
+              <option value="cash">كاش فقط</option>
+              <option value="network">شبكة فقط</option>
+            </select>
+            <select id="filterSource" class="form-control" aria-label="تصفية المصدر">
+              <option value="all">كل أنواع الحركات</option>
+              <option value="invoice">فواتير المبيعات</option>
+              <option value="expense">المصروفات</option>
+              <option value="supplier_payment">سدادات الموردين</option>
+              <option value="return_refund">استردادات المرتجعات</option>
+              <option value="handover">العهد</option>
+              <option value="treasury">إيداع / سحب / تحويل</option>
+            </select>
+            <select id="filterStatus" class="form-control" aria-label="تصفية الحالة">
+              <option value="all">كل الحالات</option>
+              <option value="pending">بانتظار الموافقة</option>
+              <option value="approved">معتمد / مؤكد</option>
+              <option value="rejected">مرفوض (مرتجع للرصيد)</option>
+            </select>
+            <select id="filterPeriod" class="form-control" aria-label="تصفية الفترة">
+              <option value="cycle">الدورة الحالية</option>
+              <option value="all">كل الفترات</option>
+            </select>
+            <input id="searchInput" type="search" class="form-control" placeholder="بحث بالبيان أو المستخدم..." />
+          </div>
+        </div>
+
+        <div class="filtered-summary">
+          <span id="filteredCountText">عدد الحركات المعروضة: 0</span>
+          <div class="filtered-summary-vals">
+            <span>إجمالي الوارد: <strong class="pos" id="filteredInSum">0</strong></span>
+            <span>إجمالي المنصرف: <strong class="neg" id="filteredOutSum">0</strong></span>
+            <span>الصافي: <strong id="filteredNetSum">0</strong></span>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="ledgerWrap">
+          <div class="empty-state">جاري تحميل حركات الخزينة والشبكة...</div>
+        </div>
+
+        <div class="pagination-bar" id="ledgerPagination" style="display:none;">
+          <span class="pagination-info" id="paginationInfo"></span>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== قسم 2: رصيد العهد ========== -->
+    <div id="tabCustodySection" style="display:none;">
+      <section class="stats-grid cols-3">
+        <div class="stat-card green">
+          <div class="stat-top">
+            <span class="stat-title">وارد العهد (المستلم)</span>
+            <span class="stat-emoji">📥</span>
+          </div>
+          <div class="stat-value pos" id="custodyInTotal">0</div>
+          <div class="stat-sub">إجمالي المبالغ المستلمة كعهدة</div>
+        </div>
+
+        <div class="stat-card danger">
+          <div class="stat-top">
+            <span class="stat-title">منصرف العهد</span>
+            <span class="stat-emoji">📤</span>
+          </div>
+          <div class="stat-value neg" id="custodyOutTotal">0</div>
+          <div class="stat-sub" id="custodyOutSub">سداد للموردين + المرحّل للأرباح</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-title">الرصيد المتبقي في العهد</span>
+            <span class="stat-emoji">💼</span>
+          </div>
+          <div class="stat-value info-c" id="custodyBalanceTotal">0</div>
+          <div class="stat-sub">وارد − منصرف</div>
+        </div>
+      </section>
+
+      <!-- شريط ترحيل المتبقي إلى الأرباح (للمدير فقط) -->
+      <div class="custody-profit-bar" id="custodyProfitBar" style="display:none;">
+        <div>
+          <strong style="color:#166534; font-size:14.5px; display:block;">الأرباح — تسوية رصيد العهد</strong>
+          <small style="color:#15803d; font-weight:700;">تحويل المتبقي من العهد إلى حساب الأرباح وتصفير رصيد العهد ليصبح 0 (صلاحية المدير فقط).</small>
+        </div>
+        <button type="button" id="transferCustodyToProfitBtn" class="btn btn-success">
+          💰 تحويل المتبقي إلى الأرباح
+        </button>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-top">
-          <span class="stat-title">💳 رصيد الشبكة (البنك)</span>
-        </div>
-        <div class="stat-value info-c" id="networkBalance">0</div>
-        <div class="stat-sub-split">
-          <span>وارد: <b class="pos" id="networkIn">0</b></span>
-          <span>منصرف: <b class="neg" id="networkOut">0</b></span>
-        </div>
-      </div>
-
-      <div class="stat-card amber">
-        <div class="stat-top">
-          <span class="stat-title">⏳ تسليم عهد بانتظار الموافقة</span>
-        </div>
-        <div class="stat-value warn-c" id="pendingHandoverTotal">0</div>
-        <div class="stat-sub-split">
-          <span>عدد الطلبات المعلّقة</span>
-          <b id="pendingHandoverCount">0</b>
-        </div>
-      </div>
-
-      <div class="stat-card teal">
-        <div class="stat-top">
-          <span class="stat-title">💰 إجمالي السيولة</span>
-        </div>
-        <div class="stat-value" id="totalLiquidity">0</div>
-        <div class="stat-sub-split">
-          <span>حركات الدورة الحالية</span>
-          <b id="cycleCount">0</b>
-        </div>
-      </div>
-    </section>
-
-    <!-- نموذج تسجيل حركة يدوية أو تسليم عهدة -->
-    <section class="panel">
-      <div class="panel-header">
-        <h3>➕ تسجيل حركة خزينة أو تسليم عهدة</h3>
-      </div>
-
-      <div id="alertBox" class="alert-box"></div>
-
-      <form class="form-grid" id="manualTxForm" novalidate>
-        <div class="field">
-          <label for="txKind">نوع الحركة</label>
-          <select id="txKind" class="form-control">
-            <option value="handover">تسليم عهدة (- خصم لحين الموافقة)</option>
-            <option value="deposit">إيداع / تغذية (+)</option>
-            <option value="withdraw">سحب / مسحوبات (-)</option>
-            <option value="transfer">تحويل داخلي (كاش ↔ شبكة)</option>
-          </select>
+      <section class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h3>سجل حركات رصيد العهد (وارد / منصرف)</h3>
+          <span class="badge badge-muted" id="custodyCountBadge">0 حركة</span>
         </div>
 
-        <div class="field" id="singleAccWrap">
-          <label for="txAccount">الحساب</label>
-          <select id="txAccount" class="form-control">
-            <option value="cash">كاش (الخزينة)</option>
-            <option value="network">شبكة (البنك)</option>
-          </select>
+        <div class="table-wrap" id="custodyTableWrap">
+          <div class="empty-state">جاري تحميل حركات العهد...</div>
         </div>
-
-        <div class="field" id="fromAccWrap" style="display:none;">
-          <label for="fromAccount">من حساب</label>
-          <select id="fromAccount" class="form-control">
-            <option value="cash">كاش (الخزينة)</option>
-            <option value="network">شبكة (البنك)</option>
-          </select>
-        </div>
-
-        <div class="field" id="toAccWrap" style="display:none;">
-          <label for="toAccount">إلى حساب</label>
-          <select id="toAccount" class="form-control">
-            <option value="network">شبكة (البنك)</option>
-            <option value="cash">كاش (الخزينة)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="txAmount">المبلغ *</label>
-          <input id="txAmount" type="text" inputmode="decimal" class="form-control" placeholder="0" required />
-        </div>
-
-        <div class="field">
-          <label for="txNote">البيان</label>
-          <input id="txNote" type="text" class="form-control" placeholder="اكتب البيان أو اسم المستلم..." />
-        </div>
-
-        <div class="field">
-          <button type="submit" id="saveTxBtn" class="btn btn-primary" style="width:100%; height:42px;">
-            💾 حفظ الحركة
-          </button>
-        </div>
-      </form>
-
-      <div id="txBalanceHint" class="method-balance-hint">الرصيد المتاح: 0</div>
-    </section>
-
-    <!-- كشف حركة الخزينة والشبكة -->
-    <section class="panel" id="ledgerPanel" style="margin-bottom:0;">
-      <div class="panel-header">
-        <h3>📜 كشف حركة الخزينة والشبكة</h3>
-        <div class="filters-row">
-          <select id="filterAccount" class="form-control" aria-label="تصفية الحساب">
-            <option value="all">كل الحسابات</option>
-            <option value="cash">كاش فقط</option>
-            <option value="network">شبكة فقط</option>
-          </select>
-          <select id="filterSource" class="form-control" aria-label="تصفية المصدر">
-            <option value="all">كل أنواع الحركات</option>
-            <option value="invoice">فواتير المبيعات</option>
-            <option value="expense">المصروفات</option>
-            <option value="supplier_payment">سدادات الموردين</option>
-            <option value="return_refund">استردادات المرتجعات</option>
-            <option value="handover">تسليم العهد</option>
-            <option value="treasury">إيداع / سحب / تحويل</option>
-          </select>
-          <select id="filterStatus" class="form-control" aria-label="تصفية الحالة">
-            <option value="all">كل الحالات</option>
-            <option value="pending">بانتظار الموافقة</option>
-            <option value="approved">معتمد / مؤكد</option>
-            <option value="rejected">مرفوض (مرتجع للرصيد)</option>
-          </select>
-          <select id="filterPeriod" class="form-control" aria-label="تصفية الفترة">
-            <option value="cycle">الدورة الحالية</option>
-            <option value="all">كل الفترات</option>
-          </select>
-          <input id="searchInput" type="search" class="form-control" placeholder="بحث بالبيان أو المستخدم..." />
-        </div>
-      </div>
-
-      <div class="filtered-summary">
-        <span id="filteredCountText">عدد الحركات المعروضة: 0</span>
-        <div class="filtered-summary-vals">
-          <span>إجمالي الوارد: <strong class="pos" id="filteredInSum">0</strong></span>
-          <span>إجمالي المنصرف: <strong class="neg" id="filteredOutSum">0</strong></span>
-          <span>الصافي: <strong id="filteredNetSum">0</strong></span>
-        </div>
-      </div>
-
-      <div class="table-wrap" id="ledgerWrap">
-        <div class="empty-state">جاري تحميل حركات الخزينة والشبكة...</div>
-      </div>
-
-      <div class="pagination-bar" id="ledgerPagination" style="display:none;">
-        <span class="pagination-info" id="paginationInfo"></span>
-        <div class="pagination-controls" id="paginationControls"></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <!-- نافذة جرد ومطابقة الرصيد -->
@@ -433,11 +513,16 @@
     const PAGE_SIZE = 15;
 
     let currentCycle = getAccountingCycle();
-    let currentBalances = { cash: 0, network: 0 };
+    let currentBalances = { cash: 0, network: 0, custody: 0 };
     let allEntries = [];
+    let allCustodyEntries = [];
     let currentPage = 1;
 
     document.getElementById("cycleLabel").textContent = currentCycle.label;
+
+    if (userIsAdmin) {
+      document.getElementById("custodyProfitBar").style.display = "flex";
+    }
 
     function updateCycleOptionText() {
       const periodSel = document.getElementById("filterPeriod");
@@ -483,6 +568,62 @@
       updateTxBalanceHint();
     }
 
+    function renderCustodyTable() {
+      const wrap = document.getElementById("custodyTableWrap");
+      document.getElementById("custodyCountBadge").textContent = `${fmtNum(allCustodyEntries.length)} حركة`;
+
+      if (!allCustodyEntries.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد حركات مسجلة في رصيد العهد حتى الآن.</div>`;
+        return;
+      }
+
+      const rows = allCustodyEntries.map((e) => {
+        const inCell = e.inAmt > 0
+          ? `<span class="pos" style="font-weight:800;">+${fmtSAR(e.inAmt)}</span>`
+          : `<span class="text-muted">-</span>`;
+        const outCell = e.outAmt > 0
+          ? `<span class="neg" style="font-weight:800;">-${fmtSAR(e.outAmt)}</span>`
+          : `<span class="text-muted">-</span>`;
+        const kindBadge = e.source === "custody_to_profit"
+          ? `<span class="badge badge-success">${escapeHtml(e.kind)}</span>`
+          : (e.source === "supplier_payment"
+            ? `<span class="badge badge-purple">${escapeHtml(e.kind)}</span>`
+            : `<span class="badge badge-warning">${escapeHtml(e.kind)}</span>`);
+        const delBtn = (e.deletable && e.docId && allowDeleteTx)
+          ? `<button type="button" class="icon-btn delete" data-del-tx="${escapeHtml(e.docId)}" data-is-transfer="0" title="حذف">🗑️</button>`
+          : `<span class="text-muted">-</span>`;
+
+        return `
+          <tr>
+            <td class="num">${escapeHtml(formatDateTime(e.dateMs))}</td>
+            <td>${kindBadge}</td>
+            <td>${inCell}</td>
+            <td>${outCell}</td>
+            <td>${escapeHtml(e.note || "-")}</td>
+            <td>${escapeHtml(e.by || "-")}</td>
+            <td>${delBtn}</td>
+          </tr>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ والوقت</th>
+              <th>النوع</th>
+              <th>وارد (+)</th>
+              <th>منصرف (-)</th>
+              <th>البيان</th>
+              <th>المستخدم</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
     async function loadTreasury() {
       updateSyncBadge();
       currentCycle = getAccountingCycle();
@@ -523,7 +664,6 @@
           localStorage.setItem(LOCAL_TREASURY_KEY, JSON.stringify(treasuryTx));
         }
 
-        // الحساب المركزي الموحد المطابق للوحة التحكم والمصروفات والعملاء والموردين
         const summary = computeTreasurySummary({
           invoices,
           expenses,
@@ -534,9 +674,11 @@
         });
 
         allEntries = summary.entries;
+        allCustodyEntries = summary.custodyEntries || [];
         currentBalances = {
           cash: summary.cashBalance,
-          network: summary.networkBalance
+          network: summary.networkBalance,
+          custody: summary.custodyBalance || 0
         };
 
         const cashEl = document.getElementById("cashBalance");
@@ -559,6 +701,21 @@
         liqEl.innerHTML = fmtSAR(summary.totalLiquidity);
         liqEl.className = `stat-value ${summary.totalLiquidity >= 0 ? "" : "neg"}`;
 
+        document.getElementById("custodyInTotal").innerHTML = fmtSAR(summary.custodyIn || 0);
+        document.getElementById("custodyOutTotal").innerHTML = fmtSAR(summary.custodyOut || 0);
+        document.getElementById("custodyOutSub").textContent = summary.custodyProfitTransferred > 0
+          ? `منها مرحّل للأرباح: ${fmtNum(summary.custodyProfitTransferred)} ر.س`
+          : "سداد للموردين + المرحّل للأرباح";
+
+        const custBalEl = document.getElementById("custodyBalanceTotal");
+        custBalEl.innerHTML = fmtSAR(summary.custodyBalance || 0);
+        custBalEl.className = `stat-value ${(summary.custodyBalance || 0) >= 0 ? "info-c" : "neg"}`;
+
+        const transferBtn = document.getElementById("transferCustodyToProfitBtn");
+        if (transferBtn) {
+          transferBtn.disabled = !((summary.custodyBalance || 0) > 0);
+        }
+
         const cycleCount = allEntries.filter(
           (e) => e.dateMs >= currentCycle.start.getTime() && e.dateMs < currentCycle.end.getTime()
         ).length;
@@ -567,7 +724,7 @@
         const banner = document.getElementById("adminPendingBanner");
         if (userIsAdmin && summary.pendingHandoverCount > 0) {
           document.getElementById("adminPendingText").textContent =
-            `⚠️ تنبيه لمدير النظام: يوجد (${fmtNum(summary.pendingHandoverCount)}) طلب تسليم عهدة بإجمالي ${fmtNum(summary.pendingHandoverSum)} ر.س بانتظار موافقتك.`;
+            `⚠️ تنبيه لمدير النظام: يوجد (${fmtNum(summary.pendingHandoverCount)}) عهدة بإجمالي ${fmtNum(summary.pendingHandoverSum)} ر.س بانتظار موافقتك.`;
           banner.classList.add("show");
         } else {
           banner.classList.remove("show");
@@ -575,6 +732,7 @@
 
         updateTxBalanceHint();
         renderLedger();
+        renderCustodyTable();
       } catch (err) {
         console.error("Load treasury error:", err);
         document.getElementById("ledgerWrap").innerHTML =
@@ -766,7 +924,7 @@
         return;
       }
       if (!navigator.onLine) {
-        showToast("يرجى الاتصال بالإنترنت لاعتماد أو رفض تسليم العهدة.", "err");
+        showToast("يرجى الاتصال بالإنترنت لاعتماد أو رفض العهدة.", "err");
         return;
       }
 
@@ -774,7 +932,7 @@
       const amtText = item ? fmtNum(item.displayAmt) : "";
       const accText = item ? accLabel(item.account) : "";
 
-      if (decision === "rejected" && !confirm("تأكيد رفض تسليم العهدة؟ سيرجع المبلغ فوراً إلى الرصيد في كل الصفحات.")) {
+      if (decision === "rejected" && !confirm("تأكيد رفض العهدة؟ سيرجع المبلغ فوراً إلى الرصيد في كل الصفحات.")) {
         return;
       }
 
@@ -788,10 +946,10 @@
 
         await logActivity({
           category: "treasury",
-          action: decision === "approved" ? "موافقة على تسليم عهدة" : "رفض تسليم عهدة (إرجاع الرصيد)",
+          action: decision === "approved" ? "موافقة على عهدة" : "رفض عهدة (إرجاع الرصيد)",
           details: decision === "approved"
-            ? `اعتمد مدير النظام (${currentUsername}) تسليم عهدة بمبلغ ${amtText} ر.س من ${accText}`
-            : `رفض مدير النظام (${currentUsername}) تسليم عهدة بمبلغ ${amtText} ر.س وتم إرجاع المبلغ إلى ${accText}`,
+            ? `اعتمد مدير النظام (${currentUsername}) عهدة بمبلغ ${amtText} ر.س من ${accText}`
+            : `رفض مدير النظام (${currentUsername}) عهدة بمبلغ ${amtText} ر.س وتم إرجاع المبلغ إلى ${accText}`,
           target: docId
         });
 
@@ -799,7 +957,7 @@
         await loadTreasury();
       } catch (err) {
         console.error("Decide handover error:", err);
-        showToast("تعذر تحديث حالة تسليم العهدة.", "err");
+        showToast("تعذر تحديث حالة العهدة.", "err");
       }
     }
 
@@ -841,7 +999,87 @@
       }
     }
 
-    /* ---------- ربط الأحداث ---------- */
+    /* ---------- ربط التبويبات ---------- */
+    document.querySelectorAll("[data-main-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-main-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.getAttribute("data-main-tab");
+        document.getElementById("tabTreasurySection").style.display = tab === "treasury" ? "block" : "none";
+        document.getElementById("tabCustodySection").style.display = tab === "custody" ? "block" : "none";
+      });
+    });
+
+    /* ---------- ترحيل المتبقي من العهد إلى الأرباح (المدير فقط) ---------- */
+    const transferProfitBtn = document.getElementById("transferCustodyToProfitBtn");
+    if (transferProfitBtn) {
+      transferProfitBtn.addEventListener("click", async () => {
+        if (!userIsAdmin) {
+          showToast("هذا الإجراء متاح لمدير النظام فقط.", "err");
+          return;
+        }
+        const remaining = Number((currentBalances.custody || 0).toFixed(2));
+        if (!(remaining > 0)) {
+          showToast("رصيد العهد صفر حالياً، لا يوجد مبلغ للترحيل.", "err");
+          return;
+        }
+
+        if (!confirm(`تأكيد ترحيل المبلغ المتبقي من العهد (${fmtNum(remaining)} ر.س) إلى حساب الأرباح وتصفير رصيد العهد؟`)) {
+          return;
+        }
+
+        transferProfitBtn.disabled = true;
+        transferProfitBtn.textContent = "جاري الترحيل...";
+
+        const txId = `cprof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const nowMs = Date.now();
+        const payload = {
+          id: txId,
+          type: "custody_to_profit",
+          amount: remaining,
+          note: `ترحيل المتبقي من العهد إلى حساب الأرباح (${fmtNum(remaining)} ر.س)`,
+          date: getTodayISO(),
+          username: currentUsername,
+          createdBy: currentUsername,
+          createdByName: currentUsername,
+          createdAtMs: nowMs,
+          updatedAt: nowMs
+        };
+
+        try {
+          let localTx = [];
+          try { localTx = JSON.parse(localStorage.getItem(LOCAL_TREASURY_KEY) || "[]"); } catch (_) {}
+          localTx.unshift(payload);
+          localStorage.setItem(LOCAL_TREASURY_KEY, JSON.stringify(localTx));
+
+          if (!navigator.onLine) {
+            queueSyncOp({ op: "set", col: "treasury_transactions", id: txId, data: payload });
+          } else {
+            await setDoc(doc(db, "treasury_transactions", txId), {
+              ...payload,
+              createdAt: serverTimestamp()
+            }, { merge: true });
+          }
+
+          await logActivity({
+            category: "treasury",
+            action: "ترحيل متبقي العهد للأرباح",
+            details: `قام مدير النظام (${currentUsername}) بترحيل المتبقي من العهد (${fmtNum(remaining)} ر.س) إلى حساب الأرباح وتصفير رصيد العهد`,
+            target: txId
+          });
+
+          showToast(`تم ترحيل ${fmtNum(remaining)} ر.س إلى حساب الأرباح وتصفير رصيد العهد.`);
+          await loadTreasury();
+        } catch (err) {
+          console.error("Custody to profit error:", err);
+          showToast("تعذر تنفيذ الترحيل.", "err");
+        } finally {
+          transferProfitBtn.textContent = "💰 تحويل المتبقي إلى الأرباح";
+        }
+      });
+    }
+
+    /* ---------- ربط باقي الأحداث ---------- */
     document.getElementById("txKind").addEventListener("change", toggleKindFields);
     document.getElementById("txAccount").addEventListener("change", updateTxBalanceHint);
     document.getElementById("fromAccount").addEventListener("change", updateTxBalanceHint);
@@ -901,14 +1139,14 @@
       } else if (type === "handover") {
         const account = normalizeAccount(document.getElementById("txAccount").value);
         if (amount > (currentBalances[account] || 0)) {
-          if (!confirm(`تنبيه: الرصيد المتاح في (${accLabel(account)}) هو ${fmtNum(currentBalances[account])} ر.س. هل تريد متابعة تسليم العهدة؟`)) {
+          if (!confirm(`تنبيه: الرصيد المتاح في (${accLabel(account)}) هو ${fmtNum(currentBalances[account])} ر.س. هل تريد متابعة تسجيل العهدة؟`)) {
             return;
           }
         }
         payload.account = account;
         payload.approvalStatus = "pending";
-        logAction = "طلب تسليم عهدة";
-        logDetails = `طلب تسليم عهدة بمبلغ ${fmtNum(amount)} ر.س من ${accLabel(account)}${note ? ` — ${note}` : ""}`;
+        logAction = "تسجيل عهدة";
+        logDetails = `تسجيل عهدة بمبلغ ${fmtNum(amount)} ر.س من ${accLabel(account)}${note ? ` — ${note}` : ""}`;
       } else {
         const account = normalizeAccount(document.getElementById("txAccount").value);
         if (type === "withdraw" && amount > (currentBalances[account] || 0)) {
@@ -954,7 +1192,7 @@
         showAlert(
           "alertBox",
           type === "handover"
-            ? "تم خصم المبلغ مؤقتاً وتسجيل طلب تسليم العهدة بانتظار موافقة مدير النظام."
+            ? "تم خصم المبلغ مؤقتاً وتسجيل العهدة بانتظار موافقة مدير النظام."
             : "تم حفظ حركة الخزينة وتحديث الأرصدة بنجاح.",
           "success"
         );
@@ -980,6 +1218,13 @@
       }
     });
 
+    document.getElementById("custodyTableWrap").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del-tx]");
+      if (delBtn) {
+        deleteTx(delBtn.getAttribute("data-del-tx"), false);
+      }
+    });
+
     document.getElementById("paginationControls").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-page]");
       if (!btn || btn.disabled) return;
@@ -991,6 +1236,7 @@
     });
 
     document.getElementById("jumpPendingBtn").addEventListener("click", () => {
+      document.querySelector('[data-main-tab="treasury"]').click();
       document.getElementById("filterStatus").value = "pending";
       document.getElementById("filterSource").value = "handover";
       document.getElementById("filterPeriod").value = "all";
