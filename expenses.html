@@ -632,6 +632,11 @@
       const profitEl = document.getElementById("statNetProfit");
       profitEl.innerHTML = fmtSAR(netProfit);
       profitEl.className = `stat-value ${netProfit >= 0 ? "pos" : "neg"}`;
+
+      const custodyTransferred = toNumber(tre.custodyProfitTransferred, 0);
+      document.getElementById("statProfitSub").textContent = custodyTransferred > 0
+        ? `صافي المبيعات − تكلفة المباع − المصروفات | مرحّل من العهد: ${fmtNum(custodyTransferred)} ر.س`
+        : "صافي المبيعات − تكلفة المباع − المصروفات";
     }
 
     function updateMethodHint() {

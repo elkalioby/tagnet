@@ -941,6 +941,26 @@ body {
   cursor: not-allowed;
 }
 
+input[type="date"].form-control {
+  direction: ltr;
+  text-align: right;
+  height: 42px;
+  padding: 8px 12px;
+  line-height: normal;
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+
+input[type="date"].form-control::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  margin-left: 4px;
+  opacity: 0.75;
+}
+
+input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
 .inline-row {
   display: flex;
   gap: 8px;
@@ -1205,10 +1225,19 @@ tbody tr:hover td {
   line-height: 1;
 }
 
+.modal-card > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  flex: 1;
+}
+
 .modal-body {
   padding: 16px 20px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
 }
 
 .modal-footer {

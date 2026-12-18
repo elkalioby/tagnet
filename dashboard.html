@@ -15,7 +15,7 @@
     /* تنسيقات خاصة بلوحة التحكم */
     .treasury-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -45,6 +45,7 @@
 
     .treasury-card.cash::before { background: var(--success); }
     .treasury-card.network::before { background: var(--primary); }
+    .treasury-card.custody::before { background: var(--warning); }
 
     .treasury-title {
       font-size: 13.5px;
@@ -279,6 +280,7 @@
 
     @media (max-width: 1100px) {
       .quick-actions,
+      .treasury-grid,
       .stock-breakdown-grid,
       .panels-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -333,6 +335,15 @@
           <div class="treasury-sub" id="dashNetworkSub">مطابق لحركة الشبكة والتحويلات والمدفوعات</div>
         </div>
         <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">الخزينة ←</a>
+      </div>
+
+      <div class="treasury-card custody">
+        <div>
+          <div class="treasury-title">💼 رصيد العهد</div>
+          <div class="treasury-value warn-c" id="dashCustodyBalance">0</div>
+          <div class="treasury-sub" id="dashCustodySub">المتبقي من العهد المعتمدة بعد السداد للموردين</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">العهد ←</a>
       </div>
     </section>
 
@@ -763,8 +774,16 @@
           try { localStorage.setItem("tajnet_returns_list", JSON.stringify(returnsList)); } catch (_) {}
         }
 
-        const allSims = mergeByKey(cloudSims, localSims, (s) => cleanSerial(s?.serial ?? s?.id));
-        const allDevices = mergeByKey(cloudDevices, localDevices, (d) => cleanSerial(d?.imei ?? d?.id));
+        const allSims = navigator.onLine
+          ? cloudSims.map((s) => ({ ...s, serial: cleanSerial(s?.serial ?? s?.id) })).filter((s) => s.serial)
+          : mergeByKey(cloudSims, localSims, (s) => cleanSerial(s?.serial ?? s?.id));
+        const allDevices = navigator.onLine
+          ? cloudDevices.map((d) => ({ ...d, imei: cleanSerial(d?.imei ?? d?.id) })).filter((d) => d.imei)
+          : mergeByKey(cloudDevices, localDevices, (d) => cleanSerial(d?.imei ?? d?.id));
+        if (navigator.onLine) {
+          try { localStorage.setItem("tajnet_sims_list", JSON.stringify(allSims)); } catch (_) {}
+          try { localStorage.setItem("tajnet_devices_list", JSON.stringify(allDevices)); } catch (_) {}
+        }
 
         // 1. تحديث جرس الإشعارات (تعويضات الموردين المعلّقة + طلبات تسليم العهد المعلّقة + أي مزوّدات مستقبلية)
         const notifData = buildSystemNotifications({
@@ -858,6 +877,10 @@
         const netEl = document.getElementById("dashNetworkBalance");
         netEl.innerHTML = fmtSAR(treasury.networkBalance);
         netEl.className = `treasury-value ${treasury.networkBalance >= 0 ? "info-c" : "neg"}`;
+
+        const custEl = document.getElementById("dashCustodyBalance");
+        custEl.innerHTML = fmtSAR(treasury.custodyBalance || 0);
+        custEl.className = `treasury-value ${(treasury.custodyBalance || 0) >= 0 ? "warn-c" : "neg"}`;
 
         // 5. صافي المبيعات (الفواتير النشطة - الاستردادات المالية للعملاء)
         const activeInvoices = cloudInvoices

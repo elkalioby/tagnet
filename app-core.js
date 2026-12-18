@@ -405,6 +405,40 @@ export function initAppShell({ pageKey, onLogout } = {}) {
     document.body.appendChild(t);
   }
 
+  // التحقق في الخلفية من أن الحساب لا يزال نشطاً ومزامنة الصلاحيات
+  if (navigator.onLine && user.id && user.id !== "default-admin") {
+    getDoc(doc(db, "users", String(user.id)))
+      .then((snap) => {
+        if (!snap.exists()) {
+          clearSession();
+          alert("لم يعد هذا الحساب موجوداً. سيتم تسجيل الخروج.");
+          window.location.replace("index.html");
+          return;
+        }
+        const live = snap.data();
+        if ((live.status || "active") !== "active") {
+          clearSession();
+          alert("تم إيقاف هذا الحساب من قبل إدارة النظام.");
+          window.location.replace("index.html");
+          return;
+        }
+        const syncedUser = {
+          ...user,
+          name: live.name || user.name,
+          role: live.role || user.role,
+          permissions: Array.isArray(live.permissions) ? live.permissions : (user.permissions || []),
+          status: live.status || "active"
+        };
+        const remember = Boolean(localStorage.getItem(SESSION_KEY));
+        saveSession(syncedUser, remember);
+        if (pageKey && !hasPermission(pageKey, syncedUser)) {
+          alert("تم تعديل صلاحياتك ولم يعد لديك صلاحية الوصول إلى هذه الصفحة.");
+          window.location.replace("dashboard.html");
+        }
+      })
+      .catch(() => {});
+  }
+
   return user;
 }
 
@@ -854,7 +888,7 @@ export function computeTreasurySummary({
         by
       });
 
-      if (st !== "rejected") {
+      if (st === "approved") {
         custodyIn += amt;
         custodyEntries.push({
           docId: tx.id,

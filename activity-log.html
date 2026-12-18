@@ -270,6 +270,8 @@
     import {
       db,
       doc,
+      getDoc,
+      setDoc,
       deleteDoc,
       initAppShell,
       isAdmin,
@@ -434,7 +436,17 @@
 
     async function loadAndMaintainLogs() {
       updateSyncBadge();
-      if (navigator.onLine) await flushSyncQueue();
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const cfgSnap = await getDoc(doc(db, "settings", "activity_log_config"));
+          if (cfgSnap.exists() && typeof cfgSnap.data()?.autoPurge30d === "boolean") {
+            autoPurgeToggle.checked = cfgSnap.data().autoPurge30d;
+            localStorage.setItem(AUTO_PURGE_KEY, String(autoPurgeToggle.checked));
+            updateRetentionBannerText();
+          }
+        } catch (_) {}
+      }
 
       let localRaw = [];
       try {
@@ -644,8 +656,20 @@
 
     autoPurgeToggle.addEventListener("change", async () => {
       if (!userIsAdmin) return;
-      localStorage.setItem(AUTO_PURGE_KEY, String(autoPurgeToggle.checked));
+      const enabled = autoPurgeToggle.checked;
+      localStorage.setItem(AUTO_PURGE_KEY, String(enabled));
       updateRetentionBannerText();
+      if (navigator.onLine) {
+        try {
+          await setDoc(doc(db, "settings", "activity_log_config"), {
+            autoPurge30d: enabled,
+            updatedBy: currentActorName,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Save autoPurge config failed:", err);
+        }
+      }
       currentPage = 1;
       await loadAndMaintainLogs();
     });

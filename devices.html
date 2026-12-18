@@ -847,18 +847,14 @@
             localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
           }
 
-          const map = new Map();
-          devicesData.forEach((d) => { const k = cleanSerial(d.imei); if (k) map.set(k, d); });
+          const cloudList = [];
           devSnap.forEach((d) => {
             const sData = d.data();
             const key = cleanSerial(sData.imei || d.id);
             if (!key) return;
-            const ex = map.get(key);
-            if (!ex || (sData.updatedAt || 0) >= (ex.updatedAt || 0)) {
-              map.set(key, { ...sData, imei: key });
-            }
+            cloudList.push({ ...sData, imei: key });
           });
-          devicesData = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          devicesData = cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
         } catch (err) {
           console.error("Load devices error:", err);
