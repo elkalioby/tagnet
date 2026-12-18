@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | التقارير المحاسبية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+
+  <style>
+    .quick-periods {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .period-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .period-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .filter-grid .form-group {
+      margin-bottom: 0;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .report-tab-btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .report-tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .report-tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 76, 129, 0.22);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .two-col > .panel {
+      margin-bottom: 0;
+    }
+
+    .sub-line {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    .filter-note {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1150px) {
+      .two-col,
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .filter-panel,
+      .tabs-bar {
+        display: none !important;
+      }
+
+      .print-header {
+        display: block;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary);
+      }
+
+      .print-header h2 {
+        color: var(--primary-dark);
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .print-header p {
+        font-size: 12.5px;
+        color: #475569;
+        margin-top: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="print-header">
+      <h2>تاج النت — التقرير المحاسبي</h2>
+      <p id="printPeriodText"></p>
+    </div>
+
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>التقارير المحاسبية الشاملة</h2>
+          <p id="topbarSubtitle">تحليل المبيعات، التوريدات، المخزون والتالف، المرتجعات، الموردين والعملاء، وصافي الأرباح حسب الشهر الحالي</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncStatus" class="sync-badge">متصل</span>
+        <button type="button" id="refreshBtn" class="btn btn-outline btn-sm">🔄 تحديث البيانات</button>
+        <button type="button" id="printBtn" class="btn btn-primary btn-sm">🖨️ طباعة التقرير</button>
+      </div>
+    </div>
+
+    <section class="panel filter-panel">
+      <div class="quick-periods" id="quickPeriods">
+        <button type="button" class="period-btn" data-period="today">اليوم</button>
+        <button type="button" class="period-btn" data-period="week">آخر 7 أيام</button>
+        <button type="button" class="period-btn active" data-period="month">الشهر الحالي</button>
+        <button type="button" class="period-btn" data-period="3months">آخر 3 أشهر</button>
+        <button type="button" class="period-btn" data-period="6months">آخر 6 أشهر</button>
+        <button type="button" class="period-btn" data-period="year">آخر سنة</button>
+        <button type="button" class="period-btn" data-period="all">كل الفترات</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="form-group">
+          <label for="filterSupplier">المورد</label>
+          <select id="filterSupplier" class="form-control">
+            <option value="">كل الموردين</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterCustomer">العميل</label>
+          <select id="filterCustomer" class="form-control">
+            <option value="">كل العملاء</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filterMethod">طريقة الدفع</label>
+          <select id="filterMethod" class="form-control">
+            <option value="">الكل (كاش وشبكة)</option>
+            <option value="cash">كاش / نقدي</option>
+            <option value="network">شبكة / تحويل بنكي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-note" id="activeFilterSummary"></div>
+    </section>
+
+    <div class="tabs-bar" id="reportTabs">
+      <button type="button" class="report-tab-btn active" data-tab="sales">1. المبيعات والفواتير</button>
+      <button type="button" class="report-tab-btn" data-tab="supplies">2. التوريدات والمشتريات</button>
+      <button type="button" class="report-tab-btn" data-tab="inventory">3. المخزون والتالف</button>
+      <button type="button" class="report-tab-btn" data-tab="returns">4. المرتجعات والضمان</button>
+      <button type="button" class="report-tab-btn" data-tab="suppliers">5. الموردين</button>
+      <button type="button" class="report-tab-btn" data-tab="customers">6. العملاء</button>
+      <button type="button" class="report-tab-btn" data-tab="profit">7. المصروفات وصافي الربح</button>
+    </div>
+
+    <div id="reportContainer">
+      <div class="panel"><div class="empty-state">جاري تحميل بيانات التقارير من قاعدة البيانات...</div></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      initAppShell,
+      safeGetCollection,
+      getSimStateKind,
+      normalizeAccount,
+      accLabel,
+      isActualSupplierSettlement,
+      isSupplierDeductionPayment,
+      isCustomerRefundPayment,
+      toEnglishDigits,
+      normalizeArabicName,
+      cleanSerial,
+      cleanPhone,
+      cleanStr,
+      escapeHtml,
+      toNumber,
+      fmtNum,
+      fmtSAR,
+      extractRecordMs,
+      formatDateISO,
+      updateSyncBadge,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "reports",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (!activeUser) {
+      throw new Error("Unauthorized");
+    }
+
+    const PERIOD_LABELS = {
+      today: "اليوم",
+      week: "آخر 7 أيام",
+      month: "الشهر الحالي",
+      "3months": "آخر 3 أشهر",
+      "6months": "آخر 6 أشهر",
+      year: "آخر سنة",
+      all: "كل الفترات"
+    };
+
+    const TAB_LABELS = {
+      sales: "تقرير المبيعات والفواتير",
+      supplies: "تقرير التوريدات والمشتريات",
+      inventory: "تقرير المخزون والتالف",
+      returns: "تقرير المرتجعات والضمان",
+      suppliers: "تقرير الموردين",
+      customers: "تقرير العملاء",
+      profit: "تقرير المصروفات وصافي الربح"
+    };
+
+    const state = {
+      invoices: [],
+      sims: [],
+      devices: [],
+      returns: [],
+      ledgers: [],
+      payments: [],
+      legacySupPayments: [],
+      expenses: [],
+      activeTab: "sales",
+      activePeriod: "month"
+    };
+
+    function getItemCost(item) {
+      if (!item || typeof item !== "object" || item.isCompensation) return 0;
+      for (const v of [item.costPrice, item.supplyCost, item.purchasePrice, item.cost]) {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          const n = toNumber(v, NaN);
+          if (!Number.isNaN(n) && n >= 0) return n;
+        }
+      }
+      return 0;
+    }
+
+    function getItemSuggestedPrice(item) {
+      if (!item || typeof item !== "object") return 0;
+      for (const v of [item.suggestedPrice, item.price, item.sellPrice, item.salePrice]) {
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          const n = toNumber(v, NaN);
+          if (!Number.isNaN(n) && n >= 0) return n;
+        }
+      }
+      return 0;
+    }
+
+    function getItemNetUnitPrice(item) {
+      if (!item || typeof item !== "object") return 0;
+      const qty = Math.max(1, toNumber(item.qty, 1));
+      for (const tot of [item.lineTotal, item.finalTotal, item.totalAfterDiscount]) {
+        if (tot !== undefined && tot !== null && String(tot).trim() !== "") {
+          const n = toNumber(tot, NaN);
+          if (!Number.isNaN(n) && n >= 0) return n / qty;
+        }
+      }
+      for (const u of [item.finalPrice, item.discountedPrice, item.netPrice, item.afterDiscount]) {
+        if (u !== undefined && u !== null && String(u).trim() !== "") {
+          const n = toNumber(u, NaN);
+          if (!Number.isNaN(n) && n >= 0) return n;
+        }
+      }
+      const base = toNumber(item.sellPrice ?? item.price ?? item.salePrice ?? item.suggestedPrice, 0);
+      if (item.discountAmount !== undefined && item.discountAmount !== null && String(item.discountAmount).trim() !== "") {
+        return Math.max(0, base - toNumber(item.discountAmount, 0));
+      }
+      if (item.discountPercent !== undefined && item.discountPercent !== null && String(item.discountPercent).trim() !== "") {
+        return Math.max(0, base * (1 - toNumber(item.discountPercent, 0) / 100));
+      }
+      return base;
+    }
+
+    function getInvoiceCogs(inv) {
+      const items = Array.isArray(inv?.items) ? inv.items : [];
+      const sumItems = items.reduce((s, it) => s + getItemCost(it) * Math.max(1, toNumber(it?.qty, 1)), 0);
+      if (sumItems > 0) return sumItems;
+      const explicit = toNumber(inv?.totalCost, NaN);
+      if (!Number.isNaN(explicit) && explicit >= 0) return explicit;
+      if (inv?.profit !== undefined && inv?.profit !== null) {
+        return Math.max(0, toNumber(inv.total, 0) - toNumber(inv.profit, 0));
+      }
+      return 0;
+    }
+
+    function isSimInvoiceItem(item) {
+      if (!item) return false;
+      const t = String(item.type || item.itemType || item.kind || "").trim().toLowerCase();
+      if (t === "sim" || t === "sims" || t.includes("شريح")) return true;
+      if (t === "device" || t === "devices" || t.includes("روتر") || t.includes("مقو") || t.includes("جهاز")) return false;
+      return Boolean(item.carrier || item.operator || item.duration || item.planCode);
+    }
+
+    function isDeviceAvailable(dev) {
+      const st = String(dev?.status ?? "available").trim().toLowerCase();
+      if (["sold", "مباع", "مباعة", "returned", "مرتجع", "damaged", "تالف", "warranty", "ضمان"].includes(st)) {
+        return false;
+      }
+      return st === "" || st === "available" || st === "متاح" || st === "متاحة";
+    }
+
+    function isSupplierLedger(l) {
+      const raw = String(l?.type || l?.accountType || "").trim().toLowerCase();
+      if (raw.includes("customer") || raw.includes("عميل")) return false;
+      return raw.includes("supplier") || raw.includes("مورد");
+    }
+
+    function isCustomerLedger(l) {
+      const raw = String(l?.type || l?.accountType || "").trim().toLowerCase();
+      return raw.includes("customer") || raw.includes("عميل");
+    }
+
+    function getPeriodStartMs(period) {
+      const now = new Date();
+      if (period === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      if (period === "week") {
+        const d = new Date(now);
+        d.setDate(now.getDate() - 6);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }
+      if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+      if (period === "3months") {
+        const d = new Date(now);
+        d.setMonth(now.getMonth() - 3);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }
+      if (period === "6months") {
+        const d = new Date(now);
+        d.setMonth(now.getMonth() - 6);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }
+      if (period === "year") {
+        const d = new Date(now);
+        d.setFullYear(now.getFullYear() - 1);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      }
+      return null;
+    }
+
+    function inSelectedPeriod(rec) {
+      if (state.activePeriod === "all") return true;
+      const startMs = getPeriodStartMs(state.activePeriod);
+      if (!startMs) return true;
+      const ms = extractRecordMs(rec);
+      return ms > 0 ? ms >= startMs : false;
+    }
+
+    function matchesMethod(methodVal) {
+      const selected = document.getElementById("filterMethod").value;
+      if (!selected) return true;
+      return normalizeAccount(methodVal) === selected;
+    }
+
+    function matchesSupplierName(recName, filterName) {
+      if (!filterName) return true;
+      return normalizeArabicName(recName || "") === normalizeArabicName(filterName);
+    }
+
+    function matchesCustomerName(recName, filterName) {
+      if (!filterName) return true;
+      return normalizeArabicName(recName || "") === normalizeArabicName(filterName);
+    }
+
+    function getAllDeduplicatedPayments() {
+      const seen = new Set();
+      const out = [];
+      [...state.payments, ...state.legacySupPayments].forEach((p) => {
+        if (!p || p.deleted || seen.has(p.id)) return;
+        seen.add(p.id);
+        out.push(p);
+      });
+      return out;
+    }
+
+    function populatePartyFilters() {
+      const supSelect = document.getElementById("filterSupplier");
+      const custSelect = document.getElementById("filterCustomer");
+      const prevSup = supSelect.value;
+      const prevCust = custSelect.value;
+
+      const supMap = new Map();
+      const custMap = new Map();
+
+      const addName = (map, raw) => {
+        const clean = cleanStr(raw, "");
+        if (!clean) return;
+        const k = normalizeArabicName(clean);
+        if (k && !map.has(k)) map.set(k, clean);
+      };
+
+      state.ledgers.forEach((l) => {
+        if (l.deleted) return;
+        if (isCustomerLedger(l)) addName(custMap, l.name);
+        else if (isSupplierLedger(l)) addName(supMap, l.name);
+      });
+      state.sims.forEach((s) => addName(supMap, s.supplierName));
+      state.devices.forEach((d) => addName(supMap, d.supplierName));
+      state.returns.forEach((r) => {
+        if (r.deleted) return;
+        addName(supMap, r.supplierName);
+        addName(custMap, r.customerName);
+      });
+      state.invoices.forEach((i) => {
+        if (i.deleted || i.status === "cancelled") return;
+        addName(custMap, i.customerName);
+      });
+
+      const sortedSuppliers = Array.from(supMap.values()).sort((a, b) => a.localeCompare(b, "ar"));
+      const sortedCustomers = Array.from(custMap.values()).sort((a, b) => a.localeCompare(b, "ar"));
+
+      supSelect.innerHTML = `<option value="">كل الموردين</option>` +
+        sortedSuppliers.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      custSelect.innerHTML = `<option value="">كل العملاء</option>` +
+        sortedCustomers.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
+      if (prevSup && sortedSuppliers.includes(prevSup)) supSelect.value = prevSup;
+      if (prevCust && sortedCustomers.includes(prevCust)) custSelect.value = prevCust;
+    }
+
+    function getFilterContext() {
+      const method = document.getElementById("filterMethod").value;
+      const periodLabel = PERIOD_LABELS[state.activePeriod] || "الشهر الحالي";
+      const startMs = getPeriodStartMs(state.activePeriod);
+      const rangeText = startMs
+        ? `من ${formatDateISO(startMs)} إلى ${formatDateISO(Date.now())}`
+        : "جميع التواريخ المسجلة";
+      return {
+        supplier: document.getElementById("filterSupplier").value.trim(),
+        customer: document.getElementById("filterCustomer").value.trim(),
+        method,
+        methodLabel: method ? accLabel(method) : "كاش وشبكة",
+        periodLabel,
+        rangeText
+      };
+    }
+
+    async function loadAllData() {
+      updateSyncBadge();
+      if (navigator.onLine) await flushSyncQueue();
+
+      try {
+        const [
+          invoices,
+          sims,
+          devices,
+          returnsList,
+          ledgers,
+          payments,
+          legacySupPayments,
+          expenses
+        ] = await Promise.all([
+          safeGetCollection("invoices"),
+          safeGetCollection("sims"),
+          safeGetCollection("devices"),
+          safeGetCollection("returns"),
+          safeGetCollection("ledgers"),
+          safeGetCollection("ledger_payments"),
+          safeGetCollection("supplier_payments"),
+          safeGetCollection("expenses")
+        ]);
+
+        state.invoices = invoices.filter((x) => x && !x.deleted && x.status !== "cancelled");
+        state.sims = sims.filter((x) => x && !x.deleted);
+        state.devices = devices.filter((x) => x && !x.deleted);
+        state.returns = returnsList.filter((x) => x && !x.deleted);
+        state.ledgers = ledgers.filter((x) => x && !x.deleted);
+        state.payments = payments.filter((x) => x && !x.deleted);
+        state.legacySupPayments = legacySupPayments.filter((x) => x && !x.deleted);
+        state.expenses = expenses.filter((x) => x && !x.deleted);
+
+        populatePartyFilters();
+        renderActiveReport();
+      } catch (err) {
+        console.error("Load reports error:", err);
+        document.getElementById("reportContainer").innerHTML =
+          `<div class="panel"><div class="empty-state">تعذر تحميل البيانات من قاعدة البيانات. يرجى التأكد من الاتصال بالإنترنت.</div></div>`;
+      }
+      updateSyncBadge();
+    }
+
+    function renderActiveReport() {
+      const ctx = getFilterContext();
+      const tabTitle = TAB_LABELS[state.activeTab] || "التقرير المحاسبي";
+
+      document.getElementById("printPeriodText").textContent =
+        `${tabTitle} | الفترة: ${ctx.periodLabel} (${ctx.rangeText}) | الدفع: ${ctx.methodLabel}` +
+        (ctx.supplier ? ` | المورد: ${ctx.supplier}` : "") +
+        (ctx.customer ? ` | العميل: ${ctx.customer}` : "");
+
+      document.getElementById("topbarSubtitle").textContent =
+        `تحليل شامل حسب ${ctx.periodLabel} (${ctx.rangeText})`;
+
+      document.getElementById("activeFilterSummary").textContent =
+        `الفلاتر النشطة: ${ctx.periodLabel} (${ctx.rangeText}) • الدفع: ${ctx.methodLabel}` +
+        (ctx.supplier ? ` • المورد: ${ctx.supplier}` : "") +
+        (ctx.customer ? ` • العميل: ${ctx.customer}` : "");
+
+      const container = document.getElementById("reportContainer");
+      if (state.activeTab === "sales") container.innerHTML = buildSalesReport(ctx);
+      else if (state.activeTab === "supplies") container.innerHTML = buildSuppliesReport(ctx);
+      else if (state.activeTab === "inventory") container.innerHTML = buildInventoryReport(ctx);
+      else if (state.activeTab === "returns") container.innerHTML = buildReturnsReport(ctx);
+      else if (state.activeTab === "suppliers") container.innerHTML = buildSuppliersReport(ctx);
+      else if (state.activeTab === "customers") container.innerHTML = buildCustomersReport(ctx);
+      else if (state.activeTab === "profit") container.innerHTML = buildProfitReport(ctx);
+    }
+
+    /* 1. تقرير المبيعات والفواتير */
+    function buildSalesReport(ctx) {
+      const filtered = state.invoices
+        .filter((inv) => {
+          if (!inSelectedPeriod(inv)) return false;
+          if (!matchesMethod(inv.paymentMethod || inv.method || inv.account)) return false;
+          if (!matchesCustomerName(inv.customerName, ctx.customer)) return false;
+          return true;
+        })
+        .sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+
+      const periodRefunds = state.returns
+        .filter((r) => {
+          if (!inSelectedPeriod(r)) return false;
+          const refAmt = toNumber(r.customerRefund ?? r.refundAmount, 0);
+          if (refAmt <= 0) return false;
+          if (!matchesMethod(r.refundMethod || "cash")) return false;
+          if (!matchesCustomerName(r.customerName, ctx.customer)) return false;
+          return true;
+        })
+        .reduce((s, r) => s + toNumber(r.customerRefund ?? r.refundAmount, 0), 0);
+
+      let grossSales = 0, totalCogs = 0, cashSales = 0, networkSales = 0;
+      let simsRev = 0, devRev = 0;
+
+      filtered.forEach((inv) => {
+        const invTotal = toNumber(inv.total, 0);
+        const items = Array.isArray(inv.items) ? inv.items : [];
+        const lines = items.map((it) => {
+          const qty = Math.max(1, toNumber(it.qty, 1));
+          const net = getItemNetUnitPrice(it) * qty;
+          return { net, isSim: isSimInvoiceItem(it) };
+        });
+
+        const rawSum = lines.reduce((s, l) => s + l.net, 0);
+        const factor = (invTotal > 0 && rawSum > 0 && invTotal < rawSum) ? (invTotal / rawSum) : 1;
+        lines.forEach((l) => {
+          if (l.isSim) simsRev += l.net * factor;
+          else devRev += l.net * factor;
+        });
+
+        const effectiveTotal = invTotal > 0 ? invTotal : rawSum;
+        grossSales += effectiveTotal;
+        totalCogs += getInvoiceCogs(inv);
+
+        if (normalizeAccount(inv.paymentMethod || inv.method || inv.account) === "network") {
+          networkSales += effectiveTotal;
+        } else {
+          cashSales += effectiveTotal;
+        }
+      });
+
+      const netSales = grossSales - periodRefunds;
+      const grossProfit = netSales - totalCogs;
+
+      const rows = filtered.map((inv) => {
+        const tot = toNumber(inv.total, 0);
+        const cogs = getInvoiceCogs(inv);
+        const prof = tot - cogs;
+        const acc = normalizeAccount(inv.paymentMethod || inv.method || inv.account);
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cleanStr(inv.invoiceNumber || inv.id.slice(0, 6)))}</strong></td>
+            <td class="num">${escapeHtml(formatDateISO(extractRecordMs(inv), inv.date))}</td>
+            <td>${escapeHtml(cleanStr(inv.customerName, "عميل نقدي"))}</td>
+            <td>${fmtNum((inv.items || []).length)}</td>
+            <td><span class="badge ${acc === "network" ? "badge-info" : "badge-success"}">${accLabel(acc)}</span></td>
+            <td>${fmtSAR(tot)}</td>
+            <td>${fmtSAR(cogs)}</td>
+            <td class="${prof >= 0 ? "pos" : "neg"}">${fmtSAR(prof)}</td>
+            <td>${escapeHtml(cleanStr(inv.createdBy, "-"))}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span>صافي المبيعات (${fmtNum(filtered.length)} فاتورة)</span>
+            <strong class="info-c">${fmtSAR(netSales)}</strong>
+            <small>${periodRefunds > 0 ? `إجمالي: ${fmtNum(grossSales)} | استردادات: ${fmtNum(periodRefunds)}` : `كاش: ${fmtNum(cashSales)} | شبكة: ${fmtNum(networkSales)}`}</small>
+          </div>
+          <div class="stat-card teal">
+            <span>تكلفة البضاعة المباعة</span>
+            <strong style="color:var(--accent);">${fmtSAR(totalCogs)}</strong>
+            <small>التكلفة الفعلية للأصناف المباعة</small>
+          </div>
+          <div class="stat-card green">
+            <span>ربح المبيعات</span>
+            <strong class="${grossProfit >= 0 ? "pos" : "neg"}">${fmtSAR(grossProfit)}</strong>
+            <small>قبل خصم المصروفات التشغيلية</small>
+          </div>
+          <div class="stat-card amber">
+            <span>توزيع الإيرادات</span>
+            <strong style="font-size:16px;">شرائح: ${fmtSAR(simsRev)}</strong>
+            <small>روترات ومقويات: ${fmtNum(devRev)} ر.س</small>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title">
+            <span>تفاصيل الفواتير (${escapeHtml(ctx.periodLabel)})</span>
+            <span class="badge badge-muted">${fmtNum(filtered.length)} فاتورة</span>
+          </div>
+          <div class="table-wrap">
+            ${filtered.length ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>التاريخ</th>
+                    <th>العميل</th>
+                    <th>الأصناف</th>
+                    <th>الدفع</th>
+                    <th>الإجمالي</th>
+                    <th>التكلفة</th>
+                    <th>الربح</th>
+                    <th>الموظف</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد فواتير مطابقة للفترة والفلاتر المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 2. تقرير التوريدات والمشتريات */
+    function buildSuppliesReport(ctx) {
+      const matchItem = (item) => {
+        if (!inSelectedPeriod(item)) return false;
+        if (!matchesSupplierName(item.supplierName, ctx.supplier)) return false;
+        return true;
+      };
+
+      const simsSupplied = state.sims.filter(matchItem);
+      const devSupplied = state.devices.filter(matchItem);
+
+      const compSimsCount = simsSupplied.filter((s) => Boolean(s.isCompensation)).length;
+      const paidSimsCount = simsSupplied.length - compSimsCount;
+      const simsCost = simsSupplied.reduce((s, x) => s + getItemCost(x), 0);
+      const devCost = devSupplied.reduce((s, x) => s + getItemCost(x), 0);
+      const totalSupplyCost = simsCost + devCost;
+
+      const bySupplier = new Map();
+      const ensureSup = (name) => {
+        const clean = cleanStr(name, "غير محدد");
+        const key = normalizeArabicName(clean) || clean;
+        if (!bySupplier.has(key)) {
+          bySupplier.set(key, { name: clean, simsQty: 0, compQty: 0, devQty: 0, totalCost: 0, availableQty: 0, damagedQty: 0 });
+        }
+        return bySupplier.get(key);
+      };
+
+      simsSupplied.forEach((s) => {
+        const g = ensureSup(s.supplierName);
+        g.simsQty += 1;
+        if (s.isCompensation) g.compQty += 1;
+        g.totalCost += getItemCost(s);
+        const kind = getSimStateKind(s, state.returns);
+        if (kind === "available") g.availableQty += 1;
+        else if (kind === "damaged") g.damagedQty += 1;
+      });
+
+      devSupplied.forEach((d) => {
+        const g = ensureSup(d.supplierName);
+        g.devQty += 1;
+        g.totalCost += getItemCost(d);
+        if (isDeviceAvailable(d)) g.availableQty += 1;
+      });
+
+      const supRows = Array.from(bySupplier.values())
+        .sort((a, b) => b.totalCost - a.totalCost || a.name.localeCompare(b.name, "ar"))
+        .map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${fmtNum(r.simsQty - r.compQty)}</td>
+            <td>${r.compQty > 0 ? `<span class="badge badge-info">${fmtNum(r.compQty)}</span>` : "0"}</td>
+            <td>${fmtNum(r.devQty)}</td>
+            <td>${fmtNum(r.availableQty)}</td>
+            <td>${r.damagedQty > 0 ? `<span class="badge badge-danger">${fmtNum(r.damagedQty)}</span>` : "0"}</td>
+            <td>${fmtSAR(r.totalCost)}</td>
+          </tr>
+        `).join("");
+
+      return `
+        <section class="stats-grid cols-3">
+          <div class="stat-card teal">
+            <span>توريدات الشرائح</span>
+            <strong style="color:var(--accent);">${fmtSAR(simsCost)}</strong>
+            <small>شراء: ${fmtNum(paidSimsCount)} | تعويض (0 ر.س): ${fmtNum(compSimsCount)}</small>
+          </div>
+          <div class="stat-card amber">
+            <span>توريدات الروترات والمقويات</span>
+            <strong class="warn-c">${fmtSAR(devCost)}</strong>
+            <small>عدد ${fmtNum(devSupplied.length)} جهاز</small>
+          </div>
+          <div class="stat-card">
+            <span>إجمالي تكلفة التوريدات</span>
+            <strong class="info-c">${fmtSAR(totalSupplyCost)}</strong>
+            <small>الفترة: ${escapeHtml(ctx.periodLabel)} (التعويضات بتكلفة 0)</small>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title"><span>ملخص التوريدات حسب المورد (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${supRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>المورد</th>
+                    <th>شرائح مشتراة</th>
+                    <th>شرائح تعويض (0)</th>
+                    <th>أجهزة</th>
+                    <th>المتاح بالمخزن</th>
+                    <th>التالف</th>
+                    <th>إجمالي التكلفة</th>
+                  </tr>
+                </thead>
+                <tbody>${supRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد توريدات مسجلة للفترة والفلاتر المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 3. تقرير المخزون والتالف */
+    function buildInventoryReport(ctx) {
+      const matchSup = (x) => matchesSupplierName(x.supplierName, ctx.supplier);
+
+      const availSims = [];
+      const damagedSims = [];
+      let compAvailCount = 0;
+
+      state.sims.filter(matchSup).forEach((s) => {
+        const kind = getSimStateKind(s, state.returns);
+        if (kind === "available") {
+          availSims.push(s);
+          if (s.isCompensation) compAvailCount += 1;
+        } else if (kind === "damaged") {
+          damagedSims.push(s);
+        }
+      });
+
+      const availDevs = state.devices.filter((d) => matchSup(d) && isDeviceAvailable(d));
+
+      const simsCostVal = availSims.reduce((s, x) => s + getItemCost(x), 0);
+      const simsSellVal = availSims.reduce((s, x) => s + getItemSuggestedPrice(x), 0);
+      const devsCostVal = availDevs.reduce((s, x) => s + getItemCost(x), 0);
+      const devsSellVal = availDevs.reduce((s, x) => s + getItemSuggestedPrice(x), 0);
+      const totalCostVal = simsCostVal + devsCostVal;
+      const totalSellVal = simsSellVal + devsSellVal;
+
+      const simGroups = new Map();
+      availSims.forEach((s) => {
+        const op = cleanStr(s.carrier || s.operator, "غير محدد");
+        const dur = cleanStr(s.duration || s.package, "-");
+        const key = `${op}|||${dur}`;
+        if (!simGroups.has(key)) simGroups.set(key, { op, dur, qty: 0, comp: 0, cost: 0, sell: 0 });
+        const g = simGroups.get(key);
+        g.qty += 1;
+        if (s.isCompensation) g.comp += 1;
+        g.cost += getItemCost(s);
+        g.sell += getItemSuggestedPrice(s);
+      });
+
+      const devGroups = new Map();
+      availDevs.forEach((d) => {
+        const cat = cleanStr(d.category, "جهاز");
+        const model = cleanStr(d.deviceType || d.model, "-");
+        const key = `${cat}|||${model}`;
+        if (!devGroups.has(key)) devGroups.set(key, { cat, model, qty: 0, cost: 0, sell: 0 });
+        const g = devGroups.get(key);
+        g.qty += 1;
+        g.cost += getItemCost(d);
+        g.sell += getItemSuggestedPrice(d);
+      });
+
+      const simRows = Array.from(simGroups.values())
+        .sort((a, b) => a.op.localeCompare(b.op, "ar"))
+        .map((g) => `
+          <tr>
+            <td><strong>${escapeHtml(g.op)}</strong></td>
+            <td>${escapeHtml(g.dur)}</td>
+            <td>${fmtNum(g.qty)}${g.comp > 0 ? `<span class="sub-line">منها ${fmtNum(g.comp)} تعويض</span>` : ""}</td>
+            <td>${fmtSAR(g.cost)}</td>
+            <td>${fmtSAR(g.sell)}</td>
+          </tr>
+        `).join("");
+
+      const devRows = Array.from(devGroups.values())
+        .sort((a, b) => a.cat.localeCompare(b.cat, "ar"))
+        .map((g) => `
+          <tr>
+            <td><strong>${escapeHtml(g.cat)}</strong></td>
+            <td>${escapeHtml(g.model)}</td>
+            <td>${fmtNum(g.qty)}</td>
+            <td>${fmtSAR(g.cost)}</td>
+            <td>${fmtSAR(g.sell)}</td>
+          </tr>
+        `).join("");
+
+      const damagedRows = damagedSims.map((s) => `
+        <tr>
+          <td><span class="mono" style="font-weight:700;">${escapeHtml(cleanSerial(s.serial || s.id))}</span></td>
+          <td>${escapeHtml(cleanStr(s.carrier, "-"))}</td>
+          <td>${escapeHtml(cleanStr(s.duration, "-"))}</td>
+          <td>${escapeHtml(cleanStr(s.supplierName, "-"))}</td>
+          <td class="num">${escapeHtml(cleanStr(s.damagedAt || s.returnedAt || s.date, "-"))}</td>
+          <td>${fmtSAR(getItemCost(s))}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span>رأس مال المخزون المتاح</span>
+            <strong class="info-c">${fmtSAR(totalCostVal)}</strong>
+            <small>شرائح: ${fmtNum(simsCostVal)} | أجهزة: ${fmtNum(devsCostVal)}</small>
+          </div>
+          <div class="stat-card teal">
+            <span>القيمة البيعية المتوقعة</span>
+            <strong style="color:var(--accent);">${fmtSAR(totalSellVal)}</strong>
+            <small>الربح المتوقع: ${fmtNum(totalSellVal - totalCostVal)} ر.س</small>
+          </div>
+          <div class="stat-card green">
+            <span>المتاح حالياً بالمخزن</span>
+            <strong>${fmtNum(availSims.length + availDevs.length)}</strong>
+            <small>شرائح: ${fmtNum(availSims.length)} (تعويض: ${fmtNum(compAvailCount)}) | أجهزة: ${fmtNum(availDevs.length)}</small>
+          </div>
+          <div class="stat-card danger">
+            <span>شرائح تالفة بالمخزن</span>
+            <strong class="neg">${fmtNum(damagedSims.length)}</strong>
+            <small>مستبعدة من المتاح للبيع</small>
+          </div>
+        </section>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-title"><span>الشرائح المتاحة حسب المشغل والمدة</span></div>
+            <div class="table-wrap">
+              ${simRows ? `
+                <table>
+                  <thead><tr><th>المشغل</th><th>المدة</th><th>الكمية</th><th>التكلفة</th><th>القيمة البيعية</th></tr></thead>
+                  <tbody>${simRows}</tbody>
+                </table>
+              ` : `<div class="empty-state">لا توجد شرائح متاحة بالمخزن.</div>`}
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>الروترات والمقويات المتاحة</span></div>
+            <div class="table-wrap">
+              ${devRows ? `
+                <table>
+                  <thead><tr><th>الصنف</th><th>النوع / الموديل</th><th>الكمية</th><th>التكلفة</th><th>القيمة البيعية</th></tr></thead>
+                  <tbody>${devRows}</tbody>
+                </table>
+              ` : `<div class="empty-state">لا توجد أجهزة متاحة بالمخزن.</div>`}
+            </div>
+          </section>
+        </div>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title">
+            <span>سجل الشرائح التالفة بالمخزن</span>
+            <span class="badge badge-danger">${fmtNum(damagedSims.length)} تالف</span>
+          </div>
+          <div class="table-wrap">
+            ${damagedRows ? `
+              <table>
+                <thead><tr><th>السيريال</th><th>المشغل</th><th>المدة</th><th>المورد</th><th>تاريخ التلف</th><th>التكلفة</th></tr></thead>
+                <tbody>${damagedRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">✅ لا توجد شرائح تالفة مسجلة بالمخزن حالياً.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 4. تقرير المرتجعات والضمان */
+    function buildReturnsReport(ctx) {
+      const filtered = state.returns
+        .filter((r) => {
+          if (!inSelectedPeriod(r)) return false;
+          if (!matchesSupplierName(r.supplierName, ctx.supplier)) return false;
+          if (!matchesCustomerName(r.customerName, ctx.customer)) return false;
+          if (ctx.method && toNumber(r.customerRefund ?? r.refundAmount, 0) > 0) {
+            if (!matchesMethod(r.refundMethod || "cash")) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+
+      let replacedStock = 0, refundedChoice = 0, pendingOnly = 0;
+      let pendingSup = 0, compSup = 0, dedSup = 0;
+      let totalRefundCash = 0, totalRefundNetwork = 0, totalSupplierDed = 0;
+
+      filtered.forEach((r) => {
+        if (r.choice === "replace_from_stock") replacedStock += 1;
+        else if (r.choice === "partial_refund") refundedChoice += 1;
+        else pendingOnly += 1;
+
+        if (r.supplierStatus === "pending_supplier") pendingSup += 1;
+        else if (r.supplierStatus === "compensated_no_deduction") compSup += 1;
+        else dedSup += 1;
+
+        const refAmt = toNumber(r.customerRefund ?? r.refundAmount, 0);
+        if (refAmt > 0) {
+          if (normalizeAccount(r.refundMethod || "cash") === "network") totalRefundNetwork += refAmt;
+          else totalRefundCash += refAmt;
+        }
+        totalSupplierDed += toNumber(r.supplierDeductionAmount ?? r.deductionAmount, 0);
+      });
+
+      const choiceLabel = (ch) => {
+        if (ch === "replace_from_stock") return "بديل من المخزون";
+        if (ch === "partial_refund") return "تعويض مالي";
+        return "تالف لحين التعويض";
+      };
+
+      const statusBadge = (r) => {
+        if (r.supplierStatus === "pending_supplier") return `<span class="badge badge-warning">بانتظار رد المورد</span>`;
+        if (r.supplierStatus === "compensated_no_deduction") return `<span class="badge badge-success">تم التعويض بشريحة</span>`;
+        return `<span class="badge badge-danger">خصم باقي المدة</span>`;
+      };
+
+      const rows = filtered.map((r) => {
+        const refAmt = toNumber(r.customerRefund ?? r.refundAmount, 0);
+        const refCell = refAmt > 0
+          ? `${fmtSAR(refAmt)}<span class="sub-line">${accLabel(normalizeAccount(r.refundMethod || "cash"))}</span>`
+          : `<span class="text-muted">-</span>`;
+        const compNote = r.supplierCompSerial
+          ? `<span class="sub-line" style="color:var(--success-text);">تعويض: ${escapeHtml(cleanSerial(r.supplierCompSerial))}</span>`
+          : (r.replacementSerial ? `<span class="sub-line" style="color:var(--info-text);">بديل: ${escapeHtml(cleanSerial(r.replacementSerial))}</span>` : "");
+
+        return `
+          <tr>
+            <td class="num">${escapeHtml(formatDateISO(extractRecordMs(r), r.returnDate || r.date))}</td>
+            <td><span class="mono" style="font-weight:700;">${escapeHtml(cleanSerial(r.serial || "-"))}</span>${compNote}</td>
+            <td>${escapeHtml(cleanStr(r.carrier, "-"))}</td>
+            <td>${escapeHtml(cleanStr(r.customerName, "-"))}</td>
+            <td>${escapeHtml(cleanStr(r.supplierName, "-"))}</td>
+            <td><span class="badge badge-info">${escapeHtml(choiceLabel(r.choice))}</span></td>
+            <td>${refCell}</td>
+            <td class="pos">${fmtSAR(r.supplierDeductionAmount ?? 0)}</td>
+            <td>${statusBadge(r)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid cols-3">
+          <div class="stat-card">
+            <span>إجمالي الشرائح التالفة / المرتجعة</span>
+            <strong class="info-c">${fmtNum(filtered.length)}</strong>
+            <small>بديل مخزون: ${fmtNum(replacedStock)} | مالي: ${fmtNum(refundedChoice)} | انتظار: ${fmtNum(pendingOnly)}</small>
+          </div>
+          <div class="stat-card danger">
+            <span>تعويضات العملاء المالية</span>
+            <strong class="neg">${fmtSAR(totalRefundCash + totalRefundNetwork)}</strong>
+            <small>كاش: ${fmtNum(totalRefundCash)} | شبكة: ${fmtNum(totalRefundNetwork)}</small>
+          </div>
+          <div class="stat-card amber">
+            <span>موقف الموردين</span>
+            <strong class="pos">${fmtSAR(totalSupplierDed)}</strong>
+            <small>معلّق: ${fmtNum(pendingSup)} | تعويض شريحة: ${fmtNum(compSup)} | خصم مدة: ${fmtNum(dedSup)}</small>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title"><span>سجل المرتجعات التالفة والتسويات (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${rows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>السيريال التالف</th>
+                    <th>المشغل</th>
+                    <th>العميل</th>
+                    <th>المورد</th>
+                    <th>نوع الإجراء</th>
+                    <th>تعويض العميل</th>
+                    <th>خصم على المورد</th>
+                    <th>موقف المورد</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مرتجعات مسجلة للفترة والفلاتر المحددة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 5. تقرير الموردين (فصل السداد النقدي/الشبكي عن خصومات المرتجعات) */
+    function buildSuppliersReport(ctx) {
+      const suppliers = state.ledgers.filter(
+        (l) => isSupplierLedger(l) && matchesSupplierName(l.name, ctx.supplier)
+      );
+
+      const allPays = getAllDeduplicatedPayments().filter((p) => {
+        if (!inSelectedPeriod(p)) return false;
+        if (isCustomerRefundPayment(p)) return false;
+        if (ctx.supplier && !matchesSupplierName(p.accountName || p.supplierName, ctx.supplier)) return false;
+        return true;
+      });
+
+      const periodSettlements = allPays.filter((p) =>
+        isActualSupplierSettlement(p) && matchesMethod(p.paymentMethod || p.method || p.account)
+      );
+      const periodDeductions = allPays.filter(isSupplierDeductionPayment);
+
+      const totalPaidInPeriod = periodSettlements.reduce((s, p) => s + toNumber(p.amount, 0), 0);
+      const totalDedInPeriod = periodDeductions.reduce((s, p) => s + toNumber(p.amount, 0), 0);
+      const totalDebt = suppliers.reduce((s, sup) => s + Math.max(0, toNumber(sup.balance ?? sup.dueAmount, 0)), 0);
+
+      const supMatchesPay = (sup, p) =>
+        (p.accountId && sup.id && p.accountId === sup.id) ||
+        normalizeArabicName(p.accountName || p.supplierName || "") === normalizeArabicName(sup.name || "");
+
+      const supRows = suppliers
+        .sort((a, b) => toNumber(b.balance ?? b.dueAmount, 0) - toNumber(a.balance ?? a.dueAmount, 0))
+        .map((sup) => {
+          const pays = periodSettlements.filter((p) => supMatchesPay(sup, p));
+          const cashPaid = pays
+            .filter((p) => normalizeAccount(p.paymentMethod || p.method || p.account) === "cash")
+            .reduce((s, p) => s + toNumber(p.amount, 0), 0);
+          const netPaid = pays
+            .filter((p) => normalizeAccount(p.paymentMethod || p.method || p.account) === "network")
+            .reduce((s, p) => s + toNumber(p.amount, 0), 0);
+          const dedAmt = periodDeductions
+            .filter((p) => supMatchesPay(sup, p))
+            .reduce((s, p) => s + toNumber(p.amount, 0), 0);
+          const pendingCompCount = state.returns.filter(
+            (r) => r.supplierStatus === "pending_supplier" && normalizeArabicName(r.supplierName || "") === normalizeArabicName(sup.name || "")
+          ).length;
+          const bal = toNumber(sup.balance ?? sup.dueAmount, 0);
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(cleanStr(sup.name))}</strong></td>
+              <td><span class="phone-cell">${escapeHtml(cleanPhone(sup.phone) || "-")}</span></td>
+              <td>${fmtSAR(cashPaid)}</td>
+              <td>${fmtSAR(netPaid)}</td>
+              <td>${fmtSAR(cashPaid + netPaid)}</td>
+              <td>${dedAmt > 0 ? `<span class="badge badge-warning">${fmtSAR(dedAmt)}</span>` : `<span class="text-muted">0</span>`}</td>
+              <td>${pendingCompCount > 0 ? `<span class="badge badge-danger">${fmtNum(pendingCompCount)} معلّق</span>` : `<span class="text-muted">0</span>`}</td>
+              <td class="${bal > 0 ? "neg" : "pos"}" style="font-weight:800;">${fmtSAR(bal)}</td>
+            </tr>
+          `;
+        }).join("");
+
+      return `
+        <section class="stats-grid cols-3">
+          <div class="stat-card danger">
+            <span>إجمالي مديونية الموردين الحالية</span>
+            <strong class="neg">${fmtSAR(totalDebt)}</strong>
+            <small>عدد الموردين: ${fmtNum(suppliers.length)}</small>
+          </div>
+          <div class="stat-card green">
+            <span>المسدد فعلياً (${escapeHtml(ctx.periodLabel)})</span>
+            <strong class="pos">${fmtSAR(totalPaidInPeriod)}</strong>
+            <small>${fmtNum(periodSettlements.length)} دفعة (كاش/شبكة فقط بدون خصومات المرتجع)</small>
+          </div>
+          <div class="stat-card amber">
+            <span>خصومات فرق المدة (${escapeHtml(ctx.periodLabel)})</span>
+            <strong class="warn-c">${fmtSAR(totalDedInPeriod)}</strong>
+            <small>${fmtNum(periodDeductions.length)} حركة خصم من المرتجعات التالفة</small>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title"><span>كشف حسابات الموردين والمدفوعات (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${supRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم المورد</th>
+                    <th>الجوال</th>
+                    <th>مسدد كاش</th>
+                    <th>مسدد شبكة</th>
+                    <th>إجمالي المسدد</th>
+                    <th>خصومات المرتجعات</th>
+                    <th>تعويضات معلّقة</th>
+                    <th>الرصيد المتبقي حالياً</th>
+                  </tr>
+                </thead>
+                <tbody>${supRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد حسابات موردين مطابقة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 6. تقرير العملاء (دمج عملاء ledgers مع عملاء الفواتير) */
+    function buildCustomersReport(ctx) {
+      const periodInvoices = state.invoices.filter((inv) =>
+        inSelectedPeriod(inv) && matchesMethod(inv.paymentMethod || inv.method || inv.account)
+      );
+      const periodReturns = state.returns.filter((r) =>
+        inSelectedPeriod(r) &&
+        toNumber(r.customerRefund ?? r.refundAmount, 0) > 0 &&
+        matchesMethod(r.refundMethod || "cash")
+      );
+
+      const custMap = new Map();
+      const ensureCust = (nameRaw, phoneRaw = "") => {
+        const clean = cleanStr(nameRaw, "");
+        if (!clean) return null;
+        const key = normalizeArabicName(clean);
+        if (!custMap.has(key)) {
+          custMap.set(key, { name: clean, phone: cleanPhone(phoneRaw), invCount: 0, grossBought: 0, refunded: 0 });
+        } else if (!custMap.get(key).phone && phoneRaw) {
+          custMap.get(key).phone = cleanPhone(phoneRaw);
+        }
+        return custMap.get(key);
+      };
+
+      state.ledgers.filter(isCustomerLedger).forEach((l) => {
+        ensureCust(l.name, l.phone);
+      });
+      state.invoices.forEach((inv) => {
+        ensureCust(inv.customerName, inv.customerPhone);
+      });
+
+      periodInvoices.forEach((inv) => {
+        const c = ensureCust(inv.customerName || "عميل نقدي", inv.customerPhone);
+        if (!c) return;
+        c.invCount += 1;
+        c.grossBought += toNumber(inv.total, 0);
+      });
+
+      periodReturns.forEach((r) => {
+        const c = ensureCust(r.customerName, r.customerPhone);
+        if (!c) return;
+        c.refunded += toNumber(r.customerRefund ?? r.refundAmount, 0);
+      });
+
+      const list = Array.from(custMap.values())
+        .filter((c) => matchesCustomerName(c.name, ctx.customer))
+        .sort((a, b) => (b.grossBought - b.refunded) - (a.grossBought - a.refunded));
+
+      const totalGross = list.reduce((s, c) => s + c.grossBought, 0);
+      const totalRefunded = list.reduce((s, c) => s + c.refunded, 0);
+      const totalInvCount = list.reduce((s, c) => s + c.invCount, 0);
+
+      const custRows = list.map((c) => {
+        const net = c.grossBought - c.refunded;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c.name)}</strong></td>
+            <td><span class="phone-cell">${escapeHtml(c.phone || "-")}</span></td>
+            <td>${fmtNum(c.invCount)}</td>
+            <td>${fmtSAR(c.grossBought)}</td>
+            <td class="neg">${c.refunded > 0 ? fmtSAR(c.refunded) : `<span class="text-muted">0</span>`}</td>
+            <td><strong>${fmtSAR(net)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid cols-3">
+          <div class="stat-card">
+            <span>عدد العملاء</span>
+            <strong>${fmtNum(list.length)}</strong>
+            <small>شامل عملاء السجل والفواتير</small>
+          </div>
+          <div class="stat-card green">
+            <span>صافي مشتريات العملاء (${escapeHtml(ctx.periodLabel)})</span>
+            <strong class="info-c">${fmtSAR(totalGross - totalRefunded)}</strong>
+            <small>${fmtNum(totalInvCount)} فاتورة نشطة</small>
+          </div>
+          <div class="stat-card danger">
+            <span>إجمالي الاستردادات للعملاء</span>
+            <strong class="neg">${fmtSAR(totalRefunded)}</strong>
+            <small>ضمن الفترة وطريقة الدفع المحددة</small>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title"><span>ملخص مشتريات العملاء (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${custRows ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>اسم العميل</th>
+                    <th>الجوال</th>
+                    <th>عدد الفواتير</th>
+                    <th>إجمالي المشتريات</th>
+                    <th>المسترد للعميل</th>
+                    <th>صافي المشتريات</th>
+                  </tr>
+                </thead>
+                <tbody>${custRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد بيانات عملاء مطابقة.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* 7. تقرير المصروفات وصافي الربح */
+    function buildProfitReport(ctx) {
+      const periodInvoices = state.invoices.filter((i) =>
+        inSelectedPeriod(i) && matchesMethod(i.paymentMethod || i.method || i.account)
+      );
+      const periodExpenses = state.expenses
+        .filter((e) => inSelectedPeriod(e) && matchesMethod(e.method || e.paymentMethod || e.account))
+        .sort((a, b) => extractRecordMs(b) - extractRecordMs(a));
+      const periodReturns = state.returns.filter(inSelectedPeriod);
+      const periodSims = state.sims.filter(inSelectedPeriod);
+      const periodDevices = state.devices.filter(inSelectedPeriod);
+
+      const grossSales = periodInvoices.reduce((s, i) => s + toNumber(i.total, 0), 0);
+      const customerRefunds = periodReturns
+        .filter((r) => matchesMethod(r.refundMethod || "cash"))
+        .reduce((s, r) => s + toNumber(r.customerRefund ?? r.refundAmount, 0), 0);
+      const netSales = grossSales - customerRefunds;
+
+      const rawCogs = periodInvoices.reduce((s, i) => s + getInvoiceCogs(i), 0);
+      const supplierDeductions = ctx.method ? 0 : periodReturns.reduce((s, r) => s + toNumber(r.supplierDeductionAmount ?? r.deductionAmount, 0), 0);
+      const effectiveCogs = Math.max(0, rawCogs - supplierDeductions);
+
+      const totalSupplies = periodSims.reduce((s, x) => s + getItemCost(x), 0) + periodDevices.reduce((s, x) => s + getItemCost(x), 0);
+      const totalExpenses = periodExpenses.reduce((s, e) => s + toNumber(e.amount ?? e.total, 0), 0);
+
+      const netProfitActual = netSales - effectiveCogs - totalExpenses;
+      const netProfitCashSupply = netSales - totalSupplies - totalExpenses;
+
+      const byCat = new Map();
+      periodExpenses.forEach((e) => {
+        const c = cleanStr(e.category, "غير محدد");
+        if (!byCat.has(c)) byCat.set(c, { count: 0, total: 0 });
+        const g = byCat.get(c);
+        g.count += 1;
+        g.total += toNumber(e.amount ?? e.total, 0);
+      });
+
+      const catRows = Array.from(byCat.entries())
+        .sort((a, b) => b[1].total - a[1].total)
+        .map(([cat, g]) => `
+          <tr>
+            <td><span class="badge badge-muted">${escapeHtml(cat)}</span></td>
+            <td>${fmtNum(g.count)}</td>
+            <td>${fmtSAR(g.total)}</td>
+            <td class="num">${totalExpenses > 0 ? fmtNum((g.total / totalExpenses) * 100, 1) + "%" : "0%"}</td>
+          </tr>
+        `).join("");
+
+      const expRows = periodExpenses.map((e) => {
+        const acc = normalizeAccount(e.method || e.paymentMethod || e.account);
+        return `
+          <tr>
+            <td class="num">${escapeHtml(formatDateISO(extractRecordMs(e), e.date))}</td>
+            <td><span class="badge badge-muted">${escapeHtml(cleanStr(e.category, "غير محدد"))}</span></td>
+            <td><strong>${escapeHtml(cleanStr(e.title, "-"))}</strong></td>
+            <td><span class="badge ${acc === "network" ? "badge-info" : "badge-success"}">${accLabel(acc)}</span></td>
+            <td class="neg">${fmtSAR(e.amount ?? 0)}</td>
+            <td>${escapeHtml(cleanStr(e.createdBy, "-"))}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span>صافي المبيعات (${escapeHtml(ctx.periodLabel)})</span>
+            <strong class="info-c">${fmtSAR(netSales)}</strong>
+            <small>${customerRefunds > 0 ? `بعد خصم استردادات: ${fmtNum(customerRefunds)} ر.س` : `${fmtNum(periodInvoices.length)} فاتورة نشطة`}</small>
+          </div>
+          <div class="stat-card teal">
+            <span>تكلفة البضاعة المباعة</span>
+            <strong style="color:var(--accent);">${fmtSAR(effectiveCogs)}</strong>
+            <small>إجمالي التوريدات: ${fmtNum(totalSupplies)} ر.س</small>
+          </div>
+          <div class="stat-card danger">
+            <span>إجمالي المصروفات</span>
+            <strong class="neg">${fmtSAR(totalExpenses)}</strong>
+            <small>${fmtNum(periodExpenses.length)} مصروف (${escapeHtml(ctx.methodLabel)})</small>
+          </div>
+          <div class="stat-card green">
+            <span>صافي الربح الفعلي</span>
+            <strong class="${netProfitActual >= 0 ? "pos" : "neg"}">${fmtSAR(netProfitActual)}</strong>
+            <small>على أساس التوريدات الكاملة: ${fmtNum(netProfitCashSupply)} ر.س</small>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>المصروفات حسب التصنيف (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${catRows ? `
+              <table>
+                <thead><tr><th>التصنيف</th><th>عدد البنود</th><th>الإجمالي</th><th>النسبة</th></tr></thead>
+                <tbody>${catRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مصروفات في هذه الفترة.</div>`}
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-title"><span>تفاصيل المصروفات (${escapeHtml(ctx.periodLabel)})</span></div>
+          <div class="table-wrap">
+            ${expRows ? `
+              <table>
+                <thead><tr><th>التاريخ</th><th>التصنيف</th><th>البيان</th><th>الطريقة</th><th>المبلغ</th><th>المستخدم</th></tr></thead>
+                <tbody>${expRows}</tbody>
+              </table>
+            ` : `<div class="empty-state">لا توجد مصروفات مسجلة مطابقة للفلاتر الحالية.</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+    document.getElementById("quickPeriods").addEventListener("click", (e) => {
+      const btn = e.target.closest(".period-btn");
+      if (!btn) return;
+      document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.activePeriod = btn.getAttribute("data-period") || "month";
+      renderActiveReport();
+    });
+
+    document.getElementById("reportTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".report-tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".report-tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.activeTab = btn.getAttribute("data-tab") || "sales";
+      renderActiveReport();
+    });
+
+    ["filterSupplier", "filterCustomer", "filterMethod"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderActiveReport);
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      await loadAllData();
+      await logActivity({
+        category: "reports",
+        action: "تحديث التقارير المحاسبية",
+        details: `تحديث بيانات التقارير للفترة: ${getFilterContext().periodLabel}`
+      });
+    });
+
+    document.getElementById("printBtn").addEventListener("click", async () => {
+      const ctx = getFilterContext();
+      await logActivity({
+        category: "reports",
+        action: "طباعة تقرير محاسبي",
+        details: `طباعة ${TAB_LABELS[state.activeTab] || state.activeTab} للفترة: ${ctx.periodLabel}`
+      });
+      window.print();
+    });
+
+    window.addEventListener("online", loadAllData);
+    window.addEventListener("offline", () => updateSyncBadge());
+
+    loadAllData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | شرائح الإنترنت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    .top-row-grid {
+      display: grid;
+      grid-template-columns: minmax(165px, 0.95fr) minmax(300px, 1.65fr) minmax(175px, 1.05fr) minmax(140px, 0.85fr);
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+
+    .duration-code-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .duration-part { flex: 1.25; min-width: 150px; }
+    .code-part { flex: 0.9; min-width: 100px; }
+
+    .pricing-row-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(165px, 240px));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .compensation-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .compensation-banner input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .compensation-banner strong {
+      font-size: 13.5px;
+      color: var(--primary-dark);
+      display: block;
+    }
+
+    .compensation-banner small {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .code-input-aligned {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .serial-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .serial-label-row label { margin-bottom: 0; }
+
+    .scan-hint-inline {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 4px 12px;
+      border-radius: 8px;
+      border-right: 3px solid var(--primary);
+    }
+
+    .serial-panel {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .serial-top-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .serial-field {
+      flex: 1;
+      height: 46px;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 240px;
+    }
+
+    .scan-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .scan-status-line {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      min-height: 18px;
+    }
+
+    .zoom-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .zoom-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .batch-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+
+    .batch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .available-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #86efac;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .save-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-save {
+      min-width: 150px;
+      padding: 11px 24px;
+      font-size: 15px;
+    }
+
+    @media (max-width: 1100px) {
+      .top-row-grid,
+      .pricing-row-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-row-grid,
+      .pricing-row-grid {
+        grid-template-columns: 1fr;
+      }
+      .duration-code-pair {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>شرائح الإنترنت</h2>
+          <p>إضافة الشرائح (عادية أو تعويض من المورد بدون مديونية) ومتابعة حالات المخزون والتالف</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="currentUserBadge" class="role-badge">المستخدم: -</span>
+        <span id="roleBadge" class="role-badge">الصلاحية: -</span>
+        <span id="syncStatus" class="sync-badge">متصل</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div id="alertBox" class="alert-box"></div>
+
+      <div class="mode-tabs" style="margin-bottom: 18px;">
+        <button type="button" id="singleModeTab" class="mode-tab active" style="flex:1;">إضافة شريحة فردية</button>
+        <button type="button" id="multiModeTab" class="mode-tab" style="flex:1;">إضافة شرائح متعددة (دفعة)</button>
+      </div>
+
+      <form id="simForm" novalidate>
+        <div class="top-row-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="carrierSelect">المشغل / الشركة *</label>
+            <div class="inline-row">
+              <select id="carrierSelect" class="form-control" required>
+                <option value="">-- اختر الشركة --</option>
+              </select>
+              <button type="button" id="openCarrierBtn" class="btn btn-plus" title="إضافة شركة">+</button>
+            </div>
+          </div>
+
+          <div class="duration-code-pair">
+            <div class="form-group duration-part" style="margin-bottom:0;">
+              <label for="durationSelect">المدة *</label>
+              <div class="inline-row">
+                <select id="durationSelect" class="form-control" required>
+                  <option value="">-- اختر المدة --</option>
+                </select>
+                <button type="button" id="openDurationBtn" class="btn btn-plus" title="إضافة مدة">+</button>
+              </div>
+            </div>
+
+            <div class="form-group code-part" style="margin-bottom:0;">
+              <label for="planCodeInput">الرمز</label>
+              <input type="text" id="planCodeInput" class="form-control code-input-aligned" aria-label="الرمز" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="supplierSelect">اسم المورد *</label>
+            <select id="supplierSelect" class="form-control" required>
+              <option value="">-- المورد --</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="entryDate">التاريخ *</label>
+            <input type="date" id="entryDate" class="form-control" required />
+          </div>
+        </div>
+
+        <!-- خيار شريحة تعويض من المورد -->
+        <label class="compensation-banner" for="isCompensationSim">
+          <input type="checkbox" id="isCompensationSim" />
+          <div>
+            <strong>شريحة تعويض من المورد (حسابها 0 — لا تُضاف أي مديونية على المورد)</strong>
+            <small>فعّل هذا الخيار عند استلام شريحة بديلة كتعويض من المورد لإدخالها المخزون دون زيادة رصيده</small>
+          </div>
+        </label>
+
+        <div class="pricing-row-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="costPrice">سعر التكلفة *</label>
+            <input type="number" step="0.01" min="0" max="9999" id="costPrice" class="form-control" required />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="suggestedPrice">سعر البيع المقترح *</label>
+            <input type="number" step="0.01" min="0.01" max="9999" id="suggestedPrice" class="form-control" required />
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="minPrice">السعر الأدنى *</label>
+            <input type="number" step="0.01" min="0.01" max="9999" id="minPrice" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <div class="serial-label-row">
+            <label for="serialInput">رقم الشريحة *</label>
+            <span class="scan-hint-inline">مسح عبر جهاز الباركود أو الكاميرا أو الإدخال اليدوي</span>
+          </div>
+
+          <div class="serial-panel">
+            <div class="serial-top-row">
+              <input
+                type="text"
+                id="serialInput"
+                class="form-control serial-field"
+                inputmode="numeric"
+                maxlength="24"
+                required
+              />
+              <button type="button" id="cameraBtn" class="btn btn-primary">مسح بكاميرا الموبايل</button>
+              <button type="button" id="multiAddBtn" class="btn btn-success" style="display:none;">إضافة للقائمة</button>
+            </div>
+
+            <div class="scan-toolbar">
+              <button type="button" id="torchBtn" class="btn btn-warning btn-sm" style="display:none;">الفلاش</button>
+            </div>
+
+            <div id="scanStatus" class="scan-status-line"></div>
+
+            <div id="zoomRow" class="zoom-row">
+              <span>تقريب العدسة:</span>
+              <input type="range" id="zoomSlider" min="1" max="3.5" step="0.1" value="1.5" />
+              <span id="zoomLabel">1.5x</span>
+            </div>
+
+            <div id="reader"></div>
+
+            <div id="batchContainer" class="batch-box" style="display:none;">
+              <div style="font-size:13px; font-weight:800;">
+                الشرائح المضافة في الدفعة الحالية (<span id="batchCount">0</span>):
+              </div>
+              <div id="batchChips" class="batch-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <button type="submit" id="saveBtn" class="btn btn-primary btn-save">حفظ</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="inline-row" style="flex-wrap:wrap;">
+          <h3>سجل الشرائح بالمخزون</h3>
+          <span id="availableStockSummary" class="available-summary-pill">إجمالي المتاح في المخزن (0)</span>
+        </div>
+        <input
+          type="text"
+          id="searchSimsInput"
+          class="form-control"
+          style="max-width:360px; height:38px;"
+          placeholder="ابحث بآخر 4 أرقام من السيريال أو الرمز..."
+        />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الحالة</th>
+              <th>رقم الشريحة</th>
+              <th>المشغل</th>
+              <th>المدة</th>
+              <th>الرمز</th>
+              <th>اسم المورد</th>
+              <th>سعر التكلفة</th>
+              <th>سعر البيع المقترح</th>
+              <th>السعر الأدنى</th>
+              <th>التاريخ</th>
+              <th>أضيف بواسطة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="simsTableBody">
+            <tr><td colspan="12" class="empty-state">جاري تحميل الشرائح...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="paginationBar" class="pagination-bar" style="display:none;">
+        <div id="paginationInfo" class="pagination-info"></div>
+        <div class="pagination-controls">
+          <button type="button" id="prevPageBtn" class="page-btn">السابق</button>
+          <span id="pageIndicator" class="pagination-info" style="padding:0 6px;">صفحة 1 من 1</span>
+          <button type="button" id="nextPageBtn" class="page-btn">التالي</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة المدة -->
+  <div id="durationModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>إضافة مدة جديدة</h3>
+        <button type="button" class="close-modal" data-close="durationModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newDurationValue">المدة</label>
+          <input type="text" id="newDurationValue" class="form-control" placeholder="مثال: 30 يوم أو 3 أشهر" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="durationModal">إغلاق</button>
+        <button type="button" id="saveDurationBtn" class="btn btn-success">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة شركة / مشغل -->
+  <div id="carrierModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>إضافة شركة / مشغل</h3>
+        <button type="button" class="close-modal" data-close="carrierModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newCarrierValue">اسم الشركة</label>
+          <input type="text" id="newCarrierValue" class="form-control" placeholder="مثال: STC أو موبايلي أو زين" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="carrierModal">إغلاق</button>
+        <button type="button" id="saveCarrierBtn" class="btn btn-success">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل الشريحة -->
+  <div id="editSimModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>تعديل بيانات الشريحة</h3>
+        <button type="button" class="close-modal" data-close="editSimModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editOriginalSerial" />
+
+        <label class="compensation-banner" for="editIsCompensation" style="margin-bottom:12px;">
+          <input type="checkbox" id="editIsCompensation" />
+          <div>
+            <strong>شريحة تعويض من المورد (التكلفة 0)</strong>
+          </div>
+        </label>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editCarrier">المشغل</label>
+            <input type="text" id="editCarrier" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="editDuration">المدة</label>
+            <input type="text" id="editDuration" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editPlanCode">الرمز</label>
+            <input type="text" id="editPlanCode" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="editSupplier">اسم المورد</label>
+            <select id="editSupplier" class="form-control"></select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editCostPrice">سعر التكلفة</label>
+            <input type="number" step="0.01" max="9999" id="editCostPrice" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="editSuggestedPrice">سعر البيع المقترح</label>
+            <input type="number" step="0.01" max="9999" id="editSuggestedPrice" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editMinPrice">السعر الأدنى</label>
+            <input type="number" step="0.01" max="9999" id="editMinPrice" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="editDate">التاريخ</label>
+            <input type="date" id="editDate" class="form-control" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="editSimModal">إغلاق</button>
+        <button type="button" id="saveEditedSimBtn" class="btn btn-success">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db,
+      collection,
+      getDocs,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      initAppShell,
+      isAdmin,
+      canEdit,
+      canDelete,
+      getRoleLabel,
+      toEnglishDigits,
+      normalizeInputDigits,
+      normalizeArabicName,
+      cleanSerial,
+      cleanStr,
+      escapeHtml,
+      toNumber,
+      fmtNum,
+      fmtSAR,
+      getTodayISO,
+      showAlert,
+      hideAlert,
+      updateSyncBadge,
+      queueSyncOp,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "sims",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (!activeUser) {
+      throw new Error("Unauthorized");
+    }
+
+    const currentUsername = cleanStr(activeUser.name || activeUser.username, "مستخدم النظام");
+    const allowEditRecords = canEdit(activeUser);
+    const allowDeleteRecords = canDelete(activeUser);
+    const allowEditMinPrice = isAdmin(activeUser);
+
+    document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
+    document.getElementById("roleBadge").textContent = `الصلاحية: ${getRoleLabel(activeUser.role)}`;
+
+    const LOCAL_SIMS_KEY = "tajnet_sims_list";
+    const LOCAL_RETURNS_KEY = "tajnet_returns_list";
+    const LOCAL_CONFIG_KEY = "tajnet_sims_config";
+    const LOCAL_SUPPLIERS_KEY = "tajnet_suppliers_list";
+    const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
+    const SESSION_FORM_KEY = "tajnet_sims_active_session_form";
+    const PAGE_SIZE = 10;
+
+    let addMode = "single";
+    let simsData = [];
+    let returnsData = [];
+    let batchSerials = [];
+    let carriersList = [];
+    let durationsList = [];
+    let suppliersList = [];
+    let ledgersRecords = [];
+    let pricingRules = {};
+    let currentPage = 1;
+
+    const html5QrCode = new Html5Qrcode("reader", { verbose: false });
+    let isCameraRunning = false;
+    let isTorchOn = false;
+    let lastScannedCode = "";
+    let lastScanTimestamp = 0;
+
+    function validateFourDigitPrice(inputEl) {
+      const raw = toEnglishDigits(inputEl.value || "");
+      const intPart = raw.split(".")[0].replace(/[^0-9]/g, "");
+      if (intPart.length > 4) {
+        const trimmedInt = intPart.slice(0, 4);
+        const decPart = raw.includes(".") ? "." + raw.split(".")[1].slice(0, 2) : "";
+        inputEl.value = trimmedInt + decPart;
+      } else if (inputEl.value !== raw) {
+        inputEl.value = raw;
+      }
+    }
+
+    function applyCompensationCostState() {
+      const cb = document.getElementById("isCompensationSim");
+      const costEl = document.getElementById("costPrice");
+      if (cb.checked) {
+        costEl.value = "0";
+        costEl.readOnly = true;
+      } else {
+        costEl.readOnly = false;
+        if (costEl.value === "0") costEl.value = "";
+      }
+    }
+
+    function getSimStateKind(item) {
+      const ser = cleanSerial(item?.serial ?? item?.id ?? "");
+      const rawStatus = String(item?.status || "").trim().toLowerCase();
+
+      if (
+        ["damaged", "تالف", "تالفة", "returned", "return", "مرتجع", "مرتجعة"].includes(rawStatus) ||
+        item?.condition === "damaged"
+      ) {
+        return "damaged";
+      }
+
+      const isIssuedAsReplacement =
+        Boolean(item?.assignedForReturnOf) ||
+        ["compensated", "replacement", "compensated_replacement", "مصروفة كتعويض", "تعويض"].includes(rawStatus) ||
+        (ser && returnsData.some((r) => cleanSerial(r?.replacementSerial || "") === ser));
+
+      if (isIssuedAsReplacement) return "replaced";
+      if (["sold", "مباع", "مباعة", "تم بيعها"].includes(rawStatus)) return "sold";
+      return "available";
+    }
+
+    function getSimStatusBadgeHtml(item) {
+      const kind = getSimStateKind(item);
+      if (kind === "damaged") return `<span class="badge badge-danger">تالف</span>`;
+      if (kind === "replaced") return `<span class="badge badge-info">استبدال</span>`;
+      if (kind === "sold") return `<span class="badge badge-success">مباع</span>`;
+      return `<span class="badge badge-muted">متاح</span>`;
+    }
+
+    function updateAvailableStockCounter() {
+      const avail = simsData.filter((s) => getSimStateKind(s) === "available").length;
+      document.getElementById("availableStockSummary").textContent = `إجمالي المتاح في المخزن (${fmtNum(avail)})`;
+    }
+
+    function sortDurationsSequential(list) {
+      const unique = Array.from(new Set((list || []).map((d) => toEnglishDigits(d).trim()).filter(Boolean)));
+      return unique.sort((a, b) => {
+        const numA = Number((a.match(/-?\d+(\.\d+)?/) || [])[0]);
+        const numB = Number((b.match(/-?\d+(\.\d+)?/) || [])[0]);
+        if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) return numA - numB;
+        return a.localeCompare(b, "ar", { numeric: true });
+      });
+    }
+
+    function sortSuppliersAlphabetically(list) {
+      const unique = Array.from(new Set((list || []).map((s) => toEnglishDigits(s).trim()).filter(Boolean)));
+      return unique.sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+    }
+
+    function isSupplierLedgerRecord(rec) {
+      const rawType = String(rec?.type || rec?.accountType || "").trim().toLowerCase();
+      if (rawType.includes("customer") || rawType.includes("عميل")) return false;
+      return rawType.includes("supplier") || rawType.includes("مورد");
+    }
+
+    function extractSuppliersFromLedgers(records) {
+      const set = new Set();
+      (records || []).forEach((r) => {
+        if (!isSupplierLedgerRecord(r)) return;
+        const name = cleanStr(r.name || r.supplierName || r.title, "");
+        if (name) set.add(name);
+      });
+      return sortSuppliersAlphabetically(Array.from(set));
+    }
+
+    function findSupplierLedgerDoc(supplierName) {
+      const targetNorm = normalizeArabicName(supplierName);
+      if (!targetNorm) return null;
+      return ledgersRecords.find((r) => {
+        if (!isSupplierLedgerRecord(r)) return false;
+        return normalizeArabicName(r.name || r.supplierName || r.title || "") === targetNorm;
+      }) || null;
+    }
+
+    function slugSupplierId(name) {
+      return "sup_" + encodeURIComponent(normalizeArabicName(name).replace(/\s+/g, "_"));
+    }
+
+    async function syncSupplierBalanceDelta(supplierName, deltaCost, simSerial, noteText) {
+      const cleanName = cleanStr(supplierName, "");
+      const amountDelta = toNumber(deltaCost, 0);
+      if (!cleanName || amountDelta === 0) return;
+
+      const ledgerDoc = findSupplierLedgerDoc(cleanName);
+      const docId = ledgerDoc?.id ? String(ledgerDoc.id) : slugSupplierId(cleanName);
+      const canonicalName = cleanStr(ledgerDoc?.name || ledgerDoc?.supplierName, cleanName);
+      const prevBalance = toNumber(ledgerDoc?.balance ?? ledgerDoc?.dueAmount, 0);
+      const newBalance = Number((prevBalance + amountDelta).toFixed(2));
+
+      const entries = Array.isArray(ledgerDoc?.entries) ? [...ledgerDoc.entries] : [];
+      entries.push({
+        refType: "sim_cost",
+        serial: cleanSerial(simSerial),
+        delta: amountDelta,
+        balanceAfter: newBalance,
+        note: toEnglishDigits(noteText || ""),
+        date: getTodayISO(),
+        createdAt: Date.now()
+      });
+
+      const updatedLedger = {
+        ...(ledgerDoc || {}),
+        id: docId,
+        name: canonicalName,
+        supplierName: canonicalName,
+        type: "supplier",
+        accountType: "supplier",
+        balance: newBalance,
+        dueAmount: newBalance,
+        entries,
+        updatedAt: Date.now()
+      };
+
+      const idx = ledgersRecords.findIndex((r) => String(r.id) === docId);
+      if (idx >= 0) ledgersRecords[idx] = updatedLedger;
+      else ledgersRecords.push(updatedLedger);
+      localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "ledgers", docId), updatedLedger, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "ledgers", id: docId, data: updatedLedger });
+      }
+    }
+
+    function getPriceKey(carrier, duration) {
+      return `${normalizeArabicName(carrier)}__${normalizeArabicName(duration)}`;
+    }
+
+    function persistSessionInputs() {
+      const st = {
+        addMode,
+        carrier: document.getElementById("carrierSelect").value,
+        duration: document.getElementById("durationSelect").value,
+        planCode: toEnglishDigits(document.getElementById("planCodeInput").value),
+        supplier: document.getElementById("supplierSelect").value,
+        date: document.getElementById("entryDate").value || getTodayISO(),
+        isCompensation: document.getElementById("isCompensationSim").checked,
+        costPrice: toEnglishDigits(document.getElementById("costPrice").value),
+        suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
+        minPrice: toEnglishDigits(document.getElementById("minPrice").value),
+        batchSerials
+      };
+      try { sessionStorage.setItem(SESSION_FORM_KEY, JSON.stringify(st)); } catch (_) {}
+    }
+
+    function restoreSessionInputs() {
+      document.getElementById("entryDate").value = getTodayISO();
+      try {
+        const raw = sessionStorage.getItem(SESSION_FORM_KEY);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (st.addMode === "multi" || st.addMode === "single") switchAddMode(st.addMode, false);
+        if (st.carrier && carriersList.includes(st.carrier)) document.getElementById("carrierSelect").value = st.carrier;
+        if (st.duration && durationsList.includes(st.duration)) document.getElementById("durationSelect").value = st.duration;
+        if (st.planCode !== undefined) document.getElementById("planCodeInput").value = toEnglishDigits(st.planCode);
+        if (st.supplier && suppliersList.includes(st.supplier)) document.getElementById("supplierSelect").value = st.supplier;
+        if (st.date) document.getElementById("entryDate").value = toEnglishDigits(st.date);
+        document.getElementById("isCompensationSim").checked = Boolean(st.isCompensation);
+        if (st.costPrice !== undefined) document.getElementById("costPrice").value = toEnglishDigits(st.costPrice);
+        applyCompensationCostState();
+        if (st.suggestedPrice !== undefined) document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
+        if (st.minPrice !== undefined) document.getElementById("minPrice").value = toEnglishDigits(st.minPrice);
+        if (Array.isArray(st.batchSerials)) {
+          batchSerials = st.batchSerials.map((s) => cleanSerial(s)).filter(Boolean);
+          renderBatchChips();
+        }
+      } catch (_) {}
+    }
+
+    function switchAddMode(mode, save = true) {
+      addMode = mode;
+      document.getElementById("singleModeTab").classList.toggle("active", mode === "single");
+      document.getElementById("multiModeTab").classList.toggle("active", mode === "multi");
+      document.getElementById("multiAddBtn").style.display = mode === "multi" ? "inline-flex" : "none";
+      document.getElementById("batchContainer").style.display = mode === "multi" ? "block" : "none";
+      renderBatchChips();
+      if (save) persistSessionInputs();
+    }
+
+    function renderCarriersDropdown(selectedValue = null) {
+      const sel = document.getElementById("carrierSelect");
+      const current = selectedValue !== null ? selectedValue : sel.value;
+      sel.innerHTML = `<option value="">-- اختر الشركة --</option>` +
+        carriersList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (current && carriersList.includes(current)) sel.value = current;
+    }
+
+    function renderDurationsDropdown(selectedValue = null) {
+      durationsList = sortDurationsSequential(durationsList);
+      const sel = document.getElementById("durationSelect");
+      const current = selectedValue !== null ? selectedValue : sel.value;
+      sel.innerHTML = `<option value="">-- اختر المدة --</option>` +
+        durationsList.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      if (current && durationsList.includes(current)) sel.value = current;
+    }
+
+    function renderSuppliersDropdown(selectedValue = null) {
+      suppliersList = sortSuppliersAlphabetically(suppliersList);
+      const sel = document.getElementById("supplierSelect");
+      const current = selectedValue !== null ? selectedValue : sel.value;
+      sel.innerHTML = `<option value="">-- المورد --</option>` +
+        suppliersList.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (current && suppliersList.includes(current)) sel.value = current;
+    }
+
+    function applyPricingRuleIfAvailable() {
+      const carrier = document.getElementById("carrierSelect").value;
+      const duration = document.getElementById("durationSelect").value;
+      if (!carrier || !duration) return;
+      const rule = pricingRules[getPriceKey(carrier, duration)] || pricingRules[`${carrier}__${duration}`];
+      if (!rule) return;
+      if (rule.planCode && !document.getElementById("planCodeInput").value.trim()) {
+        document.getElementById("planCodeInput").value = toEnglishDigits(rule.planCode);
+      }
+      if (!document.getElementById("isCompensationSim").checked && rule.costPrice !== undefined && !document.getElementById("costPrice").value) {
+        document.getElementById("costPrice").value = toEnglishDigits(rule.costPrice);
+      }
+      if (rule.suggestedPrice && !document.getElementById("suggestedPrice").value) {
+        document.getElementById("suggestedPrice").value = toEnglishDigits(rule.suggestedPrice);
+      }
+      if (rule.minPrice && !document.getElementById("minPrice").value) {
+        document.getElementById("minPrice").value = toEnglishDigits(rule.minPrice);
+      }
+    }
+
+    async function persistConfigToCloud() {
+      durationsList = sortDurationsSequential(durationsList);
+      const payload = { carriersList, durationsList, pricingRules, updatedAt: Date.now() };
+      localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(payload));
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "settings", "sims_config"), payload, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "settings", id: "sims_config", data: payload });
+      }
+    }
+
+    async function saveSimRecordToCloud(record) {
+      const idx = simsData.findIndex((s) => cleanSerial(s.serial) === cleanSerial(record.serial));
+      if (idx >= 0) simsData[idx] = record;
+      else simsData.unshift(record);
+      localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await setDoc(doc(db, "sims", String(record.serial)), record, { merge: true });
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "set", col: "sims", id: String(record.serial), data: record });
+      }
+    }
+
+    function isDuplicateSerial(code) {
+      const norm = cleanSerial(code);
+      return simsData.some((s) => cleanSerial(s.serial) === norm) || batchSerials.includes(norm);
+    }
+
+    function renderBatchChips() {
+      const container = document.getElementById("batchChips");
+      document.getElementById("batchCount").textContent = fmtNum(batchSerials.length);
+      if (!batchSerials.length) {
+        container.innerHTML = `<span style="font-size:12.5px; color:var(--text-muted);">لا توجد شرائح في الدفعة بعد.</span>`;
+        return;
+      }
+      container.innerHTML = batchSerials.map((code) => `
+        <span class="chip">
+          <span class="mono">${escapeHtml(code)}</span>
+          <button type="button" data-remove-batch="${escapeHtml(code)}" title="حذف">×</button>
+        </span>
+      `).join("");
+    }
+
+    function addCurrentSerialToBatch(fromScanner = false) {
+      hideAlert("alertBox");
+      const input = document.getElementById("serialInput");
+      const cleaned = cleanSerial(input.value);
+      if (!cleaned) {
+        if (!fromScanner) showAlert("alertBox", "يرجى إدخال أو مسح رقم الشريحة أولاً.", "error");
+        return false;
+      }
+      if (cleaned.length < 6) {
+        showAlert("alertBox", "رقم الشريحة قصير جداً.", "error");
+        return false;
+      }
+      if (isDuplicateSerial(cleaned)) {
+        showAlert("alertBox", `رقم الشريحة (${cleaned}) مسجل مسبقاً.`, "error");
+        if (!fromScanner) input.value = "";
+        return false;
+      }
+
+      if (!document.getElementById("planCodeInput").value.trim()) {
+        showAlert("alertBox", `تنبيه: لم تتم إضافة رمز للشريحة (${cleaned}).`, "warning");
+      }
+
+      batchSerials.push(cleaned);
+      renderBatchChips();
+      persistSessionInputs();
+      input.value = "";
+      input.focus();
+      document.getElementById("scanStatus").textContent = `تمت إضافة (${cleaned}) إلى الدفعة.`;
+      return true;
+    }
+
+    async function toggleCameraScanner() {
+      const btn = document.getElementById("cameraBtn");
+      const torchBtn = document.getElementById("torchBtn");
+      const zoomRow = document.getElementById("zoomRow");
+
+      if (isCameraRunning) {
+        await html5QrCode.stop();
+        isCameraRunning = false;
+        isTorchOn = false;
+        btn.textContent = "مسح بكاميرا الموبايل";
+        torchBtn.style.display = "none";
+        zoomRow.style.display = "none";
+        return;
+      }
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 20,
+            qrbox: (w, h) => ({
+              width: Math.floor(w * 0.9),
+              height: Math.max(100, Math.floor(h * 0.28))
+            })
+          },
+          (decodedText) => {
+            const code = cleanSerial(decodedText);
+            if (!code || code.length < 6) return;
+            const now = Date.now();
+            if (code === lastScannedCode && now - lastScanTimestamp < 2000) return;
+            lastScannedCode = code;
+            lastScanTimestamp = now;
+
+            document.getElementById("serialInput").value = code;
+            document.getElementById("scanStatus").textContent = `تم التقاط الباركود: ${code}`;
+            if (addMode === "multi") addCurrentSerialToBatch(true);
+          }
+        );
+        isCameraRunning = true;
+        btn.textContent = "إيقاف الكاميرا";
+        torchBtn.style.display = "inline-flex";
+        zoomRow.style.display = "flex";
+      } catch (_) {
+        showAlert("alertBox", "تعذر تشغيل الكاميرا، تأكد من منح الإذن للمتصفح.", "error");
+      }
+    }
+
+    function openEditSimModal(serial) {
+      if (!allowEditRecords) {
+        showAlert("alertBox", "ليس لديك صلاحية تعديل الشرائح.", "error");
+        return;
+      }
+      const item = simsData.find((s) => cleanSerial(s.serial) === cleanSerial(serial));
+      if (!item) return;
+
+      document.getElementById("editOriginalSerial").value = cleanSerial(item.serial);
+      document.getElementById("editIsCompensation").checked = Boolean(item.isCompensation);
+      document.getElementById("editCarrier").value = cleanStr(item.carrier);
+      document.getElementById("editDuration").value = cleanStr(item.duration);
+      document.getElementById("editPlanCode").value = cleanStr(item.planCode);
+
+      const supSel = document.getElementById("editSupplier");
+      const allSups = sortSuppliersAlphabetically([...suppliersList, item.supplierName]);
+      supSel.innerHTML = `<option value="">-- المورد --</option>` +
+        allSups.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      supSel.value = cleanStr(item.supplierName);
+
+      const editCostEl = document.getElementById("editCostPrice");
+      editCostEl.value = item.isCompensation ? "0" : (item.costPrice ?? "");
+      editCostEl.readOnly = Boolean(item.isCompensation);
+
+      document.getElementById("editSuggestedPrice").value = item.suggestedPrice ?? "";
+
+      const minEl = document.getElementById("editMinPrice");
+      minEl.value = item.minPrice ?? "";
+      minEl.disabled = !allowEditMinPrice;
+      minEl.readOnly = !allowEditMinPrice;
+
+      document.getElementById("editDate").value = cleanStr(item.date, getTodayISO());
+      document.getElementById("editSimModal").classList.add("open");
+    }
+
+    async function saveEditedSim() {
+      if (!allowEditRecords) return;
+      const serial = cleanSerial(document.getElementById("editOriginalSerial").value);
+      const existing = simsData.find((s) => cleanSerial(s.serial) === serial);
+      if (!existing) return;
+
+      const oldSupplier = cleanStr(existing.supplierName);
+      const oldCost = existing.isCompensation ? 0 : toNumber(existing.costPrice, 0);
+
+      const isCompensation = document.getElementById("editIsCompensation").checked;
+      const carrier = cleanStr(document.getElementById("editCarrier").value);
+      const duration = cleanStr(document.getElementById("editDuration").value);
+      const planCode = cleanStr(document.getElementById("editPlanCode").value);
+      const supplierName = cleanStr(document.getElementById("editSupplier").value);
+      const costPrice = isCompensation ? 0 : toNumber(document.getElementById("editCostPrice").value, NaN);
+      const suggestedPrice = toNumber(document.getElementById("editSuggestedPrice").value, NaN);
+      const minPrice = allowEditMinPrice
+        ? toNumber(document.getElementById("editMinPrice").value, NaN)
+        : toNumber(existing.minPrice, 0);
+      const date = cleanStr(document.getElementById("editDate").value, getTodayISO());
+
+      if ([costPrice, suggestedPrice, minPrice].some((n) => Number.isNaN(n) || n < 0 || n > 9999)) {
+        showAlert("alertBox", "يرجى إدخال أسعار صحيحة بحد أقصى 9999.", "error");
+        return;
+      }
+      if (minPrice > suggestedPrice) {
+        showAlert("alertBox", "السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+        return;
+      }
+
+      const updatedRecord = {
+        ...existing,
+        carrier,
+        duration,
+        planCode,
+        supplierName,
+        isCompensation,
+        costPrice,
+        suggestedPrice,
+        minPrice,
+        date,
+        updatedBy: currentUsername,
+        updatedAt: Date.now()
+      };
+
+      await saveSimRecordToCloud(updatedRecord);
+
+      if (normalizeArabicName(oldSupplier) === normalizeArabicName(supplierName)) {
+        const diff = Number((costPrice - oldCost).toFixed(2));
+        if (diff !== 0 && supplierName) {
+          await syncSupplierBalanceDelta(supplierName, diff, serial, `تعديل تكلفة الشريحة رقم: ${serial}`);
+        }
+      } else {
+        if (oldSupplier && oldCost !== 0) {
+          await syncSupplierBalanceDelta(oldSupplier, -oldCost, serial, `نقل الشريحة رقم: ${serial} من المورد`);
+        }
+        if (supplierName && costPrice !== 0) {
+          await syncSupplierBalanceDelta(supplierName, costPrice, serial, `استلام الشريحة رقم: ${serial} للمورد`);
+        }
+      }
+
+      await logActivity({
+        category: "inventory",
+        action: "تعديل شريحة",
+        details: `تعديل الشريحة (${serial}) — المشغل: ${carrier}، المدة: ${duration}، المورد: ${supplierName}، التكلفة: ${fmtNum(costPrice)}${isCompensation ? " (تعويض)" : ""}`,
+        target: serial
+      });
+
+      document.getElementById("editSimModal").classList.remove("open");
+      renderSimsTable();
+      showAlert("alertBox", `تم تحديث بيانات الشريحة (${serial}) وحساب المورد بنجاح.`, "success");
+    }
+
+    async function deleteSimItem(serial) {
+      if (!allowDeleteRecords) {
+        showAlert("alertBox", "ليس لديك صلاحية حذف الشرائح.", "error");
+        return;
+      }
+      const cleanId = cleanSerial(serial);
+      const target = simsData.find((s) => cleanSerial(s.serial) === cleanId);
+      if (!confirm(`هل تريد حذف الشريحة (${cleanId})؟`)) return;
+
+      simsData = simsData.filter((s) => cleanSerial(s.serial) !== cleanId);
+      localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+
+      if (target && !target.isCompensation && target.supplierName && toNumber(target.costPrice, 0) > 0) {
+        await syncSupplierBalanceDelta(
+          target.supplierName,
+          -toNumber(target.costPrice, 0),
+          cleanId,
+          `حذف الشريحة رقم: ${cleanId}`
+        );
+      }
+
+      await logActivity({
+        category: "inventory",
+        action: "حذف شريحة",
+        details: `حذف الشريحة (${cleanId})${target?.carrier ? ` (${target.carrier})` : ""}${target?.supplierName ? ` من المورد ${target.supplierName}` : ""}`,
+        target: cleanId
+      });
+
+      renderSimsTable();
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        await deleteDoc(doc(db, "sims", cleanId));
+        updateSyncBadge();
+      } catch (_) {
+        queueSyncOp({ op: "delete", col: "sims", id: cleanId });
+      }
+    }
+
+    function renderSimsTable() {
+      updateAvailableStockCounter();
+      const rawInput = toEnglishDigits(document.getElementById("searchSimsInput").value).trim();
+      const qRaw = rawInput.toLowerCase();
+      const qCode = cleanSerial(rawInput).toLowerCase();
+      const tbody = document.getElementById("simsTableBody");
+      const paginationBar = document.getElementById("paginationBar");
+
+      const filteredRows = simsData.filter((item) => {
+        if (!qRaw && !qCode) return true;
+        const ser = cleanSerial(item.serial || "").toLowerCase();
+        const code = cleanStr(item.planCode).toLowerCase();
+        const carrier = cleanStr(item.carrier).toLowerCase();
+        const supplier = cleanStr(item.supplierName).toLowerCase();
+
+        if (qCode.length === 4 && /^[0-9a-z]+$/.test(qCode)) {
+          return ser.endsWith(qCode) || code.includes(qCode);
+        }
+        return ser.includes(qCode) || code.includes(qRaw) || carrier.includes(qRaw) || supplier.includes(qRaw);
+      });
+
+      if (!filteredRows.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="empty-state">لا توجد شرائح مطابقة.</td></tr>`;
+        paginationBar.style.display = "none";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = filteredRows.slice(startIndex, startIndex + PAGE_SIZE);
+
+      tbody.innerHTML = pageRows.map((item) => {
+        const ser = cleanSerial(item.serial);
+        const editBtn = allowEditRecords
+          ? `<button type="button" class="btn btn-info-soft btn-xs" data-edit-sim="${escapeHtml(ser)}">تعديل</button>`
+          : "";
+        const delBtn = allowDeleteRecords
+          ? `<button type="button" class="btn btn-danger-soft btn-xs" data-del-sim="${escapeHtml(ser)}">حذف</button>`
+          : "";
+        const actions = (editBtn || delBtn) ? `<div class="actions-cell">${editBtn}${delBtn}</div>` : `<span class="text-muted">-</span>`;
+        const costCell = item.isCompensation
+          ? `<span class="badge badge-info">تعويض (0)</span>`
+          : fmtSAR(item.costPrice ?? 0);
+
+        return `
+          <tr>
+            <td>${getSimStatusBadgeHtml(item)}</td>
+            <td><span class="mono" style="font-weight:700;">${escapeHtml(ser)}</span></td>
+            <td>${escapeHtml(cleanStr(item.carrier, "-"))}</td>
+            <td>${escapeHtml(cleanStr(item.duration, "-"))}</td>
+            <td><strong>${escapeHtml(cleanStr(item.planCode, "-"))}</strong></td>
+            <td>${escapeHtml(cleanStr(item.supplierName, "-"))}</td>
+            <td>${costCell}</td>
+            <td>${fmtSAR(item.suggestedPrice ?? 0)}</td>
+            <td>${fmtSAR(item.minPrice ?? 0)}</td>
+            <td class="num">${escapeHtml(cleanStr(item.date, "-"))}</td>
+            <td>${escapeHtml(cleanStr(item.addedBy ?? item.createdBy, "-"))}</td>
+            <td>${actions}</td>
+          </tr>
+        `;
+      }).join("");
+
+      paginationBar.style.display = "flex";
+      document.getElementById("paginationInfo").textContent =
+        `عرض ${startIndex + 1} - ${startIndex + pageRows.length} من أصل ${fmtNum(filteredRows.length)} نتيجة`;
+      document.getElementById("pageIndicator").textContent = `صفحة ${currentPage} من ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+    }
+
+    async function loadInitialData() {
+      updateSyncBadge();
+      try {
+        const localCfg = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
+        if (Array.isArray(localCfg.carriersList)) carriersList = localCfg.carriersList.map((c) => toEnglishDigits(c));
+        if (Array.isArray(localCfg.durationsList)) durationsList = sortDurationsSequential(localCfg.durationsList);
+        if (localCfg.pricingRules && typeof localCfg.pricingRules === "object") pricingRules = localCfg.pricingRules;
+      } catch (_) {}
+
+      try { ledgersRecords = JSON.parse(localStorage.getItem(LOCAL_LEDGERS_KEY) || "[]"); } catch (_) { ledgersRecords = []; }
+      suppliersList = extractSuppliersFromLedgers(ledgersRecords);
+      if (!suppliersList.length) {
+        try { suppliersList = sortSuppliersAlphabetically(JSON.parse(localStorage.getItem(LOCAL_SUPPLIERS_KEY) || "[]")); } catch (_) {}
+      }
+
+      try { simsData = JSON.parse(localStorage.getItem(LOCAL_SIMS_KEY) || "[]"); } catch (_) { simsData = []; }
+      try { returnsData = JSON.parse(localStorage.getItem(LOCAL_RETURNS_KEY) || "[]"); } catch (_) { returnsData = []; }
+
+      renderCarriersDropdown();
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      restoreSessionInputs();
+      renderSimsTable();
+
+      if (navigator.onLine) {
+        await flushSyncQueue();
+        try {
+          const [cfgSnap, ledgerSnap, retSnap, simsSnap] = await Promise.all([
+            getDoc(doc(db, "settings", "sims_config")),
+            getDocs(collection(db, "ledgers")),
+            getDocs(collection(db, "returns")),
+            getDocs(collection(db, "sims"))
+          ]);
+
+          if (cfgSnap.exists()) {
+            const cData = cfgSnap.data();
+            if (Array.isArray(cData.carriersList)) carriersList = cData.carriersList.map((c) => toEnglishDigits(c));
+            if (Array.isArray(cData.durationsList)) durationsList = sortDurationsSequential(cData.durationsList);
+            if (cData.pricingRules && typeof cData.pricingRules === "object") {
+              pricingRules = { ...pricingRules, ...cData.pricingRules };
+            }
+            localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify({ carriersList, durationsList, pricingRules }));
+          }
+
+          const fetchedLedgers = ledgerSnap.docs.map((d) => ({ ...d.data(), id: String(d.data().id || d.id) }));
+          if (fetchedLedgers.length) {
+            ledgersRecords = fetchedLedgers;
+            localStorage.setItem(LOCAL_LEDGERS_KEY, JSON.stringify(ledgersRecords));
+            suppliersList = extractSuppliersFromLedgers(ledgersRecords);
+            localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(suppliersList));
+          }
+
+          returnsData = retSnap.docs.map((d) => ({ ...d.data(), id: String(d.data().id || d.id) }));
+          localStorage.setItem(LOCAL_RETURNS_KEY, JSON.stringify(returnsData));
+
+          const cloudMap = new Map();
+          simsData.forEach((s) => { const k = cleanSerial(s.serial); if (k) cloudMap.set(k, s); });
+          simsSnap.forEach((d) => {
+            const sData = d.data();
+            const key = cleanSerial(sData.serial || d.id);
+            if (!key) return;
+            const ex = cloudMap.get(key);
+            if (!ex || (sData.updatedAt || 0) >= (ex.updatedAt || 0)) {
+              cloudMap.set(key, { ...sData, serial: key });
+            }
+          });
+          simsData = Array.from(cloudMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
+        } catch (err) {
+          console.error("Load sims cloud error:", err);
+        }
+      }
+
+      renderCarriersDropdown();
+      renderDurationsDropdown();
+      renderSuppliersDropdown();
+      restoreSessionInputs();
+      renderSimsTable();
+      updateSyncBadge();
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+    document.getElementById("singleModeTab").addEventListener("click", () => switchAddMode("single"));
+    document.getElementById("multiModeTab").addEventListener("click", () => switchAddMode("multi"));
+
+    document.getElementById("isCompensationSim").addEventListener("change", () => {
+      applyCompensationCostState();
+      persistSessionInputs();
+    });
+
+    document.getElementById("editIsCompensation").addEventListener("change", (e) => {
+      const editCostEl = document.getElementById("editCostPrice");
+      if (e.target.checked) {
+        editCostEl.value = "0";
+        editCostEl.readOnly = true;
+      } else {
+        editCostEl.readOnly = false;
+      }
+    });
+
+    document.getElementById("carrierSelect").addEventListener("change", () => {
+      applyPricingRuleIfAvailable();
+      persistSessionInputs();
+    });
+
+    document.getElementById("durationSelect").addEventListener("change", () => {
+      applyPricingRuleIfAvailable();
+      persistSessionInputs();
+    });
+
+    document.getElementById("supplierSelect").addEventListener("change", persistSessionInputs);
+    document.getElementById("entryDate").addEventListener("change", persistSessionInputs);
+
+    document.getElementById("planCodeInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      persistSessionInputs();
+    });
+
+    ["costPrice", "suggestedPrice", "minPrice"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        validateFourDigitPrice(e.target);
+        persistSessionInputs();
+      });
+    });
+
+    ["editCostPrice", "editSuggestedPrice", "editMinPrice"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => validateFourDigitPrice(e.target));
+    });
+
+    const serialInputEl = document.getElementById("serialInput");
+    serialInputEl.addEventListener("input", (e) => normalizeInputDigits(e.target));
+    serialInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!cleanSerial(serialInputEl.value)) return;
+        if (addMode === "multi") addCurrentSerialToBatch(false);
+        else document.getElementById("simForm").requestSubmit();
+      }
+    });
+
+    document.getElementById("cameraBtn").addEventListener("click", toggleCameraScanner);
+    document.getElementById("multiAddBtn").addEventListener("click", () => addCurrentSerialToBatch(false));
+
+    document.getElementById("torchBtn").addEventListener("click", async () => {
+      if (!isCameraRunning) return;
+      try {
+        isTorchOn = !isTorchOn;
+        await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
+      } catch (_) {
+        showAlert("alertBox", "الفلاش غير مدعوم على هذا الجهاز.", "error");
+      }
+    });
+
+    document.getElementById("zoomSlider").addEventListener("input", async (e) => {
+      const val = toEnglishDigits(e.target.value);
+      document.getElementById("zoomLabel").textContent = `${val}x`;
+      if (!isCameraRunning) return;
+      try {
+        await html5QrCode.applyVideoConstraints({ advanced: [{ zoom: parseFloat(val) }] });
+      } catch (_) {}
+    });
+
+    document.getElementById("batchChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-batch]");
+      if (!btn) return;
+      const code = cleanSerial(btn.getAttribute("data-remove-batch"));
+      batchSerials = batchSerials.filter((c) => cleanSerial(c) !== code);
+      renderBatchChips();
+      persistSessionInputs();
+    });
+
+    document.getElementById("simsTableBody").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-sim]");
+      if (editBtn) {
+        openEditSimModal(editBtn.getAttribute("data-edit-sim"));
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-sim]");
+      if (delBtn) {
+        deleteSimItem(delBtn.getAttribute("data-del-sim"));
+      }
+    });
+
+    document.getElementById("openCarrierBtn").addEventListener("click", () => {
+      document.getElementById("newCarrierValue").value = "";
+      document.getElementById("carrierModal").classList.add("open");
+      document.getElementById("newCarrierValue").focus();
+    });
+
+    document.getElementById("openDurationBtn").addEventListener("click", () => {
+      document.getElementById("newDurationValue").value = "";
+      document.getElementById("durationModal").classList.add("open");
+      document.getElementById("newDurationValue").focus();
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    document.getElementById("saveCarrierBtn").addEventListener("click", async () => {
+      const val = cleanStr(document.getElementById("newCarrierValue").value);
+      if (!val) { showAlert("alertBox", "يرجى إدخال اسم الشركة أولاً.", "error"); return; }
+      if (!carriersList.includes(val)) carriersList.push(val);
+      renderCarriersDropdown(val);
+      document.getElementById("carrierModal").classList.remove("open");
+      persistSessionInputs();
+      await persistConfigToCloud();
+      showAlert("alertBox", `تمت إضافة الشركة (${val}).`, "success");
+    });
+
+    document.getElementById("saveDurationBtn").addEventListener("click", async () => {
+      const val = cleanStr(document.getElementById("newDurationValue").value);
+      if (!val) { showAlert("alertBox", "يرجى إدخال المدة أولاً.", "error"); return; }
+      if (!durationsList.includes(val)) durationsList.push(val);
+      renderDurationsDropdown(val);
+      document.getElementById("durationModal").classList.remove("open");
+      persistSessionInputs();
+      await persistConfigToCloud();
+      showAlert("alertBox", `تمت إضافة المدة (${val}).`, "success");
+    });
+
+    document.getElementById("saveEditedSimBtn").addEventListener("click", saveEditedSim);
+
+    document.getElementById("simForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert("alertBox");
+
+      const carrier = cleanStr(document.getElementById("carrierSelect").value);
+      const duration = cleanStr(document.getElementById("durationSelect").value);
+      const planCode = cleanStr(document.getElementById("planCodeInput").value);
+      const supplier = cleanStr(document.getElementById("supplierSelect").value);
+      const date = cleanStr(document.getElementById("entryDate").value, getTodayISO());
+      const isCompensation = document.getElementById("isCompensationSim").checked;
+      const costPrice = isCompensation ? 0 : toNumber(document.getElementById("costPrice").value, NaN);
+      const suggestedPrice = toNumber(document.getElementById("suggestedPrice").value, NaN);
+      const minPrice = toNumber(document.getElementById("minPrice").value, NaN);
+
+      if (!carrier || !duration || !supplier || !date) {
+        showAlert("alertBox", "يرجى استكمال الشركة والمدة والمورد والتاريخ.", "error");
+        return;
+      }
+      if ([costPrice, suggestedPrice, minPrice].some((n) => Number.isNaN(n) || n < 0 || n > 9999)) {
+        showAlert("alertBox", "يرجى إدخال أسعار صحيحة بحد أقصى 9999.", "error");
+        return;
+      }
+      if (minPrice > suggestedPrice) {
+        showAlert("alertBox", "السعر الأدنى لا يمكن أن يكون أكبر من سعر البيع المقترح.", "error");
+        return;
+      }
+
+      const targets = [];
+      if (addMode === "multi") {
+        const typed = cleanSerial(serialInputEl.value);
+        if (typed) {
+          if (isDuplicateSerial(typed)) {
+            showAlert("alertBox", `رقم الشريحة (${typed}) مسجل مسبقاً.`, "error");
+            return;
+          }
+          targets.push(typed);
+        }
+        batchSerials.forEach((c) => targets.push(c));
+      } else {
+        const single = cleanSerial(serialInputEl.value);
+        if (!single) { showAlert("alertBox", "يرجى إدخال رقم الشريحة.", "error"); return; }
+        if (isDuplicateSerial(single)) {
+          showAlert("alertBox", `رقم الشريحة (${single}) مسجل مسبقاً.`, "error");
+          return;
+        }
+        targets.push(single);
+      }
+
+      if (!targets.length) {
+        showAlert("alertBox", "يرجى إدخال رقم شريحة واحد على الأقل.", "error");
+        return;
+      }
+
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      // حفظ قاعدة التسعير فقط للشرائح العادية (حتى لا تصفر تكلفة القاعدة)
+      if (!isCompensation) {
+        pricingRules[getPriceKey(carrier, duration)] = {
+          planCode,
+          costPrice,
+          suggestedPrice,
+          minPrice
+        };
+      }
+
+      const now = Date.now();
+      for (const serial of targets) {
+        await saveSimRecordToCloud({
+          id: serial,
+          serial,
+          carrier,
+          duration,
+          planCode,
+          supplierName: supplier,
+          isCompensation,
+          costPrice,
+          suggestedPrice,
+          minPrice,
+          status: "available",
+          date,
+          addedBy: currentUsername,
+          createdBy: currentUsername,
+          createdAt: now,
+          updatedAt: now
+        });
+
+        // لا تُضاف أي مديونية على المورد إذا كانت الشريحة تعويضاً
+        if (!isCompensation && costPrice > 0) {
+          await syncSupplierBalanceDelta(
+            supplier,
+            costPrice,
+            serial,
+            `إضافة شريحة رقم: ${serial} (${carrier} - ${duration})`
+          );
+        }
+      }
+
+      await persistConfigToCloud();
+
+      const totalCost = isCompensation ? 0 : Number((costPrice * targets.length).toFixed(2));
+      await logActivity({
+        category: "inventory",
+        action: isCompensation
+          ? (targets.length === 1 ? "إضافة شريحة تعويض" : "إضافة دفعة شرائح تعويض")
+          : (targets.length === 1 ? "إضافة شريحة" : "إضافة دفعة شرائح"),
+        details: isCompensation
+          ? `إضافة (${fmtNum(targets.length)}) شريحة تعويض من المورد ${supplier} للمشغل ${carrier} مدة ${duration} (التكلفة 0 — بدون مديونية)`
+          : `إضافة (${fmtNum(targets.length)}) شريحة للمشغل ${carrier} مدة ${duration} من المورد ${supplier} بإجمالي تكلفة ${fmtNum(totalCost)}`,
+        target: targets.join(", ")
+      });
+
+      serialInputEl.value = "";
+      batchSerials = [];
+      renderBatchChips();
+      persistSessionInputs();
+      currentPage = 1;
+      renderSimsTable();
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "حفظ";
+
+      if (isCompensation) {
+        showAlert(
+          "alertBox",
+          `تم حفظ (${fmtNum(targets.length)}) شريحة تعويض من المورد (${supplier}) في المخزون بنجاح (التكلفة 0 — لم تُضف أي مديونية).`,
+          "success"
+        );
+      } else {
+        showAlert(
+          "alertBox",
+          `تم حفظ (${fmtNum(targets.length)}) شريحة وإضافة التكلفة (${fmtNum(totalCost)}) على حساب المورد (${supplier}) بنجاح.`,
+          "success"
+        );
+      }
+    });
+
+    document.getElementById("searchSimsInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      currentPage = 1;
+      renderSimsTable();
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) { currentPage--; renderSimsTable(); }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      currentPage++;
+      renderSimsTable();
+    });
+
+    window.addEventListener("online", loadInitialData);
+    window.addEventListener("offline", () => updateSyncBadge());
+    loadInitialData();
+  </script>
+</body>
+</html>

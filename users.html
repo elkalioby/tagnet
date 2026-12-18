@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <title>تاج النت | المستخدمين والصلاحيات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+
+  <style>
+    .perms-cell {
+      min-width: 240px;
+      max-width: 400px;
+      white-space: normal;
+      line-height: 1.7;
+    }
+
+    .perm-chip {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin: 2px;
+      color: var(--text-main);
+    }
+
+    .perm-chip.action-chip {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .badge-protected {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      margin-right: 6px;
+      font-size: 11px;
+    }
+
+    .protected-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap .form-control {
+      padding-left: 44px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      left: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .perms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .perms-quick-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .perms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .perms-divider {
+      grid-column: 1 / -1;
+      border-top: 1px dashed var(--border-strong);
+      margin: 4px 0 2px;
+      padding-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .perm-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pass-hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .perms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
+        <div>
+          <h2>المستخدمين والصلاحيات</h2>
+          <p>إدارة حسابات الموظفين والمشرفين والمديرين وتحديد صلاحيات الوصول والتعديل والحذف من داخل الموقع</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncStatus" class="sync-badge">متصل</span>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshUsersBtn">🔄 تحديث</button>
+        <button type="button" class="btn btn-primary btn-sm" id="openAddUserBtn">➕ إضافة مستخدم جديد</button>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- ملخص المستخدمين -->
+    <section class="stats-grid cols-3">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-title">إجمالي المستخدمين</span>
+          <span class="stat-emoji">👥</span>
+        </div>
+        <div class="stat-value info-c" id="statTotalUsers">0</div>
+        <div class="stat-sub">الحسابات المسجلة داخل النظام</div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-top">
+          <span class="stat-title">الحسابات النشطة</span>
+          <span class="stat-emoji">✅</span>
+        </div>
+        <div class="stat-value pos" id="statActiveUsers">0</div>
+        <div class="stat-sub">المسموح لها بتسجيل الدخول</div>
+      </div>
+
+      <div class="stat-card amber">
+        <div class="stat-top">
+          <span class="stat-title">عدد المديرين</span>
+          <span class="stat-emoji">🛡️</span>
+        </div>
+        <div class="stat-value warn-c" id="statAdmins">0</div>
+        <div class="stat-sub">صلاحيات كاملة واعتماد العهد</div>
+      </div>
+    </section>
+
+    <!-- جدول المستخدمين -->
+    <section class="panel" style="margin-bottom:0;">
+      <div class="panel-header">
+        <h3>قائمة المستخدمين</h3>
+        <input
+          type="text"
+          id="searchUsersInput"
+          class="form-control"
+          style="max-width:280px; height:38px;"
+          placeholder="بحث بالاسم أو اسم المستخدم..."
+        />
+      </div>
+
+      <div class="table-wrap" id="usersTableWrap">
+        <div class="empty-state">جاري تحميل قائمة المستخدمين من قاعدة البيانات...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة / تعديل مستخدم -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-header">
+        <h3 id="modalTitle">إضافة مستخدم جديد</h3>
+        <button type="button" class="close-modal" data-close="userModal">&times;</button>
+      </div>
+
+      <form id="userForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="editUserId" value="" />
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newUserName">الاسم الكامل *</label>
+              <input type="text" id="newUserName" class="form-control" placeholder="مثال: أحمد محمد" required />
+            </div>
+
+            <div class="form-group">
+              <label for="newUserRole">الدور الوظيفي *</label>
+              <select id="newUserRole" class="form-control" required>
+                <option value="staff">موظف مبيعات</option>
+                <option value="supervisor">مشرف</option>
+                <option value="admin">مدير</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newUserUsername">اسم المستخدم (بدون مسافات) *</label>
+              <input type="text" id="newUserUsername" class="form-control" placeholder="مثال: ahmed_sales" required autocomplete="off" dir="ltr" style="text-align:right;" />
+            </div>
+
+            <div class="form-group">
+              <label for="newUserPass" id="passLabel">كلمة المرور *</label>
+              <div class="pass-wrap">
+                <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور" autocomplete="new-password" dir="ltr" style="text-align:right;" />
+                <button type="button" class="toggle-pass-btn" id="togglePassBtn" title="إظهار / إخفاء كلمة المرور">👁️</button>
+              </div>
+              <small id="passHint" class="pass-hint">تُحفظ مشفّرة تلقائياً (SHA-256).</small>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="perms-header">
+              <label style="margin-bottom:0;">الصلاحيات المسموحة</label>
+              <div class="perms-quick-btns">
+                <button type="button" class="btn btn-outline btn-xs" id="selectAllPermsBtn">تحديد الكل</button>
+                <button type="button" class="btn btn-outline btn-xs" id="clearAllPermsBtn">إلغاء الكل</button>
+              </div>
+            </div>
+
+            <div class="perms-grid">
+              <label class="perm-item"><input type="checkbox" name="perm" value="sims" checked /> 📱 شرائح الإنترنت</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="devices" checked /> 📶 الروترات والمقويات</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="pos" checked /> 🧾 نقطة البيع والفواتير</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="returns" checked /> ↩️ المرتجعات والضمان</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="ledgers" /> 📒 العملاء والموردين</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="expenses" /> 💰 المصروفات والأرباح</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="treasury" /> 🏦 الخزينة والشبكة</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="reports" /> 📈 التقارير المحاسبية</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="activity-log" /> 🕒 السجل</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="users" /> 👥 المستخدمين والصلاحيات</label>
+
+              <div class="perms-divider">صلاحيات عامة على كامل أرجاء الموقع</div>
+              <label class="perm-item"><input type="checkbox" name="perm" value="can_edit" /> ✏️ صلاحية التعديل</label>
+              <label class="perm-item"><input type="checkbox" name="perm" value="can_delete" /> 🗑️ صلاحية الحذف</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="userModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveUserBtn">إضافة مستخدم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      serverTimestamp,
+      initAppShell,
+      canEdit,
+      canDelete,
+      getRoleLabel,
+      safeGetCollection,
+      hashPassword,
+      toEnglishDigits,
+      normalizeInputDigits,
+      cleanStr,
+      escapeHtml,
+      fmtNum,
+      showAlert,
+      showToast,
+      updateSyncBadge,
+      flushSyncQueue
+    } from "./app-core.js";
+    import { logActivity } from "./activity-logger.js";
+
+    const activeUser = initAppShell({
+      pageKey: "users",
+      onLogout: async (user) => {
+        await logActivity({
+          category: "auth",
+          action: "تسجيل خروج",
+          details: `قام ${cleanStr(user.name || user.username)} بتسجيل الخروج من النظام`,
+          target: cleanStr(user.username || user.name)
+        });
+      }
+    });
+
+    if (!activeUser) {
+      throw new Error("Unauthorized");
+    }
+
+    const allowEditGlobal = canEdit(activeUser);
+    const allowDeleteGlobal = canDelete(activeUser);
+
+    if (!allowEditGlobal) {
+      document.getElementById("openAddUserBtn").disabled = true;
+      document.getElementById("openAddUserBtn").title = "إضافة المستخدمين تتطلب صلاحية التعديل";
+    }
+
+    let allUsers = [];
+
+    const permLabels = {
+      sims: "الشرائح",
+      devices: "الأجهزة",
+      pos: "المبيعات",
+      returns: "المرتجعات",
+      ledgers: "العملاء والموردين",
+      expenses: "المصروفات والأرباح",
+      treasury: "الخزينة والشبكة",
+      reports: "التقارير المحاسبية",
+      "activity-log": "السجل",
+      users: "المستخدمين",
+      can_edit: "التعديل",
+      can_delete: "الحذف"
+    };
+
+    const rolePresets = {
+      staff: ["sims", "devices", "pos", "returns"],
+      supervisor: ["sims", "devices", "pos", "returns", "ledgers", "expenses", "treasury", "reports", "activity-log", "can_edit"],
+      admin: [
+        "sims", "devices", "pos", "returns", "ledgers",
+        "expenses", "treasury", "reports", "activity-log", "users",
+        "can_edit", "can_delete"
+      ]
+    };
+
+    function applyRolePreset(role) {
+      const allowed = rolePresets[role] || rolePresets.staff;
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => {
+        cb.checked = allowed.includes(cb.value);
+      });
+    }
+
+    function isAccountProtected(u) {
+      if (u?.protected === true) return true;
+      const uname = cleanStr(u?.username || u?.email, "").toLowerCase();
+      if (uname === "admin") return true;
+      const activeAdmins = allUsers.filter((x) => x.role === "admin" && (x.status || "active") === "active");
+      if (u?.role === "admin" && activeAdmins.length <= 1) return true;
+      return false;
+    }
+
+    function updateStats() {
+      const total = allUsers.length;
+      const active = allUsers.filter((u) => (u.status || "active") === "active").length;
+      const admins = allUsers.filter((u) => u.role === "admin").length;
+
+      document.getElementById("statTotalUsers").textContent = fmtNum(total);
+      document.getElementById("statActiveUsers").textContent = fmtNum(active);
+      document.getElementById("statAdmins").textContent = fmtNum(admins);
+    }
+
+    function renderUsersTable() {
+      const wrap = document.getElementById("usersTableWrap");
+      const q = toEnglishDigits(document.getElementById("searchUsersInput").value).trim().toLowerCase();
+
+      const filtered = allUsers.filter((u) => {
+        if (!q) return true;
+        const hay = `${cleanStr(u.name)} ${cleanStr(u.username || u.email)} ${getRoleLabel(u.role)}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">${q ? "لا يوجد مستخدمون مطابقون للبحث." : "لا يوجد مستخدمون مسجلون بعد. اضغط على \"إضافة مستخدم جديد\" للبدء."}</div>`;
+        return;
+      }
+
+      const rows = filtered.map((u) => {
+        const isActive = (u.status || "active") === "active";
+        const protectedFlag = isAccountProtected(u);
+        const displayUsername = cleanStr(u.username || u.email, "-");
+
+        let roleBadge = `<span class="badge badge-purple">موظف مبيعات</span>`;
+        if (u.role === "admin") roleBadge = `<span class="badge badge-info">مدير</span>`;
+        else if (u.role === "supervisor") roleBadge = `<span class="badge badge-warning">مشرف</span>`;
+
+        const protectedBadge = u.protected
+          ? `<span class="badge badge-protected">🛡️ حساب محمي</span>`
+          : "";
+
+        const statusBadge = isActive
+          ? `<span class="badge badge-success">نشط</span>`
+          : `<span class="badge badge-danger">موقوف</span>`;
+
+        const permsList = Array.isArray(u.permissions) && u.permissions.length
+          ? u.permissions.map((p) => {
+              const isAction = p === "can_edit" || p === "can_delete";
+              return `<span class="perm-chip ${isAction ? "action-chip" : ""}">${escapeHtml(permLabels[p] || p)}</span>`;
+            }).join("")
+          : (u.role === "admin" ? `<span class="perm-chip">كل الصلاحيات</span>` : `<span class="text-muted">-</span>`);
+
+        let actionsHtml = "";
+        if (protectedFlag) {
+          actionsHtml = `<span class="protected-note">🔒 محمي من التعديل والحذف</span>`;
+        } else {
+          const btns = [];
+          if (allowEditGlobal) {
+            btns.push(`<button type="button" class="btn btn-info-soft btn-xs" data-edit-id="${escapeHtml(u.id)}">تعديل</button>`);
+            btns.push(`<button type="button" class="btn btn-warn-soft btn-xs" data-toggle-id="${escapeHtml(u.id)}">${isActive ? "إيقاف" : "تفعيل"}</button>`);
+          }
+          if (allowDeleteGlobal) {
+            btns.push(`<button type="button" class="btn btn-danger-soft btn-xs" data-del-id="${escapeHtml(u.id)}">حذف</button>`);
+          }
+          actionsHtml = btns.length
+            ? `<div class="actions-cell">${btns.join("")}</div>`
+            : `<span class="text-muted">عرض فقط</span>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cleanStr(u.name, "-"))}</strong>${protectedBadge}</td>
+            <td><span class="mono" style="font-weight:700;">${escapeHtml(displayUsername)}</span></td>
+            <td>${roleBadge}</td>
+            <td class="perms-cell">${permsList}</td>
+            <td>${statusBadge}</td>
+            <td>${actionsHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>اسم المستخدم</th>
+              <th>الدور الوظيفي</th>
+              <th>الصلاحيات</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    async function fetchUsers() {
+      updateSyncBadge();
+      if (navigator.onLine) await flushSyncQueue();
+
+      try {
+        const list = await safeGetCollection("users");
+        allUsers = list.sort((a, b) => (b.createdAt?.seconds || b.createdAtMs || 0) - (a.createdAt?.seconds || a.createdAtMs || 0));
+        updateStats();
+        renderUsersTable();
+      } catch (err) {
+        console.error("Users load error:", err);
+        document.getElementById("usersTableWrap").innerHTML =
+          `<div class="empty-state">تعذر تحميل المستخدمين. تأكد من الاتصال بالإنترنت.</div>`;
+      }
+      updateSyncBadge();
+    }
+
+    function openAddUserModal() {
+      if (!allowEditGlobal) {
+        showToast("ليس لديك صلاحية إضافة مستخدمين.", "err");
+        return;
+      }
+      document.getElementById("userForm").reset();
+      document.getElementById("editUserId").value = "";
+      document.getElementById("modalTitle").textContent = "إضافة مستخدم جديد";
+      document.getElementById("saveUserBtn").textContent = "إضافة مستخدم";
+      document.getElementById("passLabel").textContent = "كلمة المرور *";
+      document.getElementById("passHint").textContent = "تُحفظ مشفّرة تلقائياً (SHA-256).";
+      document.getElementById("newUserPass").type = "password";
+      document.getElementById("newUserPass").placeholder = "أدخل كلمة المرور";
+      document.getElementById("newUserRole").value = "staff";
+      applyRolePreset("staff");
+      document.getElementById("userModal").classList.add("open");
+    }
+
+    function openEditUserModal(id) {
+      const target = allUsers.find((x) => x.id === id);
+      if (!target) return;
+      if (isAccountProtected(target)) {
+        showToast("هذا الحساب محمي ولا يمكن تعديله.", "err");
+        return;
+      }
+
+      document.getElementById("editUserId").value = target.id;
+      document.getElementById("modalTitle").textContent = "تعديل بيانات المستخدم";
+      document.getElementById("saveUserBtn").textContent = "حفظ التعديلات";
+      document.getElementById("newUserName").value = cleanStr(target.name);
+      document.getElementById("newUserRole").value = target.role || "staff";
+      document.getElementById("newUserUsername").value = cleanStr(target.username || target.email);
+      document.getElementById("newUserPass").value = "";
+      document.getElementById("newUserPass").type = "password";
+      document.getElementById("newUserPass").placeholder = "اتركه فارغاً للإبقاء على كلمة المرور الحالية";
+      document.getElementById("passLabel").textContent = "كلمة المرور الجديدة (اختياري)";
+      document.getElementById("passHint").textContent = "اترك الحقل فارغاً إذا كنت لا تريد تغيير كلمة المرور.";
+
+      const userPerms = Array.isArray(target.permissions) ? target.permissions : [];
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => {
+        cb.checked = userPerms.includes(cb.value);
+      });
+
+      document.getElementById("userModal").classList.add("open");
+    }
+
+    async function toggleUserStatus(id) {
+      const target = allUsers.find((x) => x.id === id);
+      if (!target) return;
+      if (isAccountProtected(target)) {
+        showToast("هذا الحساب محمي ولا يمكن إيقافه.", "err");
+        return;
+      }
+
+      const nextStatus = (target.status || "active") === "active" ? "disabled" : "active";
+      try {
+        await updateDoc(doc(db, "users", id), {
+          status: nextStatus,
+          updatedAt: serverTimestamp()
+        });
+        target.status = nextStatus;
+
+        await logActivity({
+          category: "users",
+          action: nextStatus === "active" ? "تفعيل مستخدم" : "إيقاف مستخدم",
+          details: `${nextStatus === "active" ? "تفعيل" : "إيقاف"} حساب المستخدم: ${cleanStr(target.name)} (${cleanStr(target.username || target.email)})`,
+          target: cleanStr(target.username || target.id)
+        });
+
+        updateStats();
+        renderUsersTable();
+        showToast(nextStatus === "active" ? "تم تفعيل الحساب بنجاح." : "تم إيقاف الحساب بنجاح.");
+      } catch (err) {
+        console.error("Toggle status error:", err);
+        showToast("تعذر تحديث حالة المستخدم.", "err");
+      }
+    }
+
+    async function deleteUserAccount(id) {
+      const target = allUsers.find((x) => x.id === id);
+      if (!target) return;
+      if (isAccountProtected(target)) {
+        showToast("هذا الحساب محمي ولا يمكن حذفه.", "err");
+        return;
+      }
+
+      if (!confirm(`هل أنت متأكد من حذف المستخدم "${cleanStr(target.name)}" نهائياً؟`)) return;
+      try {
+        await deleteDoc(doc(db, "users", id));
+        allUsers = allUsers.filter((x) => x.id !== id);
+
+        await logActivity({
+          category: "users",
+          action: "حذف مستخدم",
+          details: `حذف المستخدم: ${cleanStr(target.name)} (${cleanStr(target.username || target.email)})`,
+          target: cleanStr(target.username || target.id)
+        });
+
+        updateStats();
+        renderUsersTable();
+        showToast("تم حذف المستخدم بنجاح.");
+      } catch (err) {
+        console.error("Delete user error:", err);
+        showToast("تعذر حذف المستخدم.", "err");
+      }
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+    document.getElementById("openAddUserBtn").addEventListener("click", openAddUserModal);
+    document.getElementById("refreshUsersBtn").addEventListener("click", fetchUsers);
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    document.getElementById("newUserRole").addEventListener("change", (e) => {
+      applyRolePreset(e.target.value);
+    });
+
+    document.getElementById("selectAllPermsBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => { cb.checked = true; });
+    });
+
+    document.getElementById("clearAllPermsBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[name="perm"]').forEach((cb) => { cb.checked = false; });
+    });
+
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+      const passInput = document.getElementById("newUserPass");
+      passInput.type = passInput.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("searchUsersInput").addEventListener("input", (e) => {
+      normalizeInputDigits(e.target);
+      renderUsersTable();
+    });
+
+    document.getElementById("usersTableWrap").addEventListener("click", (e) => {
+      const eBtn = e.target.closest("[data-edit-id]");
+      if (eBtn) { openEditUserModal(eBtn.getAttribute("data-edit-id")); return; }
+      const tBtn = e.target.closest("[data-toggle-id]");
+      if (tBtn) { toggleUserStatus(tBtn.getAttribute("data-toggle-id")); return; }
+      const dBtn = e.target.closest("[data-del-id]");
+      if (dBtn) { deleteUserAccount(dBtn.getAttribute("data-del-id")); }
+    });
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveUserBtn");
+      const editId = document.getElementById("editUserId").value.trim();
+      const name = cleanStr(document.getElementById("newUserName").value);
+      const role = document.getElementById("newUserRole").value;
+      const username = toEnglishDigits(document.getElementById("newUserUsername").value).trim().toLowerCase().replace(/\s+/g, "");
+      const rawPassword = document.getElementById("newUserPass").value;
+      const permissions = Array.from(document.querySelectorAll('input[name="perm"]:checked')).map((cb) => cb.value);
+
+      if (!name) { showToast("يرجى إدخال الاسم الكامل.", "err"); return; }
+      if (!username) { showToast("يرجى إدخال اسم مستخدم صحيح بدون مسافات.", "err"); return; }
+      if (!editId && !rawPassword) { showToast("يرجى إدخال كلمة المرور للمستخدم الجديد.", "err"); return; }
+
+      const duplicate = allUsers.find((u) => {
+        const existingUname = cleanStr(u.username || u.email, "").toLowerCase();
+        return existingUname === username && u.id !== editId;
+      });
+      if (duplicate) {
+        showToast("اسم المستخدم مستخدم بالفعل، يرجى اختيار اسم آخر.", "err");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      try {
+        if (editId) {
+          const target = allUsers.find((x) => x.id === editId);
+          if (target && isAccountProtected(target)) {
+            showToast("هذا الحساب محمي ولا يمكن تعديله.", "err");
+            return;
+          }
+
+          const payload = {
+            name,
+            role,
+            username,
+            permissions,
+            updatedAt: serverTimestamp()
+          };
+          if (rawPassword) {
+            payload.password = await hashPassword(rawPassword);
+          }
+
+          await updateDoc(doc(db, "users", editId), payload);
+          await logActivity({
+            category: "users",
+            action: "تعديل مستخدم",
+            details: `تعديل بيانات وصلاحيات المستخدم: ${name} (${username})${rawPassword ? " مع تحديث كلمة المرور" : ""}`,
+            target: username
+          });
+          showAlert("alertBox", `تم تحديث بيانات المستخدم (${name}) بنجاح.`, "success");
+        } else {
+          const hashedPassword = await hashPassword(rawPassword);
+          await addDoc(collection(db, "users"), {
+            name,
+            role,
+            username,
+            password: hashedPassword,
+            permissions,
+            status: "active",
+            createdAtMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+          await logActivity({
+            category: "users",
+            action: "إضافة مستخدم",
+            details: `إضافة المستخدم: ${name} (${username}) بدور ${getRoleLabel(role)}`,
+            target: username
+          });
+          showAlert("alertBox", `تمت إضافة المستخدم (${name}) وتشفير كلمة المرور بنجاح.`, "success");
+        }
+
+        document.getElementById("userForm").reset();
+        document.getElementById("editUserId").value = "";
+        document.getElementById("userModal").classList.remove("open");
+        await fetchUsers();
+      } catch (err) {
+        console.error("Save user error:", err);
+        showToast("حدث خطأ أثناء حفظ بيانات المستخدم.", "err");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = editId ? "حفظ التعديلات" : "إضافة مستخدم";
+      }
+    });
+
+    window.addEventListener("online", fetchUsers);
+    window.addEventListener("offline", () => updateSyncBadge());
+
+    fetchUsers();
+  </script>
+</body>
+</html>
