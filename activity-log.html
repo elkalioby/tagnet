@@ -74,6 +74,27 @@
       margin-bottom: 0;
     }
 
+    /* إصلاح مربع التاريخ في واجهة RTL */
+    #filterDate {
+      direction: ltr;
+      text-align: right;
+      height: 42px;
+      padding: 8px 12px;
+      line-height: normal;
+      appearance: auto;
+      -webkit-appearance: auto;
+    }
+
+    #filterDate::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      margin-left: 4px;
+      opacity: 0.75;
+    }
+
+    #filterDate::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
     .details-cell {
       white-space: normal;
       min-width: 240px;
@@ -323,7 +344,6 @@
 
     updateRetentionBannerText();
 
-    // تطبيع أي سجل قديم أو جديد إلى بنية موحدة
     function normalizeLogEntry(raw) {
       const timestampMs = extractRecordMs(raw) || Date.now();
       const rawCat = raw?.category || "";
@@ -576,7 +596,6 @@
       controlsEl.innerHTML = html;
     }
 
-    /* ---------- ربط الأحداث ---------- */
     clearAllBtn.addEventListener("click", async () => {
       if (!userIsAdmin) {
         showToast("حذف السجل متاح لمدير النظام فقط.", "err");
@@ -598,7 +617,6 @@
       clearAllBtn.textContent = "جاري الحذف...";
 
       try {
-        // جلب كل معرفات المجموعة لضمان مسحها حتى لو كانت أقدم من 30 يوماً
         const allCloudLogs = await safeGetCollection("activity_logs");
         const idsToDelete = Array.from(new Set([...logs.map((l) => l.id), ...allCloudLogs.map((l) => l.id)]));
         await deleteDocsInChunks(idsToDelete);
