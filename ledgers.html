@@ -47,7 +47,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>العملاء والموردين</h2>
-          <p>إدارة حسابات العملاء المدمجة مع الفواتير، وحسابات وسدادات الموردين المربوطة بالخزينة والشبكة</p>
+          <p>إدارة حسابات العملاء المدمجة مع الفواتير، وحسابات وسدادات الموردين</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -82,7 +82,7 @@
           <span class="stat-emoji">✅</span>
         </div>
         <div class="stat-value" id="totalSuppliersPaid">0</div>
-        <div class="stat-sub" id="suppliersDeductionsSub">الدفعات النقدية والشبكية الفعلية</div>
+        <div class="stat-sub" id="suppliersDeductionsSub">الدفعات النقدية والشبكية ومن العهد</div>
       </div>
 
       <div class="stat-card teal">
@@ -138,6 +138,7 @@
               <select id="paymentMethodSelect" class="form-control" required>
                 <option value="cash">كاش (الخزينة)</option>
                 <option value="network">شبكة (البنك)</option>
+                <option value="custody">سداد من العهد</option>
               </select>
             </div>
           </div>
@@ -288,7 +289,7 @@
     let allLedgerPayments = [];
     let actualSupplierSettlements = [];
     let supplierDeductions = [];
-    let treasuryBalances = { cash: 0, network: 0 };
+    let treasuryBalances = { cash: 0, network: 0, custody: 0 };
 
     function updateMethodBalanceHint() {
       const acc = normalizeAccount(document.getElementById("paymentMethodSelect").value);
@@ -327,7 +328,6 @@
           safeGetCollection("treasury_transactions")
         ]);
 
-        // حساب أرصدة الكاش والشبكة عبر المحرك الموحد
         const tre = computeTreasurySummary({
           invoices: invoicesList,
           expenses: expensesList,
@@ -336,7 +336,11 @@
           returnsList,
           treasuryTx
         });
-        treasuryBalances = { cash: tre.cashBalance, network: tre.networkBalance };
+        treasuryBalances = {
+          cash: tre.cashBalance,
+          network: tre.networkBalance,
+          custody: tre.custodyBalance || 0
+        };
         updateMethodBalanceHint();
 
         manualAccounts = [];
@@ -366,7 +370,6 @@
             createdMs: extractRecordMs(inv)
           }));
 
-        // دمج العملاء من ledgers والفواتير حسب الاسم الموحد
         const customerMap = new Map();
 
         rawCustomers.forEach((c) => {
@@ -423,7 +426,6 @@
           }))
           .sort((a, b) => b.createdMs - a.createdMs);
 
-        // فصل السدادات النقدية/الشبكية الفعلية عن خصومات المرتجعات
         actualSupplierSettlements = allLedgerPayments.filter(isActualSupplierSettlement);
         supplierDeductions = allLedgerPayments.filter(isSupplierDeductionPayment);
       } catch (err) {
@@ -447,7 +449,7 @@
       document.getElementById("totalSuppliersPaid").innerHTML = fmtSAR(paidSuppliers);
       document.getElementById("suppliersDeductionsSub").textContent = deductionsTotal > 0
         ? `بالإضافة لخصومات مرتجعات: ${fmtNum(deductionsTotal)} ر.س`
-        : "إجمالي الدفعات النقدية والشبكية الفعلية";
+        : "إجمالي الدفعات النقدية والشبكية ومن العهد";
       document.getElementById("totalSuppliersRemaining").innerHTML = fmtSAR(remainingSuppliers);
     }
 
@@ -737,7 +739,7 @@
       const item = actualSupplierSettlements.find((s) => s.id === settlementId);
       if (!item) return;
 
-      if (!confirm(`هل أنت متأكد من حذف دفعة "${item.accountName || "المورد"}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ إلى رصيد المورد والخزينة.`)) {
+      if (!confirm(`هل أنت متأكد من حذف دفعة "${item.accountName || "المورد"}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ إلى رصيد المورد والحساب المسدد منه.`)) {
         return;
       }
 
@@ -757,11 +759,11 @@
         await logActivity({
           category: "ledgers",
           action: "حذف دفعة سداد مورد",
-          details: `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${cleanStr(item.accountName, "-")}) وإرجاع الرصيد للخزينة`,
+          details: `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${cleanStr(item.accountName, "-")}) وإرجاع الرصيد`,
           target: settlementId
         });
 
-        showToast("تم حذف الدفعة وتحديث رصيد المورد والخزينة.");
+        showToast("تم حذف الدفعة وتحديث الأرصدة.");
         await refreshPage();
       } catch (err) {
         console.error("Delete settlement error:", err);
