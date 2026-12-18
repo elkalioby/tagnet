@@ -140,6 +140,33 @@
       font-weight: 600;
     }
 
+    /* إصلاح السكرول داخل نافذة إضافة/تعديل مستخدم */
+    #userModal .modal-card {
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #userModal #userForm {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    #userModal .modal-body {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    #userModal .modal-header,
+    #userModal .modal-footer {
+      flex-shrink: 0;
+    }
+
     @media (max-width: 768px) {
       .perms-grid {
         grid-template-columns: 1fr;
@@ -256,7 +283,7 @@
                 <input type="password" id="newUserPass" class="form-control" placeholder="أدخل كلمة المرور" autocomplete="new-password" dir="ltr" style="text-align:right;" />
                 <button type="button" class="toggle-pass-btn" id="togglePassBtn" title="إظهار / إخفاء كلمة المرور">👁️</button>
               </div>
-              <small id="passHint" class="pass-hint">تُحفظ مشفّرة تلقائياً (SHA-256).</small>
+              <small id="passHint" class="pass-hint"></small>
             </div>
           </div>
 
@@ -281,7 +308,7 @@
               <label class="perm-item"><input type="checkbox" name="perm" value="activity-log" /> 🕒 السجل</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="users" /> 👥 المستخدمين والصلاحيات</label>
 
-              <div class="perms-divider">صلاحيات عامة على كامل أرجاء الموقع</div>
+              <div class="perms-divider">صلاحيات مخصصة</div>
               <label class="perm-item"><input type="checkbox" name="perm" value="can_edit" /> ✏️ صلاحية التعديل</label>
               <label class="perm-item"><input type="checkbox" name="perm" value="can_delete" /> 🗑️ صلاحية الحذف</label>
             </div>
@@ -512,7 +539,7 @@
       document.getElementById("modalTitle").textContent = "إضافة مستخدم جديد";
       document.getElementById("saveUserBtn").textContent = "إضافة مستخدم";
       document.getElementById("passLabel").textContent = "كلمة المرور *";
-      document.getElementById("passHint").textContent = "تُحفظ مشفّرة تلقائياً (SHA-256).";
+      document.getElementById("passHint").textContent = "";
       document.getElementById("newUserPass").type = "password";
       document.getElementById("newUserPass").placeholder = "أدخل كلمة المرور";
       document.getElementById("newUserRole").value = "staff";
