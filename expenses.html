@@ -147,7 +147,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>المصروفات وصافي الأرباح</h2>
-          <p>تسجيل المصروفات التشغيلية، خصمها مباشرة من الكاش أو الشبكة، وحساب صافي الربح الفعلي</p>
+          <p>تسجيل المصروفات التشغيلية، خصمها مباشرة من الكاش أو الشبكة أو العهدة، وحساب صافي الربح الفعلي</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -210,7 +210,7 @@
           <span class="stat-emoji">📈</span>
         </div>
         <div class="stat-value pos" id="statNetProfit">0</div>
-        <div class="stat-sub" id="statProfitSub">صافي المبيعات − تكلفة المباع − المصروفات</div>
+        <div class="stat-sub" id="statProfitSub">صافي المبيعات − تكلفة المباع − المصروفات − عمولات البنك</div>
       </div>
     </section>
 
@@ -275,6 +275,7 @@
             <select id="expMethod" class="form-control">
               <option value="cash">كاش (نقدي)</option>
               <option value="network">شبكة / تحويل بنكي</option>
+              <option value="custody">سداد من العهدة</option>
             </select>
             <div class="method-balance-hint" id="methodBalanceHint">الرصيد المتاح: 0</div>
           </div>
@@ -311,6 +312,7 @@
             <option value="">كل طرق السداد</option>
             <option value="cash">كاش (نقدي)</option>
             <option value="network">شبكة / تحويل</option>
+            <option value="custody">سداد من العهدة</option>
           </select>
         </div>
 
@@ -389,6 +391,7 @@
             <select id="editExpMethod" class="form-control">
               <option value="cash">كاش (نقدي)</option>
               <option value="network">شبكة / تحويل بنكي</option>
+              <option value="custody">سداد من العهدة</option>
             </select>
           </div>
 
@@ -460,7 +463,6 @@
     const allowEditRecords = canEdit(activeUser);
     const allowDeleteRecords = canDelete(activeUser);
 
-    // إخفاء روابط الخزينة إذا لم يملك المستخدم صلاحيتها
     document.querySelectorAll("[data-perm-link]").forEach((el) => {
       const perm = el.getAttribute("data-perm-link");
       if (perm && !hasPermission(perm, activeUser)) {
@@ -482,12 +484,14 @@
     let allTreasuryTx = [];
     let categories = [];
     let currentPage = 1;
-    let balances = { cash: 0, network: 0 };
+    let balances = { cash: 0, network: 0, custody: 0 };
 
     document.getElementById("expDate").value = getTodayISO();
 
     function methodTextForAccount(acc) {
-      return acc === "network" ? "شبكة / تحويل بنكي" : "نقدي";
+      if (acc === "network") return "شبكة / تحويل بنكي";
+      if (acc === "custody") return "سداد من العهدة";
+      return "نقدي";
     }
 
     function buildCreatedMsFromDate(dateISO) {
@@ -573,7 +577,6 @@
     }
 
     function computeBalancesAndStats() {
-      // 1. الأرصدة النقدية والشبكية عبر المحرك المحاسبي الموحد
       const tre = computeTreasurySummary({
         invoices: allInvoices,
         expenses: allExpenses,
@@ -583,19 +586,22 @@
         treasuryTx: allTreasuryTx
       });
 
-      balances = { cash: tre.cashBalance, network: tre.networkBalance };
+      balances = {
+        cash: tre.cashBalance,
+        network: tre.networkBalance,
+        custody: tre.custodyBalance
+      };
 
       const cashEl = document.getElementById("cashAvailBal");
-      cashEl.innerHTML = fmtSAR(tre.cashBalance);
-      cashEl.className = tre.cashBalance >= 0 ? "pos" : "neg";
+      cashEl.innerHTML = fmtSAR(Math.max(0, tre.cashBalance));
+      cashEl.className = "pos";
 
       const netEl = document.getElementById("networkAvailBal");
-      netEl.innerHTML = fmtSAR(tre.networkBalance);
-      netEl.className = tre.networkBalance >= 0 ? "info-c" : "neg";
+      netEl.innerHTML = fmtSAR(Math.max(0, tre.networkBalance));
+      netEl.className = "info-c";
 
       updateMethodHint();
 
-      // 2. المبيعات وتكلفة البضاعة المباعة وصافي الربح الفعلي
       const activeInvoices = allInvoices.filter((inv) => inv && inv.status !== "cancelled" && !inv.deleted);
       const activeReturns = allReturns.filter((r) => r && !r.deleted);
       const activeExpenses = allExpenses.filter((e) => e && !e.deleted);
@@ -614,7 +620,8 @@
       ).toFixed(2));
 
       const totalExpenses = Number(activeExpenses.reduce((s, e) => s + toNumber(e.amount ?? e.total, 0), 0).toFixed(2));
-      const netProfit = Number((netSales - effectiveCogs - totalExpenses).toFixed(2));
+      const totalBankFees = toNumber(tre.totalBankFees, 0);
+      const netProfit = Number((netSales - effectiveCogs - totalExpenses - totalBankFees).toFixed(2));
 
       document.getElementById("statSales").innerHTML = fmtSAR(netSales);
       document.getElementById("statSalesSub").textContent = totalRefunds > 0
@@ -627,27 +634,33 @@
         : `إجمالي توريدات المخزون: ${fmtNum(totalSupplies)} ر.س`;
 
       document.getElementById("statExpenses").innerHTML = fmtSAR(totalExpenses);
-      document.getElementById("statExpensesSub").textContent = `${fmtNum(activeExpenses.length)} بند تشغيلي`;
+      document.getElementById("statExpensesSub").textContent = totalBankFees > 0
+        ? `${fmtNum(activeExpenses.length)} بند + عمولات بنك ${fmtNum(totalBankFees)} ر.س`
+        : `${fmtNum(activeExpenses.length)} بند تشغيلي`;
 
       const profitEl = document.getElementById("statNetProfit");
       profitEl.innerHTML = fmtSAR(netProfit);
       profitEl.className = `stat-value ${netProfit >= 0 ? "pos" : "neg"}`;
-
-      const custodyTransferred = toNumber(tre.custodyProfitTransferred, 0);
-      document.getElementById("statProfitSub").textContent = custodyTransferred > 0
-        ? `صافي المبيعات − تكلفة المباع − المصروفات | مرحّل من العهد: ${fmtNum(custodyTransferred)} ر.س`
-        : "صافي المبيعات − تكلفة المباع − المصروفات";
     }
 
     function updateMethodHint() {
       const acc = normalizeAccount(document.getElementById("expMethod").value);
-      const avail = balances[acc] || 0;
-      const reqAmt = toNumber(document.getElementById("expAmount").value, 0);
       const hintEl = document.getElementById("methodBalanceHint");
+
+      // عدم إظهار رصيد العهدة بجانب خيار "سداد من العهدة"
+      if (acc === "custody") {
+        hintEl.textContent = "";
+        hintEl.style.display = "none";
+        return;
+      }
+
+      hintEl.style.display = "block";
+      const avail = Math.max(0, balances[acc] || 0);
+      const reqAmt = toNumber(document.getElementById("expAmount").value, 0);
 
       hintEl.textContent = `الرصيد المتاح في (${accLabel(acc)}): ${fmtNum(avail)} ر.س`;
       if (reqAmt > 0 && reqAmt > avail) {
-        hintEl.textContent += " — تنبيه: المبلغ أكبر من الرصيد المتاح";
+        hintEl.textContent += " — لا يمكن الصرف: المبلغ أكبر من الرصيد المتاح";
         hintEl.className = "method-balance-hint warn";
       } else {
         hintEl.className = "method-balance-hint";
@@ -662,7 +675,7 @@
       const filtered = allExpenses.filter((exp) => {
         if (!exp || exp.deleted) return false;
         if (cat && cleanStr(exp.category) !== cat) return false;
-        if (methodFilter && normalizeAccount(exp.method || exp.account) !== methodFilter) return false;
+        if (methodFilter && normalizeAccount(exp.account || exp.method) !== methodFilter) return false;
         if (q) {
           const hay = `${cleanStr(exp.title)} ${cleanStr(exp.category)} ${cleanStr(exp.notes)} ${cleanStr(exp.createdBy)}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -693,10 +706,11 @@
       const pageItems = filtered.slice(startIndex, endIndex);
 
       const rows = pageItems.map((exp) => {
-        const acc = normalizeAccount(exp.method || exp.account);
-        const methodBadge = acc === "network"
-          ? `<span class="badge badge-info">شبكة</span>`
-          : `<span class="badge badge-success">كاش</span>`;
+        const acc = normalizeAccount(exp.account || exp.method);
+        let methodBadge = `<span class="badge badge-success">كاش</span>`;
+        if (acc === "network") methodBadge = `<span class="badge badge-info">شبكة</span>`;
+        else if (acc === "custody") methodBadge = `<span class="badge badge-warning">عهدة</span>`;
+
         const dateStr = formatDateISO(extractRecordMs(exp), exp.date);
         const editBtn = allowEditRecords
           ? `<button type="button" class="icon-btn edit" data-edit-exp="${escapeHtml(exp.id)}" title="تعديل">✏️</button>`
@@ -846,7 +860,7 @@
       document.getElementById("editExpTitle").value = cleanStr(item.title, "");
       document.getElementById("editExpAmount").value = String(toNumber(item.amount, 0));
       document.getElementById("editExpDate").value = formatDateISO(extractRecordMs(item), item.date || getTodayISO());
-      document.getElementById("editExpMethod").value = normalizeAccount(item.method || item.account);
+      document.getElementById("editExpMethod").value = normalizeAccount(item.account || item.method);
       document.getElementById("editExpNotes").value = cleanStr(item.notes, "");
       document.getElementById("editExpenseModal").classList.add("open");
     }
@@ -876,7 +890,7 @@
       await logActivity({
         category: "expenses",
         action: "حذف مصروف",
-        details: `حذف مصروف (${cleanStr(item.title)}) تصنيف "${cleanStr(item.category)}" بقيمة ${fmtNum(item.amount)} ر.س (${accLabel(normalizeAccount(item.method || item.account))})`,
+        details: `حذف مصروف (${cleanStr(item.title)}) تصنيف "${cleanStr(item.category)}" بقيمة ${fmtNum(item.amount)} ر.س (${accLabel(normalizeAccount(item.account || item.method))})`,
         target: String(expId)
       });
 
@@ -945,12 +959,14 @@
       if (!titleVal) { showAlert("alertBox", "يرجى إدخال بيان المصروف.", "error"); return; }
       if (!(amountVal > 0)) { showAlert("alertBox", "يرجى إدخال مبلغ صحيح أكبر من صفر.", "error"); return; }
 
+      // منع الصرف بالكامل إذا تجاوز المبلغ الرصيد المتاح (لا يُسمح بأي رصيد سالب)
       const avail = balances[acc] || 0;
       if (amountVal > avail) {
-        const proceed = confirm(
-          `تنبيه: رصيد (${accLabel(acc)}) المتاح هو ${fmtNum(avail)} ر.س وقيمة المصروف ${fmtNum(amountVal)} ر.س. هل تريد المتابعة وتسجيل المصروف؟`
-        );
-        if (!proceed) return;
+        const msg = acc === "custody"
+          ? "لا يمكن الصرف من العهدة: المبلغ أكبر من الرصيد المتاح في العهدة."
+          : `لا يمكن الصرف: رصيد (${accLabel(acc)}) المتاح (${fmtNum(avail)} ر.س) لا يكفي لصرف (${fmtNum(amountVal)} ر.س).`;
+        showAlert("alertBox", msg, "error");
+        return;
       }
 
       const saveBtn = document.getElementById("saveExpenseBtn");
@@ -1013,6 +1029,7 @@
       const idx = allExpenses.findIndex((x) => String(x.id) === expId);
       if (idx < 0) return;
 
+      const oldItem = allExpenses[idx];
       const categoryVal = cleanStr(document.getElementById("editExpCategory").value, "");
       const titleVal = cleanStr(document.getElementById("editExpTitle").value, "");
       const amountVal = Number(toNumber(document.getElementById("editExpAmount").value, 0).toFixed(2));
@@ -1025,7 +1042,18 @@
         return;
       }
 
-      const oldItem = allExpenses[idx];
+      // التحقق من عدم تحويل الرصيد إلى سالب عند تعديل المصروف
+      const oldAcc = normalizeAccount(oldItem.account || oldItem.method);
+      const oldAmt = toNumber(oldItem.amount, 0);
+      const effectiveAvail = (balances[acc] || 0) + (oldAcc === acc ? oldAmt : 0);
+      if (amountVal > effectiveAvail) {
+        const msg = acc === "custody"
+          ? "لا يمكن تعديل المصروف: المبلغ أكبر من الرصيد المتاح في العهدة."
+          : `لا يمكن تعديل المصروف: رصيد (${accLabel(acc)}) المتاح (${fmtNum(effectiveAvail)} ر.س) لا يكفي.`;
+        showToast(msg, "err");
+        return;
+      }
+
       const updated = {
         ...oldItem,
         category: categoryVal,
