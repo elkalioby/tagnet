@@ -47,6 +47,13 @@ export const USER_KEY = "tajnet_user";
 export const LOCAL_QUEUE_KEY = "tajnet_sync_queue";
 export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+export const DEFAULT_PAYMENT_CARDS = [
+  { id: "mada", name: "مدى", feePercent: 0.8, fixedFee: 0 },
+  { id: "visa", name: "فيزا", feePercent: 2.2, fixedFee: 0 },
+  { id: "mastercard", name: "ماستركارد", feePercent: 2.2, fixedFee: 0 },
+  { id: "transfer", name: "تحويل بنكي", feePercent: 0, fixedFee: 0 }
+];
+
 export const ROLE_LABELS = {
   admin: "مدير النظام",
   supervisor: "مشرف",
@@ -208,6 +215,20 @@ export function formatDateTime(ms) {
   if (Number.isNaN(d.getTime())) return "-";
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ---------- حساب عمولة البطاقة البنكية ---------- */
+export function computeCardFee(grossAmount, card) {
+  const gross = Math.max(0, toNumber(grossAmount, 0));
+  if (!card || gross <= 0) {
+    return { gross, fee: 0, net: gross, feePercent: 0, fixedFee: 0 };
+  }
+  const feePercent = Math.max(0, toNumber(card.feePercent, 0));
+  const fixedFee = Math.max(0, toNumber(card.fixedFee, 0));
+  const rawFee = (gross * feePercent) / 100 + fixedFee;
+  const fee = Number(Math.min(gross, rawFee).toFixed(2));
+  const net = Number(Math.max(0, gross - fee).toFixed(2));
+  return { gross, fee, net, feePercent, fixedFee };
 }
 
 /* ---------- تشفير كلمات المرور مع توافق رجعي ---------- */
@@ -405,41 +426,6 @@ export function initAppShell({ pageKey, onLogout } = {}) {
     document.body.appendChild(t);
   }
 
-  // التحقق في الخلفية من أن الحساب لا يزال نشطاً ومزامنة الصلاحيات
-  if (navigator.onLine && user.id && user.id !== "default-admin") {
-    getDoc(doc(db, "users", String(user.id)))
-      .then((snap) => {
-        if (!snap.exists()) {
-          clearSession();
-          alert("لم يعد هذا الحساب موجوداً. سيتم تسجيل الخروج.");
-          window.location.replace("index.html");
-          return;
-        }
-        const live = snap.data();
-        if ((live.status || "active") !== "active") {
-          clearSession();
-          alert("تم إيقاف هذا الحساب من قبل إدارة النظام.");
-          window.location.replace("index.html");
-          return;
-        }
-        const syncedUser = {
-          ...user,
-          name: live.name || user.name,
-          role: live.role || user.role,
-          permissions: Array.isArray(live.permissions) ? live.permissions : (user.permissions || []),
-          status: live.status || "active",
-          hidden: live.hidden === true
-        };
-        const remember = Boolean(localStorage.getItem(SESSION_KEY));
-        saveSession(syncedUser, remember);
-        if (pageKey && !hasPermission(pageKey, syncedUser)) {
-          alert("تم تعديل صلاحياتك ولم يعد لديك صلاحية الوصول إلى هذه الصفحة.");
-          window.location.replace("dashboard.html");
-        }
-      })
-      .catch(() => {});
-  }
-
   return user;
 }
 
@@ -585,6 +571,7 @@ export function normalizeAccount(val) {
     s.includes("بنك") ||
     s.includes("تحويل") ||
     s.includes("مدى") ||
+    s.includes("فيزا") ||
     s.includes("bank") ||
     s.includes("network") ||
     s.includes("transfer") ||
@@ -600,8 +587,9 @@ export function isCashMethod(val) {
 }
 
 export function accLabel(acc) {
-  if (acc === "custody") return "العهد";
-  return acc === "network" ? "الشبكة" : "الكاش";
+  if (acc === "network") return "الشبكة";
+  if (acc === "custody") return "العهدة";
+  return "الكاش";
 }
 
 export function normalizeHandoverStatus(val) {
@@ -659,7 +647,7 @@ export function getAccountingCycle(d = new Date()) {
   };
 }
 
-/* ---------- المحرك المحاسبي الموحد لأرصدة الكاش والشبكة والعهد ---------- */
+/* ---------- المحرك المحاسبي الموحد لأرصدة الكاش والشبكة والعهدة ---------- */
 export function computeTreasurySummary({
   invoices = [],
   expenses = [],
@@ -669,14 +657,10 @@ export function computeTreasurySummary({
   treasuryTx = []
 } = {}) {
   const entries = [];
-  const custodyEntries = [];
   const pendingHandovers = [];
   let pendingHandoverCount = 0;
   let pendingHandoverSum = 0;
-
-  let custodyIn = 0;
-  let custodyOut = 0;
-  let custodyProfitTransferred = 0;
+  let totalBankFees = 0;
 
   const resolveActor = (obj) =>
     cleanStr(
@@ -690,39 +674,53 @@ export function computeTreasurySummary({
       "مستخدم النظام"
     );
 
-  // 1. فواتير المبيعات (وارد)
+  // 1. فواتير المبيعات (وارد) — مع احتساب صافي الشبكة بعد خصم عمولة البنك
   invoices.forEach((inv) => {
     if (!inv || inv.status === "cancelled" || inv.deleted) return;
-    const amt = toNumber(inv.paid ?? inv.paidAmount ?? inv.total ?? inv.amount, 0);
-    if (amt <= 0) return;
-    const invNum = cleanStr(inv.invoiceNumber, "") || cleanStr(inv.id, "").slice(0, 6);
+    const grossAmt = toNumber(inv.paid ?? inv.paidAmount ?? inv.total ?? inv.amount, 0);
+    if (grossAmt <= 0) return;
+
     const acc = normalizeAccount(inv.paymentMethod || inv.method || inv.account);
+    const bankFee = acc === "network" ? Math.max(0, toNumber(inv.bankFee, 0)) : 0;
+    const netAmt = acc === "network" && inv.netAmount !== undefined && inv.netAmount !== null
+      ? Math.max(0, toNumber(inv.netAmount, grossAmt - bankFee))
+      : Math.max(0, Number((grossAmt - bankFee).toFixed(2)));
+
+    totalBankFees += bankFee;
+
+    const invNum = cleanStr(inv.invoiceNumber, "") || cleanStr(inv.id, "").slice(0, 6);
+    const cardNote = inv.cardTypeName ? ` — ${cleanStr(inv.cardTypeName)}` : "";
+    const feeNote = bankFee > 0 ? ` (صافي بعد عمولة ${fmtNum(bankFee)})` : "";
+
     entries.push({
       deletable: false,
       source: "invoice",
       dateMs: extractRecordMs(inv),
       kind: "فاتورة مبيعات",
-      account: acc === "custody" ? "cash" : acc,
-      inAmt: amt,
+      account: acc,
+      inAmt: netAmt,
       outAmt: 0,
+      grossAmt,
+      bankFee,
       status: "approved",
-      note: invNum ? `فاتورة رقم ${invNum}${inv.customerName ? ` (${cleanStr(inv.customerName)})` : ""}` : "فاتورة مبيعات",
+      note: invNum
+        ? `فاتورة رقم ${invNum}${inv.customerName ? ` (${cleanStr(inv.customerName)})` : ""}${cardNote}${feeNote}`
+        : `فاتورة مبيعات${cardNote}${feeNote}`,
       by: resolveActor(inv)
     });
   });
 
-  // 2. المصروفات (منصرف)
+  // 2. المصروفات (منصرف من الكاش أو الشبكة أو العهدة)
   expenses.forEach((exp) => {
     if (!exp || exp.deleted) return;
     const amt = toNumber(exp.amount ?? exp.total, 0);
     if (amt <= 0) return;
-    const acc = normalizeAccount(exp.method || exp.paymentMethod || exp.account);
     entries.push({
       deletable: false,
       source: "expense",
       dateMs: extractRecordMs(exp),
       kind: "مصروف",
-      account: acc === "custody" ? "cash" : acc,
+      account: normalizeAccount(exp.account || exp.method || exp.paymentMethod),
       inAmt: 0,
       outAmt: amt,
       status: "approved",
@@ -731,65 +729,45 @@ export function computeTreasurySummary({
     });
   });
 
-  // 3. دفعات سداد الموردين الفعلية (الكاش / الشبكة / العهد)
+  // 3. دفعات سداد الموردين الفعلية (كاش / شبكة / عهدة)
   const seenPayIds = new Set();
   [...ledgerPayments, ...supplierPayments].forEach((pay) => {
     if (!pay || seenPayIds.has(pay.id)) return;
     if (!isActualSupplierSettlement(pay)) return;
     seenPayIds.add(pay.id);
     const amt = toNumber(pay.amount, 0);
-    const acc = normalizeAccount(pay.paymentMethod || pay.method || pay.account);
     const supName = cleanStr(pay.accountName || pay.supplierName, "");
     const noteBase = cleanStr(pay.note, "");
     const noteText = supName
       ? `سداد مورد: ${supName}${noteBase ? ` — ${noteBase}` : ""}`
       : (noteBase || "سداد مورد");
-    const dateMs = extractRecordMs(pay);
-    const by = resolveActor(pay);
-
-    if (acc === "custody") {
-      custodyOut += amt;
-      custodyEntries.push({
-        deletable: false,
-        source: "supplier_payment",
-        dateMs,
-        kind: "سداد من العهد",
-        inAmt: 0,
-        outAmt: amt,
-        status: "approved",
-        note: noteText,
-        by
-      });
-    } else {
-      entries.push({
-        deletable: false,
-        source: "supplier_payment",
-        dateMs,
-        kind: "سداد مورد",
-        account: acc,
-        inAmt: 0,
-        outAmt: amt,
-        status: "approved",
-        note: noteText,
-        by
-      });
-    }
+    entries.push({
+      deletable: false,
+      source: "supplier_payment",
+      dateMs: extractRecordMs(pay),
+      kind: "سداد مورد",
+      account: normalizeAccount(pay.paymentMethod || pay.method || pay.account),
+      inAmt: 0,
+      outAmt: amt,
+      status: "approved",
+      note: noteText,
+      by: resolveActor(pay)
+    });
   });
 
-  // 4. الاسترداد المالي للعملاء من المرتجعات
+  // 4. الاسترداد المالي للعملاء من المرتجعات (منصرف)
   const refundedReturnIds = new Set();
   returnsList.forEach((ret) => {
     if (!ret || ret.deleted) return;
     const amt = toNumber(ret.customerRefund ?? ret.refundAmount, 0);
     if (amt <= 0) return;
     if (ret.id) refundedReturnIds.add(String(ret.id));
-    const acc = normalizeAccount(ret.refundMethod || ret.paymentMethod || "cash");
     entries.push({
       deletable: false,
       source: "return_refund",
       dateMs: extractRecordMs(ret),
       kind: "استرداد مرتجع",
-      account: acc === "custody" ? "cash" : acc,
+      account: normalizeAccount(ret.refundMethod || ret.paymentMethod || "cash"),
       inAmt: 0,
       outAmt: amt,
       status: "approved",
@@ -803,13 +781,12 @@ export function computeTreasurySummary({
     if (p.returnId && refundedReturnIds.has(String(p.returnId))) return;
     const amt = toNumber(p.amount, 0);
     if (amt <= 0) return;
-    const acc = normalizeAccount(p.refundMethod || p.account || "cash");
     entries.push({
       deletable: false,
       source: "return_refund",
       dateMs: extractRecordMs(p),
       kind: "استرداد مرتجع",
-      account: acc === "custody" ? "cash" : acc,
+      account: normalizeAccount(p.refundMethod || p.account || "cash"),
       inAmt: 0,
       outAmt: amt,
       status: "approved",
@@ -818,7 +795,7 @@ export function computeTreasurySummary({
     });
   });
 
-  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / عهدة / ترحيل للأرباح)
+  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / تسليم عهدة)
   treasuryTx.forEach((tx) => {
     if (!tx || tx.deleted) return;
     const amt = toNumber(tx.amount, 0);
@@ -828,8 +805,8 @@ export function computeTreasurySummary({
     const rawNote = cleanStr(tx.note, "");
 
     if (tx.type === "transfer") {
-      const fromAcc = normalizeAccount(tx.fromAccount) === "network" ? "network" : "cash";
-      const toAcc = normalizeAccount(tx.toAccount) === "network" ? "network" : "cash";
+      const fromAcc = normalizeAccount(tx.fromAccount);
+      const toAcc = normalizeAccount(tx.toAccount);
       const baseNote = rawNote || `تحويل من ${accLabel(fromAcc)} إلى ${accLabel(toAcc)}`;
       entries.push({
         docId: tx.id,
@@ -858,7 +835,7 @@ export function computeTreasurySummary({
         by
       });
     } else if (tx.type === "handover") {
-      const acc = normalizeAccount(tx.account) === "network" ? "network" : "cash";
+      const acc = normalizeAccount(tx.account);
       const st = normalizeHandoverStatus(tx.approvalStatus ?? tx.status);
       if (st === "pending") {
         pendingHandoverCount += 1;
@@ -867,7 +844,7 @@ export function computeTreasurySummary({
           docId: tx.id,
           account: acc,
           amount: amt,
-          note: rawNote || `عهدة (${accLabel(acc)})`,
+          note: rawNote || `تسليم عهدة (${accLabel(acc)})`,
           by,
           dateMs
         });
@@ -879,24 +856,24 @@ export function computeTreasurySummary({
         isHandover: true,
         source: "treasury",
         dateMs,
-        kind: "عهدة",
+        kind: "تسليم عهدة",
         account: acc,
         inAmt: 0,
         outAmt: affectsBalance ? amt : 0,
         displayAmt: amt,
         status: st,
-        note: rawNote || `عهدة (${accLabel(acc)})`,
+        note: rawNote || `تسليم عهدة (${accLabel(acc)})`,
         by
       });
-
-      if (st === "approved") {
-        custodyIn += amt;
-        custodyEntries.push({
+      // أي تسليم عهدة غير مرفوض يغذّي رصيد العهدة
+      if (affectsBalance) {
+        entries.push({
           docId: tx.id,
           deletable: false,
-          source: "handover",
+          source: "custody_in",
           dateMs,
-          kind: "عهدة (وارد)",
+          kind: "وارد عهدة",
+          account: "custody",
           inAmt: amt,
           outAmt: 0,
           status: st,
@@ -904,23 +881,8 @@ export function computeTreasurySummary({
           by
         });
       }
-    } else if (tx.type === "custody_to_profit") {
-      custodyOut += amt;
-      custodyProfitTransferred += amt;
-      custodyEntries.push({
-        docId: tx.id,
-        deletable: true,
-        source: "custody_to_profit",
-        dateMs,
-        kind: "ترحيل للأرباح",
-        inAmt: 0,
-        outAmt: amt,
-        status: "approved",
-        note: rawNote || "ترحيل المتبقي من العهد إلى حساب الأرباح",
-        by
-      });
     } else {
-      const acc = normalizeAccount(tx.account) === "network" ? "network" : "cash";
+      const acc = normalizeAccount(tx.account);
       const isDep = tx.type === "deposit";
       entries.push({
         docId: tx.id,
@@ -939,17 +901,22 @@ export function computeTreasurySummary({
   });
 
   entries.sort((a, b) => (b.dateMs || 0) - (a.dateMs || 0));
-  custodyEntries.sort((a, b) => (b.dateMs || 0) - (a.dateMs || 0));
   pendingHandovers.sort((a, b) => (b.dateMs || 0) - (a.dateMs || 0));
 
-  let cashIn = 0, cashOut = 0, networkIn = 0, networkOut = 0;
+  let cashIn = 0, cashOut = 0;
+  let networkIn = 0, networkOut = 0;
+  let custodyIn = 0, custodyOut = 0;
+
   entries.forEach((e) => {
     if (e.account === "cash") {
       cashIn += e.inAmt;
       cashOut += e.outAmt;
-    } else {
+    } else if (e.account === "network") {
       networkIn += e.inAmt;
       networkOut += e.outAmt;
+    } else if (e.account === "custody") {
+      custodyIn += e.inAmt;
+      custodyOut += e.outAmt;
     }
   });
 
@@ -964,12 +931,11 @@ export function computeTreasurySummary({
     networkIn: Number(networkIn.toFixed(2)),
     networkOut: Number(networkOut.toFixed(2)),
     networkBalance,
-    totalLiquidity: Number((cashBalance + networkBalance).toFixed(2)),
     custodyIn: Number(custodyIn.toFixed(2)),
     custodyOut: Number(custodyOut.toFixed(2)),
-    custodyProfitTransferred: Number(custodyProfitTransferred.toFixed(2)),
     custodyBalance,
-    custodyEntries,
+    totalBankFees: Number(totalBankFees.toFixed(2)),
+    totalLiquidity: Number((cashBalance + networkBalance).toFixed(2)),
     pendingHandoverCount,
     pendingHandoverSum: Number(pendingHandoverSum.toFixed(2)),
     pendingHandovers,
@@ -1014,12 +980,7 @@ export function buildSystemNotifications({
       const supName = cleanStr(ret.supplierName, "مورد غير محدد");
       const key = normalizeArabicName(supName) || supName;
       if (!supMap.has(key)) {
-        supMap.set(key, {
-          name: supName,
-          count: 0,
-          estDeduction: 0,
-          serials: []
-        });
+        supMap.set(key, { name: supName, count: 0, estDeduction: 0, serials: [] });
       }
       const g = supMap.get(key);
       g.count += 1;
@@ -1077,7 +1038,7 @@ export function buildSystemNotifications({
         handoverItems.push({
           itemClass: "handover",
           icon: "🏦",
-          title: `عهدة (${accLabel(acc)}) — ${fmtNum(amt)} ر.س`,
+          title: `طلب تسليم عهدة (${accLabel(acc)}) — ${fmtNum(amt)} ر.س`,
           desc: note ? `${note} — بواسطة: ${by}` : `بواسطة: ${by} — بانتظار اعتماد مدير النظام`,
           metaLeft: dateMs ? formatDateTime(dateMs) : "معلّق",
           metaRight: "مراجعة الخزينة ←",
@@ -1088,7 +1049,7 @@ export function buildSystemNotifications({
     if (handoverItems.length) {
       groups.push({
         key: "pending_handovers",
-        label: `العهد المعلّقة (${fmtNum(pendingSum)} ر.س)`,
+        label: `طلبات تسليم العهد المعلّقة (${fmtNum(pendingSum)} ر.س)`,
         items: handoverItems
       });
       totalCount += handoverItems.length;

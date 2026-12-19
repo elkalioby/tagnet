@@ -31,6 +31,53 @@
       margin-bottom: 0;
     }
 
+    .card-type-row {
+      grid-column: 1 / -1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+      gap: 12px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .card-type-row.show {
+      display: flex;
+    }
+
+    .card-type-select-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .card-fee-preview {
+      flex: 1.3;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .card-fee-preview .net-val {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .card-fee-preview .fee-val {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
     .stock-search-box {
       position: relative;
       margin-top: 10px;
@@ -236,6 +283,18 @@
       color: var(--primary);
     }
 
+    .total-row.sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
     .history-items-list {
       display: flex;
       flex-direction: column;
@@ -256,6 +315,23 @@
       height: 38px;
     }
 
+    .cards-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .cards-list-item:last-child {
+      margin-bottom: 0;
+    }
+
     @media (max-width: 1150px) {
       .pos-layout { grid-template-columns: 1fr; }
     }
@@ -274,10 +350,11 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>نقطة البيع والفواتير</h2>
-          <p>إصدار فواتير المبيعات، خصم المخزون تلقائياً، وربط الإيرادات بالخزينة والشبكة</p>
+          <p>إصدار فواتير المبيعات، خصم المخزون تلقائياً، وحساب صافي الشبكة بعد عمولة البنك</p>
         </div>
       </div>
       <div class="header-meta">
+        <button type="button" id="openCardsModalBtn" class="btn btn-outline btn-sm" style="display:none;">💳 إعدادات البطاقات</button>
         <span id="currentUserBadge" class="role-badge">المستخدم: -</span>
         <span id="roleBadge" class="role-badge">الصلاحية: -</span>
         <span id="syncStatus" class="sync-badge">متصل</span>
@@ -323,6 +400,18 @@
             <label for="paidAmount">المبلغ المدفوع الآن</label>
             <input type="text" id="paidAmount" class="form-control" value="0" readonly tabindex="-1" aria-readonly="true" />
           </div>
+
+          <!-- اختيار البطاقة البنكية وحساب الصافي بعد عمولة البنك -->
+          <div class="card-type-row" id="cardTypeRow">
+            <div class="card-type-select-wrap field">
+              <label for="cardTypeSelect">نوع البطاقة / الشبكة *</label>
+              <select id="cardTypeSelect" class="form-control"></select>
+            </div>
+            <div class="card-fee-preview">
+              <span>العمولة: <span class="fee-val" id="cardFeePreview">0</span></span>
+              <span>الصافي للشبكة: <span class="net-val" id="cardNetPreview">0</span></span>
+            </div>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -348,6 +437,10 @@
           <div class="total-row grand">
             <span>إجمالي الفاتورة:</span>
             <span id="grandTotal">0</span>
+          </div>
+          <div class="total-row sub" id="netNetworkRow" style="display:none;">
+            <span>الصافي الداخل لحساب الشبكة (بعد خصم عمولة البنك):</span>
+            <strong class="pos" id="grandNetNetwork">0</strong>
           </div>
         </div>
 
@@ -411,63 +504,40 @@
     </section>
   </main>
 
-  <!-- نافذة تعديل الفاتورة -->
-  <div id="editInvoiceModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:600px;">
+  <!-- نافذة إعدادات البطاقات البنكية ونسب الخصم -->
+  <div id="cardsModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px;">
       <div class="modal-header">
-        <h3 id="editInvModalTitle">تعديل الفاتورة</h3>
-        <button type="button" class="close-modal" data-close="editInvoiceModal">&times;</button>
+        <h3>💳 إعدادات البطاقات البنكية وعمولة البنك</h3>
+        <button type="button" class="close-modal" data-close="cardsModal">&times;</button>
       </div>
-      <form id="editInvoiceForm" novalidate>
-        <div class="modal-body">
-          <input type="hidden" id="editInvDocId" />
+      <div class="modal-body">
+        <div id="cardsListWrap" style="margin-bottom:16px;"></div>
 
-          <div class="form-row-2">
-            <div class="form-group">
-              <label for="editInvCustomerName">اسم العميل *</label>
-              <input type="text" id="editInvCustomerName" class="form-control" required />
+        <form id="addCardForm" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px;">
+          <div style="font-size:13.5px; font-weight:800; color:var(--primary-dark); margin-bottom:10px;">إضافة بطاقة جديدة</div>
+          <div class="form-row-2" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newCardName">اسم البطاقة *</label>
+              <input type="text" id="newCardName" class="form-control" placeholder="مثال: مدى أو فيزا" required />
             </div>
-            <div class="form-group">
-              <label for="editInvCustomerPhone">رقم جوال العميل *</label>
-              <input type="text" id="editInvCustomerPhone" class="form-control" dir="ltr" required />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="editInvPaymentMethod">طريقة الدفع</label>
-            <select id="editInvPaymentMethod" class="form-control">
-              <option value="نقدي">نقدي (كاش)</option>
-              <option value="شبكة / تحويل">شبكة / تحويل بنكي</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-bottom:10px;">
-            <label>أسعار الأصناف في الفاتورة</label>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الصنف / السيريال</th>
-                    <th style="width:120px;">السعر النهائي</th>
-                  </tr>
-                </thead>
-                <tbody id="editInvItemsBody"></tbody>
-              </table>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newCardPercent">نسبة الخصم %</label>
+              <input type="text" inputmode="decimal" id="newCardPercent" class="form-control" placeholder="0.8" value="0" />
             </div>
           </div>
-
-          <div class="totals-box" style="margin:0;">
-            <div class="total-row grand" style="font-size:16px;">
-              <span>الإجمالي الجديد:</span>
-              <span id="editInvNewTotal">0</span>
+          <div class="form-row-2" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newCardFixed">رسوم ثابتة (ر.س)</label>
+              <input type="text" inputmode="decimal" id="newCardFixed" class="form-control" placeholder="0" value="0" />
             </div>
+            <button type="submit" class="btn btn-accent" style="height:42px;">➕ إضافة البطاقة</button>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" data-close="editInvoiceModal">إلغاء</button>
-          <button type="submit" id="saveEditInvBtn" class="btn btn-primary">حفظ التعديلات</button>
-        </div>
-      </form>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="cardsModal">إغلاق</button>
+      </div>
     </div>
   </div>
 
@@ -483,15 +553,17 @@
       getDoc,
       setDoc,
       serverTimestamp,
+      DEFAULT_PAYMENT_CARDS,
+      computeCardFee,
       initAppShell,
       isAdmin,
       canEdit,
       canDelete,
       getRoleLabel,
-      getSimStateKind,
       toEnglishDigits,
       normalizeInputDigits,
       normalizeArabicName,
+      normalizeAccount,
       cleanSerial,
       cleanPhone,
       cleanStr,
@@ -531,13 +603,18 @@
 
     document.getElementById("currentUserBadge").textContent = `المستخدم: ${currentUsername}`;
     document.getElementById("roleBadge").textContent = `الصلاحية: ${getRoleLabel(activeUser.role)}`;
+    if (userIsAdmin) {
+      document.getElementById("openCardsModalBtn").style.display = "inline-flex";
+    }
 
     const USED_INV_NUMBERS_KEY = "tajnet_used_invoice_numbers";
     const LOCAL_LEDGERS_KEY = "tajnet_ledgers_list";
+    const LOCAL_CARDS_KEY = "tajnet_payment_cards";
     const EDIT_WINDOW_MS = 10 * 60 * 1000;
     const STOCK_PER_PAGE = 4;
     const INVOICES_PER_PAGE = 10;
 
+    let paymentCards = [...DEFAULT_PAYMENT_CARDS];
     let availableStock = [];
     let cart = [];
     let allInvoices = [];
@@ -549,14 +626,102 @@
     let usedInvoiceNumbers = new Set();
     let currentInvoiceNo = "INV2000";
 
+    /* ---------- إدارة البطاقات البنكية وعمولة البنك ---------- */
+    function loadCardsLocal() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_CARDS_KEY) || "null");
+        if (Array.isArray(raw) && raw.length) {
+          paymentCards = raw;
+        }
+      } catch (_) {}
+    }
+
+    async function loadPaymentCards() {
+      loadCardsLocal();
+      try {
+        if (navigator.onLine) {
+          const snap = await getDoc(doc(db, "settings", "payment_cards"));
+          if (snap.exists() && Array.isArray(snap.data().cards) && snap.data().cards.length) {
+            paymentCards = snap.data().cards;
+            localStorage.setItem(LOCAL_CARDS_KEY, JSON.stringify(paymentCards));
+          }
+        }
+      } catch (_) {}
+      renderCardTypeSelect();
+      renderCardsModalList();
+    }
+
+    async function savePaymentCards() {
+      localStorage.setItem(LOCAL_CARDS_KEY, JSON.stringify(paymentCards));
+      try {
+        if (navigator.onLine) {
+          await setDoc(doc(db, "settings", "payment_cards"), {
+            cards: paymentCards,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      } catch (_) {}
+      renderCardTypeSelect();
+      renderCardsModalList();
+      updateTotals();
+    }
+
+    function renderCardTypeSelect() {
+      const sel = document.getElementById("cardTypeSelect");
+      const prev = sel.value;
+      sel.innerHTML = paymentCards.map((c) => {
+        const parts = [];
+        if (toNumber(c.feePercent, 0) > 0) parts.push(`${fmtNum(c.feePercent)}%`);
+        if (toNumber(c.fixedFee, 0) > 0) parts.push(`${fmtNum(c.fixedFee)} ر.س`);
+        const suffix = parts.length ? ` (${parts.join(" + ")})` : " (بدون خصم)";
+        return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name + suffix)}</option>`;
+      }).join("");
+      if (prev && paymentCards.some((c) => c.id === prev)) sel.value = prev;
+    }
+
+    function getSelectedCard() {
+      const id = document.getElementById("cardTypeSelect").value;
+      return paymentCards.find((c) => c.id === id) || paymentCards[0] || null;
+    }
+
+    function renderCardsModalList() {
+      const wrap = document.getElementById("cardsListWrap");
+      if (!paymentCards.length) {
+        wrap.innerHTML = `<div class="empty-state">لا توجد بطاقات مسجلة.</div>`;
+        return;
+      }
+      wrap.innerHTML = paymentCards.map((c) => `
+        <div class="cards-list-item">
+          <div>
+            <strong>${escapeHtml(c.name)}</strong>
+            <div style="font-size:12px; color:var(--text-muted);">
+              نسبة الخصم: <span class="num">${fmtNum(c.feePercent)}%</span>
+              ${toNumber(c.fixedFee, 0) > 0 ? ` + رسوم ثابتة: <span class="num">${fmtNum(c.fixedFee)} ر.س</span>` : ""}
+            </div>
+          </div>
+          <button type="button" class="btn btn-danger-soft btn-xs" data-del-card="${escapeHtml(c.id)}">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function isNetworkPaymentSelected() {
+      return normalizeAccount(document.getElementById("paymentMethod").value) === "network";
+    }
+
+    function toggleCardTypeRow() {
+      const isNet = isNetworkPaymentSelected();
+      document.getElementById("cardTypeRow").classList.toggle("show", isNet);
+      document.getElementById("netNetworkRow").style.display = isNet ? "flex" : "none";
+      updateTotals();
+    }
+
     function isItemSoldRecord(rec) {
       if (!rec) return false;
-      if (rec.condition === "damaged") return true;
       const st = String(rec.status ?? "available").trim().toLowerCase();
-      if (["sold", "مباع", "مباعة", "تم البيع", "returned", "مرتجع", "مرتجعة", "damaged", "تالف", "تالفة", "warranty", "ضمان", "compensated", "replacement"].includes(st)) {
+      if (["sold", "مباع", "مباعة", "تم البيع", "returned", "مرتجع", "damaged", "تالف", "compensated", "replacement"].includes(st)) {
         return true;
       }
-      if (rec.soldInvoice || rec.soldTo || rec.soldPhone || rec.assignedForReturnOf) return true;
+      if (rec.condition === "damaged" || rec.soldInvoice || rec.soldTo || rec.soldPhone || rec.assignedForReturnOf) return true;
       return false;
     }
 
@@ -685,7 +850,6 @@
       }
     }
 
-    // حفظ العميل الجديد تلقائياً في مجموعة ledgers إذا لم يكن مسجلاً
     async function ensureCustomerInLedgers(name, phone) {
       const normName = normalizeArabicName(name);
       if (!normName) return;
@@ -935,6 +1099,14 @@
       const total = calculateCartTotal();
       document.getElementById("paidAmount").value = fmtNum(total);
       document.getElementById("grandTotal").innerHTML = fmtSAR(total);
+
+      if (isNetworkPaymentSelected()) {
+        const card = getSelectedCard();
+        const { fee, net } = computeCardFee(total, card);
+        document.getElementById("cardFeePreview").innerHTML = fmtSAR(fee);
+        document.getElementById("cardNetPreview").innerHTML = fmtSAR(net);
+        document.getElementById("grandNetNetwork").innerHTML = fmtSAR(net);
+      }
     }
 
     function renderCart() {
@@ -990,19 +1162,17 @@
       document.getElementById("serialMatchDropdown").classList.remove("open");
       currentInvoiceNo = getNextSequentialInvoiceNumber();
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
+      toggleCardTypeRow();
       renderCart();
       renderStockList();
     }
 
     async function loadAvailableStock() {
       try {
-        const [simsSnap, devSnap, retSnap] = await Promise.all([
+        const [simsSnap, devSnap] = await Promise.all([
           getDocs(collection(db, "sims")),
-          getDocs(collection(db, "devices")),
-          getDocs(collection(db, "returns")).catch(() => ({ docs: [] }))
+          getDocs(collection(db, "devices"))
         ]);
-
-        const returnsList = (retSnap.docs || []).map((d) => ({ id: d.id, ...d.data() }));
 
         const soldIdsByType = new Set();
         allInvoices.forEach((inv) => {
@@ -1017,8 +1187,8 @@
         availableStock = [];
 
         simsSnap.forEach((d) => {
-          const item = { id: d.id, ...d.data() };
-          if (getSimStateKind(item, returnsList) !== "available" || isItemSoldRecord(item) || soldIdsByType.has(`sim__${d.id}`)) return;
+          const item = d.data();
+          if (isItemSoldRecord(item) || soldIdsByType.has(`sim__${d.id}`)) return;
           availableStock.push({
             id: d.id,
             type: "sim",
@@ -1088,7 +1258,7 @@
     async function loadAllData() {
       updateSyncBadge();
       await flushSyncQueue();
-      // تسلسل مضمون: تحميل الفواتير أولاً ثم المخزون المتاح لتفادي Race Condition
+      await loadPaymentCards();
       await loadInvoicesHistory();
       await Promise.all([
         loadAvailableStock(),
@@ -1143,6 +1313,10 @@
         const rawCreator = cleanStr(inv.createdBy, "");
         const displayCreator = (!rawCreator || rawCreator.includes("@")) ? currentUsername : rawCreator;
         const dateStr = formatDateISO(extractRecordMs(inv), inv.date);
+        const fee = toNumber(inv.bankFee, 0);
+        const payLabel = inv.cardTypeName
+          ? `${cleanStr(inv.paymentMethod, "شبكة")} — ${cleanStr(inv.cardTypeName)}`
+          : cleanStr(inv.paymentMethod, "نقدي");
 
         return `
           <tr>
@@ -1151,7 +1325,10 @@
             <td>${escapeHtml(cleanStr(inv.customerName, "-"))}</td>
             <td><span class="phone-cell">${escapeHtml(cleanStr(inv.customerPhone, "-"))}</span></td>
             <td>${formatHistoryItems(inv.items)}</td>
-            <td><span class="badge badge-info">${escapeHtml(cleanStr(inv.paymentMethod, "نقدي"))}</span></td>
+            <td>
+              <span class="badge badge-info">${escapeHtml(payLabel)}</span>
+              ${fee > 0 ? `<div style="font-size:11px; color:var(--danger); margin-top:2px;">عمولة: ${fmtNum(fee)} | صافي: ${fmtNum(inv.netAmount ?? (toNumber(inv.total, 0) - fee))}</div>` : ""}
+            </td>
             <td>${fmtSAR(inv.total ?? 0)}</td>
             <td>${escapeHtml(displayCreator)}</td>
             <td>
@@ -1190,129 +1367,48 @@
       });
     }
 
-    let editingInvoiceObj = null;
-
-    function recalcEditInvoiceTotal() {
-      const inputs = document.querySelectorAll("#editInvItemsBody [data-edit-item-price]");
-      let sum = 0;
-      inputs.forEach((inp) => {
-        sum += Math.max(0, toNumber(inp.value, 0));
-      });
-      document.getElementById("editInvNewTotal").innerHTML = fmtSAR(Number(sum.toFixed(2)));
-    }
-
-    function handleEditInvoice(inv) {
+    async function handleEditInvoice(inv) {
       if (!canEditInvoice(inv)) {
         showToast("مسموح بتعديل الفاتورة خلال 10 دقائق فقط من إنشائها.", "err");
         return;
       }
 
-      editingInvoiceObj = inv;
-      const invCode = cleanStr(inv.invoiceNumber || inv.id);
-      document.getElementById("editInvModalTitle").textContent = `تعديل الفاتورة (${invCode})`;
-      document.getElementById("editInvDocId").value = inv.id;
-      document.getElementById("editInvCustomerName").value = cleanStr(inv.customerName);
-      document.getElementById("editInvCustomerPhone").value = cleanPhone(inv.customerPhone);
-      const payMethod = String(inv.paymentMethod || "").includes("شبكة") ? "شبكة / تحويل" : "نقدي";
-      document.getElementById("editInvPaymentMethod").value = payMethod;
-
-      const items = Array.isArray(inv.items) ? inv.items : [];
-      const tbody = document.getElementById("editInvItemsBody");
-      tbody.innerHTML = items.map((it, idx) => {
-        const linePrice = toNumber(it.finalPrice ?? it.discountedPrice ?? it.sellPrice, 0);
-        return `
-          <tr>
-            <td>
-              <strong>${escapeHtml(cleanStr(it.title))}</strong>
-              <div style="font-size:11.5px; color:var(--text-muted); font-family:monospace;">${escapeHtml(cleanStr(it.identifier, "-"))}</div>
-            </td>
-            <td>
-              <input
-                type="text"
-                inputmode="decimal"
-                class="form-control"
-                style="height:36px; text-align:center;"
-                data-edit-item-price="${idx}"
-                value="${escapeHtml(String(linePrice))}"
-              />
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      recalcEditInvoiceTotal();
-      document.getElementById("editInvoiceModal").classList.add("open");
-    }
-
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-close");
-        document.getElementById(id).classList.remove("open");
-        if (id === "editInvoiceModal") editingInvoiceObj = null;
-      });
-    });
-
-    document.getElementById("editInvCustomerPhone").addEventListener("input", (e) => normalizeInputDigits(e.target));
-    document.getElementById("editInvItemsBody").addEventListener("input", (e) => {
-      if (e.target.hasAttribute("data-edit-item-price")) {
-        normalizeInputDigits(e.target);
-        recalcEditInvoiceTotal();
-      }
-    });
-
-    document.getElementById("editInvoiceForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!editingInvoiceObj) return;
-      const inv = editingInvoiceObj;
-
-      const cleanName = cleanStr(document.getElementById("editInvCustomerName").value);
-      const cleanTel = cleanPhone(document.getElementById("editInvCustomerPhone").value);
-      const paymentMethod = document.getElementById("editInvPaymentMethod").value;
-
+      const newName = prompt("تعديل اسم العميل:", cleanStr(inv.customerName));
+      if (newName === null) return;
+      const cleanName = cleanStr(newName);
       if (!cleanName) { showToast("اسم العميل مطلوب.", "err"); return; }
-      if (!isValidSaudiMobile(cleanTel)) { showToast("يرجى إدخال رقم جوال سعودي صحيح (05XXXXXXXX).", "err"); return; }
 
-      const origItems = Array.isArray(inv.items) ? inv.items : [];
-      const updatedItems = [];
-      let newTotal = 0;
+      const newPhone = prompt("تعديل رقم جوال العميل (05XXXXXXXX):", cleanPhone(inv.customerPhone));
+      if (newPhone === null) return;
+      const cleanTel = cleanPhone(newPhone);
+      if (!isValidSaudiMobile(cleanTel)) { showToast("يرجى إدخال رقم جوال سعودي صحيح.", "err"); return; }
 
-      for (let i = 0; i < origItems.length; i++) {
-        const it = origItems[i];
-        const inp = document.querySelector(`#editInvItemsBody [data-edit-item-price="${i}"]`);
-        const priceVal = toNumber(inp ? inp.value : it.finalPrice, NaN);
-        if (Number.isNaN(priceVal) || priceVal < 0) {
-          showToast("يرجى إدخال أسعار صحيحة للأصناف.", "err");
-          return;
-        }
-        const minP = toNumber(it.minPrice, 0);
-        if (minP > 0 && priceVal < minP) {
-          showToast(`سعر الصنف (${cleanStr(it.title)}) أقل من الحد الأدنى (${fmtNum(minP)} ريال).`, "err");
-          return;
-        }
-        newTotal += priceVal;
-        updatedItems.push({
-          ...it,
-          discountedPrice: priceVal !== toNumber(it.sellPrice, priceVal) ? priceVal : null,
-          finalPrice: priceVal
-        });
+      const newTotalRaw = prompt("تعديل إجمالي الفاتورة:", String(toNumber(inv.total, 0)));
+      if (newTotalRaw === null) return;
+      const newTotal = toNumber(newTotalRaw, NaN);
+      if (Number.isNaN(newTotal) || newTotal < 0) { showToast("يرجى إدخال إجمالي صحيح.", "err"); return; }
+
+      const minAllowedTotal = (inv.items || []).reduce((sum, it) => sum + toNumber(it.minPrice, 0), 0);
+      if (minAllowedTotal > 0 && newTotal < minAllowedTotal) {
+        showToast(`الإجمالي أقل من الحد الأدنى المسموح (${fmtNum(minAllowedTotal)} ريال).`, "err");
+        return;
       }
 
-      newTotal = Number(newTotal.toFixed(2));
       const totalCost = toNumber(inv.totalCost, 0);
       const invCode = cleanStr(inv.invoiceNumber || inv.id);
-      const saveBtn = document.getElementById("saveEditInvBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "جاري الحفظ...";
+      const isNet = normalizeAccount(inv.paymentMethod) === "network";
+      const cardObj = isNet ? (paymentCards.find((c) => c.id === inv.cardTypeId) || { feePercent: inv.bankFeePercent || 0, fixedFee: inv.bankFixedFee || 0 }) : null;
+      const { fee: bankFee, net: netAmount } = isNet ? computeCardFee(newTotal, cardObj) : { fee: 0, net: newTotal };
 
       try {
         await updateDoc(doc(db, "invoices", inv.id), {
           customerName: cleanName,
           customerPhone: cleanTel,
-          paymentMethod,
-          items: updatedItems,
           total: newTotal,
           paid: newTotal,
-          profit: Number((newTotal - totalCost).toFixed(2)),
+          bankFee,
+          netAmount,
+          profit: Number((netAmount - totalCost).toFixed(2)),
           updatedBy: currentUsername,
           updatedAt: serverTimestamp()
         });
@@ -1320,22 +1416,17 @@
         await logActivity({
           category: "sales",
           action: "تعديل فاتورة",
-          details: `تعديل الفاتورة ${invCode} للعميل (${cleanName}) إلى إجمالي ${fmtNum(newTotal)} (${paymentMethod})`,
+          details: `تعديل الفاتورة ${invCode} للعميل (${cleanName}) إلى إجمالي ${fmtNum(newTotal)}`,
           target: invCode
         });
 
-        document.getElementById("editInvoiceModal").classList.remove("open");
-        editingInvoiceObj = null;
-        showToast("تم تحديث الفاتورة وأسعار أصنافها بنجاح.");
+        showToast("تم تحديث الفاتورة بنجاح.");
         await loadAllData();
       } catch (err) {
         console.error("Edit invoice error:", err);
         showToast("تعذر تعديل الفاتورة.", "err");
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "حفظ التعديلات";
       }
-    });
+    }
 
     async function handleDeleteInvoice(inv) {
       if (!allowDeleteGlobal) {
@@ -1347,7 +1438,6 @@
       if (!confirm(`هل أنت متأكد من حذف الفاتورة (${invCode})؟ سيتم إرجاع جميع أصنافها إلى المخزون المتاح.`)) return;
 
       try {
-        // إرجاع الأصناف المباعة في الفاتورة إلى المخزون المتاح
         const items = Array.isArray(inv.items) ? inv.items : [];
         for (const it of items) {
           if (!it?.id) continue;
@@ -1388,6 +1478,9 @@
       const dateStr = formatDateISO(extractRecordMs(inv), inv.date);
       const rawCreator = cleanStr(inv.createdBy, "");
       const employeeName = (!rawCreator || rawCreator.includes("@")) ? currentUsername : rawCreator;
+      const payLabel = inv.cardTypeName
+        ? `${cleanStr(inv.paymentMethod, "شبكة")} (${cleanStr(inv.cardTypeName)})`
+        : cleanStr(inv.paymentMethod, "نقدي");
 
       const itemsHtml = items.map((it, idx) => {
         const linePrice = toNumber(it.finalPrice ?? it.discountedPrice ?? it.sellPrice, 0);
@@ -1432,6 +1525,8 @@
             .item-title { font-weight: 800; }
             .item-serial { font-size: 13px; color: #334155; font-family: monospace; direction: ltr; text-align: right; margin-top: 2px; }
             .total-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 12px 18px; font-size: 18px; font-weight: 800; color: #082f49; margin-bottom: 16px; }
+            .warranty-box { background: #f0fdf4; border: 1.5px solid #86efac; border-right: 5px solid #16a34a; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; line-height: 1.75; color: #14532d; font-weight: 700; }
+            .warranty-box .phone { direction: ltr; display: inline-block; font-weight: 800; color: #0f4c81; padding: 0 4px; }
             .sign-stamp-box { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border: 1px dashed #94a3b8; border-radius: 10px; padding: 14px 16px; background: #f8fafc; margin-bottom: 12px; }
             .sign-col { text-align: center; font-weight: 800; color: #334155; }
             .sign-line { margin-top: 24px; border-top: 1px solid #cbd5e1; padding-top: 5px; font-size: 13px; color: #64748b; }
@@ -1457,7 +1552,7 @@
                 <div class="info-row"><span class="info-label">اسم العميل:</span> ${escapeHtml(cleanStr(inv.customerName, "-"))}</div>
                 <div class="info-row"><span class="info-label">رقم الجوال:</span> <span dir="ltr">${escapeHtml(cleanStr(inv.customerPhone, "-"))}</span></div>
                 <div class="info-row"><span class="info-label">التاريخ:</span> <span dir="ltr">${escapeHtml(dateStr)}</span></div>
-                <div class="info-row"><span class="info-label">طريقة الدفع:</span> ${escapeHtml(cleanStr(inv.paymentMethod, "نقدي"))}</div>
+                <div class="info-row"><span class="info-label">طريقة الدفع:</span> ${escapeHtml(payLabel)}</div>
               </div>
               <table class="inv-table">
                 <thead>
@@ -1472,6 +1567,9 @@
               <div class="total-bar">
                 <span>الإجمالي النهائي</span>
                 <span>${fmtNum(inv.total ?? 0)} ${SAR_SVG}</span>
+              </div>
+              <div class="warranty-box">
+                <strong>سياسة الضمان:</strong> يضمن المحل تعويض العميل عن المدة المتبقية في حال توقف الخدمة. للاستفسار وطلب التعويض، يُرجى التواصل على الرقم: <span class="phone">0569633206</span>
               </div>
               <div class="sign-stamp-box">
                 <div class="sign-col"><div>التوقيع</div><div class="sign-line">توقيع المستلم / المسؤول</div></div>
@@ -1489,6 +1587,49 @@
     }
 
     /* ---------- ربط الأحداث ---------- */
+    document.getElementById("paymentMethod").addEventListener("change", toggleCardTypeRow);
+    document.getElementById("cardTypeSelect").addEventListener("change", updateTotals);
+
+    document.getElementById("openCardsModalBtn").addEventListener("click", () => {
+      renderCardsModalList();
+      document.getElementById("cardsModal").classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    document.getElementById("cardsListWrap").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-card]");
+      if (!btn) return;
+      if (paymentCards.length <= 1) {
+        showToast("يجب الإبقاء على بطاقة واحدة على الأقل.", "err");
+        return;
+      }
+      const id = btn.getAttribute("data-del-card");
+      paymentCards = paymentCards.filter((c) => c.id !== id);
+      await savePaymentCards();
+      showToast("تم حذف البطاقة.");
+    });
+
+    document.getElementById("addCardForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = cleanStr(document.getElementById("newCardName").value);
+      const feePercent = Math.max(0, toNumber(document.getElementById("newCardPercent").value, 0));
+      const fixedFee = Math.max(0, toNumber(document.getElementById("newCardFixed").value, 0));
+      if (!name) { showToast("أدخل اسم البطاقة.", "err"); return; }
+
+      const id = "card_" + Date.now();
+      paymentCards.push({ id, name, feePercent, fixedFee });
+      await savePaymentCards();
+      document.getElementById("addCardForm").reset();
+      document.getElementById("newCardPercent").value = "0";
+      document.getElementById("newCardFixed").value = "0";
+      showToast(`تمت إضافة بطاقة (${name}) بنجاح.`);
+    });
+
     const customerNameEl = document.getElementById("customerName");
     const customerPhoneEl = document.getElementById("customerPhone");
     const customerDropdownEl = document.getElementById("customerDropdown");
@@ -1635,9 +1776,12 @@
 
       const invoiceNoToSave = getNextSequentialInvoiceNumber();
       const paymentMethod = document.getElementById("paymentMethod").value;
+      const isNet = isNetworkPaymentSelected();
+      const selectedCard = isNet ? getSelectedCard() : null;
       const total = calculateCartTotal();
+      const { fee: bankFee, net: netAmount } = isNet ? computeCardFee(total, selectedCard) : { fee: 0, net: total };
       const totalCost = Number(cart.reduce((sum, it) => sum + toNumber(it.cost, 0), 0).toFixed(2));
-      const profit = Number((total - totalCost).toFixed(2));
+      const profit = Number((netAmount - totalCost).toFixed(2));
       const itemsSnapshot = cart.map((c) => c.title).join("، ");
 
       const saveBtn = document.getElementById("saveInvoiceBtn");
@@ -1650,6 +1794,12 @@
           customerName,
           customerPhone,
           paymentMethod,
+          cardTypeId: selectedCard ? selectedCard.id : "",
+          cardTypeName: selectedCard ? selectedCard.name : "",
+          bankFeePercent: selectedCard ? toNumber(selectedCard.feePercent, 0) : 0,
+          bankFixedFee: selectedCard ? toNumber(selectedCard.fixedFee, 0) : 0,
+          bankFee,
+          netAmount,
           items: cart.map((c) => ({
             id: c.id,
             type: c.type,
@@ -1683,13 +1833,12 @@
           });
         }
 
-        // حفظ العميل الجديد تلقائياً في سجل العملاء (ledgers)
         await ensureCustomerInLedgers(customerName, customerPhone);
 
         await logActivity({
           category: "sales",
           action: "إصدار فاتورة",
-          details: `إصدار الفاتورة ${invoiceNoToSave} للعميل (${customerName}) بإجمالي ${fmtNum(total)} (${paymentMethod}) — الأصناف: ${itemsSnapshot}`,
+          details: `إصدار الفاتورة ${invoiceNoToSave} للعميل (${customerName}) بإجمالي ${fmtNum(total)} (${paymentMethod}${selectedCard ? ` - ${selectedCard.name}` : ""})${bankFee > 0 ? ` — عمولة بنك: ${fmtNum(bankFee)}، صافي: ${fmtNum(netAmount)}` : ""} — الأصناف: ${itemsSnapshot}`,
           target: invoiceNoToSave
         });
 
