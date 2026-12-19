@@ -633,17 +633,17 @@ export function isActualSupplierSettlement(p) {
   return toNumber(p.amount, 0) > 0;
 }
 
-/* ---------- الدورة المحاسبية (من يوم 5 إلى يوم 5) ---------- */
+/* ---------- الدورة المحاسبية (من يوم 1 إلى آخر يوم في الشهر) ---------- */
 export function getAccountingCycle(d = new Date()) {
   const y = d.getFullYear();
   const m = d.getMonth();
-  const day = d.getDate();
-  const start = day >= 5 ? new Date(y, m, 5, 0, 0, 0, 0) : new Date(y, m - 1, 5, 0, 0, 0, 0);
-  const end = day >= 5 ? new Date(y, m + 1, 5, 0, 0, 0, 0) : new Date(y, m, 5, 0, 0, 0, 0);
+  const start = new Date(y, m, 1, 0, 0, 0, 0);
+  const end = new Date(y, m + 1, 1, 0, 0, 0, 0); // حد علوي غير شامل لبداية الشهر التالي
+  const lastDay = new Date(y, m + 1, 0, 23, 59, 59, 999);
   return {
     start,
     end,
-    label: `الدورة: ${formatDateISO(start.getTime())} ← ${formatDateISO(end.getTime())}`
+    label: `الدورة: ${formatDateISO(start.getTime())} ← ${formatDateISO(lastDay.getTime())}`
   };
 }
 
@@ -865,7 +865,6 @@ export function computeTreasurySummary({
         note: rawNote || `تسليم عهدة (${accLabel(acc)})`,
         by
       });
-      // أي تسليم عهدة غير مرفوض يغذّي رصيد العهدة
       if (affectsBalance) {
         entries.push({
           docId: tx.id,
