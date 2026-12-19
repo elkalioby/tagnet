@@ -12,6 +12,21 @@
   <link rel="stylesheet" href="app.css" />
 
   <style>
+    .header-meta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .header-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .pos-layout {
       display: grid;
       grid-template-columns: 1.48fr 0.82fr;
@@ -339,6 +354,8 @@
     @media (max-width: 768px) {
       .customer-grid { grid-template-columns: 1fr; }
       .history-search-left { width: 100%; }
+      .header-meta-stack { align-items: flex-start; }
+      .header-meta-row { justify-content: flex-start; }
     }
   </style>
 </head>
@@ -353,11 +370,13 @@
           <p>إصدار فواتير المبيعات، خصم المخزون تلقائياً، وحساب صافي الشبكة بعد عمولة البنك</p>
         </div>
       </div>
-      <div class="header-meta">
+      <div class="header-meta-stack">
+        <div class="header-meta-row">
+          <span id="currentUserBadge" class="role-badge">المستخدم: -</span>
+          <span id="roleBadge" class="role-badge">الصلاحية: -</span>
+          <span id="syncStatus" class="sync-badge">متصل</span>
+        </div>
         <button type="button" id="openCardsModalBtn" class="btn btn-outline btn-sm" style="display:none;">💳 إعدادات البطاقات</button>
-        <span id="currentUserBadge" class="role-badge">المستخدم: -</span>
-        <span id="roleBadge" class="role-badge">الصلاحية: -</span>
-        <span id="syncStatus" class="sync-badge">متصل</span>
       </div>
     </div>
 
