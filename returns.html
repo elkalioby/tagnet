@@ -17,7 +17,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
     }
 
     .header-meta-stack {
@@ -32,7 +40,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: flex-end;
     }
 
@@ -219,6 +227,11 @@
       .form-row-container { grid-template-columns: 1fr; }
     }
 
+    @media (max-width: 980px) {
+      .topbar { flex-wrap: wrap; }
+      .header-meta-row { flex-wrap: wrap; }
+    }
+
     @media (max-width: 768px) {
       .header-meta-stack { align-items: flex-start; }
       .header-meta-row { justify-content: flex-start; }
@@ -235,7 +248,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>المرتجعات والضمان (شرائح الإنترنت)</h2>
-          <p>تسجيل الشرائح المرتجعة كـ "تالف" بالمخزون، التعويض للعميل (بديل من المخزون / نقدي-شبكة / لحين رد المورد)، والتسوية الدقيقة مع المورد</p>
+          <p>تسجيل الشرائح المرتجعة كـ "تالف" بالمخزون والتعويض للعميل</p>
         </div>
       </div>
       <div class="header-meta-stack">
