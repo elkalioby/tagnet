@@ -15,7 +15,7 @@
     /* تنسيقات خاصة بلوحة التحكم */
     .treasury-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -45,6 +45,7 @@
 
     .treasury-card.cash::before { background: var(--success); }
     .treasury-card.network::before { background: var(--primary); }
+    .treasury-card.custody::before { background: var(--warning); }
 
     .treasury-title {
       font-size: 13.5px;
@@ -278,6 +279,7 @@
     }
 
     @media (max-width: 1100px) {
+      .treasury-grid,
       .quick-actions,
       .stock-breakdown-grid,
       .panels-grid {
@@ -304,7 +306,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>لوحة التحكم الرئيسية</h2>
-          <p>ملخص فوري لحركة المخزون والمبيعات وأرصدة الكاش والشبكة والتنبيهات في تاج النت</p>
+          <p>ملخص فوري لحركة المخزون والمبيعات وأرصدة الكاش والشبكة والعهدة والتنبيهات في تاج النت</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -315,8 +317,8 @@
       </div>
     </div>
 
-    <!-- أرصدة الخزينة والشبكة -->
-    <section class="treasury-grid" aria-label="أرصدة الكاش والشبكة">
+    <!-- أرصدة الخزينة والشبكة والعهدة -->
+    <section class="treasury-grid" aria-label="أرصدة الكاش والشبكة والعهدة">
       <div class="treasury-card cash">
         <div>
           <div class="treasury-title">💵 رصيد الخزينة (كاش)</div>
@@ -333,6 +335,15 @@
           <div class="treasury-sub" id="dashNetworkSub">صافي بعد خصم عمولات البنك والتحويلات والمدفوعات</div>
         </div>
         <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">الخزينة ←</a>
+      </div>
+
+      <div class="treasury-card custody">
+        <div>
+          <div class="treasury-title">🧾 رصيد العهدة</div>
+          <div class="treasury-value warn-c" id="dashCustodyBalance">0</div>
+          <div class="treasury-sub" id="dashCustodySub">الوارد من تسليم العهد − المسدد للموردين والمصروفات</div>
+        </div>
+        <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">العهدة ←</a>
       </div>
     </section>
 
@@ -845,6 +856,7 @@
 
         const cashVal = Math.max(0, treasury.cashBalance);
         const netVal = Math.max(0, treasury.networkBalance);
+        const custodyVal = Math.max(0, treasury.custodyBalance);
 
         const cashEl = document.getElementById("dashCashBalance");
         cashEl.innerHTML = fmtSAR(cashVal);
@@ -853,6 +865,10 @@
         const netEl = document.getElementById("dashNetworkBalance");
         netEl.innerHTML = fmtSAR(netVal);
         netEl.className = "treasury-value info-c";
+
+        const custodyEl = document.getElementById("dashCustodyBalance");
+        custodyEl.innerHTML = fmtSAR(custodyVal);
+        custodyEl.className = "treasury-value warn-c";
 
         const netSubEl = document.getElementById("dashNetworkSub");
         if (treasury.totalBankFees > 0) {
