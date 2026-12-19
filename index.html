@@ -373,7 +373,8 @@
                 name: data.name || candidateName,
                 role: data.role || "staff",
                 permissions: Array.isArray(data.permissions) ? data.permissions : [],
-                status: data.status || "active"
+                status: data.status || "active",
+                hidden: data.hidden === true
               };
               break;
             }

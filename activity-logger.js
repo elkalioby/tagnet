@@ -53,10 +53,11 @@ export function getCurrentActor() {
     return {
       name: cleanStr(u.name || u.username || u.email, "مستخدم النظام"),
       username: cleanStr(u.username || u.name, "system"),
-      role: cleanStr(u.role, "staff")
+      role: cleanStr(u.role, "staff"),
+      hidden: u.hidden === true
     };
   }
-  return { name: "مستخدم النظام", username: "system", role: "staff" };
+  return { name: "مستخدم النظام", username: "system", role: "staff", hidden: false };
 }
 
 /**
@@ -78,9 +79,15 @@ export async function logActivity({
   const actor = actorOverride
     ? {
         name: cleanStr(actorOverride.name || actorOverride.username, "مستخدم النظام"),
-        role: cleanStr(actorOverride.role, "staff")
+        role: cleanStr(actorOverride.role, "staff"),
+        hidden: actorOverride.hidden === true
       }
     : getCurrentActor();
+
+  // عدم تسجيل أي حركة في السجل إذا كان المستخدم مخفياً (hidden: true)
+  if (actor.hidden === true) {
+    return null;
+  }
 
   const nowMs = Date.now();
   const logId = `act_${nowMs}_${Math.random().toString(36).slice(2, 8)}`;

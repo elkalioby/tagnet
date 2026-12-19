@@ -417,10 +417,15 @@
       return false;
     }
 
+    function getVisibleUsers() {
+      return allUsers.filter((u) => u?.hidden !== true);
+    }
+
     function updateStats() {
-      const total = allUsers.length;
-      const active = allUsers.filter((u) => (u.status || "active") === "active").length;
-      const admins = allUsers.filter((u) => u.role === "admin").length;
+      const visible = getVisibleUsers();
+      const total = visible.length;
+      const active = visible.filter((u) => (u.status || "active") === "active").length;
+      const admins = visible.filter((u) => u.role === "admin").length;
 
       document.getElementById("statTotalUsers").textContent = fmtNum(total);
       document.getElementById("statActiveUsers").textContent = fmtNum(active);
@@ -431,7 +436,7 @@
       const wrap = document.getElementById("usersTableWrap");
       const q = toEnglishDigits(document.getElementById("searchUsersInput").value).trim().toLowerCase();
 
-      const filtered = allUsers.filter((u) => {
+      const filtered = getVisibleUsers().filter((u) => {
         if (!q) return true;
         const hay = `${cleanStr(u.name)} ${cleanStr(u.username || u.email)} ${getRoleLabel(u.role)}`.toLowerCase();
         return hay.includes(q);

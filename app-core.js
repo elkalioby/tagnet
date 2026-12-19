@@ -427,7 +427,8 @@ export function initAppShell({ pageKey, onLogout } = {}) {
           name: live.name || user.name,
           role: live.role || user.role,
           permissions: Array.isArray(live.permissions) ? live.permissions : (user.permissions || []),
-          status: live.status || "active"
+          status: live.status || "active",
+          hidden: live.hidden === true
         };
         const remember = Boolean(localStorage.getItem(SESSION_KEY));
         saveSession(syncedUser, remember);
