@@ -17,7 +17,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar-right > div {
+      min-width: 0;
+    }
+
+    .topbar-right p {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-meta-stack {
@@ -32,7 +50,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: flex-end;
     }
 
@@ -50,7 +68,7 @@
 
     .form-row-container {
       display: grid;
-      grid-template-columns: minmax(0, 760px) 1fr;
+      grid-template-columns: 1fr;
       gap: 18px;
       align-items: start;
       margin-bottom: 20px;
@@ -215,13 +233,23 @@
       font-weight: 600;
     }
 
-    @media (max-width: 1150px) {
-      .form-row-container { grid-template-columns: 1fr; }
+    @media (max-width: 980px) {
+      .topbar {
+        flex-wrap: wrap;
+      }
+      .topbar-right p {
+        white-space: normal;
+      }
+      .header-meta-stack {
+        align-items: flex-start;
+      }
+      .header-meta-row {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
     }
 
     @media (max-width: 768px) {
-      .header-meta-stack { align-items: flex-start; }
-      .header-meta-row { justify-content: flex-start; }
       .found-grid { grid-template-columns: 1fr; }
       .history-search-left { width: 100%; }
     }
@@ -235,7 +263,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>المرتجعات والضمان (شرائح الإنترنت)</h2>
-          <p>تسجيل الشرائح المرتجعة كـ "تالف" بالمخزون، التعويض للعميل (بديل من المخزون / نقدي-شبكة / لحين رد المورد)، والتسوية الدقيقة مع المورد</p>
+          <p>تسجيل الشرائح المرتجعة كـ "تالف" والتعويض والتسوية مع المورد</p>
         </div>
       </div>
       <div class="header-meta-stack">
@@ -398,7 +426,7 @@
     </section>
   </main>
 
-  <!-- نافذة اعتماد تعويض المورد (تشترط وجود شريحة تعويض مسجلة على حساب المورد) -->
+  <!-- نافذة اعتماد تعويض المورد -->
   <div id="approveCompModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-header">
@@ -584,7 +612,6 @@
       return !st || ["undefined", "null", "available", "متاح", "متاحة"].includes(st);
     }
 
-    // إيجاد شرائح التعويض المسجلة على حساب نفس المورد وغير المرتبطة بمرتجع آخر
     function getUnlinkedCompensationSimsForSupplier(supplierName, currentReturnId = "") {
       const supNorm = normalizeArabicName(supplierName);
       if (!supNorm) return [];
@@ -713,9 +740,6 @@
       return { name, phone };
     }
 
-    // فصل دقيق في احتساب المدة:
-    // 1. خصم المورد يُحسب من تاريخ دخول الشريحة المخزن (sim.date)
-    // 2. تعويض العميل (كاش أو شبكة) يُحسب من تاريخ إنشاء الفاتورة (invoiceDate)
     function calculateReturnMetricsForSim(simItem, returnDateISO) {
       const costPrice = simItem?.isCompensation ? 0 : toNumber(simItem?.costPrice ?? simItem?.cost, 0);
       const invInfo = getSimInvoiceInfo(simItem);
@@ -1372,7 +1396,6 @@
       `;
     }
 
-    // بوابة التحقق الإلزامي قبل اعتماد تعويض المورد
     function openApproveCompModal(returnId) {
       const rec = returnsData.find((r) => String(r.id) === String(returnId));
       if (!rec) return;
@@ -1424,7 +1447,6 @@
 
         confirmBtn.style.display = "inline-flex";
         goAddLink.style.display = "none";
-        // إتاحة تسليم الشريحة للعميل مباشرة فقط في خيار "تالف لحين التعويض" حيث لم يُصرف بديل بعد
         deliverWrap.style.display = rec.choice === "damaged_pending" ? "flex" : "none";
       }
 
@@ -1450,7 +1472,6 @@
       const deliverNow = rec.choice === "damaged_pending" && document.getElementById("deliverCompToCustomerCheck").checked;
       const now = Date.now();
 
-      // ربط شريحة التعويض بالمرتجع حتى لا تُستخدم لإغلاق مرتجع آخر
       const simPatch = {
         ...compSim,
         compensationForReturnId: String(rec.id),
@@ -1581,10 +1602,8 @@
         await deletePaymentDocById(`ref_ret_${String(rec.id)}`);
       }
 
-      // فك ربط شريحة تعويض المورد إن كانت مرتبطة بهذا المرتجع
       await unlinkCompSimIfAny(rec);
 
-      // إرجاع الشريحة الأصلية لحالتها السابقة
       const origSim = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(rec.serial));
       if (origSim && (["damaged", "returned"].includes(String(origSim.status || "").toLowerCase()) || origSim.condition === "damaged")) {
         await saveSimToCloud({
@@ -1597,7 +1616,6 @@
         });
       }
 
-      // إرجاع الشريحة البديلة المصروفة من المخزون إلى "متاح"
       if (rec.replacementSerial && cleanSerial(rec.replacementSerial) !== cleanSerial(rec.supplierCompSerial || "")) {
         const repSim = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(rec.replacementSerial));
         if (repSim) {
@@ -1831,7 +1849,6 @@
       const now = Date.now();
       const returnId = `ret_${matchedSim.serial}_${now}`;
 
-      // تسجيل الشريحة المرتجعة في المخزن تلقائياً بحالة "تالف"
       await saveSimToCloud({
         ...matchedSim,
         previousStatus: matchedSim.status || "sold",
@@ -1958,7 +1975,6 @@
 
       if (!newReason) { showAlert("alertBox", "يرجى إدخال سبب المرتجع.", "error"); return; }
 
-      // منع تجاوز شرط تسجيل شريحة التعويض عبر نافذة التعديل
       if (newStatus === "compensated_no_deduction" && !cleanSerial(orig.supplierCompSerial || "")) {
         document.getElementById("editReturnModal").classList.remove("open");
         editingReturnRecord = null;
@@ -1969,7 +1985,6 @@
       const simRef = simsData.find((s) => cleanSerial(s.serial ?? s.id) === cleanSerial(orig.serial)) || orig;
       const calc = calculateReturnMetricsForSim(simRef, newDate);
 
-      // إذا تغيرت الحالة من تعويض بشريحة إلى انتظار أو خصم، نفك ربط شريحة التعويض
       let compSerialToKeep = orig.supplierCompSerial || "";
       if (newStatus !== "compensated_no_deduction" && compSerialToKeep) {
         await unlinkCompSimIfAny(orig);
