@@ -47,7 +47,7 @@
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="فتح القائمة">☰</button>
         <div>
           <h2>العملاء والموردين</h2>
-          <p>إدارة حسابات العملاء المدمجة مع الفواتير، وحسابات وسدادات الموردين</p>
+          <p>إدارة حسابات العملاء المدمجة مع الفواتير، وحسابات وسدادات الموردين المربوطة بالخزينة والشبكة والعهدة</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -82,7 +82,7 @@
           <span class="stat-emoji">✅</span>
         </div>
         <div class="stat-value" id="totalSuppliersPaid">0</div>
-        <div class="stat-sub" id="suppliersDeductionsSub">الدفعات النقدية والشبكية ومن العهد</div>
+        <div class="stat-sub" id="suppliersDeductionsSub">الدفعات النقدية والشبكية والعهدة الفعلية</div>
       </div>
 
       <div class="stat-card teal">
@@ -138,7 +138,7 @@
               <select id="paymentMethodSelect" class="form-control" required>
                 <option value="cash">كاش (الخزينة)</option>
                 <option value="network">شبكة (البنك)</option>
-                <option value="custody">سداد من العهد</option>
+                <option value="custody">سداد من العهدة</option>
               </select>
             </div>
           </div>
@@ -293,13 +293,21 @@
 
     function updateMethodBalanceHint() {
       const acc = normalizeAccount(document.getElementById("paymentMethodSelect").value);
-      const avail = treasuryBalances[acc] || 0;
-      const req = toNumber(document.getElementById("settlementAmount").value, 0);
       const hintEl = document.getElementById("methodBalanceHint");
+
+      if (acc === "custody") {
+        hintEl.textContent = "";
+        hintEl.style.display = "none";
+        return;
+      }
+
+      hintEl.style.display = "block";
+      const avail = Math.max(0, treasuryBalances[acc] || 0);
+      const req = toNumber(document.getElementById("settlementAmount").value, 0);
 
       hintEl.textContent = `الرصيد المتاح في (${accLabel(acc)}): ${fmtNum(avail)} ر.س`;
       if (req > 0 && req > avail) {
-        hintEl.textContent += " — تنبيه: المبلغ أكبر من الرصيد المتاح";
+        hintEl.textContent += " — لا يمكن السداد: المبلغ أكبر من الرصيد المتاح";
         hintEl.className = "method-balance-hint warn";
       } else {
         hintEl.className = "method-balance-hint";
@@ -337,9 +345,9 @@
           treasuryTx
         });
         treasuryBalances = {
-          cash: tre.cashBalance,
-          network: tre.networkBalance,
-          custody: tre.custodyBalance || 0
+          cash: Math.max(0, tre.cashBalance),
+          network: Math.max(0, tre.networkBalance),
+          custody: Math.max(0, tre.custodyBalance)
         };
         updateMethodBalanceHint();
 
@@ -355,7 +363,7 @@
             normType,
             name: cleanStr(data.name, ""),
             phone: cleanPhone(data.phone || ""),
-            balance: toNumber(data.balance ?? data.dueAmount, 0)
+            balance: Math.max(0, toNumber(data.balance ?? data.dueAmount, 0))
           };
           manualAccounts.push(item);
           if (normType === "supplier") supplierAccounts.push(item);
@@ -449,7 +457,7 @@
       document.getElementById("totalSuppliersPaid").innerHTML = fmtSAR(paidSuppliers);
       document.getElementById("suppliersDeductionsSub").textContent = deductionsTotal > 0
         ? `بالإضافة لخصومات مرتجعات: ${fmtNum(deductionsTotal)} ر.س`
-        : "إجمالي الدفعات النقدية والشبكية ومن العهد";
+        : "إجمالي الدفعات النقدية والشبكية والعهدة الفعلية";
       document.getElementById("totalSuppliersRemaining").innerHTML = fmtSAR(remainingSuppliers);
     }
 
@@ -739,7 +747,7 @@
       const item = actualSupplierSettlements.find((s) => s.id === settlementId);
       if (!item) return;
 
-      if (!confirm(`هل أنت متأكد من حذف دفعة "${item.accountName || "المورد"}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ إلى رصيد المورد والحساب المسدد منه.`)) {
+      if (!confirm(`هل أنت متأكد من حذف دفعة "${item.accountName || "المورد"}" بقيمة ${fmtNum(item.amount)} ر.س؟ سيتم إرجاع المبلغ إلى رصيد المورد والحساب.`)) {
         return;
       }
 
@@ -759,11 +767,11 @@
         await logActivity({
           category: "ledgers",
           action: "حذف دفعة سداد مورد",
-          details: `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${cleanStr(item.accountName, "-")}) وإرجاع الرصيد`,
+          details: `حذف دفعة بقيمة ${fmtNum(item.amount)} للمورد (${cleanStr(item.accountName, "-")}) وإرجاع الرصيد للحساب`,
           target: settlementId
         });
 
-        showToast("تم حذف الدفعة وتحديث الأرصدة.");
+        showToast("تم حذف الدفعة وتحديث رصيد المورد والحساب.");
         await refreshPage();
       } catch (err) {
         console.error("Delete settlement error:", err);
@@ -884,12 +892,14 @@
       const targetSup = supplierAccounts.find((s) => s.id === supplierId);
       if (!targetSup) { showToast("المورد المحدد غير موجود.", "err"); return; }
 
-      const avail = treasuryBalances[paymentMethod] || 0;
+      // منع السداد إذا تجاوز المبلغ الرصيد المتاح (لا يُسمح بأي رصيد سالب)
+      const avail = Math.max(0, treasuryBalances[paymentMethod] || 0);
       if (amount > avail) {
-        const proceed = confirm(
-          `تنبيه: الرصيد المتاح في (${accLabel(paymentMethod)}) هو ${fmtNum(avail)} ر.س والمبلغ المطلوب ${fmtNum(amount)} ر.س. هل تريد المتابعة؟`
-        );
-        if (!proceed) return;
+        const msg = paymentMethod === "custody"
+          ? "لا يمكن السداد من العهدة: المبلغ أكبر من الرصيد المتاح في العهدة."
+          : `لا يمكن السداد: الرصيد المتاح في (${accLabel(paymentMethod)}) هو ${fmtNum(avail)} ر.س فقط.`;
+        showToast(msg, "err");
+        return;
       }
 
       const btn = document.getElementById("saveSettlementBtn");
