@@ -15,7 +15,7 @@
     /* تنسيقات خاصة بلوحة التحكم */
     .treasury-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -45,7 +45,6 @@
 
     .treasury-card.cash::before { background: var(--success); }
     .treasury-card.network::before { background: var(--primary); }
-    .treasury-card.custody::before { background: var(--warning); }
 
     .treasury-title {
       font-size: 13.5px;
@@ -280,7 +279,6 @@
 
     @media (max-width: 1100px) {
       .quick-actions,
-      .treasury-grid,
       .stock-breakdown-grid,
       .panels-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -332,18 +330,9 @@
         <div>
           <div class="treasury-title">💳 رصيد الشبكة (البنك)</div>
           <div class="treasury-value info-c" id="dashNetworkBalance">0</div>
-          <div class="treasury-sub" id="dashNetworkSub">مطابق لحركة الشبكة والتحويلات والمدفوعات</div>
+          <div class="treasury-sub" id="dashNetworkSub">صافي بعد خصم عمولات البنك والتحويلات والمدفوعات</div>
         </div>
         <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">الخزينة ←</a>
-      </div>
-
-      <div class="treasury-card custody">
-        <div>
-          <div class="treasury-title">💼 رصيد العهد</div>
-          <div class="treasury-value warn-c" id="dashCustodyBalance">0</div>
-          <div class="treasury-sub" id="dashCustodySub">المتبقي من العهد المعتمدة بعد السداد للموردين</div>
-        </div>
-        <a href="treasury.html" class="treasury-open-link" data-perm-link="treasury">العهد ←</a>
       </div>
     </section>
 
@@ -527,7 +516,6 @@
     });
 
     if (activeUser) {
-      // إخفاء الروابط السريعة غير المصرح بها للموظف
       document.querySelectorAll("[data-perm-link]").forEach((el) => {
         const perm = el.getAttribute("data-perm-link");
         if (perm && !hasPermission(perm, activeUser)) {
@@ -535,7 +523,6 @@
         }
       });
 
-      // تاريخ اليوم ميلادي بالأرقام الإنجليزية
       const formattedDate = new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", {
         weekday: "long",
         year: "numeric",
@@ -544,7 +531,6 @@
       }).format(new Date());
       document.getElementById("todayDate").textContent = toEnglishDigits(formattedDate);
 
-      // إظهار أيقونة الجرس مبدئياً قبل وصول البيانات
       mountNotificationBell("notifBellWrap", { totalCount: 0, groups: [] });
 
       loadDashboardData();
@@ -769,23 +755,13 @@
           safeGetCollection("treasury_transactions")
         ]);
 
-        // تحديث الكاش المحلي للمرتجعات عند الاتصال
         if (navigator.onLine) {
           try { localStorage.setItem("tajnet_returns_list", JSON.stringify(returnsList)); } catch (_) {}
         }
 
-        const allSims = navigator.onLine
-          ? cloudSims.map((s) => ({ ...s, serial: cleanSerial(s?.serial ?? s?.id) })).filter((s) => s.serial)
-          : mergeByKey(cloudSims, localSims, (s) => cleanSerial(s?.serial ?? s?.id));
-        const allDevices = navigator.onLine
-          ? cloudDevices.map((d) => ({ ...d, imei: cleanSerial(d?.imei ?? d?.id) })).filter((d) => d.imei)
-          : mergeByKey(cloudDevices, localDevices, (d) => cleanSerial(d?.imei ?? d?.id));
-        if (navigator.onLine) {
-          try { localStorage.setItem("tajnet_sims_list", JSON.stringify(allSims)); } catch (_) {}
-          try { localStorage.setItem("tajnet_devices_list", JSON.stringify(allDevices)); } catch (_) {}
-        }
+        const allSims = mergeByKey(cloudSims, localSims, (s) => cleanSerial(s?.serial ?? s?.id));
+        const allDevices = mergeByKey(cloudDevices, localDevices, (d) => cleanSerial(d?.imei ?? d?.id));
 
-        // 1. تحديث جرس الإشعارات (تعويضات الموردين المعلّقة + طلبات تسليم العهد المعلّقة + أي مزوّدات مستقبلية)
         const notifData = buildSystemNotifications({
           returnsList,
           treasuryTx: cloudTreasuryTx,
@@ -793,7 +769,6 @@
         });
         mountNotificationBell("notifBellWrap", notifData);
 
-        // 2. إحصائيات الشرائح (متاح / مباع / تالف)
         let availableSims = 0, soldSims = 0, damagedSims = 0;
         const simCarrierMap = new Map();
         const simAlertMap = new Map();
@@ -829,7 +804,6 @@
         document.getElementById("simsAvailableChip").textContent = `المتاح: ${fmtNum(availableSims)}`;
         renderSimsBreakdown();
 
-        // 3. إحصائيات الأجهزة
         let availableDevices = 0, routersCount = 0, repeatersCount = 0;
         const devMap = new Map();
 
@@ -860,7 +834,6 @@
         document.getElementById("devicesAvailableChip").textContent = `المتاح: ${fmtNum(availableDevices)}`;
         renderDevicesBreakdown();
 
-        // 4. أرصدة الخزينة والشبكة عبر المحرك المحاسبي الموحد
         const treasury = computeTreasurySummary({
           invoices: cloudInvoices,
           expenses: cloudExpenses,
@@ -870,19 +843,24 @@
           treasuryTx: cloudTreasuryTx
         });
 
+        const cashVal = Math.max(0, treasury.cashBalance);
+        const netVal = Math.max(0, treasury.networkBalance);
+
         const cashEl = document.getElementById("dashCashBalance");
-        cashEl.innerHTML = fmtSAR(treasury.cashBalance);
-        cashEl.className = `treasury-value ${treasury.cashBalance >= 0 ? "pos" : "neg"}`;
+        cashEl.innerHTML = fmtSAR(cashVal);
+        cashEl.className = "treasury-value pos";
 
         const netEl = document.getElementById("dashNetworkBalance");
-        netEl.innerHTML = fmtSAR(treasury.networkBalance);
-        netEl.className = `treasury-value ${treasury.networkBalance >= 0 ? "info-c" : "neg"}`;
+        netEl.innerHTML = fmtSAR(netVal);
+        netEl.className = "treasury-value info-c";
 
-        const custEl = document.getElementById("dashCustodyBalance");
-        custEl.innerHTML = fmtSAR(treasury.custodyBalance || 0);
-        custEl.className = `treasury-value ${(treasury.custodyBalance || 0) >= 0 ? "warn-c" : "neg"}`;
+        const netSubEl = document.getElementById("dashNetworkSub");
+        if (treasury.totalBankFees > 0) {
+          netSubEl.textContent = `صافي بعد خصم عمولات بنك (${fmtNum(treasury.totalBankFees)} ر.س)`;
+        } else {
+          netSubEl.textContent = "صافي بعد خصم عمولات البنك والتحويلات والمدفوعات";
+        }
 
-        // 5. صافي المبيعات (الفواتير النشطة - الاستردادات المالية للعملاء)
         const activeInvoices = cloudInvoices
           .filter((inv) => inv.status !== "cancelled" && !inv.deleted)
           .map((inv) => ({
@@ -896,14 +874,13 @@
         const totalCustomerRefunds = returnsList
           .filter((r) => r && !r.deleted)
           .reduce((s, r) => s + toNumber(r.customerRefund ?? r.refundAmount, 0), 0);
-        const netSales = grossSales - totalCustomerRefunds;
+        const netSales = Math.max(0, grossSales - totalCustomerRefunds);
 
         document.getElementById("totalSalesAmount").innerHTML = fmtSAR(netSales);
         document.getElementById("salesCountSub").textContent = totalCustomerRefunds > 0
           ? `عدد الفواتير: ${fmtNum(activeInvoices.length)} | بعد خصم استردادات: ${fmtNum(totalCustomerRefunds)}`
           : `عدد الفواتير: ${fmtNum(activeInvoices.length)}`;
 
-        // 6. مستحقات الموردين
         let totalSupplierPayables = 0, suppliersCount = 0;
         cloudLedgers.forEach((acc) => {
           if (!acc || acc.deleted) return;
