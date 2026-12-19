@@ -12,6 +12,52 @@
   <link rel="stylesheet" href="app.css" />
 
   <style>
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions .btn,
+    .topbar-actions .sync-badge,
+    .topbar-actions .cycle-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      white-space: nowrap;
+      line-height: 1;
+      padding: 0 12px;
+      vertical-align: middle;
+    }
+
+    .topbar-actions-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .admin-alert-banner {
       display: none;
       align-items: center;
@@ -170,11 +216,15 @@
           <p>متابعة أرصدة الكاش والشبكة والعهدة، الفواتير، المصروفات، سدادات الموردين، الاستردادات، وحركات العهد</p>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span class="cycle-badge" id="cycleLabel">الدورة: جاري الحساب...</span>
-        <span id="syncStatus" class="sync-badge">متصل</span>
-        <button type="button" id="openAuditBtn" class="btn btn-warn-soft btn-sm">📋 جرد الرصيد</button>
-        <button type="button" id="refreshBtn" class="btn btn-outline btn-sm">🔄 تحديث</button>
+      <div class="topbar-actions-stack">
+        <div class="topbar-actions-row topbar-actions">
+          <span class="cycle-badge" id="cycleLabel">الدورة: جاري الحساب...</span>
+          <span id="syncStatus" class="sync-badge">متصل</span>
+        </div>
+        <div class="topbar-actions-row topbar-actions">
+          <button type="button" id="openAuditBtn" class="btn btn-warn-soft btn-sm">📋 جرد الرصيد</button>
+          <button type="button" id="refreshBtn" class="btn btn-outline btn-sm">🔄 تحديث</button>
+        </div>
       </div>
     </div>
 
