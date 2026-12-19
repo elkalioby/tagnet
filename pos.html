@@ -404,7 +404,16 @@
 
           <div class="field">
             <label for="customerPhone">رقم جوال العميل *</label>
-            <input type="text" id="customerPhone" class="form-control" placeholder="05XXXXXXXX" dir="ltr" required />
+            <input
+              type="text"
+              id="customerPhone"
+              class="form-control"
+              placeholder="05XXXXXXXX"
+              dir="ltr"
+              autocomplete="off"
+              required
+            />
+            <div id="customerPhoneDropdown" class="customer-dropdown"></div>
           </div>
 
           <div class="field">
@@ -930,8 +939,9 @@
       );
     }
 
-    function renderCustomerDropdown(queryText = "") {
-      const dropdown = document.getElementById("customerDropdown");
+    function renderCustomerDropdown(queryText = "", targetDropdownId = "customerDropdown") {
+      const dropdown = document.getElementById(targetDropdownId);
+      if (!dropdown) return;
       const q = toEnglishDigits(queryText).trim().toLowerCase();
       const matches = customersDirectory.filter((c) =>
         !q || c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q)
@@ -1178,6 +1188,7 @@
       document.getElementById("paymentMethod").value = "نقدي";
       document.getElementById("paidAmount").value = "0";
       document.getElementById("customerDropdown").classList.remove("open");
+      document.getElementById("customerPhoneDropdown").classList.remove("open");
       document.getElementById("serialMatchDropdown").classList.remove("open");
       currentInvoiceNo = getNextSequentialInvoiceNumber();
       document.getElementById("invoiceNumPreview").textContent = currentInvoiceNo;
@@ -1652,30 +1663,49 @@
     const customerNameEl = document.getElementById("customerName");
     const customerPhoneEl = document.getElementById("customerPhone");
     const customerDropdownEl = document.getElementById("customerDropdown");
+    const customerPhoneDropdownEl = document.getElementById("customerPhoneDropdown");
+
+    function bindCustomerOptionClick(dropdownEl) {
+      dropdownEl.addEventListener("mousedown", (e) => {
+        const opt = e.target.closest(".customer-option");
+        if (!opt) return;
+        e.preventDefault();
+        customerNameEl.value = opt.getAttribute("data-cust-name") || "";
+        const phone = opt.getAttribute("data-cust-phone") || "";
+        if (phone) customerPhoneEl.value = phone;
+        customerDropdownEl.classList.remove("open");
+        customerPhoneDropdownEl.classList.remove("open");
+      });
+    }
 
     customerNameEl.addEventListener("focus", () => {
       normalizeInputDigits(customerNameEl);
-      renderCustomerDropdown(customerNameEl.value);
+      customerPhoneDropdownEl.classList.remove("open");
+      renderCustomerDropdown(customerNameEl.value, "customerDropdown");
     });
     customerNameEl.addEventListener("input", () => {
       normalizeInputDigits(customerNameEl);
-      renderCustomerDropdown(customerNameEl.value);
+      renderCustomerDropdown(customerNameEl.value, "customerDropdown");
     });
     customerNameEl.addEventListener("blur", () => {
       setTimeout(() => customerDropdownEl.classList.remove("open"), 150);
     });
 
-    customerDropdownEl.addEventListener("mousedown", (e) => {
-      const opt = e.target.closest(".customer-option");
-      if (!opt) return;
-      e.preventDefault();
-      customerNameEl.value = opt.getAttribute("data-cust-name") || "";
-      const phone = opt.getAttribute("data-cust-phone") || "";
-      if (phone) customerPhoneEl.value = phone;
+    customerPhoneEl.addEventListener("focus", () => {
+      normalizeInputDigits(customerPhoneEl);
       customerDropdownEl.classList.remove("open");
+      renderCustomerDropdown(customerPhoneEl.value, "customerPhoneDropdown");
+    });
+    customerPhoneEl.addEventListener("input", () => {
+      normalizeInputDigits(customerPhoneEl);
+      renderCustomerDropdown(customerPhoneEl.value, "customerPhoneDropdown");
+    });
+    customerPhoneEl.addEventListener("blur", () => {
+      setTimeout(() => customerPhoneDropdownEl.classList.remove("open"), 150);
     });
 
-    customerPhoneEl.addEventListener("input", () => normalizeInputDigits(customerPhoneEl));
+    bindCustomerOptionClick(customerDropdownEl);
+    bindCustomerOptionClick(customerPhoneDropdownEl);
 
     document.getElementById("stockList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-add-id]");
