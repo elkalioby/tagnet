@@ -71,6 +71,42 @@
       display: block;
     }
 
+    .flags-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .flags-row .compensation-banner {
+      margin-bottom: 0;
+    }
+
+    .opening-balance-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .opening-balance-banner input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .opening-balance-banner strong {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
     .code-input-aligned {
       text-align: center;
       font-weight: 700;
@@ -328,14 +364,21 @@
           </div>
         </div>
 
-        <!-- خيار شريحة تعويض من المورد -->
-        <label class="compensation-banner" for="isCompensationSim">
-          <input type="checkbox" id="isCompensationSim" />
-          <div>
-            <strong>شريحة تعويض من المورد</strong>
-            <small>فعّل هذا الخيار عند استلام شريحة بديلة كتعويض من المورد لإدخالها المخزون دون زيادة رصيده</small>
-          </div>
-        </label>
+        <div class="flags-row">
+          <!-- خيار شريحة تعويض من المورد -->
+          <label class="compensation-banner" for="isCompensationSim">
+            <input type="checkbox" id="isCompensationSim" />
+            <div>
+              <strong>شريحة تعويض من المورد</strong>
+              <small>فعّل هذا الخيار عند استلام شريحة بديلة كتعويض من المورد لإدخالها المخزون دون زيادة رصيده</small>
+            </div>
+          </label>
+
+          <label class="opening-balance-banner" for="isOpeningBalanceSim">
+            <input type="checkbox" id="isOpeningBalanceSim" />
+            <strong>رصيد أول المدة</strong>
+          </label>
+        </div>
 
         <div class="pricing-row-grid">
           <div class="form-group" style="margin-bottom:0;">
@@ -523,6 +566,11 @@
           <div>
             <strong>شريحة تعويض من المورد (التكلفة 0)</strong>
           </div>
+        </label>
+
+        <label class="opening-balance-banner" for="editIsOpeningBalance" style="margin-bottom:12px;">
+          <input type="checkbox" id="editIsOpeningBalance" />
+          <strong>رصيد أول المدة</strong>
         </label>
 
         <div class="form-row-2">
@@ -828,6 +876,7 @@
         supplier: document.getElementById("supplierSelect").value,
         date: document.getElementById("entryDate").value || getTodayISO(),
         isCompensation: document.getElementById("isCompensationSim").checked,
+        isOpeningBalance: document.getElementById("isOpeningBalanceSim").checked,
         costPrice: toEnglishDigits(document.getElementById("costPrice").value),
         suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
         minPrice: toEnglishDigits(document.getElementById("minPrice").value),
@@ -849,6 +898,7 @@
         if (st.supplier && suppliersList.includes(st.supplier)) document.getElementById("supplierSelect").value = st.supplier;
         if (st.date) document.getElementById("entryDate").value = toEnglishDigits(st.date);
         document.getElementById("isCompensationSim").checked = Boolean(st.isCompensation);
+        document.getElementById("isOpeningBalanceSim").checked = Boolean(st.isOpeningBalance);
         if (st.costPrice !== undefined) document.getElementById("costPrice").value = toEnglishDigits(st.costPrice);
         applyCompensationCostState();
         if (st.suggestedPrice !== undefined) document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
@@ -1051,6 +1101,7 @@
 
       document.getElementById("editOriginalSerial").value = cleanSerial(item.serial);
       document.getElementById("editIsCompensation").checked = Boolean(item.isCompensation);
+      document.getElementById("editIsOpeningBalance").checked = Boolean(item.isOpeningBalance);
       document.getElementById("editCarrier").value = cleanStr(item.carrier);
       document.getElementById("editDuration").value = cleanStr(item.duration);
       document.getElementById("editPlanCode").value = cleanStr(item.planCode);
@@ -1083,9 +1134,10 @@
       if (!existing) return;
 
       const oldSupplier = cleanStr(existing.supplierName);
-      const oldCost = existing.isCompensation ? 0 : toNumber(existing.costPrice, 0);
+      const oldCost = (existing.isCompensation || existing.isOpeningBalance) ? 0 : toNumber(existing.costPrice, 0);
 
       const isCompensation = document.getElementById("editIsCompensation").checked;
+      const isOpeningBalance = !isCompensation && document.getElementById("editIsOpeningBalance").checked;
       const carrier = cleanStr(document.getElementById("editCarrier").value);
       const duration = cleanStr(document.getElementById("editDuration").value);
       const planCode = cleanStr(document.getElementById("editPlanCode").value);
@@ -1113,6 +1165,7 @@
         planCode,
         supplierName,
         isCompensation,
+        isOpeningBalance,
         costPrice,
         suggestedPrice,
         minPrice,
@@ -1123,8 +1176,9 @@
 
       await saveSimRecordToCloud(updatedRecord);
 
+      const newEffectiveCost = (isCompensation || isOpeningBalance) ? 0 : costPrice;
       if (normalizeArabicName(oldSupplier) === normalizeArabicName(supplierName)) {
-        const diff = Number((costPrice - oldCost).toFixed(2));
+        const diff = Number((newEffectiveCost - oldCost).toFixed(2));
         if (diff !== 0 && supplierName) {
           await syncSupplierBalanceDelta(supplierName, diff, serial, `تعديل تكلفة الشريحة رقم: ${serial}`);
         }
@@ -1132,8 +1186,8 @@
         if (oldSupplier && oldCost !== 0) {
           await syncSupplierBalanceDelta(oldSupplier, -oldCost, serial, `نقل الشريحة رقم: ${serial} من المورد`);
         }
-        if (supplierName && costPrice !== 0) {
-          await syncSupplierBalanceDelta(supplierName, costPrice, serial, `استلام الشريحة رقم: ${serial} للمورد`);
+        if (supplierName && newEffectiveCost !== 0) {
+          await syncSupplierBalanceDelta(supplierName, newEffectiveCost, serial, `استلام الشريحة رقم: ${serial} للمورد`);
         }
       }
 
@@ -1161,7 +1215,7 @@
       simsData = simsData.filter((s) => cleanSerial(s.serial) !== cleanId);
       localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(simsData));
 
-      if (target && !target.isCompensation && target.supplierName && toNumber(target.costPrice, 0) > 0) {
+      if (target && !target.isCompensation && !target.isOpeningBalance && target.supplierName && toNumber(target.costPrice, 0) > 0) {
         await syncSupplierBalanceDelta(
           target.supplierName,
           -toNumber(target.costPrice, 0),
@@ -1242,7 +1296,7 @@
         const actions = (editBtn || delBtn) ? `<div class="actions-cell">${editBtn}${delBtn}</div>` : `<span class="text-muted">-</span>`;
         const costCell = item.isCompensation
           ? `<span class="badge badge-info">تعويض (0)</span>`
-          : fmtSAR(item.costPrice ?? 0);
+          : `${fmtSAR(item.costPrice ?? 0)}${item.isOpeningBalance ? ` <span class="badge badge-info">رصيد أول المدة</span>` : ""}`;
 
         return `
           <tr>
@@ -1351,18 +1405,35 @@
     document.getElementById("singleModeTab").addEventListener("click", () => switchAddMode("single"));
     document.getElementById("multiModeTab").addEventListener("click", () => switchAddMode("multi"));
 
-    document.getElementById("isCompensationSim").addEventListener("change", () => {
+    document.getElementById("isCompensationSim").addEventListener("change", (e) => {
+      if (e.target.checked) document.getElementById("isOpeningBalanceSim").checked = false;
       applyCompensationCostState();
+      persistSessionInputs();
+    });
+
+    document.getElementById("isOpeningBalanceSim").addEventListener("change", (e) => {
+      if (e.target.checked) {
+        document.getElementById("isCompensationSim").checked = false;
+        applyCompensationCostState();
+      }
       persistSessionInputs();
     });
 
     document.getElementById("editIsCompensation").addEventListener("change", (e) => {
       const editCostEl = document.getElementById("editCostPrice");
       if (e.target.checked) {
+        document.getElementById("editIsOpeningBalance").checked = false;
         editCostEl.value = "0";
         editCostEl.readOnly = true;
       } else {
         editCostEl.readOnly = false;
+      }
+    });
+
+    document.getElementById("editIsOpeningBalance").addEventListener("change", (e) => {
+      if (e.target.checked) {
+        document.getElementById("editIsCompensation").checked = false;
+        document.getElementById("editCostPrice").readOnly = false;
       }
     });
 
@@ -1498,9 +1569,10 @@
       const carrier = cleanStr(document.getElementById("carrierSelect").value);
       const duration = cleanStr(document.getElementById("durationSelect").value);
       const planCode = cleanStr(document.getElementById("planCodeInput").value);
-      const supplier = cleanStr(document.getElementById("supplierSelect").value);
-      const date = cleanStr(document.getElementById("entryDate").value, getTodayISO());
       const isCompensation = document.getElementById("isCompensationSim").checked;
+      const isOpeningBalance = !isCompensation && document.getElementById("isOpeningBalanceSim").checked;
+      const supplier = cleanStr(document.getElementById("supplierSelect").value) || (isOpeningBalance ? "رصيد أول المدة" : "");
+      const date = cleanStr(document.getElementById("entryDate").value, getTodayISO());
       const costPrice = isCompensation ? 0 : toNumber(document.getElementById("costPrice").value, NaN);
       const suggestedPrice = toNumber(document.getElementById("suggestedPrice").value, NaN);
       const minPrice = toNumber(document.getElementById("minPrice").value, NaN);
@@ -1567,6 +1639,7 @@
           planCode,
           supplierName: supplier,
           isCompensation,
+          isOpeningBalance,
           costPrice,
           suggestedPrice,
           minPrice,
@@ -1578,7 +1651,7 @@
           updatedAt: now
         });
 
-        if (!isCompensation && costPrice > 0) {
+        if (!isCompensation && !isOpeningBalance && costPrice > 0) {
           await syncSupplierBalanceDelta(
             supplier,
             costPrice,
@@ -1616,6 +1689,12 @@
         showAlert(
           "alertBox",
           `تم حفظ (${fmtNum(targets.length)}) شريحة تعويض من المورد (${supplier}) في المخزون بنجاح (التكلفة 0 — لم تُضف أي مديونية).`,
+          "success"
+        );
+      } else if (isOpeningBalance) {
+        showAlert(
+          "alertBox",
+          `تم حفظ (${fmtNum(targets.length)}) شريحة كـ "رصيد أول المدة" بنجاح (دون إضافة مديونية).`,
           "success"
         );
       } else {

@@ -46,6 +46,32 @@
       background: #ffffff;
     }
 
+    .opening-balance-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .opening-balance-banner input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .opening-balance-banner strong {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
     .save-bar {
       margin-top: 16px;
       display: flex;
@@ -128,6 +154,11 @@
             <input type="date" id="entryDate" class="form-control" required />
           </div>
         </div>
+
+        <label class="opening-balance-banner" for="isOpeningBalanceDev">
+          <input type="checkbox" id="isOpeningBalanceDev" />
+          <strong>رصيد أول المدة</strong>
+        </label>
 
         <div class="pricing-row-grid">
           <div class="form-group" style="margin-bottom:0;">
@@ -281,6 +312,11 @@
           <label for="editDeviceImei">رقم IMEI / السيريال</label>
           <input type="text" id="editDeviceImei" class="form-control" disabled />
         </div>
+
+        <label class="opening-balance-banner" for="editDevIsOpeningBalance" style="margin-bottom:12px;">
+          <input type="checkbox" id="editDevIsOpeningBalance" />
+          <strong>رصيد أول المدة</strong>
+        </label>
 
         <div class="form-row-2">
           <div class="form-group">
@@ -567,6 +603,7 @@
         deviceType: document.getElementById("deviceTypeSelect").value,
         supplier: document.getElementById("supplierSelect").value,
         date: document.getElementById("entryDate").value || getTodayISO(),
+        isOpeningBalance: document.getElementById("isOpeningBalanceDev").checked,
         costPrice: toEnglishDigits(document.getElementById("costPrice").value),
         suggestedPrice: toEnglishDigits(document.getElementById("suggestedPrice").value),
         minPrice: toEnglishDigits(document.getElementById("minPrice").value)
@@ -584,6 +621,7 @@
         if (st.deviceType && deviceTypesList.includes(st.deviceType)) document.getElementById("deviceTypeSelect").value = st.deviceType;
         if (st.supplier && suppliersList.includes(st.supplier)) document.getElementById("supplierSelect").value = st.supplier;
         if (st.date) document.getElementById("entryDate").value = toEnglishDigits(st.date);
+        document.getElementById("isOpeningBalanceDev").checked = Boolean(st.isOpeningBalance);
         if (st.costPrice !== undefined) document.getElementById("costPrice").value = toEnglishDigits(st.costPrice);
         if (st.suggestedPrice !== undefined) document.getElementById("suggestedPrice").value = toEnglishDigits(st.suggestedPrice);
         if (st.minPrice !== undefined) document.getElementById("minPrice").value = toEnglishDigits(st.minPrice);
@@ -648,6 +686,7 @@
 
       editingDeviceId = cleanId;
       document.getElementById("editDeviceImei").value = cleanId;
+      document.getElementById("editDevIsOpeningBalance").checked = Boolean(item.isOpeningBalance);
 
       const catSel = document.getElementById("editDeviceCategory");
       const allCats = sanitizeUniqueList([...deviceCategoriesList, item.category]);
@@ -711,19 +750,23 @@
       }
 
       const oldSupplier = cleanStr(oldItem.supplierName);
-      const oldCost = toNumber(oldItem.costPrice, 0);
+      const oldOpening = Boolean(oldItem.isOpeningBalance);
+      const oldEffectiveCost = oldOpening ? 0 : toNumber(oldItem.costPrice, 0);
+
+      const newOpening = document.getElementById("editDevIsOpeningBalance").checked;
+      const newEffectiveCost = newOpening ? 0 : newCost;
 
       if (normalizeArabicName(oldSupplier) === normalizeArabicName(newSupplier)) {
-        const diff = Number((newCost - oldCost).toFixed(2));
-        if (diff !== 0) {
+        const diff = Number((newEffectiveCost - oldEffectiveCost).toFixed(2));
+        if (diff !== 0 && newSupplier) {
           await syncSupplierBalanceDelta(newSupplier, diff, editingDeviceId, `تعديل تكلفة جهاز ${editingDeviceId}`);
         }
       } else {
-        if (oldSupplier && oldCost !== 0) {
-          await syncSupplierBalanceDelta(oldSupplier, -oldCost, editingDeviceId, `نقل جهاز ${editingDeviceId} من المورد`);
+        if (oldSupplier && oldEffectiveCost !== 0) {
+          await syncSupplierBalanceDelta(oldSupplier, -oldEffectiveCost, editingDeviceId, `نقل جهاز ${editingDeviceId} من المورد`);
         }
-        if (newSupplier && newCost !== 0) {
-          await syncSupplierBalanceDelta(newSupplier, newCost, editingDeviceId, `نقل جهاز ${editingDeviceId} إلى المورد`);
+        if (newSupplier && newEffectiveCost !== 0) {
+          await syncSupplierBalanceDelta(newSupplier, newEffectiveCost, editingDeviceId, `نقل جهاز ${editingDeviceId} إلى المورد`);
         }
       }
 
@@ -732,6 +775,7 @@
         category: newCategory,
         deviceType: newType,
         supplierName: newSupplier,
+        isOpeningBalance: newOpening,
         costPrice: newCost,
         suggestedPrice: newSuggested,
         minPrice: newMin,
@@ -777,7 +821,7 @@
       devicesData = devicesData.filter((d) => cleanSerial(d.imei) !== cleanId);
       localStorage.setItem(LOCAL_DEVICES_KEY, JSON.stringify(devicesData));
 
-      if (target && target.supplierName && toNumber(target.costPrice, 0) > 0) {
+      if (target && !target.isOpeningBalance && target.supplierName && toNumber(target.costPrice, 0) > 0) {
         await syncSupplierBalanceDelta(
           target.supplierName,
           -toNumber(target.costPrice, 0),
@@ -852,7 +896,7 @@
             <td>${escapeHtml(cleanStr(item.category, "-"))}</td>
             <td>${escapeHtml(cleanStr(item.deviceType, "-"))}</td>
             <td>${escapeHtml(cleanStr(item.supplierName, "-"))}</td>
-            <td>${fmtSAR(item.costPrice ?? 0)}</td>
+            <td>${fmtSAR(item.costPrice ?? 0)}${item.isOpeningBalance ? ` <span class="badge badge-info">رصيد أول المدة</span>` : ""}</td>
             <td>${fmtSAR(item.suggestedPrice ?? 0)}</td>
             <td>${fmtSAR(item.minPrice ?? 0)}</td>
             <td class="num">${escapeHtml(cleanStr(item.date, "-"))}</td>
@@ -939,6 +983,8 @@
     }
 
     /* ---------- ربط الأحداث ---------- */
+    document.getElementById("isOpeningBalanceDev").addEventListener("change", persistSessionInputs);
+
     ["categorySelect", "deviceTypeSelect", "supplierSelect", "entryDate"].forEach((id) => {
       document.getElementById(id).addEventListener("change", persistSessionInputs);
     });
@@ -1020,7 +1066,8 @@
 
       const category = cleanStr(document.getElementById("categorySelect").value);
       const deviceType = cleanStr(document.getElementById("deviceTypeSelect").value);
-      const supplier = cleanStr(document.getElementById("supplierSelect").value);
+      const isOpeningBalance = document.getElementById("isOpeningBalanceDev").checked;
+      const supplier = cleanStr(document.getElementById("supplierSelect").value) || (isOpeningBalance ? "رصيد أول المدة" : "");
       const date = cleanStr(document.getElementById("entryDate").value, getTodayISO());
       const costPrice = toNumber(document.getElementById("costPrice").value, NaN);
       const suggestedPrice = toNumber(document.getElementById("suggestedPrice").value, NaN);
@@ -1059,6 +1106,7 @@
         category,
         deviceType,
         supplierName: supplier,
+        isOpeningBalance,
         costPrice,
         suggestedPrice,
         minPrice,
@@ -1081,7 +1129,9 @@
         queueSyncOp({ op: "set", col: "devices", id: imei, data: record });
       }
 
-      await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز (${category} - ${deviceType}) IMEI: ${imei}`);
+      if (!isOpeningBalance && costPrice > 0) {
+        await syncSupplierBalanceDelta(supplier, costPrice, imei, `إضافة جهاز (${category} - ${deviceType}) IMEI: ${imei}`);
+      }
 
       await logActivity({
         category: "inventory",
@@ -1098,7 +1148,11 @@
       saveBtn.disabled = false;
       saveBtn.textContent = "حفظ";
 
-      showAlert("alertBox", `تم حفظ الجهاز وإضافة التكلفة (${fmtNum(costPrice)}) على حساب المورد (${supplier}) بنجاح.`, "success");
+      if (isOpeningBalance) {
+        showAlert("alertBox", `تم حفظ الجهاز كـ "رصيد أول المدة" بنجاح (دون إضافة مديونية).`, "success");
+      } else {
+        showAlert("alertBox", `تم حفظ الجهاز وإضافة التكلفة (${fmtNum(costPrice)}) على حساب المورد (${supplier}) بنجاح.`, "success");
+      }
     });
 
     document.getElementById("searchDevicesInput").addEventListener("input", (e) => {
