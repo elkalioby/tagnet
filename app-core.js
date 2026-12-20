@@ -661,6 +661,7 @@ export function computeTreasurySummary({
   let pendingHandoverCount = 0;
   let pendingHandoverSum = 0;
   let totalBankFees = 0;
+  let transferredToProfits = 0;
 
   const resolveActor = (obj) =>
     cleanStr(
@@ -795,7 +796,7 @@ export function computeTreasurySummary({
     });
   });
 
-  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / تسليم عهدة)
+  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / تسليم عهدة / تصفية العهدة إلى الأرباح)
   treasuryTx.forEach((tx) => {
     if (!tx || tx.deleted) return;
     const amt = toNumber(tx.amount, 0);
@@ -804,7 +805,24 @@ export function computeTreasurySummary({
     const by = resolveActor(tx);
     const rawNote = cleanStr(tx.note, "");
 
-    if (tx.type === "transfer") {
+    if (tx.type === "profit_transfer") {
+      // تصفية العهدة وتحويل المتبقي إلى حساب الأرباح (سحب أرباح نقدية خارج الخزينة والعهدة)
+      transferredToProfits += amt;
+      entries.push({
+        docId: tx.id,
+        deletable: true,
+        isProfitTransfer: true,
+        source: "profit_transfer",
+        dateMs,
+        kind: "تحويل إلى الأرباح",
+        account: "custody",
+        inAmt: 0,
+        outAmt: amt,
+        status: "approved",
+        note: rawNote || "تصفية رصيد العهدة وتحويل المتبقي إلى حساب الأرباح (خارج الخزينة)",
+        by
+      });
+    } else if (tx.type === "transfer") {
       const fromAcc = normalizeAccount(tx.fromAccount);
       const toAcc = normalizeAccount(tx.toAccount);
       const baseNote = rawNote || `تحويل من ${accLabel(fromAcc)} إلى ${accLabel(toAcc)}`;
@@ -933,6 +951,7 @@ export function computeTreasurySummary({
     custodyIn: Number(custodyIn.toFixed(2)),
     custodyOut: Number(custodyOut.toFixed(2)),
     custodyBalance,
+    transferredToProfits: Number(transferredToProfits.toFixed(2)),
     totalBankFees: Number(totalBankFees.toFixed(2)),
     totalLiquidity: Number((cashBalance + networkBalance).toFixed(2)),
     pendingHandoverCount,
