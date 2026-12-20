@@ -115,6 +115,40 @@
       color: var(--text-muted);
     }
 
+    .reconcile-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, #f0f9ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bae6fd;
+      border-right: 6px solid var(--primary);
+      border-radius: 12px;
+    }
+
+    .reconcile-items {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .reconcile-item span {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .reconcile-item strong {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
     @media (max-width: 1150px) {
       .two-col,
       .filter-grid {
@@ -1333,11 +1367,15 @@
 
       const netProfitActual = netSales - effectiveCogs - totalExpenses;
       const netProfitCashSupply = netSales - totalSupplies - totalExpenses;
+
+      // المحوّل إلى حساب الأرباح (تصفية العهدة) — بند مطابقة مستقل ولا يُضاف على صافي الربح
       const custodyProfitTransferred = (!ctx.method || ctx.method === "custody")
         ? state.treasuryTx
-            .filter((tx) => tx.type === "custody_to_profit" && inSelectedPeriod(tx))
+            .filter((tx) => (tx.type === "profit_transfer" || tx.type === "custody_to_profit") && inSelectedPeriod(tx))
             .reduce((s, tx) => s + toNumber(tx.amount, 0), 0)
         : 0;
+
+      const profitDiff = Number((netProfitActual - custodyProfitTransferred).toFixed(2));
 
       const byCat = new Map();
       periodExpenses.forEach((e) => {
@@ -1366,7 +1404,7 @@
             <td class="num">${escapeHtml(formatDateISO(extractRecordMs(e), e.date))}</td>
             <td><span class="badge badge-muted">${escapeHtml(cleanStr(e.category, "غير محدد"))}</span></td>
             <td><strong>${escapeHtml(cleanStr(e.title, "-"))}</strong></td>
-            <td><span class="badge ${acc === "network" ? "badge-info" : "badge-success"}">${accLabel(acc)}</span></td>
+            <td><span class="badge ${acc === "network" ? "badge-info" : (acc === "custody" ? "badge-warning" : "badge-success")}">${accLabel(acc)}</span></td>
             <td class="neg">${fmtSAR(e.amount ?? 0)}</td>
             <td>${escapeHtml(cleanStr(e.createdBy, "-"))}</td>
           </tr>
@@ -1393,8 +1431,26 @@
           <div class="stat-card green">
             <span>صافي الربح الفعلي</span>
             <strong class="${netProfitActual >= 0 ? "pos" : "neg"}">${fmtSAR(netProfitActual)}</strong>
-            <small>${custodyProfitTransferred > 0 ? `مرحّل من العهد للأرباح: ${fmtNum(custodyProfitTransferred)} ر.س | ` : ""}على أساس التوريدات: ${fmtNum(netProfitCashSupply)} ر.س</small>
+            <small>على أساس التوريدات: ${fmtNum(netProfitCashSupply)} ر.س</small>
           </div>
+        </section>
+
+        <section class="reconcile-banner" aria-label="مطابقة الأرباح المحوّلة من العهدة">
+          <div class="reconcile-items">
+            <div class="reconcile-item">
+              <span>صافي الربح المحاسبي</span>
+              <strong class="${netProfitActual >= 0 ? "pos" : "neg"}">${fmtSAR(netProfitActual)}</strong>
+            </div>
+            <div class="reconcile-item">
+              <span>المحوّل إلى حساب الأرباح (تصفية العهدة)</span>
+              <strong class="info-c">${fmtSAR(custodyProfitTransferred)}</strong>
+            </div>
+            <div class="reconcile-item">
+              <span>الفرق (للمطابقة فقط)</span>
+              <strong class="${Math.abs(profitDiff) < 0.01 ? "pos" : "warn-c"}">${Math.abs(profitDiff) < 0.01 ? "مطابق تماماً ✅" : fmtSAR(profitDiff)}</strong>
+            </div>
+          </div>
+          <span class="badge badge-info">لا يُضاف المحوّل من العهدة على صافي الربح منعاً للازدواجية</span>
         </section>
 
         <section class="panel">
