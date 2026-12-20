@@ -27,16 +27,23 @@
       margin-bottom: 14px;
     }
 
-    .available-summary-pill {
-      display: inline-flex;
+    .filters-toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(140px, 1fr)) auto;
+      gap: 10px;
       align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid #86efac;
-      font-size: 12.5px;
-      font-weight: 800;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .filters-toolbar .form-control {
+      height: 38px;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: #ffffff;
     }
 
     .save-bar {
@@ -51,9 +58,16 @@
       font-size: 15px;
     }
 
+    @media (max-width: 1100px) {
+      .filters-toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
     @media (max-width: 900px) {
       .top-row-grid,
-      .pricing-row-grid {
+      .pricing-row-grid,
+      .filters-toolbar {
         grid-template-columns: 1fr;
       }
     }
@@ -153,17 +167,32 @@
 
     <section class="panel">
       <div class="panel-header">
-        <div class="inline-row" style="flex-wrap:wrap;">
-          <h3>سجل الروترات والمقويات بالمخزون</h3>
-          <span id="availableDevicesSummary" class="available-summary-pill">إجمالي المتاح في المخزن (0)</span>
-        </div>
+        <h3>سجل الروترات والمقويات بالمخزون</h3>
+        <span id="filteredDevicesCount" class="badge badge-muted">النتائج: 0</span>
+      </div>
+
+      <div class="filters-toolbar">
         <input
           type="text"
           id="searchDevicesInput"
           class="form-control"
-          style="max-width:360px; height:38px;"
           placeholder="بحث بآخر 4 أرقام من IMEI أو الصنف أو المورد..."
+          autocomplete="off"
         />
+        <select id="filterCategory" class="form-control" aria-label="تصفية بالصنف">
+          <option value="all">كل الأصناف</option>
+        </select>
+        <select id="filterModel" class="form-control" aria-label="تصفية بالموديل">
+          <option value="all">كل الموديلات</option>
+        </select>
+        <select id="filterStatus" class="form-control" aria-label="تصفية بالحالة">
+          <option value="all">كل الحالات</option>
+          <option value="available">متاح</option>
+          <option value="sold">مباع</option>
+          <option value="returned">مرتجع</option>
+          <option value="warranty">ضمان</option>
+        </select>
+        <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm" style="height:38px; white-space:nowrap;">↺ مسح الفلاتر</button>
       </div>
 
       <div class="table-wrap">
@@ -396,14 +425,37 @@
       return `<span class="badge badge-muted">متاح</span>`;
     }
 
-    function isDeviceAvailable(dev) {
+    function getDeviceStateKind(dev) {
       const st = String(dev?.status ?? "available").trim().toLowerCase();
-      return st === "" || st === "available" || st === "متاح" || st === "متاحة";
+      if (["sold", "مباع", "مباعة"].includes(st)) return "sold";
+      if (["returned", "مرتجع"].includes(st)) return "returned";
+      if (["warranty", "ضمان"].includes(st)) return "warranty";
+      return "available";
     }
 
-    function updateAvailableCounter() {
-      const avail = devicesData.filter(isDeviceAvailable).length;
-      document.getElementById("availableDevicesSummary").textContent = `إجمالي المتاح في المخزن (${fmtNum(avail)})`;
+    function populateFilterDropdowns() {
+      const catSel = document.getElementById("filterCategory");
+      const modelSel = document.getElementById("filterModel");
+      const prevCat = catSel.value || "all";
+      const prevModel = modelSel.value || "all";
+
+      const allCats = sanitizeUniqueList([
+        ...deviceCategoriesList,
+        ...devicesData.map((d) => cleanStr(d.category, ""))
+      ]).sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+
+      const allModels = sanitizeUniqueList([
+        ...deviceTypesList,
+        ...devicesData.map((d) => cleanStr(d.deviceType, ""))
+      ]).sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+
+      catSel.innerHTML = `<option value="all">كل الأصناف</option>` +
+        allCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      catSel.value = allCats.includes(prevCat) ? prevCat : "all";
+
+      modelSel.innerHTML = `<option value="all">كل الموديلات</option>` +
+        allModels.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      modelSel.value = allModels.includes(prevModel) ? prevModel : "all";
     }
 
     function sanitizeUniqueList(list) {
@@ -752,13 +804,23 @@
     }
 
     function renderDevicesTable() {
-      updateAvailableCounter();
+      populateFilterDropdowns();
       const q = document.getElementById("searchDevicesInput").value;
+      const catFilter = document.getElementById("filterCategory").value;
+      const modelFilter = document.getElementById("filterModel").value;
+      const statusFilter = document.getElementById("filterStatus").value;
       const tbody = document.getElementById("devicesTableBody");
       const paginationBar = document.getElementById("paginationBar");
 
-      const filteredRows = devicesData.filter((item) => matchesSearch(item, q));
+      const filteredRows = devicesData.filter((item) => {
+        if (catFilter !== "all" && cleanStr(item.category, "") !== catFilter) return false;
+        if (modelFilter !== "all" && cleanStr(item.deviceType, "") !== modelFilter) return false;
+        if (statusFilter !== "all" && getDeviceStateKind(item) !== statusFilter) return false;
+        return matchesSearch(item, q);
+      });
       const totalCount = filteredRows.length;
+      const countEl = document.getElementById("filteredDevicesCount");
+      if (countEl) countEl.textContent = `النتائج: ${fmtNum(totalCount)}`;
 
       if (!totalCount) {
         tbody.innerHTML = `<tr><td colspan="11" class="empty-state">لا توجد أجهزة مسجلة مطابقة للبحث.</td></tr>`;
@@ -1041,6 +1103,22 @@
 
     document.getElementById("searchDevicesInput").addEventListener("input", (e) => {
       normalizeInputDigits(e.target);
+      currentPage = 1;
+      renderDevicesTable();
+    });
+
+    ["filterCategory", "filterModel", "filterStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        currentPage = 1;
+        renderDevicesTable();
+      });
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchDevicesInput").value = "";
+      document.getElementById("filterCategory").value = "all";
+      document.getElementById("filterModel").value = "all";
+      document.getElementById("filterStatus").value = "all";
       currentPage = 1;
       renderDevicesTable();
     });
