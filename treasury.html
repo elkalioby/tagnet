@@ -80,40 +80,6 @@
       display: flex;
     }
 
-    .custody-card-panel {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      background: linear-gradient(90deg, #f8fafc 0%, #fffbeb 100%);
-      border: 1.5px solid #fcd34d;
-      border-right: 6px solid #d97706;
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-bottom: 18px;
-    }
-
-    .custody-metrics {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .custody-metric-item span {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .custody-metric-item strong {
-      font-size: 19px;
-      font-weight: 800;
-    }
-
     .stat-sub-split {
       display: flex;
       justify-content: space-between;
@@ -315,33 +281,6 @@
       </div>
     </section>
 
-    <!-- رصيد العهدة وتصفيتها إلى حساب الأرباح (خارج الخزينة) -->
-    <section class="custody-card-panel" aria-label="رصيد العهدة وتصفيتها">
-      <div class="custody-metrics">
-        <div class="custody-metric-item">
-          <span>وارد العهدة</span>
-          <strong class="pos" id="custodyIn">0</strong>
-        </div>
-        <div class="custody-metric-item">
-          <span>منصرف العهدة (مصروفات/موردين/أرباح)</span>
-          <strong class="neg" id="custodyOut">0</strong>
-        </div>
-        <div class="custody-metric-item">
-          <span>المتبقي في العهدة حالياً</span>
-          <strong class="warn-c" id="custodyBalance">0</strong>
-        </div>
-        <div class="custody-metric-item">
-          <span>المحوّل إلى حساب الأرباح (للمطابقة)</span>
-          <strong class="info-c" id="transferredToProfitsVal">0</strong>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button type="button" id="transferProfitsBtn" class="btn btn-warning btn-sm" style="display:none; height:40px;">
-          💰 تحويل المتبقي إلى الأرباح
-        </button>
-      </div>
-    </section>
-
     <!-- نموذج تسجيل حركة يدوية أو تسليم عهدة -->
     <section class="panel">
       <div class="panel-header">
@@ -356,7 +295,6 @@
           <select id="txKind" class="form-control">
             <option value="handover">تسليم عهدة (- خصم لحين الموافقة)</option>
             <option value="deposit">إيداع / تغذية (+)</option>
-            <option value="withdraw">سحب / مسحوبات (-)</option>
             <option value="transfer">تحويل داخلي (كاش ↔ شبكة)</option>
           </select>
         </div>
@@ -423,7 +361,7 @@
             <option value="supplier_payment">سدادات الموردين</option>
             <option value="return_refund">استردادات المرتجعات</option>
             <option value="handover">تسليم العهد</option>
-            <option value="profit_transfer">تحويل إلى الأرباح</option>
+            <option value="profit_transfer" id="profitTransferFilterOpt" style="display:none;">تحويل إلى الأرباح</option>
             <option value="treasury">إيداع / سحب / تحويل</option>
           </select>
           <select id="filterStatus" class="form-control" aria-label="تصفية الحالة">
@@ -543,6 +481,11 @@
     const allowDeleteTx = canDelete(activeUser);
 
     const LOCAL_TREASURY_KEY = "tajnet_treasury_tx_list";
+
+    if (userIsAdmin) {
+      const pOpt = document.getElementById("profitTransferFilterOpt");
+      if (pOpt) pOpt.style.display = "";
+    }
     const PAGE_SIZE = 15;
 
     let currentCycle = getAccountingCycle();
@@ -665,18 +608,6 @@
         document.getElementById("networkIn").textContent = fmtNum(summary.networkIn);
         document.getElementById("networkOut").textContent = fmtNum(summary.networkOut);
 
-        document.getElementById("custodyIn").innerHTML = fmtSAR(summary.custodyIn);
-        document.getElementById("custodyOut").innerHTML = fmtSAR(summary.custodyOut);
-        document.getElementById("custodyBalance").innerHTML = fmtSAR(currentBalances.custody);
-        document.getElementById("transferredToProfitsVal").innerHTML = fmtSAR(summary.transferredToProfits || 0);
-
-        const transferProfitsBtn = document.getElementById("transferProfitsBtn");
-        if (userIsAdmin && currentBalances.custody > 0) {
-          transferProfitsBtn.style.display = "inline-flex";
-        } else {
-          transferProfitsBtn.style.display = "none";
-        }
-
         document.getElementById("pendingHandoverTotal").innerHTML = fmtSAR(summary.pendingHandoverSum);
         document.getElementById("pendingHandoverCount").textContent = fmtNum(summary.pendingHandoverCount);
 
@@ -708,76 +639,6 @@
       updateSyncBadge();
     }
 
-    async function handleTransferCustodyToProfits() {
-      if (!userIsAdmin) {
-        showToast("تحويل المتبقي من العهدة إلى الأرباح متاح لمدير النظام فقط.", "err");
-        return;
-      }
-      const amt = Number(Math.max(0, currentBalances.custody || 0).toFixed(2));
-      if (!(amt > 0)) {
-        showToast("لا يوجد رصيد متبقٍ في العهدة لتحويله حالياً.", "err");
-        return;
-      }
-
-      if (!confirm(
-        `هل تريد تصفير رصيد العهدة وتحويل المبلغ المتبقي (${fmtNum(amt)} ر.س) إلى حساب الأرباح (خارج الخزينة والعهدة)؟\n` +
-        `• سيصبح رصيد العهدة = 0 ر.س\n` +
-        `• سيُعرض المبلغ كبند «المحوّل إلى حساب الأرباح» للمطابقة دون إضافته على صافي الربح المحاسبي.`
-      )) return;
-
-      const txId = `prf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const nowMs = Date.now();
-      const payload = {
-        id: txId,
-        type: "profit_transfer",
-        account: "custody",
-        amount: amt,
-        note: `تصفية رصيد العهدة (${currentCycle.label}) وتحويله إلى حساب الأرباح (خارج الخزينة)`,
-        date: getTodayISO(),
-        username: currentUsername,
-        createdBy: currentUsername,
-        createdByName: currentUsername,
-        createdAtMs: nowMs,
-        updatedAt: nowMs
-      };
-
-      const btn = document.getElementById("transferProfitsBtn");
-      btn.disabled = true;
-      btn.textContent = "جاري التحويل...";
-
-      try {
-        let localTx = [];
-        try { localTx = JSON.parse(localStorage.getItem(LOCAL_TREASURY_KEY) || "[]"); } catch (_) {}
-        localTx.unshift(payload);
-        localStorage.setItem(LOCAL_TREASURY_KEY, JSON.stringify(localTx));
-
-        if (!navigator.onLine) {
-          queueSyncOp({ op: "set", col: "treasury_transactions", id: txId, data: payload });
-        } else {
-          await setDoc(doc(db, "treasury_transactions", txId), {
-            ...payload,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-        }
-
-        await logActivity({
-          category: "treasury",
-          action: "تحويل متبقي العهدة إلى الأرباح",
-          details: `تصفية رصيد العهدة وتحويل مبلغ ${fmtNum(amt)} ر.س إلى حساب الأرباح (خارج الخزينة والعهدة)`,
-          target: txId
-        });
-
-        showAlert("alertBox", `تم تصفير رصيد العهدة وتحويل مبلغ ${fmtNum(amt)} ر.س إلى حساب الأرباح بنجاح.`, "success");
-        await loadTreasury();
-      } catch (err) {
-        console.error("Profit transfer error:", err);
-        showAlert("alertBox", "تعذر تنفيذ التحويل، تحقق من الاتصال بالإنترنت.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "💰 تحويل المتبقي إلى الأرباح";
-      }
-    }
-
     function getStatusBadge(entry) {
       if (entry.isHandover) {
         if (entry.status === "pending") return `<span class="badge badge-warning">بانتظار الموافقة</span>`;
@@ -793,8 +654,7 @@
         expense: "badge-danger",
         supplier_payment: "badge-purple",
         return_refund: "badge-warning",
-        custody_in: "badge-warning",
-        profit_transfer: "badge-info"
+        custody_in: "badge-warning"
       };
       const cls = entry.isHandover ? "badge-warning" : (clsMap[entry.source] || "badge-info");
       return `<span class="badge ${cls}">${escapeHtml(entry.kind)}</span>`;
@@ -1043,7 +903,6 @@
     document.getElementById("txKind").addEventListener("change", toggleKindFields);
     document.getElementById("txAccount").addEventListener("change", updateTxBalanceHint);
     document.getElementById("fromAccount").addEventListener("change", updateTxBalanceHint);
-    document.getElementById("transferProfitsBtn").addEventListener("click", handleTransferCustodyToProfits);
     document.getElementById("txAmount").addEventListener("input", (e) => {
       normalizeInputDigits(e.target);
       updateTxBalanceHint();
