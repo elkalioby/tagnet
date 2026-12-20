@@ -194,16 +194,35 @@
       line-height: 1;
     }
 
-    .available-summary-pill {
-      display: inline-flex;
+    .filters-toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(140px, 1fr)) auto;
+      gap: 10px;
       align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid #86efac;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .filters-toolbar .form-control {
+      height: 38px;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: #ffffff;
+    }
+
+    .filters-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .save-bar {
@@ -223,11 +242,15 @@
       .pricing-row-grid {
         grid-template-columns: 1fr 1fr;
       }
+      .filters-toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     @media (max-width: 768px) {
       .top-row-grid,
-      .pricing-row-grid {
+      .pricing-row-grid,
+      .filters-toolbar {
         grid-template-columns: 1fr;
       }
       .duration-code-pair {
@@ -382,17 +405,32 @@
 
     <section class="panel">
       <div class="panel-header">
-        <div class="inline-row" style="flex-wrap:wrap;">
-          <h3>سجل الشرائح بالمخزون</h3>
-          <span id="availableStockSummary" class="available-summary-pill">إجمالي المتاح في المخزن (0)</span>
-        </div>
+        <h3>سجل الشرائح بالمخزون</h3>
+        <span id="filteredSimsCount" class="badge badge-muted">النتائج: 0</span>
+      </div>
+
+      <div class="filters-toolbar">
         <input
           type="text"
           id="searchSimsInput"
           class="form-control"
-          style="max-width:360px; height:38px;"
-          placeholder="ابحث بآخر 4 أرقام من السيريال أو الرمز..."
+          placeholder="بحث بآخر 4 أرقام من السيريال أو الرمز أو المورد..."
+          autocomplete="off"
         />
+        <select id="filterCarrier" class="form-control" aria-label="تصفية بالمشغل">
+          <option value="all">كل المشغلين</option>
+        </select>
+        <select id="filterDuration" class="form-control" aria-label="تصفية بالمدة">
+          <option value="all">كل المدد</option>
+        </select>
+        <select id="filterStatus" class="form-control" aria-label="تصفية بالحالة">
+          <option value="all">كل الحالات</option>
+          <option value="available">متاح</option>
+          <option value="sold">مباع</option>
+          <option value="damaged">تالف</option>
+          <option value="replaced">استبدال</option>
+        </select>
+        <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm" style="height:38px; white-space:nowrap;">↺ مسح الفلاتر</button>
       </div>
 
       <div class="table-wrap">
@@ -659,9 +697,29 @@
       return `<span class="badge badge-muted">متاح</span>`;
     }
 
-    function updateAvailableStockCounter() {
-      const avail = simsData.filter((s) => getSimStateKind(s, returnsData) === "available").length;
-      document.getElementById("availableStockSummary").textContent = `إجمالي المتاح في المخزن (${fmtNum(avail)})`;
+    function populateFilterDropdowns() {
+      const carrierSel = document.getElementById("filterCarrier");
+      const durationSel = document.getElementById("filterDuration");
+      const prevCarrier = carrierSel.value || "all";
+      const prevDuration = durationSel.value || "all";
+
+      const allCarriers = Array.from(new Set([
+        ...carriersList,
+        ...simsData.map((s) => cleanStr(s.carrier, "")).filter(Boolean)
+      ])).sort((a, b) => a.localeCompare(b, "ar", { sensitivity: "base" }));
+
+      const allDurations = sortDurationsSequential([
+        ...durationsList,
+        ...simsData.map((s) => cleanStr(s.duration, "")).filter(Boolean)
+      ]);
+
+      carrierSel.innerHTML = `<option value="all">كل المشغلين</option>` +
+        allCarriers.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      carrierSel.value = allCarriers.includes(prevCarrier) ? prevCarrier : "all";
+
+      durationSel.innerHTML = `<option value="all">كل المدد</option>` +
+        allDurations.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      durationSel.value = allDurations.includes(prevDuration) ? prevDuration : "all";
     }
 
     function sortDurationsSequential(list) {
@@ -1130,14 +1188,21 @@
     }
 
     function renderSimsTable() {
-      updateAvailableStockCounter();
+      populateFilterDropdowns();
       const rawInput = toEnglishDigits(document.getElementById("searchSimsInput").value).trim();
       const qRaw = rawInput.toLowerCase();
       const qCode = cleanSerial(rawInput).toLowerCase();
+      const carrierFilter = document.getElementById("filterCarrier").value;
+      const durationFilter = document.getElementById("filterDuration").value;
+      const statusFilter = document.getElementById("filterStatus").value;
       const tbody = document.getElementById("simsTableBody");
       const paginationBar = document.getElementById("paginationBar");
 
       const filteredRows = simsData.filter((item) => {
+        if (carrierFilter !== "all" && cleanStr(item.carrier, "") !== carrierFilter) return false;
+        if (durationFilter !== "all" && cleanStr(item.duration, "") !== durationFilter) return false;
+        if (statusFilter !== "all" && getSimStateKind(item, returnsData) !== statusFilter) return false;
+
         if (!qRaw && !qCode) return true;
         const ser = cleanSerial(item.serial || "").toLowerCase();
         const code = cleanStr(item.planCode).toLowerCase();
@@ -1149,6 +1214,9 @@
         }
         return ser.includes(qCode) || code.includes(qRaw) || carrier.includes(qRaw) || supplier.includes(qRaw);
       });
+
+      const countEl = document.getElementById("filteredSimsCount");
+      if (countEl) countEl.textContent = `النتائج: ${fmtNum(filteredRows.length)}`;
 
       if (!filteredRows.length) {
         tbody.innerHTML = `<tr><td colspan="12" class="empty-state">لا توجد شرائح مطابقة.</td></tr>`;
@@ -1561,6 +1629,22 @@
 
     document.getElementById("searchSimsInput").addEventListener("input", (e) => {
       normalizeInputDigits(e.target);
+      currentPage = 1;
+      renderSimsTable();
+    });
+
+    ["filterCarrier", "filterDuration", "filterStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        currentPage = 1;
+        renderSimsTable();
+      });
+    });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchSimsInput").value = "";
+      document.getElementById("filterCarrier").value = "all";
+      document.getElementById("filterDuration").value = "all";
+      document.getElementById("filterStatus").value = "all";
       currentPage = 1;
       renderSimsTable();
     });
